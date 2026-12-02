@@ -12,7 +12,7 @@ import dev.newyear.countdown.ai.AiConfig;
 public final class Prompts {
     private Prompts() {}
 
-    public static final String VERSION = "wishai-v5.10";
+    public static final String VERSION = "wishai-v5.11";
 
     public static String instructions() {
         return instructions(AiConfig.get());

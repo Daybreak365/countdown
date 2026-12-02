@@ -92,7 +92,9 @@ public final class Jjan {
 
         PayloadTypeRegistry.serverboundPlay().register(JjanPackets.ActionC2S.ID, JjanPackets.ActionC2S.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(JjanPackets.OrderC2S.ID, JjanPackets.OrderC2S.CODEC);
-        PayloadTypeRegistry.serverboundPlay().register(JjanPackets.AimC2S.ID, JjanPackets.AimC2S.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(JjanPackets.PoseC2S.ID, JjanPackets.PoseC2S.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(JjanPackets.ClinkC2S.ID, JjanPackets.ClinkC2S.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(JjanPackets.ClinkS2C.ID, JjanPackets.ClinkS2C.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(JjanPackets.OpenS2C.ID, JjanPackets.OpenS2C.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(JjanPackets.CloseS2C.ID, JjanPackets.CloseS2C.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(JjanPackets.TableS2C.ID, JjanPackets.TableS2C.CODEC);
@@ -100,8 +102,10 @@ public final class Jjan {
 
         ServerPlayNetworking.registerGlobalReceiver(JjanPackets.ActionC2S.ID,
                 (payload, context) -> JjanService.action(context.player(), payload.action(), payload.arg()));
-        ServerPlayNetworking.registerGlobalReceiver(JjanPackets.AimC2S.ID,
-                (payload, context) -> JjanService.aim(context.player(), payload.x(), payload.z()));
+        ServerPlayNetworking.registerGlobalReceiver(JjanPackets.PoseC2S.ID,
+                (payload, context) -> JjanService.pose(context.player(), payload.x(), payload.y(), payload.z(), payload.held()));
+        ServerPlayNetworking.registerGlobalReceiver(JjanPackets.ClinkC2S.ID,
+                (payload, context) -> JjanService.clink(context.player(), payload.seat(), payload.strength(), payload.countable()));
         ServerPlayNetworking.registerGlobalReceiver(JjanPackets.OrderC2S.ID,
                 (payload, context) -> JjanService.order(context.player(), payload.drink(), payload.variant(), payload.glass()));
 

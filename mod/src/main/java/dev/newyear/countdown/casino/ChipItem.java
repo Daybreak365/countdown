@@ -1,0 +1,90 @@
+package dev.newyear.countdown.casino;
+
+import java.util.function.Consumer;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.HitResult;
+
+/**
+ * 카지노 칩 (나무 1 · 철 5 · 금 25 · 다이아몬드 100 · 네더라이트 500). 가상의 돈이라 조합법은 없고, 테이블의 칩 받침에서 받는다.
+ * 허공에 우클릭: 칩 하나를 한 단계 아래 칩으로 바꾼다(잔돈). 웅크리고 우클릭: 같은 칩을 모아 한 단계 위 칩으로 바꾼다.
+ * 룰렛 베팅판에서 웅크리고 우클릭하면 그 자리의 내 칩을 회수한다 (그냥 우클릭 베팅은 테이블 블록이 처리한다).
+ */
+public class ChipItem extends Item {
+    public final int tier;
+
+    public ChipItem(Properties settings, int tier) {
+        super(settings);
+        this.tier = tier;
+    }
+
+    public int value() {
+        return CasinoChips.VALUES[tier];
+    }
+
+    @Override
+    public InteractionResult use(Level world, Player player, InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        // 블록을 보고 누른 것(블록이 받아 주지 않은 우클릭)은 바꾸지 않는다: 허공에 눌렀을 때만
+        if (player.pick(player.blockInteractionRange(), 1f, false).getType() == HitResult.Type.BLOCK) return InteractionResult.PASS;
+        if (world.isClientSide()) return InteractionResult.SUCCESS;
+        if (!(player instanceof ServerPlayer sp)) return InteractionResult.PASS;
+        if (player.isSecondaryUseActive()) {
+            if (tier >= CasinoChips.TIERS - 1) {
+                sp.sendOverlayMessage(Component.translatable("casino.newyearcountdown.chip.top"));
+                return InteractionResult.FAIL;
+            }
+            int need = CasinoChips.splitInto(tier + 1);
+            if (stack.getCount() < need) {
+                sp.sendOverlayMessage(Component.translatable("casino.newyearcountdown.chip.need", need, Casino.chipName(tier)));
+                return InteractionResult.FAIL;
+            }
+            stack.shrink(need);
+            CasinoBank.give(sp, Casino.chip(tier + 1), 1);
+            sp.sendOverlayMessage(Component.translatable("casino.newyearcountdown.chip.merged", need, Casino.chipName(tier), Casino.chipName(tier + 1)));
+        } else {
+            if (tier == 0) {
+                sp.sendOverlayMessage(Component.translatable("casino.newyearcountdown.chip.bottom"));
+                return InteractionResult.FAIL;
+            }
+            int into = CasinoChips.splitInto(tier);
+            stack.shrink(1);
+            CasinoBank.give(sp, Casino.chip(tier - 1), into);
+            sp.sendOverlayMessage(Component.translatable("casino.newyearcountdown.chip.split", Casino.chipName(tier), into, Casino.chipName(tier - 1)));
+        }
+        world.playSound(null, player.getX(), player.getY(), player.getZ(), Casino.CHIP, SoundSource.PLAYERS, 0.6f, 1.15f + world.getRandom().nextFloat() * 0.2f);
+        return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    public InteractionResult useOn(UseOnContext ctx) {
+        // 웅크린 채 베팅판을 누르면 테이블 블록의 상호작용을 건너뛰고 여기로 온다: 그 자리의 내 칩 회수
+        Level world = ctx.getLevel();
+        RouletteBlockEntity be = RouletteLayout.tableAt(world, ctx.getClickedPos());
+        if (be == null) return InteractionResult.PASS;
+        if (world.isClientSide()) return InteractionResult.SUCCESS;
+        if (ctx.getPlayer() instanceof ServerPlayer sp) be.withdraw(sp, ctx.getClickLocation());
+        return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag type) {
+        tooltip.accept(Component.translatable("casino.newyearcountdown.chip.value", CasinoChips.format(value())).withStyle(ChatFormatting.GOLD));
+        if (stack.getCount() > 1) {
+            tooltip.accept(Component.translatable("casino.newyearcountdown.chip.stack", CasinoChips.format((long) value() * stack.getCount())).withStyle(ChatFormatting.GRAY));
+        }
+        tooltip.accept(Component.translatable("casino.newyearcountdown.chip.hint").withStyle(ChatFormatting.DARK_GRAY));
+        super.appendHoverText(stack, context, display, tooltip, type);
+    }
+}

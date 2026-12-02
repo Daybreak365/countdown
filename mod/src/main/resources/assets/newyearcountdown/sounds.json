@@ -174,5 +174,32 @@
         "attenuation_distance": 14
       }
     ]
+  },
+  "casino_chip": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:casino_chip",
+        "stream": false,
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "roulette_spin": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:roulette_spin",
+        "stream": false,
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "casino_win": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:casino_win",
+        "stream": false,
+        "attenuation_distance": 20
+      }
+    ]
   }
 }

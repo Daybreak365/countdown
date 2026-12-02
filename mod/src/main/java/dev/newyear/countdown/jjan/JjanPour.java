@@ -5,7 +5,7 @@ import java.util.List;
 
 /**
  * 술 만드는 과정의 시간표. 웹 원작(glass.js 의 startPourSeq / startPour)과 같은 순서·같은 길이다:
- * 그릇마다 [나타남 0.3초] → [준비: 얼음·재료 넣기·뚜껑·섞기(셰이크/스터/블렌드) 또는 코르크·캔 따기·막걸리 뒤집기·소주 회오리]
+ * 그릇마다 [나타남 0.3초] → [준비: 얼음·재료 넣기·뚜껑·섞기(셰이크/스터/블렌드) 또는 코르크·캔 따기·막걸리 뒤집기·소주 회오리·가지 꼭지 따기]
  * → [들어 올려 0.42초] → [따르기] → [되돌려 놓기 0.6초]. 여러 그릇을 쓰는 술은 차례로 이어진다.
  * 서버는 이 길이만큼 "준비 중"으로 두고, 클라이언트는 같은 시간표로 그릇·재료·물줄기·잔량을 그린다. Minecraft 와 무관한 순수 계산.
  */
@@ -20,7 +20,7 @@ public final class JjanPour {
     public static final class Step {
         public final JjanCatalog.Step def;
         public final boolean first, last, mixing;
-        /** 따르기 전에 하는 일: shake, stir, blend, cork, can, flip, swirl 또는 빈 문자열. */
+        /** 따르기 전에 하는 일: shake, stir, blend, cork, can, flip, swirl, pluck 또는 빈 문자열. */
         public final String kind;
         public final List<Phase> phases;
         /** 이 그릇의 시작 시각(전체 기준)과, 그 안에서의 시각들: 준비 끝(들어 올리기 시작), 따르기 시작·끝, 끝. */
@@ -104,13 +104,14 @@ public final class JjanPour {
             case "can" -> 0.6;
             case "flip" -> 1.35;
             case "swirl" -> 1.2;
+            case "pluck" -> 1.1;
             default -> 0;
         };
     }
 
     /**
      * look 의 술을 f0 만큼 차 있는 잔에 가득 따르는 시간표. fresh = 새로 주문한 잔(병을 새로 딴다),
-     * 아니면 리필(이미 딴 병·캔은 다시 따지 않는다. 칵테일은 다시 섞는다).
+     * 아니면 리필(이미 딴 병·캔·가지는 다시 따지 않는다. 칵테일은 다시 섞는다).
      */
     public static JjanPour of(JjanCatalog cat, JjanCatalog.Look look, boolean fresh, double f0) {
         List<JjanCatalog.Step> defs = look.pour();
@@ -122,7 +123,7 @@ public final class JjanPour {
             boolean last = i == defs.size() - 1;
             double to = last ? 1 : f0 + (1 - f0) * (st.to() >= 0 ? st.to() : (i + 1) / (double) defs.size());
             String kind = st.prep();
-            if (!fresh && (kind.equals("cork") || kind.equals("can") || kind.equals("swirl"))) kind = "";
+            if (!fresh && (kind.equals("cork") || kind.equals("can") || kind.equals("swirl") || kind.equals("pluck"))) kind = "";
             double act = prepTime(kind);
             boolean mixing = kind.equals("shake") || kind.equals("stir") || kind.equals("blend");
             List<Phase> phases = new ArrayList<>();

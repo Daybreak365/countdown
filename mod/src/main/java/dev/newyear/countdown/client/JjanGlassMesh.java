@@ -232,14 +232,25 @@ public final class JjanGlassMesh {
      */
     public void liquid(VertexConsumer vc, PoseStack.Pose e, int light, double level, int[] lut, double span, int alpha, double jitter,
                        double foamH, int foamRgb, int phase, double swirl) {
+        liquid(vc, e, light, level, lut, span, alpha, jitter, foamH, foamRgb, phase, swirl, 0, 0);
+    }
+
+    /**
+     * sx, sz = 수면 기울기 (원작 slosh: 복셀당 복셀). 잔이 기울거나 흔들리면 수면은 수평을 지키려고 한쪽이 올라간다:
+     * 칸 (x, z) 의 수면 = level + sx·x + sz·z (+ 도는 술의 패임). 가장 낮은 곳까지 통으로 그리고 그 위는 칸마다 기둥으로 올린다.
+     */
+    public void liquid(VertexConsumer vc, PoseStack.Pose e, int light, double level, int[] lut, double span, int alpha, double jitter,
+                       double foamH, int foamRgb, int phase, double swirl, double sx, double sz) {
         int[][] cav = glass.cavity();
         int start = glass.cavityStart();
         if (level <= start + 0.02) return;
         span = Math.max(1e-3, span);
         int a = alpha << 24;
         int last = -1;
-        // 도는 술은 가장 낮은 곳(가운데)까지만 통으로 그리고, 그 위는 칸마다 기둥으로 올린다
-        double low = swirl > 0.01 ? Math.max(start + 0.1, level - swirl * 2.6 * 0.55) : level;
+        double cr0 = glass.cavityRadius((int) Math.floor(Math.max(start, Math.min(cav.length - 1, level))));
+        double dev = (Math.abs(sx) + Math.abs(sz)) * (cr0 + 0.5) + (swirl > 0.01 ? swirl * 2.6 * 0.55 : 0);
+        boolean shaped = dev > 0.03;
+        double low = shaped ? Math.max(start + 0.1, level - dev) : level;
         for (int y = start; y < cav.length && y < low; y++) {
             float y0 = y, y1 = (float) Math.min(y + 1, low);
             int rgb = lut[(int) Math.round(Math.max(0, Math.min(1, ((y0 + y1) / 2 - start) / span)) * 16)];
@@ -260,9 +271,11 @@ public final class JjanGlassMesh {
         double cr = glass.cavityRadius((int) Math.floor(level));
         for (int i = 0; i < cells; i++) {
             lt[i] = top;
-            if (swirl > 0.01) {
-                double r = Math.hypot(c[i * 2] + 0.5, c[i * 2 + 1] + 0.5);
-                lt[i] = (float) Math.max(top, Math.min(limit[i], level + swirl * 2.6 * (r / cr - 0.55)));
+            if (shaped) {
+                double px = c[i * 2] + 0.5, pz = c[i * 2 + 1] + 0.5;
+                double v = level + sx * px + sz * pz;
+                if (swirl > 0.01) v += swirl * 2.6 * (Math.hypot(px, pz) / cr - 0.55);
+                lt[i] = (float) Math.max(top, Math.min(limit[i], v));
             }
         }
         boolean foam = foamH > 0.05;
@@ -326,6 +339,7 @@ public final class JjanGlassMesh {
     public static void vessel(VertexConsumer vc, PoseStack.Pose e, int light, JjanCatalog.Vessel v, JjanCatalog.Bottle b, int alpha) {
         int[] f = v.faces(), def = v.defaults();
         int a = alpha << 24;
+        float ox = (float) v.off()[0], oy = (float) v.off()[1], oz = (float) v.off()[2];
         for (int i = 0; i < f.length; i += 5) {
             int c = f[i + 4], rgb;
             if (c >= 0) {
@@ -340,7 +354,7 @@ public final class JjanGlassMesh {
                 };
                 rgb = scaleFast(base & 0xFFFFFF, 1 + ((n >> 2) / 1000f - 1) / 2.2f);
             }
-            face(vc, e, f[i], f[i + 1], f[i + 1] + 1, f[i + 2], f[i + 3], a | rgb, light);
+            face(vc, e, f[i] + ox, f[i + 1] + oy, f[i + 1] + 1 + oy, f[i + 2] + oz, f[i + 3], a | rgb, light);
         }
     }
 

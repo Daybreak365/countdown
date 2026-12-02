@@ -1,11 +1,16 @@
 package dev.newyear.countdown.mixin;
 
 import dev.newyear.countdown.client.BellCamera;
+import dev.newyear.countdown.client.JjanCamera;
+import dev.newyear.countdown.client.JjanClient;
 import dev.newyear.countdown.client.SebaePose;
 import net.minecraft.client.Camera;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -13,7 +18,10 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** 타종 중에는 카메라를 우리가 계산한 위치/방향으로 덮어쓴다. 1인칭 세배 중에는 눈 높이를 절하는 머리 위치로 내린다. */
+/**
+ * 타종 중에는 카메라를 우리가 계산한 위치/방향으로 덮어쓴다. 1인칭 세배 중에는 눈 높이를 절하는 머리 위치로 내린다.
+ * 짠 의자에 앉아 있으면 웹 원작 시점(JjanCamera: 자리 뒤 위에서 탁자를 내려다봄, 취하면 기울고 흔들림)으로 덮어쓰고, 그다음 내 잔 물리를 한 프레임 진행한다.
+ */
 @Mixin(Camera.class)
 public abstract class CameraMixin {
     @Shadow
@@ -21,6 +29,22 @@ public abstract class CameraMixin {
 
     @Shadow
     private boolean detached;
+
+    @Shadow
+    @Final
+    private Quaternionf rotation;
+
+    @Shadow
+    @Final
+    private Vector3f forwards;
+
+    @Shadow
+    @Final
+    private Vector3f up;
+
+    @Shadow
+    @Final
+    private Vector3f left;
 
     @Shadow
     protected abstract void setRotation(float yRot, float xRot);
@@ -32,6 +56,23 @@ public abstract class CameraMixin {
     private void newyearcountdown$overrideCamera(float partialTicks, CallbackInfo ci) {
         Camera self = (Camera) (Object) this;
         if (!BellCamera.isActive()) {
+            if (!detached && entity != null) {
+                double[] jj = JjanCamera.compute(self.position(), self.yRot(), self.xRot());
+                if (jj != null) {
+                    setRotation((float) jj[3], (float) jj[4]);
+                    if (jj[5] != 0) {
+                        // 취해서 기운 화면: 바닐라 회전(YXZ)에 기울기만 더한다
+                        rotation.rotationYXZ(Mth.PI - (float) jj[3] * Mth.DEG_TO_RAD, -(float) jj[4] * Mth.DEG_TO_RAD, (float) jj[5]);
+                        forwards.set(0, 0, -1).rotate(rotation);
+                        up.set(0, 1, 0).rotate(rotation);
+                        left.set(-1, 0, 0).rotate(rotation);
+                    }
+                    setPosition(jj[0], jj[1], jj[2]);
+                    JjanClient.frame();
+                    return;
+                }
+            }
+            JjanClient.frame();
             if (detached || entity == null) return;
             float[] off = SebaePose.cameraOffset(entity.getUUID());
             if (off == null) return;
@@ -49,11 +90,13 @@ public abstract class CameraMixin {
         setPosition(pose[0], pose[1], pose[2]);
     }
 
-    /** 포토부스 미리보기: 화면의 촬영 틀이 사진 한 컷의 화각이 되도록 시야각을 넓힌다. */
+    /** 포토부스 미리보기: 화면의 촬영 틀이 사진 한 컷의 화각이 되도록 시야각을 넓힌다. 짠 시점은 원작 화각(45도)으로 좁힌다. */
     @Inject(method = "calculateFov", at = @At("RETURN"), cancellable = true)
     private void newyearcountdown$photoFov(float partialTicks, CallbackInfoReturnable<Float> cir) {
         if (dev.newyear.countdown.client.PhotoBoothSession.isViewing()) {
             cir.setReturnValue(dev.newyear.countdown.client.PhotoBoothSession.fov(cir.getReturnValue()));
+        } else if (JjanCamera.active()) {
+            cir.setReturnValue(JjanCamera.fov(cir.getReturnValue()));
         }
     }
 }

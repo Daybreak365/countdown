@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import dev.newyear.countdown.ModReg;
 import dev.newyear.countdown.jjan.JjanCatalog;
+import dev.newyear.countdown.jjan.JjanLayout;
 import dev.newyear.countdown.jjan.JjanPackets;
 import dev.newyear.countdown.jjan.JjanPour;
 import dev.newyear.countdown.jjan.JjanRules;
@@ -88,58 +89,98 @@ public class JjanTableRenderer implements BlockEntityRenderer<JjanTableEntity, B
         JjanPackets.TableS2C snap = be.clientSnap;
         List<JjanPackets.SeatSnap> seats = snap == null ? List.of() : snap.seats();
         if (!seats.isEmpty()) {
-            float alpha = 1f;
-            if (be.clientPrev != null && be.clientSnapNanos > be.clientPrevNanos) {
-                alpha = Mth.clamp((System.nanoTime() - be.clientSnapNanos) / (float) (be.clientSnapNanos - be.clientPrevNanos), 0f, 1f);
-            }
             JjanCatalog cat = JjanCatalog.get();
             // 액체를 먼저, 잔 껍데기를 나중에 (같은 반투명 버퍼 안에서 유리 너머로 술이 보이게)
             for (int pass = 0; pass < 2; pass++) {
                 for (JjanPackets.SeatSnap s : seats) {
                     if (s.glass() < 0 || s.glass() >= cat.glasses().size() || s.drink() < 0 || s.drink() >= cat.drinks().size()) continue;
                     if (s.seat() < 0 || s.seat() >= def.seats.size()) continue;
-                    boolean ownView = s.seat() == mySeat && Minecraft.getInstance().options.getCameraType().isFirstPerson();
-                    double[] own = s.seat() == mySeat ? JjanClient.ownGlass(be, seats, s) : null;
-                    drawGlass(buffers, m, light, def, cat, s, previous(be.clientPrev, s), alpha, time, pass, ownView, own);
+                    drawGlass(buffers, m, light, be, def, cat, s, time, pass, s.seat() == mySeat);
                 }
             }
             for (JjanPackets.SeatSnap s : seats) {
                 if (s.drink() >= 0 && s.drink() < cat.drinks().size() && s.seat() >= 0 && s.seat() < def.seats.size()) drawAnju(buffers, m, light, def, cat, s, be.getBlockPos());
             }
-            for (JjanPackets.SeatSnap s : seats) {
-                if (s.say() < 0 || time - s.sayTick() > 60 || s.seat() < 0 || s.seat() >= def.seats.size()) continue;
-                JjanTables.Seat seat = def.seats.get(s.seat());
-                List<String> phrases = cat.phrases();
-                Component text = s.say() < phrases.size() ? Component.literal(phrases.get(s.say()))
-                        : Component.translatable(s.say() == 19 ? "jjan.newyearcountdown.say.shot" : "jjan.newyearcountdown.say.hiccup");
-                label(buffers, m, camera, yaw, text, (float) seat.chairX(), (float) seat.seatTop() + 1.62f, (float) seat.chairZ(), 0.022f, 0xFF3B2A1F, 0xE6F4E7D0);
+            if (mySeat >= 0) {
+                // 같은 테이블에 앉아 있으면 원작처럼 잔 위에 이름표, 그 위에 말풍선
+                for (JjanPackets.SeatSnap s : seats) tagAndBubble(buffers, m, camera, yaw, be, def, cat, s, time, s.seat() == mySeat);
+            } else {
+                for (JjanPackets.SeatSnap s : seats) {
+                    if (s.say() < 0 || time - s.sayTick() > 60 || s.seat() < 0 || s.seat() >= def.seats.size()) continue;
+                    JjanTables.Seat seat = def.seats.get(s.seat());
+                    label(buffers, m, camera, yaw, phrase(cat, s), (float) seat.chairX(), (float) seat.seatTop() + 1.62f, (float) seat.chairZ(), 0.022f, 0xFF3B2A1F, 0xE6F4E7D0, 0f);
+                }
             }
         }
+        drawDrops(buffers, m, light, be);
 
         if (mySeat < 0 && camera.pos.distanceToSqr(Vec3.atCenterOf(be.getBlockPos())) < 14 * 14) {
             int n = seats.size();
             Component text = Component.translatable("jjan.newyearcountdown.label", Component.translatable("jjan.newyearcountdown.table." + def.id), n, def.capacity);
-            label(buffers, m, camera, yaw, text, 0f, (float) def.top + 1.15f, 0f, 0.02f, n >= def.capacity ? 0xFFFF9A9A : 0xFFFFE9A8, 0x60000000);
+            label(buffers, m, camera, yaw, text, 0f, (float) def.top + 1.15f, 0f, 0.02f, n >= def.capacity ? 0xFFFF9A9A : 0xFFFFE9A8, 0x60000000, 0f);
         }
         m.popPose();
         buffers.flush(collector);
     }
 
-    private static JjanPackets.SeatSnap previous(JjanPackets.TableS2C prev, JjanPackets.SeatSnap now) {
-        if (prev == null) return now;
-        for (JjanPackets.SeatSnap p : prev.seats()) if (p.seat() == now.seat() && p.player().equals(now.player())) return p;
-        return now;
+    private static Component phrase(JjanCatalog cat, JjanPackets.SeatSnap s) {
+        List<String> phrases = cat.phrases();
+        return s.say() < phrases.size() ? Component.literal(phrases.get(s.say()))
+                : Component.translatable(s.say() == 19 ? "jjan.newyearcountdown.say.shot" : "jjan.newyearcountdown.say.hiccup");
     }
 
     private void label(GeoBuffers buffers, PoseStack m, CameraRenderState camera, float yaw, Component text,
-                       float x, float y, float z, float scale, int color, int background) {
+                       float x, float y, float z, float scale, int color, int background, float roll) {
         m.pushPose();
         m.translate(x, y, z);
         m.rotate(Axis.YP.rotationDegrees(yaw));   // 구조물 회전을 되돌리고
         m.rotate(camera.orientation);             // 카메라를 향하게
+        if (roll != 0f) m.rotate(Axis.ZP.rotation(roll));
         m.scale(scale, -scale, scale);
         buffers.text(m, text, -font.width(text) / 2f, 0f, color, false, background, FULL_BRIGHT);
         m.popPose();
+    }
+
+    /**
+     * 원작 .tag 와 .bubble: 잔 위에 이름표(내 것은 호박색, 취하면 붉고 많이 취하면 흔들린다), 그 위에 건배사 말풍선(2.2초).
+     */
+    private void tagAndBubble(GeoBuffers buffers, PoseStack m, CameraRenderState camera, float yaw, JjanTableEntity be, JjanTables.Def def,
+                              JjanCatalog cat, JjanPackets.SeatSnap s, float time, boolean mine) {
+        if (s.seat() < 0 || s.seat() >= def.seats.size()) return;
+        JjanCatalog.Glass g = JjanClient.glassOf(s);
+        double[] p = g == null ? new double[]{def.seats.get(s.seat()).homeX(), def.top, def.seats.get(s.seat()).homeZ()} : JjanClient.glassAt(be, s);
+        // 마시는 동안은 들려 오는 잔을 따라간다 (원작: 이름표는 잔 몸통 위에 붙어 있다)
+        boolean flame = JjanFx.straw(s);
+        float[] sip = flame ? null : sipPose(s, (time - s.actionStart()) / 20.0);
+        if (sip != null) {
+            double a = def.seats.get(s.seat()).angle(), toward = sip[0] * 16 * JjanRules.CM;
+            p = new double[]{p[0] + Math.sin(a) * toward, p[1] + sip[1] * JjanRules.CM, p[2] + Math.cos(a) * toward};
+        }
+        float top = (float) (p[1] + ((g == null ? 0 : g.height()) + 2) * S + 4 * JjanRules.CM);
+        String name = font.plainSubstrByWidth(JjanClient.nameOf(s.player()), 62);
+        float drunk = JjanClient.intox(s.player());
+        int bg = mine ? 0xE6FFD99A : drunk > 0.8f ? 0xD1B02C28 : drunk > 0.45f ? 0xB8963428 : 0x9E1D140E;
+        int fg = mine ? 0xFF1D140E : 0xFFF4E7D0;
+        float roll = drunk > 0.8f ? (float) Math.sin(time / 20f * Math.PI * 2 / 2.6) * 0.087f : 0f;
+        label(buffers, m, camera, yaw, Component.literal(name), (float) p[0], top, (float) p[2], 0.0085f, fg, bg, roll);
+        if (s.say() >= 0 && time - s.sayTick() <= 44) {
+            label(buffers, m, camera, yaw, phrase(cat, s), (float) p[0], top + 0.13f, (float) p[2], 0.0105f, 0xFF3B2A1F, 0xF2F4E7D0, 0f);
+        }
+    }
+
+    /** 튀는 방울과 짠 반짝임 (JjanMotion). 반짝임은 어두운 곳에서도 밝다. */
+    private static void drawDrops(GeoBuffers buffers, PoseStack m, int light, JjanTableEntity be) {
+        List<JjanMotion.Drop> drops = JjanMotion.drops(be.getBlockPos());
+        if (drops.isEmpty()) return;
+        VertexConsumer vc = buffers.getBuffer(RenderTypes.entityTranslucent(WHITE));
+        PoseStack.Pose e = m.last();
+        for (JjanMotion.Drop d : drops) {
+            float h = (float) d.size / 2, x = (float) d.x, y = (float) d.y, z = (float) d.z;
+            float fade = (float) Mth.clamp((d.life - d.age) / 0.3, 0, 1);
+            int a = d.spark ? (int) (255 * fade) : (int) (230 * fade);
+            if (a < 4) continue;
+            JjanGlassMesh.box(vc, e, x - h, y - h, z - h, x + h, y + h, z + h, (a << 24) | d.rgb, d.spark ? FULL_BRIGHT : light);
+        }
     }
 
     // ------------------------------------------------------------------ 테이블·의자
@@ -179,7 +220,8 @@ public class JjanTableRenderer implements BlockEntityRenderer<JjanTableEntity, B
 
     // ------------------------------------------------------------------ 안주
 
-    private static void boxes(VertexConsumer vc, PoseStack.Pose e, float[] b, int light) {
+    /** 상자 목록 [x0, y0, z0, x1, y1, z1, rgb]… (안주, 가지 꼭지). */
+    static void boxes(VertexConsumer vc, PoseStack.Pose e, float[] b, int light) {
         for (int i = 0; i + 6 < b.length; i += 7) {
             JjanGlassMesh.box(vc, e, b[i], b[i + 1], b[i + 2], b[i + 3], b[i + 4], b[i + 5], 0xFF000000 | (int) b[i + 6], light);
         }
@@ -230,20 +272,35 @@ public class JjanTableRenderer implements BlockEntityRenderer<JjanTableEntity, B
         return (float) JjanGlassMesh.hash3(i * 7 + 1, salt, seat * 13 + 5);
     }
 
-    private void drawGlass(GeoBuffers buffers, PoseStack m, int light, JjanTables.Def def, JjanCatalog cat, JjanPackets.SeatSnap s,
-                           JjanPackets.SeatSnap prev, float alpha, float time, int pass, boolean ownView, double[] own) {
+    /**
+     * 마시는 동작 (원작 sip · oneShot): {들린 정도 0..1, 들린 높이(cm), 기울기(라디안)}. 앉은 사람 쪽으로 오는 거리는 들린 정도 × 16cm.
+     * 마시는 중이 아니면 null. act = 동작이 시작된 뒤 흐른 시간(초).
+     */
+    static float[] sipPose(JjanPackets.SeatSnap s, double act) {
+        float tt = (float) act;
+        if (s.action() == JjanSession.SIPPING) {
+            float up = smooth(tt / 0.4f) * (1 - smooth((tt - 1.15f) / 0.4f));
+            return new float[]{up, up * 16, up * 0.9f};
+        }
+        if (s.action() == JjanSession.CHUGGING) {
+            float dur = 0.7f + s.fillFrom(), p = Mth.clamp((tt - 0.4f) / dur, 0f, 1f);
+            float up = smooth(tt / 0.4f) * (1 - smooth((tt - 0.4f - dur) / 0.45f));
+            return new float[]{up, up * (18 + p * 4), up * (0.95f + p * 0.55f)};
+        }
+        return null;
+    }
+
+    private void drawGlass(GeoBuffers buffers, PoseStack m, int light, JjanTableEntity be, JjanTables.Def def, JjanCatalog cat, JjanPackets.SeatSnap s,
+                           float time, int pass, boolean mine) {
         JjanCatalog.Glass glass = cat.glasses().get(s.glass());
         JjanCatalog.Drink drink = cat.drinks().get(s.drink());
         JjanCatalog.Look look = s.variant() >= 0 && s.variant() < drink.variants().size() ? drink.variants().get(s.variant()).look() : drink.look();
         JjanTables.Seat seat = def.seats.get(s.seat());
         JjanGlassMesh mesh = JjanGlassMesh.of(glass);
 
-        float x = Mth.lerp(alpha, prev.x(), s.x()), y = Mth.lerp(alpha, prev.y(), s.y()), z = Mth.lerp(alpha, prev.z(), s.z());
-        if (own != null) {   // 내가 든 잔은 예측 위치로 (입력 지연 없이 커서를 따라온다)
-            x = (float) own[0];
-            z = (float) own[1];
-        }
-        float t = JjanClient.progress(s, time);
+        // 내 잔은 물리, 남의 잔은 0.11초 늦은 보간 (원작과 같다)
+        double[] at = JjanClient.glassAt(be, s);
+        float x = (float) at[0], y = (float) at[1], z = (float) at[2];
         float sec = time / 20f;
         int action = s.action();
         boolean drinking = action == JjanSession.SIPPING || action == JjanSession.CHUGGING;
@@ -256,41 +313,37 @@ public class JjanTableRenderer implements BlockEntityRenderer<JjanTableEntity, B
         // 불붙은 술은 잔을 들지 않고 빨대를 꽂아 마신다
         boolean straw = drinking && look.flame();
 
-        // 보여 줄 잔량: 서버가 정한 시작값 → 끝값
+        // 보여 줄 잔량: 서버가 정한 시작값 → 끝값. 마시는 동작은 원작 sip · oneShot 의 시간표 그대로
         float fill = s.fill();
-        if (straw) fill = (float) (s.fillFrom() * JjanPour.strawLeft(act));
-        else if (drinking) fill = Mth.lerp(smooth((t - 0.2f) / 0.6f), s.fillFrom(), s.fill());
-        else if (pouring) fill = fx.plan != null ? (float) fx.plan.fill(act) : Mth.lerp(smooth((t - 0.15f) / 0.7f), s.fillFrom(), s.fill());
-
-        // 앉은 사람이 탁자를 보는 방향
-        float dx = (float) (seat.homeX() - seat.chairX()), dz = (float) (seat.homeZ() - seat.chairZ());
-        float len = Mth.sqrt(dx * dx + dz * dz);
-        if (len < 1e-4f) { dx = 0; dz = -1; } else { dx /= len; dz /= len; }
-
-        float tilt = 0f;
-        if (drinking && !straw) {
-            float k = JjanClient.lift(t);
-            float hs = glass.height() * S;
-            // 1인칭으로 내 잔을 볼 때는 조금 더 앞·아래에 둔다: 잔이 화면을 다 가리지 않고 잔 입구 너머로 앞이 보이게
-            float reach = ownView ? 0.46f : 0.34f;
-            float mx = (float) seat.chairX() + dx * reach, mz = (float) seat.chairZ() + dz * reach;
-            float my = (float) seat.seatTop() + (ownView ? 0.66f : 0.84f) - hs * 0.85f;
-            x = Mth.lerp(k, x, mx);
-            y = Mth.lerp(k, y, my);
-            z = Mth.lerp(k, z, mz);
-            tilt = k * (action == JjanSession.CHUGGING ? 1.5f : 0.85f) * (0.6f + 0.4f * (1f - fill));
+        float[] sp = straw ? null : sipPose(s, act);
+        float up = sp == null ? 0f : sp[0], offY = sp == null ? 0f : sp[1], tilt = sp == null ? 0f : sp[2];
+        if (straw) {
+            fill = (float) (s.fillFrom() * JjanPour.strawLeft(act));
+        } else if (action == JjanSession.SIPPING) {
+            fill = Mth.lerp(smooth(((float) act - 0.4f) / 0.75f), s.fillFrom(), s.fill());
+        } else if (action == JjanSession.CHUGGING) {
+            float p = Mth.clamp(((float) act - 0.4f) / (0.7f + s.fillFrom()), 0f, 1f);
+            fill = s.fillFrom() * (1 - smooth(p));
+        } else if (pouring) {
+            fill = fx.plan != null ? (float) fx.plan.fill(act) : Mth.lerp(smooth((JjanClient.progress(s, time) - 0.15f) / 0.7f), s.fillFrom(), s.fill());
         }
+
+        // 잔은 앉은 사람 쪽을 본다: 잔의 +Z 가 앉은 사람, +X 가 그 사람의 오른쪽(손잡이)
+        float angle = (float) seat.angle();
+        // 움직임: 관성으로 기울고, 술은 출렁인다 (원작 GlassEntity.update). 한 프레임에 한 번만 진행한다
+        JjanMotion.Key key = new JjanMotion.Key(be.getBlockPos(), s.seat(), s.player());
+        JjanMotion.Glass mo = pass == 0 ? JjanMotion.update(key, JjanClient.frameNanos, JjanClient.frameDt, x, y, z, angle, tilt) : JjanMotion.peek(key);
+        float leanX = mo == null ? 0f : (float) mo.leanX, leanZ = mo == null ? 0f : (float) mo.leanZ;
+        double sloshX = mo == null ? 0 : mo.sloshX, sloshZ = mo == null ? 0 : mo.sloshZ;
+        if (pass == 0 && mo != null) motionFx(be, def, glass, look, s, mo, x, y, z, fill, drinking || pouring, mine);
 
         m.pushPose();
         m.translate(x, y, z);
-        // 원본처럼 잔을 앉은 사람 쪽으로 돌려 놓는다: 잔의 +Z 가 앉은 사람, +X 가 그 사람의 오른쪽(손잡이)
-        m.rotate(Axis.YP.rotation((float) Math.atan2(-dx, -dz)));
-        if (tilt != 0f) {
-            float pivot = glass.height() * S * 0.6f;
-            m.translate(0, pivot, 0);
-            m.rotate(Axis.XP.rotation(tilt));   // 잔 입구가 앉은 사람 쪽으로 기운다
-            m.translate(0, -pivot, 0);
-        }
+        m.rotate(Axis.YP.rotation(angle));
+        // 마시기: 잔이 받침에서 들려 앉은 사람 쪽으로 오며 기운다 (원작 offset (0, up·16, up·16)cm, extraTilt)
+        if (up > 0f) m.translate(0, offY * JjanRules.CM, up * 16 * JjanRules.CM);
+        if (leanX + tilt != 0f) m.rotate(Axis.XP.rotation(leanX + tilt));
+        if (leanZ != 0f) m.rotate(Axis.ZP.rotation(leanZ));
         m.scale(S, S, S);
         PoseStack.Pose e = m.last();
         VertexConsumer translucent = buffers.getBuffer(RenderTypes.entityTranslucent(WHITE));
@@ -302,7 +355,7 @@ public class JjanTableRenderer implements BlockEntityRenderer<JjanTableEntity, B
         boolean drops = JjanPour.drops(drink.id(), look);
         double dropHit = drops ? JjanPour.dropFall(H + 14 - (fullTop - 0.5)) : -1;
         double foamH = look.foamHeight() > 0 && fill > 0.03f
-                ? look.foamHeight() * (0.55 + 0.45 * fill) + JjanFx.foamBoost(fx, look, act, rel, dropHit) : 0;
+                ? look.foamHeight() * (0.55 + 0.45 * fill) + JjanFx.foamBoost(fx, look, act, rel, dropHit) + (mo == null ? 0 : mo.foamBoost) : 0;
         // 술을 다 따른 뒤에 장식을 톡 얹는다 (원본: 소금 테두리만 처음부터 묻어 있다. 살짝 커졌다가 제자리)
         boolean served = !(pouring && fx.hidGarnish);
         float pop = 1f;
@@ -325,7 +378,7 @@ public class JjanTableRenderer implements BlockEntityRenderer<JjanTableEntity, B
                 PoseStack.Pose ge = m.last();
                 garnish.draw(solid, ge, light, JjanGarnish.PROP, 0f);
                 // 먹는 장식(과일·올리브·체리)은 마지막 모금에 먹는다
-                if (wet || (drinking && t < 0.7f)) garnish.draw(solid, ge, light, JjanGarnish.EDIBLE, 0f);
+                if (wet || (drinking && act < 1.1)) garnish.draw(solid, ge, light, JjanGarnish.EDIBLE, 0f);
                 if (fill > 0.03f) garnish.draw(solid, ge, light, JjanGarnish.FLOATING, (float) (level + foamH - 0.15));
                 m.popPose();
             }
@@ -388,13 +441,13 @@ public class JjanTableRenderer implements BlockEntityRenderer<JjanTableEntity, B
                     if (lastStep.sink()) lut = JjanFx.sinkLut(lut, lastStep.sinkFrom() >= 0 ? lastStep.sinkFrom() : look.color(), rel);
                 }
                 mesh.liquid(translucent, e, light, level, lut, span, a, look.cloudy() ? 0.07 : 0.03,
-                        foamH, look.foamColor() & 0xFFFFFF, foamH > 0 ? Mth.floor(sec * 2.5f) : 0, swirl);
+                        foamH, look.foamColor() & 0xFFFFFF, foamH > 0 ? Mth.floor(sec * 2.5f) : 0, swirl, sloshX, sloshZ);
             }
             // 탄산: 잔 벽을 타고 오르는 작은 방울 (투명한 잔에서만 보인다). 흑맥주는 벽을 따라 내려간다.
             if (look.carb() > 0 && wet && glass.transparent() && !look.bubble().equals("stream")) {
                 float span = (float) level - cs;
                 // 탄산을 따르는 중이거나, 샷잔이 빠졌거나, 회오리가 돌면 방울이 확 늘어난다 (원작 bubbleBurst)
-                float burst = JjanFx.bubbleBoost(fx, look, act, rel, dropHit, swirl);
+                float burst = JjanFx.bubbleBoost(fx, look, act, rel, dropHit, swirl) * (1f + (mo == null ? 0f : (float) mo.bubbleBurst));
                 int n = Math.min(72, Math.round((float) look.carb() * 13f * burst * Math.max(1f, span) / 5.5f));
                 boolean cascade = look.bubble().equals("cascade");
                 int color = bubbleColor(look);
@@ -434,6 +487,32 @@ public class JjanTableRenderer implements BlockEntityRenderer<JjanTableEntity, B
             }
         }
         m.popPose();
+    }
+
+    /**
+     * 움직임에서 나오는 소리·방울 (원작 update): 얼음 든 내 잔을 세게 흔들면 달그락, 가득 찬 잔을 너무 흔들면 높아진 쪽으로 넘쳐 방울이 튄다.
+     * 넘친 방울은 보이기만 하고 잔량은 서버가 정한 대로다.
+     */
+    private static void motionFx(JjanTableEntity be, JjanTables.Def def, JjanCatalog.Glass glass, JjanCatalog.Look look, JjanPackets.SeatSnap s,
+                                 JjanMotion.Glass mo, float x, float y, float z, float fill, boolean busy, boolean mine) {
+        Level level = be.getLevel();
+        if (level == null) return;
+        if (mine && look.ice() > 0 && fill > 0.05f && mo.rattleCd <= 0 && JjanMotion.accel(mo) > 1300 * JjanRules.CM) {
+            mo.rattleCd = 0.12 + level.getRandom().nextDouble() * 0.06;
+            JjanClient.rattle(level, JjanLayout.toWorld(be.getBlockPos(), be.facing(), x, y + glass.height() * S * 0.5, z), JjanMotion.accel(mo));
+        }
+        if (busy || fill < 0.6f || mo.spillCd > 0) return;
+        int cs = glass.cavityStart(), H = glass.height();
+        double lv = glass.level(look.fill(), fill);
+        double cr = glass.cavityRadius(Mth.clamp(Mth.floor(lv), cs, H - 1));
+        double tiltAmt = Math.hypot(mo.sloshX, mo.sloshZ);
+        double over = lv + tiltAmt * cr - H;
+        if (over <= 0.8) return;
+        mo.spillCd = 0.08;
+        double[] w = JjanMotion.toGlass(mo.sloshX, mo.sloshZ, -def.seats.get(s.seat()).angle());   // 잔 로컬 → 테이블 로컬
+        double d = Math.max(1e-6, Math.hypot(w[0], w[1]));
+        JjanMotion.splash(be.getBlockPos(), level.getRandom(), 2, x, y, z, (glass.rimR() - 0.5) * S, lv * S, w[0] / d, w[1] / d, 0.35,
+                look.color() & 0xFFFFFF, look.foamHeight() > 0 ? look.foamColor() & 0xFFFFFF : -1, def.top);
     }
 
     /** 기포 색: 정해 둔 색이 없으면 흰색에 술 색을 조금 섞는다 (원본 glass.js). */

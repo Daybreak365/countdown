@@ -10,7 +10,6 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -25,17 +24,17 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * 짠 테이블 인스턴스(TableInstance): 자리 점유, 자리별 세션, 잔 이동·짠 판정, 주변 동기화.
- * 서버가 좌석·잔·음주·충돌을 확정하고, 클라이언트는 스냅숏을 받아 모델·화면·연출만 맡는다.
+ * 짠 테이블 인스턴스(TableInstance): 자리 점유, 자리별 세션, 잔 위치 받기·짠 확정, 주변 동기화.
+ * 서버가 좌석·잔량·음주·취기·짠 횟수를 확정한다. 잔은 원작처럼 각자의 클라이언트가 물리로 움직여 위치를 알려 오고,
+ * 부딪힘도 움직인 쪽이 알아내 알려 온다. 서버는 그것이 그럴듯한지 보고(JjanClinks) 소리를 퍼뜨리고 횟수를 센다.
  * 같은 정의를 여러 번 설치해도 각자 독립이고, 다른 테이블의 잔과는 부딪히지 않는다.
  * 자리·세션은 저장하지 않는다(재시작하면 빈 테이블). 취기·선호·누적 짠 횟수는 JjanData 에 남는다.
  */
 public class JjanTableEntity extends BlockEntity {
-    /** 잔을 들면 잔 몸통 가운데(contactMid)가 이 높이(상판 위)에 온다. 앉은 눈높이보다 낮다. */
-    public static final double RAISE_PLANE = 0.30;
     /** 탄 플레이어의 발 위치는 좌석 엔티티보다 이만큼 아래다 (바닐라 Avatar 탑승 부착점 0.6: 엉덩이가 좌석 높이에 온다). */
     public static final double SIT_DROP = 0.6;
-    public static final int RETURN_TICKS = 8;
+    /** 잔이 오를 수 있는 높이 (상판 위, 블록): 든 높이에 출렁임 여유. */
+    public static final double MAX_LIFT = JjanRules.LIFT + 0.6;
 
     private final JjanSession[] seats;
     private final JjanSeatEntity[] seatEntities;
@@ -45,9 +44,8 @@ public class JjanTableEntity extends BlockEntity {
     private long clinkId;
     private int clinkTotal;
 
-    /** 클라이언트: 마지막으로 받은 스냅숏과 그 직전 것(보간용). */
-    public JjanPackets.TableS2C clientSnap, clientPrev;
-    public long clientSnapNanos, clientPrevNanos;
+    /** 클라이언트: 받은 스냅숏 (가장 최근 것). 자리별 위치 보간은 JjanClient 가 따로 쌓아 둔다. */
+    public JjanPackets.TableS2C clientSnap;
 
     public JjanTableEntity(BlockPos pos, BlockState state) {
         super(Jjan.TABLE_BE, pos, state);
@@ -169,7 +167,7 @@ public class JjanTableEntity extends BlockEntity {
         if (seats[ses.seat] == ses) seats[ses.seat] = null;
         JjanSeatEntity e = seatEntities[ses.seat];
         seatEntities[ses.seat] = null;
-        pairs.values().removeIf(pr -> pr.a == ses.sessionId || pr.b == ses.sessionId);
+        if (occupied() == 0) pairs.clear();
         ses.state = JjanSession.CLOSED;
         if (e != null) {
             if (dismount && p != null && p.getVehicle() == e) p.stopRiding();
@@ -207,12 +205,10 @@ public class JjanTableEntity extends BlockEntity {
     // ------------------------------------------------------------------ 행동
 
     void openMenu(ServerPlayer sp, JjanSession ses) {
-        if (ses.pose == JjanSession.RAISED) startReturn(ses);   // 메뉴를 열면 잔을 제자리로 (돌아가는 길에는 짠 없음)
         ServerPlayNetworking.send(sp, new JjanPackets.OpenS2C(worldPosition, ses.seat, 1, "", "", ""));
     }
 
     void openSelect(ServerPlayer sp, JjanSession ses) {
-        if (ses.pose == JjanSession.RAISED) startReturn(ses);
         String d, v, g;
         if (ses.ordered) {
             d = ses.drink.id(); v = ses.variant == null ? "" : ses.variant.id(); g = ses.glass.id();
@@ -270,13 +266,12 @@ public class JjanTableEntity extends BlockEntity {
         ses.consumedMl += ml;
         ses.fillFrom = before;
         ses.fill = after;
+        // 마시는 동안 잔은 받침으로 돌아가 그 자리에서 들어 올려 기울인다 (원작 sip: 잡고 있던 잔도 놓인다)
+        ses.pose = JjanSession.RESTING;
         if (straw) {
-            ses.pose = JjanSession.RESTING;   // 잔은 탁자에 둔 채로
-            home(ses);
             startAction(ses, JjanSession.SIPPING, JjanPour.strawTicks());
             return;
         }
-        if (ses.pose == JjanSession.RETURNING) ses.pose = JjanSession.RAISED;
         startAction(ses, shot ? JjanSession.CHUGGING : JjanSession.SIPPING, shot ? JjanRules.chugTicks(before) : JjanRules.sipTicks());
         if (shot) say(ses, 19);
     }
@@ -290,36 +285,48 @@ public class JjanTableEntity extends BlockEntity {
         ses.fillFrom = ses.fill;
         ses.fill = 1;
         ses.pose = JjanSession.RESTING;
-        home(ses);
         startAction(ses, JjanSession.REFILLING, JjanPour.of(JjanCatalog.get(), ses.drink.look(ses.variant), false, ses.fillFrom).ticks());
     }
 
-    /** 잔 들기 ↔ 내려놓기. */
-    void raise(ServerPlayer sp, JjanSession ses) {
-        if (!ses.ordered) {
-            sp.sendOverlayMessage(Component.translatable("jjan.newyearcountdown.order_first").withStyle(ChatFormatting.GRAY));
-            return;
-        }
-        if (ses.busy()) return;
-        if (ses.pose == JjanSession.RAISED) {
-            startReturn(ses);
-        } else if (ses.pose == JjanSession.RESTING) {
-            ses.pose = JjanSession.RAISED;
-            ses.targetX = ses.x;   // 든 자리에서 시작한다. 그 뒤로는 마우스로 옮긴 목표점(aim)을 따라간다
-            ses.targetZ = ses.z;
-            ses.hasTarget = true;
-            ses.y = raisedY(ses);
-            dirty = true;
-        }
+    /**
+     * 내 잔의 지금 자리(클라이언트 물리 결과). 든 잔이 갈 수 있는 곳(ㄷ자는 가운데 빈 곳 포함) 안, 상판에서 든 높이 사이로만 받는다.
+     * 무언가를 만들거나 마시는 중에는 잡을 수 없다(원작: 연출 중에는 잔이 손을 따라오지 않는다).
+     */
+    void pose(JjanSession ses, double x, double y, double z, boolean held) {
+        if (!ses.ordered || ses.state != JjanSession.ACTIVE || !Double.isFinite(x) || !Double.isFinite(y) || !Double.isFinite(z)) return;
+        double[] c = def().clampReach(x, z);
+        double top = def().top;
+        y = Math.max(top, Math.min(top + MAX_LIFT, y));
+        boolean hold = held && !ses.busy();
+        int pose = hold ? JjanSession.RAISED : JjanSession.RESTING;
+        if (hold && level != null) ses.heldTick = level.getGameTime();
+        if (c[0] == ses.x && c[1] == ses.z && y == ses.y && pose == ses.pose) return;
+        ses.x = c[0];
+        ses.z = c[1];
+        ses.y = y;
+        ses.pose = pose;
+        ses.moved = true;
     }
 
-    /** 든 잔을 옮길 목표점(테이블 로컬). 클라이언트는 마우스로 정한 점만 보내고, 영역 제한·속도·충돌은 서버가 정한다. */
-    void aim(JjanSession ses, double x, double z) {
-        if (ses.pose != JjanSession.RAISED || !Double.isFinite(x) || !Double.isFinite(z)) return;
-        double[] c = def().clampRegion(x, z);
-        ses.targetX = c[0];
-        ses.targetZ = c[1];
-        ses.hasTarget = true;
+    /** 알려 온 짠: 그럴듯하면 둘러앉은 사람들(알려 온 사람 빼고)에게 소리를 퍼뜨리고, 셀 만하면 두 사람 모두 1회. */
+    void clinked(ServerPlayer sp, JjanSession from, int seat, double strength, boolean countable) {
+        if (!(level instanceof ServerLevel sw) || seat < 0 || seat >= seats.length || !Double.isFinite(strength)) return;
+        JjanSession to = seats[seat];
+        long now = sw.getGameTime();
+        JjanClinks.Result r = JjanClinks.judge(from, to, countable, pairs, now);
+        if (r == JjanClinks.Result.REJECT) return;
+        float s = (float) Math.max(0.05, Math.min(1.0, strength));
+        JjanPackets.ClinkS2C msg = new JjanPackets.ClinkS2C(worldPosition, from.seat, to.seat, s);
+        for (ServerPlayer p : PlayerLookup.tracking(sw, worldPosition)) if (p != sp) ServerPlayNetworking.send(p, msg);
+        if (r == JjanClinks.Result.COUNT) {
+            clinkId++;
+            clinkTotal++;
+            from.clinks++;
+            to.clinks++;
+            JjanService.addClink(sw.getServer(), from.player);
+            JjanService.addClink(sw.getServer(), to.player);
+            dirty = true;
+        }
     }
 
     /** 다 먹은 접시가 다시 채워지기까지(틱)와, 한 사람이 연달아 집어 먹는 간격(틱). 원작: 4초 뒤 리필. */
@@ -374,17 +381,6 @@ public class JjanTableEntity extends BlockEntity {
         ses.actionId++;
         ses.actionStart = level.getGameTime();
         ses.actionLen = ticks;
-        ses.vx = ses.vz = 0;
-        dirty = true;
-    }
-
-    private void startReturn(JjanSession ses) {
-        ses.pose = JjanSession.RETURNING;
-        ses.returnStart = level.getGameTime();
-        ses.returnFromX = ses.x;
-        ses.returnFromZ = ses.z;
-        ses.returnFromY = ses.y;
-        ses.vx = ses.vz = 0;
         dirty = true;
     }
 
@@ -393,12 +389,6 @@ public class JjanTableEntity extends BlockEntity {
         ses.x = s.homeX();
         ses.z = s.homeZ();
         ses.y = def().top;
-        ses.vx = ses.vz = 0;
-    }
-
-    private double raisedY(JjanSession ses) {
-        double mid = ses.glass.contactMid() * JjanRules.GLASS_SCALE;
-        return Math.max(def().top + 0.02, def().top + RAISE_PLANE - mid);
     }
 
     private void play(SoundEvent sound, JjanSession ses, float vol, float pitch) {
@@ -415,8 +405,7 @@ public class JjanTableEntity extends BlockEntity {
     private void tick(ServerLevel sw) {
         JjanService.track(this);
         long now = sw.getGameTime();
-        List<JjanSession> active = new ArrayList<>();
-        double[] dispX = new double[seats.length], dispZ = new double[seats.length];
+        boolean moving = false;
         for (JjanSession ses : seats) {
             if (ses == null) continue;
             ServerPlayer p = sw.getServer().getPlayerList().getPlayer(ses.player);
@@ -435,89 +424,20 @@ public class JjanTableEntity extends BlockEntity {
                 boolean drinking = ses.action == JjanSession.SIPPING || ses.action == JjanSession.CHUGGING;
                 if (drinking && !ses.drink.look(ses.variant).flame() && t > 0 && t % 10 == 6 && t < ses.actionLen - 4) play(Jjan.GULP, ses, 0.7f, 0.95f + sw.getRandom().nextFloat() * 0.1f);
                 if (t >= ses.actionLen) {
-                    if (drinking) ses.pose = JjanSession.RESTING;
-                    if (ses.pose == JjanSession.RESTING) home(ses);
                     ses.action = JjanSession.IDLE;
                     dirty = true;
                 }
             }
-            if (ses.pose == JjanSession.RETURNING) {
-                double k = (now - ses.returnStart) / (double) RETURN_TICKS;
-                JjanTables.Seat s = def().seats.get(ses.seat);
-                if (k >= 1) {
-                    ses.pose = JjanSession.RESTING;
-                    home(ses);
-                } else {
-                    ses.x = ses.returnFromX + (s.homeX() - ses.returnFromX) * k;
-                    ses.z = ses.returnFromZ + (s.homeZ() - ses.returnFromZ) * k;
-                    ses.y = ses.returnFromY + (def().top - ses.returnFromY) * k;
-                }
-            }
-            if (ses.pose == JjanSession.RAISED && ses.action == JjanSession.IDLE) {
-                double[] d = desiredStep(p, ses, now);
-                dispX[ses.seat] = d[0];
-                dispZ[ses.seat] = d[1];
-                active.add(ses);
-            } else {
-                ses.vx = ses.vz = 0;
+            if (ses.moved) {
+                moving = true;
+                ses.moved = false;
             }
         }
-
-        // 이동·접촉·짠 판정 (순수 계산은 JjanClinks)
-        List<JjanSession> all = new ArrayList<>();
-        for (JjanSession s : seats) if (s != null) all.add(s);
-        JjanClinks.step(def(), all, active, dispX, dispZ, pairs, now, new JjanClinks.Listener() {
-            @Override
-            public void sound(JjanSession a, JjanSession b, double strength) {
-                clinkFx(sw, a, b, strength);
-            }
-
-            @Override
-            public void count(JjanSession a, JjanSession b) {
-                clinkId++;
-                clinkTotal++;
-                a.clinks++;
-                b.clinks++;
-                JjanService.addClink(sw.getServer(), a.player);
-                JjanService.addClink(sw.getServer(), b.player);
-                dirty = true;
-            }
-        });
-        if (dirty || (occupied() > 0 && now - lastSync >= 1)) {
+        // 잔이 움직이는 동안은 매 틱 (원작은 20Hz 로 위치를 보낸다), 그 밖에는 바뀌었을 때와 1초마다
+        if (dirty || moving || (occupied() > 0 && now - lastSync >= 20)) {
             sync(sw, now);
             lastSync = now;
             dirty = false;
-        }
-    }
-
-    /** 든 잔이 목표점(마우스로 옮긴 점)으로 이번 틱에 움직일 양: 목표점으로 곧장(최고 속도 제한만) + 취기 떨림. 시선과는 무관하다. */
-    private double[] desiredStep(ServerPlayer p, JjanSession ses, long now) {
-        ses.y = raisedY(ses);
-        if (!ses.hasTarget) { ses.targetX = ses.x; ses.targetZ = ses.z; ses.hasTarget = true; }
-        double w = JjanRules.wobble(JjanService.displayed(p.getUUID()), JjanData.get(p.level().getServer()).profile(p.getUUID()).reduced);
-        double[] st = {ses.x, ses.z};
-        JjanClinks.follow(st, ses.targetX + w * Math.sin(now * 0.37 + ses.seat * 1.3), ses.targetZ + w * Math.cos(now * 0.29 + ses.seat * 1.7), 0.05);
-        return new double[]{st[0] - ses.x, st[1] - ses.z};
-    }
-
-    /** 짠 소리(재질별, 크기·세기로 음높이·크기)와 튐·반짝임. 잔량은 줄지 않는다. */
-    private void clinkFx(ServerLevel sw, JjanSession a, JjanSession b, double strength) {
-        double cy = (Math.max(a.low(), b.low()) + Math.min(a.high(), b.high())) / 2;
-        Vec3 at = local((a.x + b.x) / 2, cy, (a.z + b.z) / 2);
-        double size = (a.glass.contactR() + b.glass.contactR()) / 2;
-        float pitch = (float) Math.max(0.75, Math.min(1.5, 1.45 - size * 0.1)) + (sw.getRandom().nextFloat() - 0.5f) * 0.08f;
-        float vol = (float) (0.35 + 0.65 * strength);
-        sw.playSound(null, at.x, at.y, at.z, Jjan.clink(a.glass.material()), SoundSource.PLAYERS, vol, pitch);
-        if (!b.glass.material().equals(a.glass.material())) {
-            sw.playSound(null, at.x, at.y, at.z, Jjan.clink(b.glass.material()), SoundSource.PLAYERS, vol * 0.7f, pitch);
-        }
-        sw.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 1 + (int) (strength * 4), 0.04, 0.04, 0.04, 0.05);
-        if (strength > 0.3) {
-            for (JjanSession s : new JjanSession[]{a, b}) {
-                if (JjanRules.isEmpty(s.fill)) continue;   // 빈 잔은 액체가 튀지 않는다
-                Vec3 top = local(s.x, s.high(), s.z);
-                sw.sendParticles(ParticleTypes.SPLASH, top.x, top.y, top.z, 2 + (int) (strength * 8), 0.05, 0.02, 0.05, 0.05);
-            }
         }
     }
 

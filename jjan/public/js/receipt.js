@@ -14,7 +14,7 @@ const DRINK_PRICE = {
   b52: 12000, longisland: 15000, tequila: 8000,
   soju: 5000, makgeolli: 6000, dongdongju: 8000, bokbunja: 12000, maesil: 10000, sake: 12000, atsukan: 12000, cheongju: 10000, gaoliang: 15000,
   somaek: 9000, yangpok: 14000, jagerbomb: 12000, gojingamrae: 10000, maksa: 9000, sopok: 9000, osipseju: 10000,
-  tea: 4000, yuja: 5000, cocoa: 5000, cola: 2500, cider: 2500, sikhye: 3000, greentea: 4000, coffee: 4500, iceame: 4500,
+  tea: 4000, yuja: 5000, cocoa: 5000, cola: 2500, cider: 2500, sikhye: 3000, greentea: 4000, coffee: 4500, iceame: 4500, eggplant: 4000,
 };
 const CAT_PRICE = { beer: 6000, wine: 12000, whisky: 14000, cocktail: 13000, korean: 7000, bomb: 10000, soft: 3000 };
 const ANJU_PRICE = {

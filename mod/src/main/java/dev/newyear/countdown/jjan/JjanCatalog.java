@@ -61,7 +61,7 @@ public final class JjanCatalog {
     public record Ingredient(Bottle bottle, boolean dash) {}
 
     /**
-     * 따르는 순서의 한 단계 (원본 data.js 의 pour). prep = 따르기 전에 하는 일(shake, stir, blend, cork, can, flip, swirl, 없으면 ""),
+     * 따르는 순서의 한 단계 (원본 data.js 의 pour). prep = 따르기 전에 하는 일(shake, stir, blend, cork, can, flip, swirl, pluck, 없으면 ""),
      * to = 이 단계가 끝났을 때의 잔량(-1 이면 고르게 나눈다), layer = 바 스푼 위로 살살 띄워 층을 쌓는다,
      * dur·carb·tint·sinkFrom = -1 이면 기본값, hot = -1 기본 / 0 / 1, sink = 따른 뒤 바닥에 깔리며 번진다(그레나딘).
      */
@@ -75,16 +75,17 @@ public final class JjanCatalog {
      * 따르는 그릇의 겉면 (원본 props.js 의 buildVessel 결과). 좌표는 복셀, 따르는 입구가 원점이고 몸통은 그 아래.
      * faces = {x, y, z, 방향(0..5 = +X -X +Y -Y +Z -Z), c} 반복. c ≥ 0 이면 구운 색(rgb),
      * c < 0 이면 n = -c - 1 에서 자리 n % 4 (0 몸통, 1 라벨, 2 뚜껑, 3 비치는 술), 밝기 n / 4 / 1000.
+     * off = 면 칸이 입구 기준 격자에서 비켜 있는 만큼 {x, y, z} (가지처럼 입구가 칸 모서리에 있지 않은 그릇. 대개 0).
      */
     public record Vessel(String kind, boolean glassy, boolean metal, boolean spout, double angle, int bottom, int[] faces, int[] defaults,
-                         double[] box) {
+                         double[] off, double[] box) {
         /** 겉면이 차지하는 범위 {minX, minY, minZ, maxX, maxY, maxZ}. */
-        static double[] boxOf(int[] f) {
+        static double[] boxOf(int[] f, double[] off) {
             double[] b = {1e9, 1e9, 1e9, -1e9, -1e9, -1e9};
             for (int i = 0; i < f.length; i += 5) {
                 for (int k = 0; k < 3; k++) {
-                    b[k] = Math.min(b[k], f[i + k]);
-                    b[k + 3] = Math.max(b[k + 3], f[i + k] + 1);
+                    b[k] = Math.min(b[k], f[i + k] + off[k]);
+                    b[k + 3] = Math.max(b[k + 3], f[i + k] + 1 + off[k]);
                 }
             }
             return b;
@@ -130,11 +131,15 @@ public final class JjanCatalog {
     private final Shaker shaker;
     private List<Anju> anju = List.of();
     private Map<String, Integer> pairing = Map.of();
+    private float[] calyx = new float[0];
 
     /** 안주 한 접시 (원작 anju.js). plate·pieces 는 상자 목록 [x0, y0, z0, x1, y1, z1, rgb]… 복셀 단위, 접시 가운데 바닥이 원점. */
     public record Anju(int index, String id, String name, boolean hot, float[] plate, List<float[]> pieces) {}
 
     public List<Anju> anju() { return anju; }
+
+    /** 가지 꼭지 (가지 쥬스를 따르기 전에 똑 딴다, 원작 buildEggplantCalyx): 상자 [x0, y0, z0, x1, y1, z1, rgb]…, 원점이 가지 입구. */
+    public float[] calyx() { return calyx; }
 
     /** 이 술에 곁들여 나오는 안주 (원작 pairAnju). 없으면 null. */
     public Anju anjuFor(Drink d) {
@@ -230,9 +235,11 @@ public final class JjanCatalog {
         List<Vessel> vessels = new ArrayList<>();
         for (JsonElement e : root.getAsJsonArray("vessels")) {
             JsonObject o = e.getAsJsonObject();
+            int[] faces = ints(o.getAsJsonArray("faces"));
+            double[] off = o.has("off") ? doubles(o.getAsJsonArray("off")) : new double[3];
+            check(off.length == 3, "그릇 " + str(o, "kind") + ": 비킨 만큼");
             Vessel v = new Vessel(str(o, "kind"), o.get("glassy").getAsBoolean(), o.get("metal").getAsBoolean(), o.get("spout").getAsBoolean(),
-                    o.get("angle").getAsDouble(), o.get("bottom").getAsInt(), ints(o.getAsJsonArray("faces")), ints(o.getAsJsonArray("defaults")),
-                    Vessel.boxOf(ints(o.getAsJsonArray("faces"))));
+                    o.get("angle").getAsDouble(), o.get("bottom").getAsInt(), faces, ints(o.getAsJsonArray("defaults")), off, Vessel.boxOf(faces, off));
             check(v.faces.length % 5 == 0 && v.faces.length > 0 && v.defaults.length == 4, "그릇 " + v.kind + ": 면");
             vessels.add(v);
         }
@@ -283,6 +290,13 @@ public final class JjanCatalog {
             made.anju = List.copyOf(list);
             made.pairing = Map.copyOf(pair);
         }
+        if (root.has("calyx")) {
+            made.calyx = floats(root.get("calyx"));
+            check(made.calyx.length % 7 == 0, "가지 꼭지 상자");
+        }
+        boolean plucks = drinks.stream().flatMap(d -> java.util.stream.Stream.concat(java.util.stream.Stream.of(d.look), d.variants.stream().map(Variant::look)))
+                .anyMatch(l -> l.pour().stream().anyMatch(st -> st.prep().equals("pluck")));
+        check(!plucks || made.calyx.length > 0, "꼭지를 따는 술이 있는데 가지 꼭지가 없습니다 (카탈로그를 다시 내보내세요)");
         return made;
     }
 
@@ -319,7 +333,7 @@ public final class JjanCatalog {
             Step st = new Step(bottle(p, where, vesselCount), str(p, "prep"), p.get("to").getAsDouble(), p.get("layer").getAsBoolean(),
                     p.get("dur").getAsDouble(), p.get("carb").getAsDouble(), p.get("hot").getAsInt(), p.get("tint").getAsInt(),
                     p.get("sink").getAsBoolean(), p.get("sinkFrom").getAsInt(), List.copyOf(build));
-            check(List.of("", "shake", "stir", "blend", "cork", "can", "flip", "swirl").contains(st.prep), where + ": 준비 동작 " + st.prep);
+            check(List.of("", "shake", "stir", "blend", "cork", "can", "flip", "swirl", "pluck").contains(st.prep), where + ": 준비 동작 " + st.prep);
             check(st.to < 0 || st.to <= 1, where + ": 따르는 양 " + st.to);
             pour.add(st);
         }

@@ -5,12 +5,13 @@ import java.util.UUID;
 /**
  * 한 자리에 앉은 플레이어의 술자리 상태 (서버). 잔 위치는 테이블 로컬 좌표(블록), 잔 바닥 기준.
  * 좌석·세션·잔 위치·잔 동작·잔량을 서로 다른 값으로 둔다 (빈 잔을 든 상태가 가능하도록).
+ * 잔 위치는 그 사람의 클라이언트가 원작 물리로 움직여 알려 온 값이고(영역 안으로만 받는다), 잔량·취기·횟수는 서버가 정한다.
  */
 public final class JjanSession {
     // 세션 상태
     public static final int SELECTING = 0, ACTIVE = 1, LEAVING = 2, CLOSED = 3;
-    // 잔 위치
-    public static final int RESTING = 0, RAISED = 1, RETURNING = 2;
+    // 잔 위치: 탁자에 놓임, 들고 있음
+    public static final int RESTING = 0, RAISED = 1;
     // 잔 동작
     public static final int IDLE = 0, PREPARING = 1, SIPPING = 2, CHUGGING = 3, REFILLING = 4;
 
@@ -30,15 +31,14 @@ public final class JjanSession {
     int action = IDLE;
     long actionStart;
     int actionLen;
-    long returnStart;
-    double returnFromX, returnFromZ, returnFromY;
 
     double fill;        // 남은 비율 0..1 (확정값)
     double fillFrom;    // 연출 시작 때의 값
     double x, y, z;     // 잔 바닥 위치 (로컬)
-    double vx, vz;      // 블록/초
-    double targetX, targetZ;
-    boolean hasTarget;
+    /** 마지막으로 들고 있던 틱 (놓은 직후의 짠을 받아 주려고). */
+    long heldTick = Long.MIN_VALUE / 2;
+    /** 이번 틱에 잔이 움직였다 (위치를 바로 퍼뜨린다). */
+    boolean moved;
 
     int clinks;
     double consumedMl;
@@ -63,9 +63,9 @@ public final class JjanSession {
         return action != IDLE;
     }
 
-    /** 짠을 할 수 있는 상태: 잔이 있고, 아무 동작도 하지 않으며, 제자리로 돌아가는 중이 아니다. */
+    /** 짠을 할 수 있는 상태: 잔이 있고, 아무 동작(만들기·마시기·채우기)도 하지 않는다. 빈 잔도 된다. */
     boolean canClink() {
-        return state == ACTIVE && ordered && action == IDLE && pose != RETURNING;
+        return state == ACTIVE && ordered && action == IDLE;
     }
 
     double radius() {

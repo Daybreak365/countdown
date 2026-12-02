@@ -1,0 +1,52 @@
+package dev.newyear.countdown.casino;
+
+/**
+ * 칩 5종 (순수 데이터): 나무 1 · 철 5 · 금 25 · 다이아몬드 100 · 네더라이트 500.
+ * 색은 테이블 위 복셀 칩과 아이템 그림(tools/casino/Assets.java)이 함께 쓴다.
+ */
+public final class CasinoChips {
+    private CasinoChips() {}
+
+    public static final String[] IDS = {"wood", "iron", "gold", "diamond", "netherite"};
+    public static final int[] VALUES = {1, 5, 25, 100, 500};
+    public static final int TIERS = VALUES.length;
+
+    /** 몸통 · 테두리 무늬 · 가운데 장식 · 몸통 그늘 (RGB). */
+    public static final int[] BODY = {0xB07A45, 0xD9DEE3, 0xF4CB3C, 0x4ED6CE, 0x4B4347};
+    public static final int[] SPOT = {0xF6E7C8, 0x4F5A66, 0xFFF8D2, 0xFFFFFF, 0xE8C46A};
+    public static final int[] INLAY = {0x7A532E, 0xAEB7C1, 0xC9971E, 0x2AA3A0, 0x2E292C};
+    public static final int[] SHADE = {0x8A5C33, 0xA9B0B8, 0xC79A22, 0x2F9C96, 0x2F2A2D};
+
+    public static int tierOf(String id) {
+        for (int i = 0; i < IDS.length; i++) if (IDS[i].equals(id)) return i;
+        return -1;
+    }
+
+    /** 금액을 큰 칩부터 나눈 개수 [나무, 철, 금, 다이아, 네더라이트]. */
+    public static int[] breakdown(long value) {
+        int[] out = new int[TIERS];
+        long left = Math.max(0, value);
+        for (int t = TIERS - 1; t >= 0; t--) {
+            long n = left / VALUES[t];
+            out[t] = (int) Math.min(Integer.MAX_VALUE, n);
+            left -= n * VALUES[t];
+        }
+        return out;
+    }
+
+    public static long value(int[] counts) {
+        long v = 0;
+        for (int t = 0; t < TIERS && t < counts.length; t++) v += (long) counts[t] * VALUES[t];
+        return v;
+    }
+
+    /** 한 단계 아래 칩 몇 개로 바뀌는지 (나무는 더 쪼갤 수 없어 0). */
+    public static int splitInto(int tier) {
+        return tier <= 0 ? 0 : VALUES[tier] / VALUES[tier - 1];
+    }
+
+    /** 천 단위 쉼표. */
+    public static String format(long v) {
+        return String.format(java.util.Locale.ROOT, "%,d", v);
+    }
+}

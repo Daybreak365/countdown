@@ -14,7 +14,7 @@ class JjanRulesTest {
 
     @Test
     void catalogCounts() {
-        assertEquals(64, CAT.drinks().size());
+        assertEquals(65, CAT.drinks().size());
         assertEquals(7, CAT.categories().size());
         assertEquals(22, CAT.publicGlasses().size());
         assertEquals(23, CAT.glasses().size());
@@ -22,7 +22,7 @@ class JjanRulesTest {
         assertFalse(CAT.phrases().isEmpty());
         int inCategories = 0;
         for (JjanCatalog.Category c : CAT.categories()) inCategories += CAT.drinksIn(c.id()).size();
-        assertEquals(64, inCategories, "모든 술이 분류 하나에 들어 있다");
+        assertEquals(65, inCategories, "모든 술이 분류 하나에 들어 있다");
         for (JjanCatalog.Drink d : CAT.drinks()) {
             JjanCatalog.Glass g = CAT.glass(d.glass());
             assertNotNull(g, d.id() + " 의 추천 잔");
@@ -118,18 +118,17 @@ class JjanRulesTest {
     }
 
     @Test
-    void dragMovesTheGlassTheSameDistanceEverywhere() {
-        double g = JjanRules.DRAG_PER_DEGREE;
-        // 남쪽(+Z)을 볼 때: 오른쪽은 -X, 마우스를 위로(pitch 음수) 밀면 멀리(+Z)
-        assertArrayEquals(new double[]{-10 * g, 0}, JjanRules.drag(10, 0, 0), 1e-12);
-        assertArrayEquals(new double[]{0, 10 * g}, JjanRules.drag(0, -10, 0), 1e-12);
-        // 서쪽(-X, yaw 90)을 볼 때: 오른쪽은 북쪽(-Z), 위는 -X
-        assertArrayEquals(new double[]{0, -10 * g}, JjanRules.drag(10, 0, 90), 1e-12);
-        assertArrayEquals(new double[]{-10 * g, 0}, JjanRules.drag(0, -10, 90), 1e-12);
-        for (double yaw = -180; yaw < 180; yaw += 37) {
-            double[] d = JjanRules.drag(3, 4, yaw);
-            assertEquals(5 * g, Math.hypot(d[0], d[1]), 1e-12, "어느 쪽을 보든 같은 거리");
+    void heldGlassWobblesOnlyWhenDrunk() {
+        assertArrayEquals(new double[]{0, 0}, JjanRules.heldWobble(3.7, 0, false), 1e-12);
+        double max = 0;
+        for (double t = 0; t < 10; t += 0.01) {
+            double[] w = JjanRules.heldWobble(t, 1.0, false);
+            max = Math.max(max, Math.hypot(w[0], w[1]));
+            double[] r = JjanRules.heldWobble(t, 1.0, true);
+            assertEquals(w[0] * 0.4, r[0], 1e-12);
         }
+        assertTrue(max > 5 * JjanRules.CM && max < 12 * JjanRules.CM, "원작: 많이 취하면 손끝이 몇 cm 흔들린다");
+        assertArrayEquals(JjanRules.heldWobble(1.2, 1.4, false), JjanRules.heldWobble(1.2, 5.0, false), 1e-12, "1.4 에서 더 커지지 않는다");
     }
 
     @Test
@@ -146,9 +145,10 @@ class JjanRulesTest {
 
     @Test
     void clinkStrength() {
-        assertEquals(0.05, JjanRules.clinkStrength(0.10), 1e-9);
-        assertEquals((1.0 - 0.06) / 1.70, JjanRules.clinkStrength(1.0), 1e-9);
-        assertEquals(1.0, JjanRules.clinkStrength(5.0));
+        // 원작 strengthOf: (속도 − 6cm/s) / 170cm/s, 0.05..1
+        assertEquals(0.05, JjanRules.clinkStrength(JjanRules.CLINK_MIN_SPEED), 1e-9);
+        assertEquals((100 - 6) / 170.0, JjanRules.clinkStrength(100 * JjanRules.CM), 1e-9);
+        assertEquals(1.0, JjanRules.clinkStrength(400 * JjanRules.CM));
         assertTrue(JjanRules.SOUND_COOLDOWN < JjanRules.COUNT_COOLDOWN);
         assertTrue(JjanRules.SOUND_REARM_GAP < JjanRules.COUNT_REARM_GAP);
     }

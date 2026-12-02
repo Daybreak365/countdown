@@ -18,12 +18,26 @@ public final class JjanRules {
     public static final double DISPLAY_UP_PER_SEC = 0.06;
     public static final double DISPLAY_DOWN_PER_SEC = 0.12;
 
-    /** 짠 판정 (블록·초·틱). 원본 cm 단위 상수를 환산한 초기값. */
-    public static final double MIN_APPROACH = 0.10;
+    /**
+     * 웹 원작의 cm → 블록. 탁자 배치를 옮긴 비율과 같다 (원탁 반지름 68cm → 1.85블록, 잔 자리 48cm → 1.3블록).
+     * 잔 물리·짠 판정·카메라의 원작 상수는 모두 이 값을 곱해 쓴다. 그래서 같은 마우스 움직임이 원작과 같은 세기의 짠이 된다.
+     */
+    public static final double CM = 0.027;
+
+    /** 잔을 들면 잔 몸통 가운데(contactMid)가 상판 위 이 높이에 온다 (원작 LIFT 30cm). 모든 잔이 같은 높이라 서로 닿는다. */
+    public static final double LIFT = 30 * CM;
+    /** 짠이 되는 최소 접근 속도 (원작 CLINK_MIN_SPEED 10cm/s). */
+    public static final double CLINK_MIN_SPEED = 10 * CM;
+    /** 잔에서 멀리 눌렀을 때는 이만큼만 떨어진 채로 따라온다 (원작 GRAB_REACH 48cm). */
+    public static final double GRAB_REACH = 48 * CM;
+    /** 한 번 짠 하면 이만큼 떨어졌다가 다시 와야 또 소리가 난다 (원작 REARM 2cm). */
+    public static final double SOUND_REARM_GAP = 2 * CM;
+    /** 짠 횟수는 이만큼 떨어졌다 다시 부딪혀야 하나 더 센다 (원작 COUNT_REARM 6cm). */
+    public static final double COUNT_REARM_GAP = 6 * CM;
+    /** 같은 잔 쌍의 소리 간격(초, 원작 140ms)과 횟수 간격(원작 650ms). 서버는 틱으로 쓴다. */
+    public static final double SOUND_GAP_SECONDS = 0.14, COUNT_GAP_SECONDS = 0.65;
     public static final int SOUND_COOLDOWN = 3;
     public static final int COUNT_COOLDOWN = 13;
-    public static final double SOUND_REARM_GAP = 0.02;
-    public static final double COUNT_REARM_GAP = 0.06;
 
     /** 연출 시간 (원본 초 → 틱, 올림). */
     public static final double SIP_SECONDS = 1.55;
@@ -93,9 +107,9 @@ public final class JjanRules {
 
     public static final String[] STAGE_KEYS = {"sober", "good", "tipsy", "dizzy", "drunk"};
 
-    /** 짠 강도 0.05..1. 접근 속도(블록/초)가 MIN_APPROACH 이하면 짠이 아니다. */
+    /** 짠 강도 0.05..1 (원작 strengthOf: (속도 − 6cm/s) / 170cm/s). 접근 속도는 블록/초. */
     public static double clinkStrength(double approachSpeed) {
-        return Math.max(0.05, Math.min(1.0, (approachSpeed - 0.06) / 1.70));
+        return Math.max(0.05, Math.min(1.0, (approachSpeed - CLINK_MIN_SPEED * 0.6) / (170 * CM)));
     }
 
     /** 원본 cm 복셀 → Minecraft 블록. 잔은 보기 좋게 실제보다 약 3배 크게 (1cm = 1/32 블록). */
@@ -111,22 +125,18 @@ public final class JjanRules {
         return Math.pow(d, 1.3) * (reduced ? 0.4 : 1.0);
     }
 
-    /** 든 잔을 마우스로 옮기는 감도: 시선이 1도 돌 만큼의 마우스 이동에 잔이 움직이는 거리(블록). 탁자 어디서나 같다. */
-    public static final double DRAG_PER_DEGREE = 0.02;
-
     /**
-     * 마우스 이동(시선이 돌았을 각도: 오른쪽 +yaw, 아래 +pitch)을 탁자 위 이동(월드 x, z)으로 바꾼다.
-     * 바라보는 방향(viewYaw, Minecraft 각도) 기준으로 마우스 오른쪽 = 화면 오른쪽, 마우스 위 = 멀리, 아래 = 내 쪽.
-     * 거리에 상관없이 같은 마우스 이동은 같은 거리를 움직인다 (큰 탁자의 먼 쪽에서 잔이 튀지 않는다).
+     * 취하면 잡은 잔이 손을 따라 비틀비틀 (원작 stepMe): 목표점에 더할 {x, z} (블록). time 은 초.
+     * 흔들림 세기는 취기(최대 1.4)에 비례하고, 효과 줄이기를 켜면 0.4 배.
      */
-    public static double[] drag(double yawDegrees, double pitchDegrees, double viewYawDegrees) {
-        double y = Math.toRadians(viewYawDegrees), fx = -Math.sin(y), fz = Math.cos(y);
-        double right = yawDegrees * DRAG_PER_DEGREE, forward = -pitchDegrees * DRAG_PER_DEGREE;
-        return new double[]{-fz * right + fx * forward, fx * right + fz * forward};
+    public static double[] heldWobble(double time, double intox, boolean reduced) {
+        double w = Math.min(1.4, Math.max(0, intox)) * (reduced ? 0.4 : 1.0);
+        if (w <= 0) return new double[]{0, 0};
+        return new double[]{(Math.sin(time * 2.3) * 7 + Math.sin(time * 5.1) * 2) * w * CM, Math.cos(time * 1.7) * 5 * w * CM};
     }
 
-    /** 취했을 때 든 잔이 흔들리는 폭(블록). 서버와 클라이언트 예측이 같은 값을 쓴다. */
-    public static double wobble(double intox, boolean reduced) {
-        return 0.035 * intox * (reduced ? 0.4 : 1.0);
+    /** 취해서 흔들리는 화면의 세기 (원작 drunkCamera: 취기^1.3, 최대 1.4). */
+    public static double swayWeight(double intox, boolean reduced) {
+        return Math.pow(Math.min(1.4, Math.max(0, intox)), 1.3) * (reduced ? 0.4 : 1.0);
     }
 }

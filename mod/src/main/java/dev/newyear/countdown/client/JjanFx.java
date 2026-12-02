@@ -179,10 +179,22 @@ final class JjanFx {
     // ------------------------------------------------------------------ 소리·입자
 
     private record Spot(ClientLevel level, JjanTableEntity be, JjanPackets.SeatSnap s, float dx, float dz) {
+        /** 잔 좌표(복셀, +Z 가 앉은 사람 쪽) → 테이블 로컬(블록). */
+        double[] local(double ox, double oy, double oz) {
+            double[] p = JjanClient.glassAt(be, s);   // 그려지는 자리 (내 잔은 물리, 남의 잔은 보간)
+            return new double[]{p[0] + (ox * -dz + oz * -dx) * S, p[1] + oy * S, p[2] + (ox * dx + oz * -dz) * S};
+        }
+
         /** 잔 좌표(복셀, +Z 가 앉은 사람 쪽) → 월드. */
         Vec3 at(double ox, double oy, double oz) {
-            double lx = s.x() + (ox * -dz + oz * -dx) * S, lz = s.z() + (ox * dx + oz * -dz) * S;
-            return JjanLayout.toWorld(be.getBlockPos(), be.facing(), lx, s.y() + oy * S, lz);
+            double[] l = local(ox, oy, oz);
+            return JjanLayout.toWorld(be.getBlockPos(), be.facing(), l[0], l[1], l[2]);
+        }
+
+        /** 잔 좌표의 한 점에서 즙 방울이 튄다 (JjanMotion 이 떨어뜨리고 테이블이 그린다). */
+        void squirt(RandomSource r, int n, double ox, double oy, double oz, int rgb) {
+            double[] l = local(ox, oy, oz);
+            JjanMotion.squirt(be.getBlockPos(), r, n, l[0], l[1], l[2], rgb, be.def().top);
         }
 
         void sound(SoundEvent e, float volume, float pitch, double ox, double oy, double oz) {
@@ -382,6 +394,13 @@ final class JjanFx {
             }
             case "swirl" -> {
                 if (hit(la, lb, p0 + 0.76 * ph.dur())) spot.sound(SoundEvents.WOOD_HIT, 0.5f, 1.4f, pose[0], pose[1], pose[2]);
+            }
+            case "pluck" -> {
+                if (hit(la, lb, p0 + JjanPourFx.PLUCK_SNAP * ph.dur())) {
+                    // 똑: 가지 꼭지가 떨어지고 잘린 자리에서 즙이 조금 튄다
+                    spot.sound(SoundEvents.BAMBOO_BREAK, 0.45f, 1.7f, pose[0], pose[1], pose[2]);
+                    spot.squirt(rnd, 10, pose[0], pose[1], pose[2], st.def.bottle().stream() & 0xFFFFFF);
+                }
             }
             default -> { }
         }

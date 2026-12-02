@@ -19,7 +19,10 @@
     "ChatComponentAccessor",
     "ChatSpoilerMixin",
     "MinecraftMixin",
-    "DrunkNauseaMixin"
+    "DrunkNauseaMixin",
+    "JjanBlockOutlineMixin",
+    "LevelExtractorMixin",
+    "LivingEntityRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

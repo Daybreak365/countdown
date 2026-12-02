@@ -78,6 +78,22 @@ class WishFulfillmentTest {
         for(double power:new double[]{0,-1,4.1,Double.NaN,Double.POSITIVE_INFINITY})
             assertThrows(IllegalArgumentException.class,()->RuntimeDestruction.validatePower(power));
     }
+    @Test void temporaryWishesAreFreeButMeltAndOnlyKeepingThemIsPriced() {
+        var config=new AiConfig();var wish=new dev.newyear.countdown.ai.wish.Wish();wish.origin="chat";
+        assertTrue(config.lastingConditionRequired());
+        assertEquals(30*1200L,config.fulfillment().freeTemporaryCapTicks(config,wish));
+        assertTrue(config.fulfillment().instructions(config).contains("at most 30 minutes"));
+        assertEquals(30,config.wishPolicy().getAsJsonObject("fulfillment").get("freeTemporaryMinutes").getAsInt());
+        config.freeTemporaryMinutes=0;assertEquals(1200L,config.fulfillment().freeTemporaryCapTicks(config,wish));
+        config.freeTemporaryMinutes=30;
+        wish.questIds.add("q-1");assertEquals(-1,config.fulfillment().freeTemporaryCapTicks(config,wish));
+        wish.questIds.clear();wish.contract=new dev.newyear.countdown.ai.wish.Wish.Contract();
+        assertEquals(-1,config.fulfillment().freeTemporaryCapTicks(config,wish));
+        wish.contract=null;wish.origin="autonomous";assertEquals(-1,config.fulfillment().freeTemporaryCapTicks(config,wish));
+        wish.origin="chat";config.unrestrictedWishes=true;
+        assertEquals(-1,config.fulfillment().freeTemporaryCapTicks(config,wish));
+        assertEquals(0,config.wishPolicy().getAsJsonObject("fulfillment").get("freeTemporaryMinutes").getAsInt());
+    }
     @Test void releasingRewardsDoesNotChangeTheBlockApprovalThreshold() {
         var config=new AiConfig();config.unrestrictedWishes=true;config.approvalBlockThreshold=100;
         assertEquals(100,config.destruction().approvalThreshold(100,4096));

@@ -23,6 +23,9 @@ public final class CountdownHud {
 
     private CountdownHud() {}
 
+    /** 이번 프레임에 그린 판의 자리 {x, y, w, h} (GUI 좌표). 그리지 않았으면 null. 짠 화면이 겹치지 않게 비켜 놓는 데 쓴다. */
+    public static int[] lastRect;
+
     /** 디버그 화면 상태 표시용. */
     public static String formatTarget() {
         ZonedDateTime t = Instant.ofEpochMilli(ClientCountdown.targetMs()).atZone(ClientCountdown.zone());
@@ -32,6 +35,7 @@ public final class CountdownHud {
     public static void render(GuiGraphicsExtractor ctx, DeltaTracker tickCounter) {
         Minecraft mc = Minecraft.getInstance();
         ClientConfig cfg = ClientConfig.get();
+        lastRect = null;
         if (!cfg.enabled || mc.player == null) return;
 
         long remMs = ClientCountdown.targetMs() - ClientCountdown.now();
@@ -79,6 +83,7 @@ public final class CountdownHud {
             default -> (sw - pw) / 2;
         };
         int py = cfg.position == ClientConfig.Position.BOTTOM_CENTER ? sh - ph - 40 : margin;
+        lastRect = new int[]{px, py, pw, ph};
 
         var m = ctx.pose();
         m.pushMatrix();

@@ -12,7 +12,7 @@ const jjan = resolve(process.argv[2] ?? resolve(here, '../../../jjan'));
 const js = (f) => pathToFileURL(resolve(jjan, 'public/js', f)).href;
 const { GLASSES, CATEGORIES, DRINKS, PHRASES, resolveDrink } = await import(js('data.js'));
 const { buildShape } = await import(js('voxel.js'));
-const { buildVessel, buildShakerParts, FLOATERS } = await import(js('props.js'));
+const { buildVessel, buildShakerParts, buildEggplantCalyx, FLOATERS } = await import(js('props.js'));
 
 const HIDDEN = new Set(['dropshot']);
 const glasses = GLASSES.map((g) => {
@@ -51,9 +51,19 @@ function prepKind(d) {
 const lin2srgb = (v) => Math.round(255 * Math.min(1, Math.max(0, v <= 0.0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - 0.055)));
 const hexOf = (r, g, b) => (lin2srgb(r) << 16) | (lin2srgb(g) << 8) | lin2srgb(b);
 const SENT = { color: 0xff0000, label: 0x00ff00, cap: 0x0000ff, liquid: 0xff00ff };
+// 겉면이 복셀 격자에서 비켜 있는 만큼 (가지처럼 따르는 입구가 칸 모서리에 있지 않은 그릇). 모든 꼭짓점이 같이 비켜 있어야 한다
+function gridOffset(pos) {
+  const off = [0, 1, 2].map((k) => pos[k] - Math.round(pos[k]));
+  for (let i = 0; i < pos.length; i++) {
+    const o = off[i % 3];
+    if (Math.abs(pos[i] - o - Math.round(pos[i] - o)) > 1e-3) return [0, 0, 0];
+  }
+  return off.map((v) => Math.round(v * 1e4) / 1e4);
+}
 function facesOf(geo, defGeo) {
   const pos = geo.attributes.position.array, nor = geo.attributes.normal.array, col = geo.attributes.color.array;
   const dcol = defGeo ? defGeo.attributes.color.array : col;
+  const off = gridOffset(pos);
   const faces = [];
   const sum = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]];
   for (let o = 0; o < pos.length; o += 18) {
@@ -71,15 +81,16 @@ function facesOf(geo, defGeo) {
       else if (r === 0 && g === 0 && b > 0.5) { role = 2; s = b; }
       else if (g === 0 && r > 0.5 && b > 0.5) { role = 3; s = r; }
     }
+    x = Math.round(x - off[0]); y = Math.round(y - off[1]); z = Math.round(z - off[2]);
     if (role < 0) {
-      faces.push(Math.round(x), Math.round(y), Math.round(z), dir, hexOf(r, g, b));
+      faces.push(x, y, z, dir, hexOf(r, g, b));
     } else {
-      faces.push(Math.round(x), Math.round(y), Math.round(z), dir, -1 - (role + 4 * Math.round(s * 1000)));
+      faces.push(x, y, z, dir, -1 - (role + 4 * Math.round(s * 1000)));
       sum[role][0] += dcol[o] / s; sum[role][1] += dcol[o + 1] / s; sum[role][2] += dcol[o + 2] / s; sum[role][3]++;
     }
   }
   const defaults = sum.map((t) => (t[3] ? hexOf(t[0] / t[3], t[1] / t[3], t[2] / t[3]) : -1));
-  return { faces, defaults };
+  return { faces, defaults, off };
 }
 const vessels = [];
 const vesselIndex = new Map();
@@ -97,6 +108,8 @@ function vesselOf(kind, noBand) {
     const d = buildVessel({ v: kind, noBand });
     const f = facesOf(v.geo, d.geo);
     out = { kind: v.kind, glassy: v.glassy, metal: v.metal, spout: v.spout, angle: v.angle, faces: f.faces, defaults: f.defaults, top: 0 };
+    // 면 좌표는 칸 번호라서, 칸에서 비켜 있으면 그만큼을 따로 적는다 (그릴 때 더한다)
+    if (f.off.some((o) => o !== 0)) out.off = f.off;
   }
   let lo = Infinity;
   for (let i = 1; i < out.faces.length; i += 5) lo = Math.min(lo, out.faces[i]);
@@ -122,7 +135,7 @@ function shakerParts() {
   return shaker;
 }
 // 따르기 전에 그릇마다 하는 일 (원본 glass.js 의 prepKind, 새로 따를 때 기준)
-const PREP_BY_VESSEL = { shaker: 'shake', mixglass: 'stir', blender: 'blend', champagne: 'cork', can: 'can', makgeolli: 'flip', soju: 'swirl' };
+const PREP_BY_VESSEL = { shaker: 'shake', mixglass: 'stir', blender: 'blend', champagne: 'cork', can: 'can', makgeolli: 'flip', soju: 'swirl', eggplant: 'pluck' };
 function prepOf(st) {
   let kind = st.prep !== undefined ? st.prep : PREP_BY_VESSEL[st.v];
   if (st.prep === undefined && st.v === 'soju' && st.color != null) kind = null;
@@ -196,15 +209,19 @@ const r3 = (v) => Math.round(v * 1000) / 1000;
 function boxesOf(fn) {
   const b = new BoxBuilder();
   fn(b);
-  if (b.pos.length % 108) throw new Error('안주 상자에 빠진 면이 있다');
+  return boxesFrom(b.pos, b.col);
+}
+// BoxBuilder 가 쌓은 꼭짓점(pos)·색(col) → 상자 목록. 이미 geometry() 로 만든 것도 그 배열을 그대로 넘기면 된다
+function boxesFrom(pos, col) {
+  if (pos.length % 108) throw new Error('상자에 빠진 면이 있다');
   let list = [];
-  for (let i = 0; i < b.pos.length; i += 108) {   // 상자 하나 = 6면 × 꼭짓점 6
+  for (let i = 0; i < pos.length; i += 108) {   // 상자 하나 = 6면 × 꼭짓점 6
     const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
     for (let k = 0; k < 108; k++) {
-      lo[k % 3] = Math.min(lo[k % 3], b.pos[i + k]);
-      hi[k % 3] = Math.max(hi[k % 3], b.pos[i + k]);
+      lo[k % 3] = Math.min(lo[k % 3], pos[i + k]);
+      hi[k % 3] = Math.max(hi[k % 3], pos[i + k]);
     }
-    const ch = [0, 1, 2].map((k) => Math.max(0, Math.min(255, Math.round(toSrgb(b.col[i + k]) * 255))));
+    const ch = [0, 1, 2].map((k) => Math.max(0, Math.min(255, Math.round(toSrgb(col[i + k]) * 255))));
     list.push({ lo: lo.map(r3), hi: hi.map(r3), ch });
   }
   // 색이 거의 같은 이웃 상자는 합친다 (접시 원판 같은 1복셀 격자가 수백 개라서). 먼저 x 로, 다음 z 로
@@ -227,7 +244,12 @@ const anju = ANJU.map((a) => ({ id: a.id, name: a.name, desc: a.desc, hot: !!a.h
 const pairing = Object.fromEntries(DRINKS.map((d) => [d.id, ANJU.findIndex((a) => a.id === pairAnju(d))]));
 console.log('anju', anju.map((a) => `${a.id}:${a.plate.length / 7}+${a.pieces.reduce((n, p) => n + p.length / 7, 0)}`).join(' '));
 
-const out = { version: 4, categories: CATEGORIES, phrases: PHRASES, glasses, drinks, shaker: shakerParts(), vessels, floaters: FLOATERS, anju, pairing };
+// 가지 꼭지 (가지 쥬스): 따르기 전에 똑 따서 치운다. 원점이 가지 입구, 안주와 같은 상자 목록
+const calyxGeo = buildEggplantCalyx();
+const calyx = boxesFrom(calyxGeo.attributes.position.array, calyxGeo.attributes.color.array);
+console.log(`calyx ${calyx.length / 7} boxes`);
+
+const out = { version: 5, categories: CATEGORIES, phrases: PHRASES, glasses, drinks, shaker: shakerParts(), vessels, floaters: FLOATERS, anju, pairing, calyx };
 const file = resolve(here, '../../src/main/resources/assets/newyearcountdown/jjan/catalog.json');
 mkdirSync(dirname(file), { recursive: true });
 writeFileSync(file, JSON.stringify(out));

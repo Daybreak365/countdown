@@ -302,15 +302,4 @@ public final class GameEvents {
     public static boolean isHarmlessFirework(Entity e) {
         return e.entityTags().contains(ScriptApi.FX_TAG);
     }
-
-    /** 연등 소원: 연등이 떠오른 뒤 소원 정령이 응답한다. */
-    public static void onLanternWish(ServerPlayer p, String text) {
-        WishEngine e = WishEngine.get();
-        if (e == null || !e.aiEnabled()) return;
-        later(50, () -> {
-            WishEngine en = WishEngine.get();
-            if (en == null || p.connection == null || p.isRemoved()) return;
-            en.wishes().playerMessage(p, "", text, "lantern");
-        });
-    }
 }

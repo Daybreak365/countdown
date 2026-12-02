@@ -84,23 +84,24 @@ public final class JjanService {
             case JjanPackets.SIP -> t.drink(p, s, false);
             case JjanPackets.SHOT -> t.drink(p, s, true);
             case JjanPackets.REFILL -> t.refill(p, s);
-            case JjanPackets.RAISE -> t.raise(p, s);
             case JjanPackets.EAT -> t.eat(s, arg);
             case JjanPackets.ANJU -> t.chooseAnju(s, arg);
-            case JjanPackets.SAY -> {
-                List<String> phrases = JjanCatalog.get().phrases();
-                if (arg >= 0 && arg < phrases.size()) t.say(s, arg);
-            }
             case JjanPackets.LEAVE -> p.stopRiding();
             default -> { }
         }
         return true;
     }
 
-    /** 든 잔의 목표점. 앉아 있지 않으면 무시한다. */
-    public static void aim(ServerPlayer p, double x, double z) {
+    /** 내 잔의 자리 (클라이언트 물리). 앉아 있지 않으면 무시한다. */
+    public static void pose(ServerPlayer p, double x, double y, double z, boolean held) {
         Ref r = SESSIONS.get(p.getUUID());
-        if (r != null) r.table().aim(r.session(), x, z);
+        if (r != null) r.table().pose(r.session(), x, y, z, held);
+    }
+
+    /** 내 잔이 seat 자리 잔과 부딪혔다는 알림. 앉아 있지 않으면 무시한다. */
+    public static void clink(ServerPlayer p, int seat, double strength, boolean countable) {
+        Ref r = SESSIONS.get(p.getUUID());
+        if (r != null) r.table().clinked(p, r.session(), seat, strength, countable);
     }
 
     public static void order(ServerPlayer p, String drinkId, String variantId, String glassId) {

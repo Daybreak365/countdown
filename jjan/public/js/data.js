@@ -302,6 +302,7 @@ export const DRINKS = [
   { id: 'greentea', cat: 'soft', name: '녹차', desc: '연둣빛, 따뜻하게 한 모금.', color: 0xa6b54c, op: 0.6, fill: 0.8, hot: true, glass: 'celadon', bottle: 'teapot' },
   { id: 'coffee', cat: 'soft', name: '따뜻한 커피', desc: '김 나는 핸드드립 한 잔.', color: 0x2a140a, op: 0.97, fill: 0.82, hot: true, glass: 'mug', bottle: 'carafe' },
   { id: 'iceame', cat: 'soft', name: '아이스 아메리카노', desc: '한겨울에도 얼음 가득.', color: 0x2a1408, op: 0.95, fill: 0.86, ice: 4, garnish: ['straw'], glass: 'highball', bottle: 'carafe' },
+  { id: 'eggplant', cat: 'soft', name: '가지 쥬스', desc: '꼭지를 똑 따서 가지째로 콸콸.', color: 0x5e2a6a, op: 0.9, fill: 0.84, ice: 2, garnish: ['straw'], glass: 'highball', pour: [{ v: 'eggplant', stream: 0x6e3478 }] },
 ];
 
 // ── 같은 술, 다른 상품 ────────────────────────────────────

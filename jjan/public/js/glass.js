@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { glassById, resolveDrink } from './data.js';
 import { buildShape, glassMaterials, VoxelGrid, meshGrid, hash3 } from './voxel.js';
-import { buildGarnish, buildIceGeometry, buildVessel, buildBarSpoon, buildBlenderBase, buildBlenderLid, buildShakerParts, buildStrainer, buildStraw, FLOATERS } from './props.js';
+import { buildGarnish, buildIceGeometry, buildVessel, buildBarSpoon, buildBlenderBase, buildBlenderLid, buildShakerParts, buildStrainer, buildStraw, buildEggplantCalyx, FLOATERS } from './props.js';
 
 // 잔 복셀 1칸의 월드 크기
 export const SCALE = 1.25;
@@ -24,11 +24,11 @@ const smooth = (t) => t * t * (3 - 2 * t);
 const rand = (a, b) => a + Math.random() * (b - a);
 
 // 병 종류마다 따르기 전에 하는 일과 걸리는 시간(초)
-const PREP_BY_VESSEL = { shaker: 'shake', mixglass: 'stir', blender: 'blend', champagne: 'cork', can: 'can', makgeolli: 'flip', soju: 'swirl' };
+const PREP_BY_VESSEL = { shaker: 'shake', mixglass: 'stir', blender: 'blend', champagne: 'cork', can: 'can', makgeolli: 'flip', soju: 'swirl', eggplant: 'pluck' };
 // 마지막에 집어 먹는 장식, 수면에 뜨는 장식
 const EDIBLE = new Set(['lime', 'lemon', 'orange', 'olive', 'cherry']);
 const FLOATING = new Set(['beans']);
-const PREP_TIME = { shake: 1.15, stir: 1.3, blend: 1.4, cork: 1.0, can: 0.6, flip: 1.35, swirl: 1.2 };
+const PREP_TIME = { shake: 1.15, stir: 1.3, blend: 1.4, cork: 1.0, can: 0.6, flip: 1.35, swirl: 1.2, pluck: 1.1 };
 
 function gradientLUT(drink) {
   const lut = new Int32Array(17);
@@ -469,7 +469,7 @@ export class GlassEntity {
     if (st.prep === undefined && st.v === 'soju' && st.color != null) kind = null;
     if (!kind || kind === 'none') return null;
     // 이미 딴 병은 다시 따지 않는다
-    if (!fresh && (kind === 'cork' || kind === 'can' || kind === 'swirl')) return null;
+    if (!fresh && (kind === 'cork' || kind === 'can' || kind === 'swirl' || kind === 'pluck')) return null;
     return kind;
   }
 
@@ -517,7 +517,7 @@ export class GlassEntity {
     const bottle = isShaker ? buildShakerParts() : buildVessel({ v: st.v, color: st.color, label: st.label, cap: st.cap, noBand: st.noBand, liquid: st.liquid ?? streamColor });
     // 믹싱 글라스, 피처처럼 유리로 된 그릇은 속이 비쳐 보이게
     const mat = new THREE.MeshStandardMaterial({
-      vertexColors: true, roughness: bottle.metal ? 0.3 : bottle.glassy ? 0.08 : 0.22, metalness: bottle.metal ? 0.7 : 0.05,
+      vertexColors: true, roughness: bottle.rough ?? (bottle.metal ? 0.3 : bottle.glassy ? 0.08 : 0.22), metalness: bottle.metal ? 0.7 : 0.05,
       envMap: this.env.envMap, envMapIntensity: bottle.glassy ? 0.4 : 0.8,
       transparent: bottle.glassy, opacity: bottle.glassy ? 0.62 : 1, depthWrite: !bottle.glassy,
     });
@@ -649,6 +649,13 @@ export class GlassEntity {
       cork.scale.set(1.8, 1.6, 1.8);
       cork.position.set(0, 0.7, 0);
       holder.add(cork);
+    }
+    // 가지 꼭지: 똑 따고 나면 잘린 단면으로 따른다
+    let calyx = null;
+    if (kind === 'pluck') {
+      calyx = new THREE.Mesh(buildEggplantCalyx(), mkMat({ roughness: 0.6 }));
+      calyx.castShadow = true;
+      holder.add(calyx);
     }
     // 믹싱 글라스 속 바 스푼
     let stirSpoon = null;
@@ -992,6 +999,31 @@ export class GlassEntity {
           if (u > 0.47 && u < 0.85 && fx && Math.random() < dt * 30) {
             const m = this.mouthWorld(holder);
             fx.drops.spawn({ x: m.x + rand(-0.6, 0.6), y: m.y, z: m.z + rand(-0.6, 0.6), vx: rand(-3, 3), vy: rand(2, 8), vz: rand(-3, 3), gravity: 120, life: 1.2, size: rand(0.5, 0.9), color: 0xfff8e3, floor: (this.env.tableY ?? 0) + 0.3, env: 'hold' });
+          }
+          break;
+        }
+        case 'pluck': {
+          // 가지: 꼭지를 쥐고 비틀다가 똑 따서 옆으로 치운다
+          const snapAt = 0.5;
+          const wig = u < snapAt ? Math.sin(u * 55) * 0.35 * smooth(u / snapAt) : 0;
+          const k = smooth(clamp((u - snapAt) / 0.4, 0, 1));
+          lift(u > snapAt ? Math.exp(-(u - snapAt) * 16) * 0.8 : 0);
+          holder.rotation.set(0, 0, 0);
+          if (calyx) {
+            calyx.rotation.set(0, wig, k * 0.9);
+            calyx.position.set(-k * 5, smooth(clamp(u / snapAt, 0, 1)) * 0.3 + k * 6, 0);
+            calyx.visible = k < 0.95;
+            setHand('right', calyx, 0.5, 2.6, 0.15);
+          }
+          gripMain('left');
+          if (at('snap', u > snapAt)) {
+            audio?.snap(this.panHint);
+            if (fx) {
+              const m = this.mouthWorld(holder);
+              for (let i = 0; i < 10; i++) {
+                fx.drops.spawn({ x: m.x, y: m.y + 0.3, z: m.z, vx: rand(-10, 10), vy: rand(12, 30), vz: rand(-10, 10), gravity: 160, life: 1.2, size: rand(0.5, 1.0), color: streamColor, floor: (this.env.tableY ?? 0) + 0.3, env: 'hold' });
+              }
+            }
           }
           break;
         }
