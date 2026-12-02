@@ -12,14 +12,13 @@ import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 
 /**
- * 카지노 플레이어 기록 (월드 저장 데이터): 처음 칩을 받았는지, 마지막으로 하루 칩을 받은 날, 접속하지 않은 동안 쌓인 당첨금,
+ * 카지노 플레이어 기록 (월드 저장 데이터): 무료 칩을 받았는지, 접속하지 않은 동안 쌓인 당첨금,
  * 누적 베팅·회수액·최고 당첨·판 수. 플레이어는 UUID 로 구분하고, 순위표에 쓸 이름을 함께 남긴다.
  */
 public class CasinoData extends SavedData {
     public static final class Account {
         public String name = "";
         public boolean starter;
-        public long lastDaily = Long.MIN_VALUE;
         public long pending;
         public long wagered, returned, biggest;
         public int rounds;
@@ -59,7 +58,6 @@ public class CasinoData extends SavedData {
             c.store("Id", UUIDUtil.CODEC, e.getKey());
             c.putString("Name", a.name);
             c.putBoolean("Starter", a.starter);
-            c.putLong("Daily", a.lastDaily);
             c.putLong("Pending", a.pending);
             c.putLong("Wagered", a.wagered);
             c.putLong("Returned", a.returned);
@@ -81,7 +79,6 @@ public class CasinoData extends SavedData {
             Account a = new Account();
             a.name = c.getStringOr("Name", "");
             a.starter = c.getBooleanOr("Starter", false);
-            a.lastDaily = c.getLongOr("Daily", Long.MIN_VALUE);
             a.pending = Math.max(0, c.getLongOr("Pending", 0));
             a.wagered = c.getLongOr("Wagered", 0);
             a.returned = c.getLongOr("Returned", 0);

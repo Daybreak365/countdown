@@ -1,10 +1,5 @@
 package dev.newyear.countdown.casino;
 
-import dev.newyear.countdown.CountdownConfig;
-import java.time.LocalDate;
-import java.time.LocalTime;
-import java.time.ZoneId;
-import java.time.ZonedDateTime;
 import java.util.UUID;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -19,10 +14,10 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * 칩 출납: 칩 지급(가방이 차면 발밑에 떨어뜨림), 접속하지 않은 사람의 당첨금 보관과 다음 접속 때 지급,
- * 칩 받침에서 받는 처음 칩(STARTER)과 하루 칩(DAILY, 서버 시간대의 날짜가 바뀌면 다시 받을 수 있음).
+ * 칩 교환소(ChipExchangeMenu)의 무료 칩 버튼으로 처음 한 번만 받는 시작 칩(STARTER).
  */
 public final class CasinoBank {
-    public static final long STARTER = 1000, DAILY = 500;
+    public static final long STARTER = 1000;
 
     private CasinoBank() {}
 
@@ -82,46 +77,34 @@ public final class CasinoBank {
         return v;
     }
 
-    private static ZoneId zone() {
-        return CountdownConfig.get().zoneId();
+    /** 처음 한 번 받는 무료 칩을 아직 받지 않았는지. */
+    public static boolean starterAvailable(MinecraftServer server, UUID id) {
+        CasinoData.Account a = CasinoData.get(server).all().get(id);
+        return a == null || !a.starter;
     }
 
-    /** 칩 받침: 처음이면 STARTER, 아니면 오늘 아직 안 받았을 때 DAILY. */
-    public static void claim(ServerPlayer p) {
+    public static boolean starterAvailable(ServerPlayer p) {
         MinecraftServer server = p.level().getServer();
-        if (server == null) return;
+        return server != null && starterAvailable(server, p.getUUID());
+    }
+
+    /** 무료 칩 STARTER 를 준다. 이미 받았으면 안내만 하고 false. */
+    public static boolean claimStarter(ServerPlayer p) {
+        MinecraftServer server = p.level().getServer();
+        if (server == null) return false;
         CasinoData data = CasinoData.get(server);
         CasinoData.Account a = data.account(p.getUUID());
         a.name = p.getGameProfile().name();
-        long today = LocalDate.now(zone()).toEpochDay();
-        long amount;
-        String key;
-        if (!a.starter) {
-            a.starter = true;
-            a.lastDaily = today;
-            amount = STARTER;
-            key = "casino.newyearcountdown.claim.starter";
-        } else if (a.lastDaily < today) {
-            a.lastDaily = today;
-            amount = DAILY;
-            key = "casino.newyearcountdown.claim.daily";
-        } else {
-            ZonedDateTime now = ZonedDateTime.now(zone());
-            ZonedDateTime next = now.toLocalDate().plusDays(1).atTime(LocalTime.MIDNIGHT).atZone(zone());
-            long min = Math.max(1, java.time.Duration.between(now, next).toMinutes());
-            p.sendOverlayMessage(Component.translatable("casino.newyearcountdown.claim.wait", min / 60, min % 60));
-            return;
+        if (a.starter) {
+            p.sendSystemMessage(Component.translatable("casino.newyearcountdown.claim.used").withStyle(ChatFormatting.GRAY));
+            return false;
         }
+        a.starter = true;
         data.touch();
-        giveValue(p, amount);
+        giveValue(p, STARTER);
         p.level().playSound(null, p.getX(), p.getY(), p.getZ(), Casino.CHIP, SoundSource.PLAYERS, 0.9f, 0.9f);
-        p.sendSystemMessage(Component.translatable(key, CasinoChips.format(amount)).withStyle(ChatFormatting.AQUA));
-    }
-
-    /** 오늘 칩을 받을 수 있는지 (처음이거나 날짜가 바뀌었을 때). */
-    public static boolean canClaim(MinecraftServer server, UUID id) {
-        CasinoData.Account a = CasinoData.get(server).account(id);
-        return !a.starter || a.lastDaily < LocalDate.now(zone()).toEpochDay();
+        p.sendSystemMessage(Component.translatable("casino.newyearcountdown.claim.starter", CasinoChips.format(STARTER)).withStyle(ChatFormatting.AQUA));
+        return true;
     }
 
     /** 이번 판 정산 기록. */

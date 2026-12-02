@@ -8,6 +8,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
@@ -20,7 +22,8 @@ import net.minecraft.world.level.material.PushReaction;
 
 /**
  * 카지노(온라인 도박장): 가상의 칩과 게임 테이블. 첫 게임은 겨울 룰렛 테이블이다.
- * 칩은 아이템이지만 조합법이 없는 가상의 돈이고, 테이블의 칩 받침에서 처음 한 번과 하루 한 번 받는다.
+ * 칩은 아이템이지만 조합법이 없는 가상의 돈이다. 테이블의 칩 받침을 누르면 칩 교환소(ChipExchangeMenu)가 열려
+ * 처음 한 번 무료 칩을 받거나 원목·철·금·다이아몬드·네더라이트를 칩으로 바꾼다.
  * 게임 진행·정산은 모두 서버(RouletteBlockEntity)가 확정하고, 클라이언트는 동기화된 상태로 휠·칩을 그린다.
  */
 public final class Casino {
@@ -49,6 +52,9 @@ public final class Casino {
             CHIPS[t] = ModReg.item("chip_" + CasinoChips.IDS[t], p -> new ChipItem(p, tier), new Item.Properties().stacksTo(64).rarity(rarity[t]));
         }
     }
+
+    public static final MenuType<ChipExchangeMenu> EXCHANGE_MENU = Registry.register(BuiltInRegistries.MENU, ModReg.id("chip_exchange"),
+            new MenuType<>(ChipExchangeMenu::new, FeatureFlags.VANILLA_SET));
 
     public static final SoundEvent CHIP = sound("casino_chip");
     public static final SoundEvent SPIN = sound("roulette_spin");

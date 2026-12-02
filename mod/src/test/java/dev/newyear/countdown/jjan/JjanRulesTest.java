@@ -14,7 +14,7 @@ class JjanRulesTest {
 
     @Test
     void catalogCounts() {
-        assertEquals(65, CAT.drinks().size());
+        assertEquals(66, CAT.drinks().size());
         assertEquals(7, CAT.categories().size());
         assertEquals(22, CAT.publicGlasses().size());
         assertEquals(23, CAT.glasses().size());
@@ -22,7 +22,7 @@ class JjanRulesTest {
         assertFalse(CAT.phrases().isEmpty());
         int inCategories = 0;
         for (JjanCatalog.Category c : CAT.categories()) inCategories += CAT.drinksIn(c.id()).size();
-        assertEquals(65, inCategories, "모든 술이 분류 하나에 들어 있다");
+        assertEquals(66, inCategories, "모든 술이 분류 하나에 들어 있다");
         for (JjanCatalog.Drink d : CAT.drinks()) {
             JjanCatalog.Glass g = CAT.glass(d.glass());
             assertNotNull(g, d.id() + " 의 추천 잔");
@@ -48,6 +48,23 @@ class JjanRulesTest {
         assertEquals(5.0, CAT.drink("lager").look().abv());
         assertEquals(16.5, CAT.drink("soju").look().abv());
         assertEquals(0.0, CAT.drink("cola").look().abv());
+    }
+
+    @Test
+    void faustSinksCassisUnderTwoRums() {
+        // 151 럼 → 화이트 럼 → 카시스가 바닥으로 가라앉는다 (데킬라 선라이즈의 그레나딘처럼). 가장 독한 술
+        JjanCatalog.Drink d = CAT.drink("faust");
+        assertNotNull(d);
+        assertEquals("cocktail", d.category());
+        assertEquals("rocks", d.glass());
+        java.util.List<JjanCatalog.Step> pour = d.look().pour();
+        assertEquals(3, pour.size());
+        assertEquals(0.4, pour.get(0).to(), 1e-9);
+        assertEquals(0.8, pour.get(1).to(), 1e-9);
+        assertTrue(pour.get(2).sink(), "카시스는 가라앉는다");
+        assertFalse(pour.get(0).sink() || pour.get(1).sink());
+        assertEquals(49.0, d.look().abv());
+        for (JjanCatalog.Drink o : CAT.drinks()) assertTrue(o.look().abv() <= d.look().abv(), o.id());
     }
 
     @Test

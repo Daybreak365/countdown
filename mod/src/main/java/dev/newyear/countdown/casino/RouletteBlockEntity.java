@@ -147,7 +147,7 @@ public class RouletteBlockEntity extends BlockEntity {
     public void useChip(ServerPlayer p, ItemStack stack, Vec3 hit) {
         Vec3 l = local(hit);
         if (RouletteTable.onTray(l.x, l.z)) {
-            CasinoBank.claim(p);
+            ChipExchangeMenu.open(p, getBlockPos());
             return;
         }
         if (RouletteTable.onWheel(l.x, l.z)) {
@@ -166,7 +166,7 @@ public class RouletteBlockEntity extends BlockEntity {
     public void useEmpty(ServerPlayer p, Vec3 hit) {
         Vec3 l = local(hit);
         if (RouletteTable.onTray(l.x, l.z)) {
-            CasinoBank.claim(p);
+            ChipExchangeMenu.open(p, getBlockPos());
             return;
         }
         if (p.isSecondaryUseActive()) {
@@ -185,7 +185,7 @@ public class RouletteBlockEntity extends BlockEntity {
     public void withdraw(ServerPlayer p, Vec3 hit) {
         Vec3 l = local(hit);
         if (RouletteTable.onTray(l.x, l.z)) {
-            CasinoBank.claim(p);
+            ChipExchangeMenu.open(p, getBlockPos());
             return;
         }
         if (phase != OPEN) {

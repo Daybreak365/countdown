@@ -16,7 +16,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
- * /casino 명령어: 내 칩·기록 보기, 순위표, 칩 받기(테이블의 칩 받침과 같다).
+ * /casino 명령어: 내 칩·기록 보기, 순위표, 처음 한 번 무료 칩 받기(칩 교환소의 무료 칩 버튼과 같다).
  * 관리자: /casino give <플레이어> <금액> (가상의 칩을 준다).
  */
 public final class CasinoCommands {
@@ -28,7 +28,7 @@ public final class CasinoCommands {
                 .then(Commands.literal("claim").executes(c -> {
                     ServerPlayer p = c.getSource().getPlayer();
                     if (p == null) return 0;
-                    CasinoBank.claim(p);
+                    CasinoBank.claimStarter(p);
                     return 1;
                 }))
                 .then(Commands.literal("top").executes(CasinoCommands::top))
@@ -43,7 +43,7 @@ public final class CasinoCommands {
         if (p == null) return 0;
         CasinoData.Account a = CasinoData.get(c.getSource().getServer()).account(p.getUUID());
         long held = CasinoBank.chipValue(p);
-        boolean claim = CasinoBank.canClaim(c.getSource().getServer(), p.getUUID());
+        boolean claim = CasinoBank.starterAvailable(c.getSource().getServer(), p.getUUID());
         c.getSource().sendSuccess(() -> Component.translatable("casino.newyearcountdown.status", CasinoChips.format(held), a.rounds,
                 CasinoChips.format(a.wagered), signed(a.net()), CasinoChips.format(a.biggest)).withStyle(ChatFormatting.GOLD), false);
         c.getSource().sendSuccess(() -> Component.translatable(claim ? "casino.newyearcountdown.status.claim" : "casino.newyearcountdown.status.claimed")

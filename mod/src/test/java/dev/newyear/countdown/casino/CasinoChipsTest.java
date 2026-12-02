@@ -31,6 +31,24 @@ class CasinoChipsTest {
     }
 
     @Test
+    void exchangeKeepsLeftovers() {
+        // 원목 4 · 철 2 · 금 2 · 다이아몬드 1 · 네더라이트 1 개마다 칩 한 개
+        assertEquals(CasinoChips.TIERS, CasinoChips.EXCHANGE_COST.length);
+        assertEquals(0, CasinoChips.exchangeChips(0, 3));
+        assertEquals(1, CasinoChips.exchangeChips(0, 7));
+        assertEquals(16, CasinoChips.exchangeChips(0, 64));
+        assertEquals(32, CasinoChips.exchangeChips(1, 65));
+        assertEquals(0, CasinoChips.exchangeChips(2, 1));
+        assertEquals(64, CasinoChips.exchangeChips(4, 64));
+        assertEquals(0, CasinoChips.exchangeChips(3, -2));
+        // 원목 9(→2) 철 3(→1) 금 4(→2) 다이아몬드 1 네더라이트 0 = 2 + 5 + 50 + 100
+        assertEquals(157, CasinoChips.exchangeValue(new int[]{9, 3, 4, 1, 0}));
+        assertEquals(0, CasinoChips.exchangeValue(new int[]{3, 1, 1, 0, 0}));
+        // 한 칸(64개)을 다 바꿔도 칩 한 묶음(64)을 넘지 않는다
+        for (int t = 0; t < CasinoChips.TIERS; t++) assertTrue(CasinoChips.exchangeChips(t, 64) <= 64);
+    }
+
+    @Test
     void tableCoordinatesMatchTheLayout() {
         // 펠트 위 칩 기준점 → 테이블 좌표 → 다시 판정하면 같은 자리. 휠·칩 받침과 겹치지 않는다
         for (RouletteRules.Spot s : RouletteRules.SPOTS) {

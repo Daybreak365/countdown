@@ -31,6 +31,7 @@ import javax.imageio.ImageIO;
  *   textures/entity/casino/roulette_rotor.png  휠 회전판 윗면 (256 x 256, 칸 색과 숫자, 바깥은 투명)
  *   textures/item/chip_*.png                    칩 5종 아이템 그림 (16 x 16 픽셀아트)
  *   textures/item/roulette_table*.png           테이블 아이템 모델용 팔레트·펠트·휠 (16 배수 크기)
+ *   textures/gui/sprites/container/slot/log.png 칩 교환소의 빈 원목 칸 그림 (바닐라 빈 칸 그림과 같은 회색 선)
  *   models/item/roulette_table.json, items/*.json, blockstates/roulette_table(_part).json, models/block/roulette_table.json
  */
 public class Assets {
@@ -54,6 +55,7 @@ public class Assets {
             text("models/item/chip_" + CasinoChips.IDS[t] + ".json",
                     "{\n \"parent\": \"minecraft:item/generated\",\n \"textures\": {\n  \"layer0\": \"newyearcountdown:item/chip_" + CasinoChips.IDS[t] + "\"\n }\n}\n");
         }
+        write(slotLog(), "textures/gui/sprites/container/slot/log.png");
         text("models/item/roulette_table.json", tableModel());
         text("items/roulette_table.json", "{\n \"model\": {\n  \"type\": \"minecraft:model\",\n  \"model\": \"newyearcountdown:item/roulette_table\"\n }\n}\n");
         text("models/block/roulette_table.json", "{ \"textures\": { \"particle\": \"minecraft:block/spruce_planks\" } }\n");
@@ -325,6 +327,32 @@ public class Assets {
     static final int[][] EMBLEM_COL = {
             {0x6B4A2B, 0xD8B27A}, {0x8E98A3, 0xFFFFFF}, {0xC9971E, 0xFFF3A8}, {0x1F8E8A, 0xD6FFFC}, {0x2B2528, 0xE8C46A}
     };
+
+    /** 옆으로 누운 통나무 윤곽 (나이테가 보이는 둥근 끝 + 결이 두 줄 난 몸통). 바닐라 빈 칸 그림처럼 #555555 한 색. */
+    static BufferedImage slotLog() {
+        String[] rows = {
+                "................",
+                "................",
+                "................",
+                "................",
+                "...###########..",
+                "..#....#......#.",
+                ".#..##..#.###.#.",
+                ".#.#..#.#.....#.",
+                ".#.#..#.#.....#.",
+                ".#..##..#.###.#.",
+                "..#....#......#.",
+                "...###########..",
+                "................",
+                "................",
+                "................",
+                "................"};
+        BufferedImage img = new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB);
+        for (int y = 0; y < 16; y++)
+            for (int x = 0; x < 16; x++)
+                if (rows[y].charAt(x) == '#') img.setRGB(x, y, 0xFF555555);
+        return img;
+    }
 
     static BufferedImage chip(int t) {
         BufferedImage img = new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB);

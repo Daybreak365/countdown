@@ -17,6 +17,24 @@ public final class CasinoChips {
     public static final int[] INLAY = {0x7A532E, 0xAEB7C1, 0xC9971E, 0x2AA3A0, 0x2E292C};
     public static final int[] SHADE = {0x8A5C33, 0xA9B0B8, 0xC79A22, 0x2F9C96, 0x2F2A2D};
 
+    /**
+     * 칩 교환소: 칩 한 개에 드는 재료 개수 [원목, 철 주괴, 금 주괴, 다이아몬드, 네더라이트 주괴].
+     * 재료 t 를 이 개수만큼 넣을 때마다 같은 단계의 칩 한 개가 되고, 모자란 나머지는 칸에 남는다.
+     */
+    public static final int[] EXCHANGE_COST = {4, 2, 2, 1, 1};
+
+    /** 재료 count 개를 바꿔 받는 칩 개수. */
+    public static int exchangeChips(int tier, int count) {
+        return Math.max(0, count) / EXCHANGE_COST[tier];
+    }
+
+    /** 단계별 재료 개수를 모두 바꿨을 때 받는 칩 값의 합. */
+    public static long exchangeValue(int[] materials) {
+        long v = 0;
+        for (int t = 0; t < TIERS && t < materials.length; t++) v += (long) exchangeChips(t, materials[t]) * VALUES[t];
+        return v;
+    }
+
     public static int tierOf(String id) {
         for (int i = 0; i < IDS.length; i++) if (IDS[i].equals(id)) return i;
         return -1;

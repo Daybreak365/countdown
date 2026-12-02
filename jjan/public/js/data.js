@@ -187,6 +187,7 @@ const V = {
   gin: { v: 'spirit', color: 0xcfe6e0, label: 0x2f5d8a, stream: 0xf2f6f4 },
   vodka: { v: 'spirit', color: 0xe6eef2, label: 0xc8202f, stream: 0xf4f6f6 },
   rum: { v: 'spirit', color: 0xe8efe8, label: 0x3f6f9a, stream: 0xf4f4ee },
+  overproof: { v: 'spirit', color: 0xd9a24a, label: 0x1a1a1a, stream: 0xe2b062 },
   tequila: { v: 'spirit', color: 0xd9e6dc, label: 0x3f7a3a, stream: 0xf1e7c4 },
   juice: { v: 'carton', stream: 0xf5a623 },
   grenadine: { v: 'liqueur', color: 0x8a0f22, label: 0xf2e3c0, stream: 0xb5122b },
@@ -216,6 +217,7 @@ const V = {
   coconut: { v: 'carton', color: 0xf8f4ea, label: 0x6b4a2a, stream: 0xf4ecd8 },
   pineapple: { v: 'carton', color: 0xf8f4ea, label: 0xf3c42a, stream: 0xf4d65a },
   cranberry: { v: 'carton', color: 0xf8f4ea, label: 0xc8202f, stream: 0xc8203a },
+  cassis: { v: 'liqueur', color: 0x2a0818, label: 0xe8d6a0, stream: 0x5a0a2a },
   orangejuice: { v: 'carton', stream: 0xf5a623 },
 };
 // 셰이커·믹싱 글라스·블렌더에 재료를 차례로 넣고 만든다
@@ -270,6 +272,7 @@ export const DRINKS = [
   { id: 'cubalibre', cat: 'cocktail', name: '쿠바 리브레', desc: '얼음에 럼, 콜라, 라임 한 조각.', color: 0x4a2412, op: 0.9, fill: 0.86, carb: 0.8, ice: 3, garnish: ['lime'], glass: 'highball', pour: [to(V.rum, 0.3), V.cola] },
   { id: 'whiterussian', cat: 'cocktail', name: '화이트 러시안', desc: '보드카와 커피 리큐어 위에 크림을 살살.', color: 0x6a3a1c, op: 1, fill: 0.7, ice: 2, layered: true, gradient: [[0, 0x3a1c0c], [0.62, 0x4a2410], [0.68, 0xe9dcc2], [1, 0xf4ecd8]], glass: 'rocks', pour: [to(V.vodka, 0.3), to(V.kahlua, 0.64), { ...V.cream, layer: true }] },
   { id: 'aperolspritz', cat: 'cocktail', name: '아페롤 스프리츠', desc: '와인 잔에 얼음, 프로세코 펑, 아페롤, 탄산수 조금.', color: 0xf0702a, op: 0.62, fill: 0.86, carb: 0.8, ice: 3, garnish: ['orange'], glass: 'wine', pour: [to(V.prosecco, 0.48), to(V.aperol, 0.84, { tint: 0xf0702a }), { ...V.soda, tint: 0xf0702a }] },
+  { id: 'faust', cat: 'cocktail', name: '파우스트', desc: '151 럼에 화이트 럼, 카시스는 바닥으로. 악마와의 계약처럼 독하게.', color: 0x7e1232, op: 0.82, fill: 0.62, ice: 2, gradient: [[0, 0x4a0824], [0.35, 0x6e0e2e], [0.7, 0x96203a], [1, 0xb4404a]], glass: 'rocks', pour: [to(V.overproof, 0.4, { tint: 0xdca452 }), to(V.rum, 0.8, { tint: 0xe6c27a }), { ...V.cassis, tint: 0xe6c27a, sink: true, sinkFrom: 0xe6c27a }] },
   { id: 'tequila', cat: 'cocktail', name: '데킬라 샷', desc: '소금 한 번 핥고, 라임 한 입.', color: 0xf1e7c4, op: 0.42, fill: 0.85, garnish: ['salt', 'lime'], glass: 'shot', pour: [V.tequila], shot: true },
 
   // 소주 · 전통주
@@ -396,7 +399,7 @@ const ABV = {
   neat: 40, ontherocks: 40, highball: 9, hottoddy: 12, oldfashioned: 32, irish: 10,
   martini: 30, mojito: 13, margarita: 20, bluehawaii: 12, sunrise: 12, gintonic: 10, negroni: 24, cosmo: 20,
   pinacolada: 13, mule: 10, b52: 26, daiquiri: 22, gimlet: 24, whiskysour: 16, manhattan: 28, espressomartini: 18,
-  longisland: 22, cubalibre: 11, whiterussian: 20, aperolspritz: 9, tequila: 40,
+  longisland: 22, cubalibre: 11, whiterussian: 20, aperolspritz: 9, faust: 49, tequila: 40,
   soju: 16.5, makgeolli: 6, dongdongju: 6, bokbunja: 15, maesil: 13, sake: 15, atsukan: 15, cheongju: 13, gaoliang: 42,
   somaek: 9, yangpok: 10, jagerbomb: 8, gojingamrae: 8, maksa: 4, sopok: 9, osipseju: 15,
 };

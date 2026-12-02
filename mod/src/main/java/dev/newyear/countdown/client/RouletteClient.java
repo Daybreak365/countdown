@@ -13,6 +13,7 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -42,6 +43,7 @@ public final class RouletteClient {
 
     public static void init() {
         BlockEntityRenderers.register(Casino.ROULETTE_BE, RouletteRenderer::new);
+        MenuScreens.register(Casino.EXCHANGE_MENU, ChipExchangeScreen::new);
         HudElementRegistry.addLast(ModReg.id("roulette"), RouletteClient::renderHud);
         // 테이블 위에서는 바닐라 선택 테두리 대신 렌더러가 베팅 자리를 강조한다
         LevelRenderEvents.BEFORE_BLOCK_OUTLINE.register((context, outline) -> hover() == null);
