@@ -169,7 +169,17 @@
   "jjan_hiccup": {
     "sounds": [
       {
-        "name": "newyearcountdown:jjan_hiccup",
+        "name": "newyearcountdown:jjan_hiccup_1",
+        "stream": false,
+        "attenuation_distance": 14
+      },
+      {
+        "name": "newyearcountdown:jjan_hiccup_2",
+        "stream": false,
+        "attenuation_distance": 14
+      },
+      {
+        "name": "newyearcountdown:jjan_hiccup_3",
         "stream": false,
         "attenuation_distance": 14
       }

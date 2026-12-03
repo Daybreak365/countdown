@@ -96,16 +96,31 @@ public final class JjanRules {
         return Math.max(target, displayed - DISPLAY_DOWN_PER_SEC * seconds);
     }
 
+    /** 단계가 시작되는 취기 (표시값): 말짱 0, 기분 좋음 0.1, 알딸딸 0.3, 어질어질 0.55, 만취 0.8. */
+    public static final double[] STAGE_FLOOR = {0, 0.1, 0.3, 0.55, 0.8};
+
     /** 취기 단계 0 말짱, 1 기분 좋음, 2 알딸딸, 3 어질어질, 4 만취. */
     public static int stage(double displayed) {
-        if (displayed < 0.1) return 0;
-        if (displayed < 0.3) return 1;
-        if (displayed < 0.55) return 2;
-        if (displayed < 0.8) return 3;
-        return 4;
+        int s = 0;
+        while (s + 1 < STAGE_FLOOR.length && displayed >= STAGE_FLOOR[s + 1]) s++;
+        return s;
     }
 
     public static final String[] STAGE_KEYS = {"sober", "good", "tipsy", "dizzy", "drunk"};
+
+    /**
+     * 지금 단계가 끝날 때까지 남은 초 (취기 상태 효과의 시간). 말짱이면 0.
+     * 표시값이 다음 단계로 오르는 중이면 거기 닿을 때까지(초당 0.06), 목표가 이미 이 단계 아래면 표시값이 내려갈 때까지(초당 0.12),
+     * 아니면 목표가 깨서(초당 0.0035) 이 단계 바닥에 닿을 때까지 (표시값은 그보다 훨씬 빨리 목표를 따라잡는다).
+     */
+    public static double stageSecondsLeft(double displayed, double target) {
+        int s = stage(displayed);
+        if (s == 0) return 0;
+        double floor = STAGE_FLOOR[s];
+        if (s + 1 < STAGE_FLOOR.length && target >= STAGE_FLOOR[s + 1]) return (STAGE_FLOOR[s + 1] - displayed) / DISPLAY_UP_PER_SEC;
+        if (target < floor) return (displayed - floor) / DISPLAY_DOWN_PER_SEC;
+        return (target - floor) / INTOX_DECAY_PER_SEC;
+    }
 
     /** 짠 강도 0.05..1 (원작 strengthOf: (속도 − 6cm/s) / 170cm/s). 접근 속도는 블록/초. */
     public static double clinkStrength(double approachSpeed) {

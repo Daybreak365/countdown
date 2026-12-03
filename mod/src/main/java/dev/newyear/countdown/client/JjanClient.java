@@ -1,6 +1,5 @@
 package dev.newyear.countdown.client;
 
-import dev.newyear.countdown.ModReg;
 import dev.newyear.countdown.jjan.Jjan;
 import dev.newyear.countdown.jjan.JjanCatalog;
 import dev.newyear.countdown.jjan.JjanLayout;
@@ -25,11 +24,9 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.CameraType;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
@@ -109,6 +106,9 @@ public final class JjanClient {
             int n = Math.min(payload.players().size(), payload.levels().size());
             for (int i = 0; i < n; i++) INTOX.put(payload.players().get(i), payload.levels().get(i));
             reduced = payload.reduced();
+            // 술이 깼으면(우유 등으로 한 번에, 또는 저절로 끝까지) 화면 어지러움도 천천히 잦아들지 않고 바로 끝난다
+            LocalPlayer me = context.client().player;
+            if (me != null && intox(me.getUUID()) <= 0f) nausea = nauseaPrev = 0f;
         });
         ClientPlayNetworking.registerGlobalReceiver(JjanPackets.OpenS2C.ID, (payload, context) -> {
             Minecraft mc = context.client();
@@ -121,11 +121,12 @@ public final class JjanClient {
         });
 
         ClientTickEvents.END_CLIENT_TICK.register(JjanClient::tick);
-        HudElementRegistry.addLast(ModReg.id("jjan"), JjanClient::renderHud);
-        // 짠 시점에서는 원작처럼 화면을 비운다: 핫바·체력·경험치·조준점은 숨긴다 (채팅·알림은 그대로)
+        // 짠 시점에서는 원작처럼 화면을 비운다: 핫바·체력·경험치·조준점·상태 효과는 숨긴다 (채팅·알림은 그대로).
+        // 취기는 앉아 있으면 짠 화면이 원작 칸으로, 아니면 바닐라 상태 효과(기분 좋음·알딸딸·어질어질·만취)로 보인다
         for (Identifier id : new Identifier[]{VanillaHudElements.HOTBAR, VanillaHudElements.HEALTH_BAR, VanillaHudElements.ARMOR_BAR,
                 VanillaHudElements.FOOD_BAR, VanillaHudElements.AIR_BAR, VanillaHudElements.MOUNT_HEALTH, VanillaHudElements.INFO_BAR,
-                VanillaHudElements.EXPERIENCE_LEVEL, VanillaHudElements.CROSSHAIR, VanillaHudElements.HELD_ITEM_TOOLTIP}) {
+                VanillaHudElements.EXPERIENCE_LEVEL, VanillaHudElements.CROSSHAIR, VanillaHudElements.HELD_ITEM_TOOLTIP,
+                VanillaHudElements.MOB_EFFECTS}) {
             HudElementRegistry.replaceElement(id, JjanClient::hideInJjanView);
         }
     }
@@ -620,17 +621,6 @@ public final class JjanClient {
         model.rightArm.yRot = y;
         model.rightArm.zRot = 0f;
         if (snap.action() == JjanSession.CHUGGING) model.head.xRot -= 0.4f * k;
-    }
-
-    // ------------------------------------------------------------------ HUD (앉아 있지 않을 때)
-
-    /** 앉아 있지 않을 때: 취해 있으면 오른쪽 위에 취기 칸만. 앉아 있으면 짠 화면이 원작 HUD 를 그린다. */
-    private static void renderHud(GuiGraphicsExtractor ctx, DeltaTracker tick) {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.gui.hud.isHidden() || mc.gui.screen() != null || seated()) return;
-        float level = intox(mc.player.getUUID());
-        Font font = mc.font;
-        if (JjanRules.stage(level) > 0) JjanUi.tipsy(ctx, font, ctx.guiWidth() - 8, 24, level);
     }
 
     /** 얼음 든 잔을 세게 흔들면 달그락 (원작 rattle). 렌더러가 내 잔의 움직임을 보고 부른다. */

@@ -51,6 +51,36 @@ class JjanRulesTest {
     }
 
     @Test
+    void stageEffectTimeLeft() {
+        assertEquals(0, JjanRules.stage(Double.NaN), "이상한 값은 말짱");
+        assertEquals(0, JjanRules.stageSecondsLeft(0.05, 0.05));
+        // 깨는 중: 목표가 단계 바닥까지 초당 0.0035
+        assertEquals((0.5 - 0.3) / 0.0035, JjanRules.stageSecondsLeft(0.5, 0.5), 1e-9);
+        assertEquals((1.6 - 0.8) / 0.0035, JjanRules.stageSecondsLeft(1.6, 1.6), 1e-9);
+        // 오르는 중: 다음 단계까지 초당 0.06
+        assertEquals((0.3 - 0.2) / 0.06, JjanRules.stageSecondsLeft(0.2, 1.0), 1e-9);
+        // 목표가 이미 아래: 표시값이 초당 0.12 로 내려간다
+        assertEquals((0.6 - 0.55) / 0.12, JjanRules.stageSecondsLeft(0.6, 0.2), 1e-9);
+    }
+
+    @Test
+    void stageEffectTimeMatchesTheTicks() {
+        // 서버처럼 20분의 1초씩 깨고 따라가게 돌려서, 단계가 실제로 바뀌는 때와 남은 시간 계산이 1초 안으로 맞는지
+        double[][] starts = {{0.7, 0.7}, {1.6, 1.6}, {0.2, 1.2}, {0.35, 0.5}, {0.9, 0.2}};
+        for (double[] st : starts) {
+            double d = st[0], t = st[1];
+            int stage = JjanRules.stage(d);
+            double predicted = JjanRules.stageSecondsLeft(d, t), elapsed = 0;
+            while (JjanRules.stage(d) == stage && elapsed < 1000) {
+                t = JjanRules.decay(t, 0.05);
+                d = JjanRules.approachDisplayed(d, t, 0.05);
+                elapsed += 0.05;
+            }
+            assertEquals(predicted, elapsed, 1.0, "표시 " + st[0] + ", 목표 " + st[1]);
+        }
+    }
+
+    @Test
     void faustSinksCassisUnderTwoRums() {
         // 151 럼 → 화이트 럼 → 카시스가 바닥으로 가라앉는다 (데킬라 선라이즈의 그레나딘처럼). 가장 독한 술
         JjanCatalog.Drink d = CAT.drink("faust");

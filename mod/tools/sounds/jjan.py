@@ -1,4 +1,4 @@
-"""짠(술자리 건배) 소리 합성: 재질별 잔 부딪히는 소리, 따르는 소리, 탄산, 꿀꺽, 딸꾹.
+"""짠(술자리 건배) 소리 합성: 재질별 잔 부딪히는 소리, 따르는 소리, 탄산, 꿀꺽. (딸꾹질은 녹음을 다듬는다: hiccup.py)
 
 잔 소리는 재질마다 다른 배음 구조의 감쇠 사인파에 짧은 접촉 잡음을 얹는다.
   glass   얇은 유리: 맑고 높게, 여운 중간      thick   두꺼운 유리: 낮고 짧게
@@ -92,24 +92,10 @@ def gulp():
     return norm(y, 0.7)
 
 
-def hiccup():
-    """딸꾹: 급하게 올라가다 끊기는 짧은 소리."""
-    rng = np.random.default_rng(24)
-    n = int(0.22 * SR)
-    t = np.arange(n) / SR
-    f = 320 + 900 * np.clip(t / 0.06, 0, 1) ** 0.7
-    phase = 2 * np.pi * np.cumsum(f) / SR
-    env = np.clip(t / 0.008, 0, 1) * np.clip((0.075 - t) / 0.01, 0, 1)
-    y = (np.sin(phase) + 0.4 * np.sin(2 * phase) + 0.2 * np.sin(3 * phase)) * env
-    y += 0.15 * bandnoise(n, 800, 4000, rng) * env
-    return norm(y, 0.7)
-
-
 if __name__ == '__main__':
     for name, spec in CLINKS.items():
         write_ogg(clink(**spec), os.path.join(OUT, 'jjan_clink_%s.ogg' % name))
     write_ogg(pour(), os.path.join(OUT, 'jjan_pour.ogg'))
     write_ogg(fizz(), os.path.join(OUT, 'jjan_fizz.ogg'))
     write_ogg(gulp(), os.path.join(OUT, 'jjan_gulp.ogg'))
-    write_ogg(hiccup(), os.path.join(OUT, 'jjan_hiccup.ogg'))
     print('jjan_*.ogg ->', OUT)

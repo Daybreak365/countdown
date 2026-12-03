@@ -6,15 +6,18 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import net.fabricmc.fabric.api.entity.event.v1.effect.ServerMobEffectEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.Item;
@@ -74,6 +77,17 @@ public final class Jjan {
         for (int i = 0; i < MATERIALS.length; i++) CLINKS[i] = sound("jjan_clink_" + MATERIALS[i]);
     }
 
+    /** 취기 단계 1..4 를 보여 주는 상태 효과 (newyearcountdown:jjan_good · jjan_tipsy · jjan_dizzy · jjan_drunk). [0] 말짱은 없다. */
+    private static final int[] DRUNK_COLORS = {0, 0xF2A08E, 0xEC7C74, 0xDE5A54, 0xC8323A};
+    private static final List<Holder<MobEffect>> DRUNK = new ArrayList<>();
+
+    static {
+        DRUNK.add(null);
+        for (int s = 1; s < JjanRules.STAGE_KEYS.length; s++) {
+            DRUNK.add(Registry.registerForHolder(BuiltInRegistries.MOB_EFFECT, ModReg.id("jjan_" + JjanRules.STAGE_KEYS[s]), new JjanDrunkEffect(DRUNK_COLORS[s])));
+        }
+    }
+
     private Jjan() {}
 
     private static SoundEvent sound(String name) {
@@ -85,6 +99,17 @@ public final class Jjan {
     public static SoundEvent clink(String material) {
         for (int i = 0; i < MATERIALS.length; i++) if (MATERIALS[i].equals(material)) return CLINKS[i];
         return CLINKS[0];
+    }
+
+    /** 취기 단계 stage(1..4)의 상태 효과. */
+    public static Holder<MobEffect> drunkEffect(int stage) {
+        return DRUNK.get(stage);
+    }
+
+    /** 이 효과가 취기 단계 효과면 그 단계(1..4), 아니면 0. */
+    public static int drunkStage(Holder<MobEffect> effect) {
+        for (int s = 1; s < DRUNK.size(); s++) if (DRUNK.get(s).value() == effect.value()) return s;
+        return 0;
     }
 
     public static void init() {
@@ -112,6 +137,7 @@ public final class Jjan {
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> JjanService.join(handler.player));
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> JjanService.disconnect(handler.player));
         ServerTickEvents.END_SERVER_TICK.register(JjanService::tick);
+        ServerMobEffectEvents.AFTER_REMOVE.register((effect, entity, ctx) -> JjanService.effectRemoved(effect, entity));
         ServerLifecycleEvents.SERVER_STOPPING.register(JjanService::stopAll);
         JjanCommands.register();
     }

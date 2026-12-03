@@ -1,37 +1,20 @@
 package dev.newyear.countdown.client;
 
 import dev.newyear.countdown.jjan.JjanCatalog;
-import dev.newyear.countdown.jjan.JjanRules;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.network.chat.Component;
 
 /**
- * 짠 화면 공용 그리기: 취기 칸, 잔 미리보기.
+ * 짠 화면 공용 그리기: 잔 미리보기, 안주 그림.
  */
 final class JjanUi {
     private JjanUi() {}
 
     static boolean inside(double mx, double my, int x, int y, int w, int h) {
         return mx >= x && mx < x + w && my >= y && my < y + h;
-    }
-
-    /** 취기 단계 이름과 다섯 칸 (오른쪽 끝이 right). 바닐라 HUD 글씨처럼 그림자 있는 글자와 단순한 칸. */
-    static void tipsy(GuiGraphicsExtractor ctx, Font font, int right, int y, float level) {
-        int stage = JjanRules.stage(level);
-        int cells = Math.min(5, (int) Math.ceil(level / 0.2 - 0.001));
-        int x = right - 5 * 5 + 1;
-        for (int i = 0; i < 5; i++) {
-            int cx = x + i * 5;
-            ctx.fill(cx, y, cx + 4, y + 8, 0xFF000000);
-            ctx.fill(cx + 1, y + 1, cx + 3, y + 7, i < cells ? (stage >= 3 ? 0xFFFF5555 : 0xFFFFAA00) : 0xFF3F3F3F);
-        }
-        Component name = JjanClient.stageName(level);
-        ctx.text(font, name, x - 4 - font.width(name), y, stage >= 3 ? 0xFFFF5555 : 0xFFFFFFFF, true);
     }
 
     // ------------------------------------------------------------------ 안주 그림
