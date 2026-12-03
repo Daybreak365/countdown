@@ -98,7 +98,7 @@ export const GLASSES = [
     layers: [...solid(1, 4.6), L([[2.2, 0], [5.6, 4.6]]), ...solid(1, 2.9),
       ...walls([3.2, 3.6, 3.9, 4.1, 4.2, 4.3])],
     handle: { from: 4, to: 7, out: 2 },
-    // 아래 두 층은 받침 접시 (마인크래프트 모드 전용: 잔을 들어도 받침은 탁자에 남는다)
+    // 아래 두 층은 받침 접시: 잔을 들어도 받침은 탁자에 남는다
     saucer: 2,
     paint: ({ y, d, edge }) => {
       if (y === 1 && d >= 4.6) return 0x5a7fb0;
@@ -280,7 +280,7 @@ export const DRINKS = [
   { id: 'hottoddy', cat: 'whisky', name: '핫 토디', desc: '위스키에 꿀과 레몬, 뜨거운 물. 감기 기운 있을 때.', color: 0xd59a3c, op: 0.75, fill: 0.82, hot: true, garnish: ['lemon', 'cinnamon'], glass: 'mug', pour: [to(V.whisky, 0.3), V.hotwater] },
   { id: 'oldfashioned', cat: 'whisky', name: '올드 패션드', desc: '각설탕 하나, 오렌지 껍질 한 줄.', color: 0xa8521a, op: 0.8, fill: 0.6, ice: 1, iceShape: 'sphere', garnish: ['orange', 'cherry'], glass: 'rocks', bottle: 'whisky', after: 'stir' },
   { id: 'irish', cat: 'whisky', name: '아이리시 커피', desc: '위스키 넣은 커피, 위엔 크림 한 겹.', color: 0x2e1609, op: 1, fill: 0.86, hot: true, gradient: [[0, 0x24110a], [0.72, 0x3a1c0b], [0.76, 0xeee2c8], [1, 0xf7efdc]], layered: true, glass: 'irish', pour: [to(V.coffee, 0.62), to(V.whisky, 0.74), { ...V.cream, layer: true }] },
-  // price: 카지노 칩으로만 주문할 수 있는 술 (모드 전용, 웹은 무시한다)
+  // price: 마인크래프트 모드에서 카지노 칩으로 주문하는 술 (웹은 무료)
   { id: 'cognac', cat: 'whisky', name: '코냑', desc: '스니프터를 손바닥으로 감싸 데우며, 향부터 천천히.', color: 0xa8521a, op: 0.78, fill: 0.34, glass: 'snifter', pour: [V.cognac], after: 'swirl', price: 100 },
 
   // 칵테일
@@ -312,7 +312,7 @@ export const DRINKS = [
   { id: 'sambuca', cat: 'cocktail', name: '플레이밍 삼부카', desc: '커피콩 세 알 띄우고 불을 붙여요. 빨대로 단숨에.', color: 0xeef2f4, op: 0.36, fill: 0.8, flame: true, garnish: ['beans'], glass: 'shot', pour: [V.sambuca], shot: true },
   { id: 'rainbow', cat: 'cocktail', name: '레인보우 샷', desc: '바 스푼 위로 다섯 겹을 살살. 무거운 시럽부터 차례로.', color: 0xe8481f, op: 0.95, fill: 0.88, layered: true, gradient: [[0, 0xb5122b], [0.19, 0xb5122b], [0.21, 0xf6e04a], [0.39, 0xf6e04a], [0.41, 0x3fbf5a], [0.59, 0x3fbf5a], [0.61, 0x2aa4d6], [0.79, 0x2aa4d6], [0.81, 0xeef2f4], [1, 0xeef2f4]], glass: 'shot', pour: [{ ...V.grenadine, to: 0.2, layer: true }, { ...V.banana, to: 0.4, layer: true }, { ...V.menthe, to: 0.6, layer: true }, { ...V.curacao, to: 0.8, layer: true }, { ...V.vodka, layer: true }], shot: true },
   { id: 'amarettosour', cat: 'cocktail', name: '아마레토 사워', desc: '아몬드 향 리큐어에 레몬, 흰자 거품을 폭신하게.', color: 0xe0902a, op: 0.85, fill: 0.62, ice: 2, foam: { h: 1.6, color: 0xfbf0d8 }, garnish: ['cherry'], glass: 'rocks', pour: [shake(0xe0902a, V.amaretto, V.lemonjuice, V.syrup, V.eggwhite)] },
-  // effect 'share': 같은 테이블 사람이 이 잔을 눌러 빨대로 같이 마신다 (모드 전용)
+  // effect 'share': 같은 테이블 사람이 이 잔을 눌러 빨대로 같이 마신다 (혼자 짠은 바텐더 사발)
   { id: 'scorpion', cat: 'cocktail', name: '스콜피온 볼', desc: '큰 사발 하나에 빨대 여럿. 친구의 사발을 눌러 같이 마셔요.', color: 0xf08a2a, op: 0.82, fill: 0.72, ice: 4, floaters: 'fruit', garnish: ['umbrella', 'cherry', 'straw'], glass: 'tiki', effect: 'share', pour: [shake(0xf08a2a, V.rum, V.cognac, V.orangejuice, V.lemonjuice)] },
   { id: 'tequila', cat: 'cocktail', name: '데킬라 샷', desc: '소금 한 번 핥고, 라임 한 입.', color: 0xf1e7c4, op: 0.42, fill: 0.85, garnish: ['salt', 'lime'], glass: 'shot', pour: [V.tequila], shot: true },
 
@@ -327,7 +327,7 @@ export const DRINKS = [
   { id: 'cheongju', cat: 'korean', name: '청주', desc: '맑게 걸러 낸 술, 은은한 쌀 향.', color: 0xf0e2a8, op: 0.42, fill: 0.8, glass: 'celadon', bottle: 'tokkuri', bottleColor: 0xdfe8de },
   { id: 'gaoliang', cat: 'korean', name: '고량주', desc: '작은 잔에 독하게. 짜장면 생각나요.', color: 0xf4f6f0, op: 0.24, fill: 0.82, glass: 'shot', pour: [{ v: 'liqueur', color: 0xe6dcc6, label: 0xc8202f, stream: 0xf4f6f0 }], shot: true },
   { id: 'andong', cat: 'korean', name: '안동소주', desc: '쌀로 내린 45도 증류식 소주. 목이 뜨끈해요.', color: 0xf4f6f0, op: 0.26, fill: 0.82, glass: 'soju', pour: [{ v: 'tokkuri', color: 0xe8dcc2, label: 0x6a3a1a, cap: 0x6a3a1a, stream: 0xf4f6f0 }], shot: true },
-  // effect 'legs': 앉은뱅이술. 마신 만큼 한동안 자리에서 일어날 수 없다 (모드 전용)
+  // effect 'legs': 앉은뱅이술. 마신 만큼 한동안 자리에서 일어날 수 없다 (한 잔에 14초, 최대 40초)
   { id: 'sogokju', cat: 'korean', name: '한산소곡주', desc: '달큰해서 술술 넘어가다, 일어나려면 다리가 풀리는 앉은뱅이술.', color: 0xe2b84a, op: 0.55, fill: 0.8, glass: 'celadon', pour: [{ v: 'tokkuri', color: 0xc8a050, label: 0x2a1a10, cap: 0x2a1a10, stream: 0xe2b84a }], effect: 'legs' },
   { id: 'igangju', cat: 'korean', name: '이강주', desc: '배와 생강, 계피를 넣어 내린 전주의 약소주.', color: 0xf2e2b0, op: 0.45, fill: 0.82, glass: 'soju', pour: [{ v: 'spirit', color: 0xe8e0c8, label: 0x8a2a1a, cap: 0x8a2a1a, stream: 0xf2e2b0 }], shot: true },
   { id: 'munbaeju', cat: 'korean', name: '문배주', desc: '문배 향이 나는 맑은 증류주. 귀한 손님 만찬주.', color: 0xf4f6f2, op: 0.24, fill: 0.82, glass: 'soju', pour: [{ v: 'tokkuri', color: 0xdfe6ea, label: 0x2f5d8a, cap: 0x2f5d8a, stream: 0xf4f6f2 }], shot: true },
@@ -342,10 +342,10 @@ export const DRINKS = [
   { id: 'maksa', cat: 'bomb', name: '막사', desc: '막걸리에 사이다, 톡 쏘게.', color: 0xefe9da, op: 0.92, fill: 0.82, carb: 0.8, cloudy: true, glass: 'bowl', pour: [to(V.makgeolli, 0.6), V.cider] },
   { id: 'sopok', cat: 'bomb', name: '소폭', desc: '맥주잔 속으로 소주잔이 풍덩.', color: 0xeab040, op: 0.76, fill: 0.8, carb: 0.9, foam: BEER_FOAM, bomb: { type: 'drop', shot: 0xe8f1f3 }, glass: 'pint', bottle: 'beer' },
   { id: 'osipseju', cat: 'bomb', name: '오십세주', desc: '소주 반, 약주 반. 살살 저어서.', color: 0xdcbc5a, op: 0.62, fill: 0.85, bomb: { type: 'stir' }, glass: 'soju', pour: [to(V.soju, 0.5), V.baekseju], shot: true },
-  // 'float', 'chopstick': 모드 전용 연출 (웹은 탄산이 이는 것으로 보인다)
+  // 'float': 소주잔이 수면에 떴다가 기울며 가라앉는다, 'chopstick': 젓가락 두 짝 위의 소주잔이 탁자를 쾅 치면 떨어진다
   { id: 'titanic', cat: 'bomb', name: '타이타닉주', desc: '맥주 위에 띄운 소주잔이 천천히 가라앉아요. 다 잠기면 원샷.', color: 0xeab040, op: 0.76, fill: 0.8, carb: 0.9, foam: BEER_FOAM, bomb: { type: 'float', shot: 0xe8f1f3 }, glass: 'pint', bottle: 'beer' },
   { id: 'chopstick', cat: 'bomb', name: '젓가락 소맥', desc: '젓가락 두 짝 위에 소주잔, 탁자를 쾅 치면 풍덩.', color: 0xeab040, op: 0.76, fill: 0.8, carb: 0.9, foam: BEER_FOAM, bomb: { type: 'chopstick', shot: 0xe8f1f3 }, glass: 'pint', bottle: 'beer' },
-  // effect 'roulette': 주문할 때마다 여섯 잔 중 한 잔 꼴로 고량주(도수 42), 나머지는 물 (모드 전용)
+  // effect 'roulette': 주문할 때마다 여섯 잔 중 한 잔 꼴로 고량주(도수 42), 나머지는 물
   { id: 'roulette', cat: 'bomb', name: '샷 룰렛', desc: '똑같아 보이는 여섯 잔 중 하나는 고량주, 나머지는 물. 마셔 봐야 안다.', color: 0xf4f6f0, op: 0.24, fill: 0.82, glass: 'shot', pour: [{ v: 'liqueur', color: 0xe6dcc6, label: 0x1a1a1a, stream: 0xf4f6f0 }], shot: true, effect: 'roulette' },
 
   // 차 · 음료
@@ -359,7 +359,7 @@ export const DRINKS = [
   { id: 'coffee', cat: 'soft', name: '따뜻한 커피', desc: '김 나는 핸드드립 한 잔.', color: 0x2a140a, op: 0.97, fill: 0.82, hot: true, glass: 'mug', bottle: 'carafe' },
   { id: 'iceame', cat: 'soft', name: '아이스 아메리카노', desc: '한겨울에도 얼음 가득.', color: 0x2a1408, op: 0.95, fill: 0.86, ice: 4, garnish: ['straw'], glass: 'highball', bottle: 'carafe' },
   { id: 'eggplant', cat: 'soft', name: '가지 쥬스', desc: '꼭지를 똑 따서 가지째로 콸콸.', color: 0x5e2a6a, op: 0.9, fill: 0.84, ice: 2, garnish: ['straw'], glass: 'highball', pour: [{ v: 'eggplant', stream: 0x6e3478 }] },
-  // relief: 한 잔을 다 마시면 취기가 이만큼 내려간다 (모드 전용. 웹은 숙취해소제 버튼이 따로 있다)
+  // relief: 한 잔을 다 마시면 취기가 이만큼 내려간다 (덜 마시면 마신 만큼)
   { id: 'honeywater', cat: 'soft', name: '꿀물', desc: '따뜻한 꿀물 한 잔, 속이 좀 풀려요. (취기를 조금 내린다)', color: 0xf0c860, op: 0.55, fill: 0.82, hot: true, glass: 'mug', bottle: 'teapot', relief: 0.25 },
   { id: 'hutgae', cat: 'soft', name: '헛개수', desc: '시원한 헛개차 한 병. (취기를 조금 내린다)', color: 0xd9b46a, op: 0.6, fill: 0.86, ice: 2, glass: 'highball', pour: [{ v: 'spirit', color: 0xd9b46a, label: 0xefe2c4, cap: 0x8a5a2a, stream: 0xd9b46a }], relief: 0.3 },
   { id: 'remedy', cat: 'soft', name: '숙취해소 음료', desc: '작은 병 하나를 한 번에 쭉. (취기를 크게 내린다)', color: 0x8a4a1a, op: 0.9, fill: 0.85, glass: 'shot', pour: [{ v: 'liqueur', color: 0x6b3a12, label: 0xf2c63a, cap: 0xc9a23a, stream: 0x8a4a1a }], shot: true, relief: 0.45 },
@@ -370,7 +370,7 @@ export const DRINKS = [
   { id: 'bubbletea', cat: 'soft', name: '버블티', desc: '쫀득한 타피오카 펄이 바닥에 가득. 굵은 빨대로.', color: 0xc8a07a, op: 1, fill: 0.86, ice: 3, floaters: 'boba', garnish: ['straw'], glass: 'highball', pour: [{ v: 'carafe', stream: 0xc8a07a }] },
 
   // 새해 · 겨울
-  // effect 'tower': 테이블 가운데 쿠프 잔 탑에 붓고, 넘친 샴페인이 앉은 모두의 잔으로 (모드 전용)
+  // effect 'tower': 테이블 가운데 쿠프 잔 탑에 붓고, 넘친 샴페인이 손이 빈 모두의 잔으로 (혼자 짠은 나와 바텐더)
   { id: 'champagnetower', cat: 'winter', name: '샴페인 타워', desc: '테이블 가운데 쿠프 잔 탑을 쌓고 꼭대기에 콸콸. 넘친 샴페인이 둘러앉은 모두의 잔으로!', color: 0xf3dc8c, op: 0.52, fill: 0.8, carb: 1, bubble: 'stream', foam: { h: 0.6, color: 0xfff8e3 }, glass: 'coupe', bottle: 'champagne', effect: 'tower', price: 500 },
   { id: 'eggnog', cat: 'winter', name: '에그노그', desc: '우유, 달걀, 설탕에 럼 조금. 위에 계피를 솔솔.', color: 0xf2e2b0, op: 1, fill: 0.82, foam: { h: 1.0, color: 0xfbf3dc }, garnish: ['cinnamon'], glass: 'tankard', pour: [to(V.rum, 0.2), V.eggnog] },
   { id: 'hotbutteredrum', cat: 'winter', name: '핫 버터드 럼', desc: '다크 럼에 뜨거운 물, 버터 한 조각이 사르르.', color: 0xc8862e, op: 0.85, fill: 0.8, hot: true, floaters: 'butter', garnish: ['cinnamon'], glass: 'tankard', pour: [to(V.darkrum, 0.3), V.hotwater] },
@@ -515,7 +515,7 @@ export function resolveDrink(drinkId, variantId) {
 export const variantOf = (drinkId, variantId) => drinkById[drinkId]?.variants?.find((x) => x.id === variantId) ?? null;
 
 // 버튼에 없는 말 (서버에는 번호로 보낸다)
-export const SAY_EXTRA = { 19: '원샷!', 20: '딸꾹!' };
+export const SAY_EXTRA = { 19: '원샷!', 20: '딸꾹!', 21: '꽝!', 22: '휴~', 23: '쭈욱~' };
 
 export const PHRASES = ['짠!', '건배!', '위하여!', '원샷!', '오늘 수고했어', '한 잔 더?', '천천히 마셔'];
 

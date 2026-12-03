@@ -114,6 +114,13 @@ const game = new Game($('#scene'), {
   },
   onStolen: (name) => toast(`${name} 님이 내 안주를 뺏어 먹었어요!`),
   onStealEmpty: (name) => toast(`${name} 님 접시가 비었어요.`),
+  // 샷 룰렛, 앉은뱅이술, 같이 마시는 사발, 샴페인 타워
+  onRoulette: (hit) => toast(hit ? '꽝! 고량주였어요!' : '휴~ 물이었어요.'),
+  onLegs: (sec) => toast(`다리가 슬슬 풀려요… ${sec}초 동안 일어날 수 없어요. (앉은뱅이술)`, 3200),
+  onShareBusy: () => toast('지금 하는 동작이 끝난 뒤에 해 주세요.'),
+  onShareEmpty: (name) => toast(`${name} 님 사발이 비었어요.`),
+  onShared: (name) => toast(`${name} 님이 내 사발을 같이 마셨어요!`),
+  onTowerJoin: (name) => toast(`${name} 님이 샴페인 타워를 쌓아요! 한 잔 받으세요.`, 3200),
 });
 game.barkeepFor = barkeepFor;
 game.setVenue(state.venue);
@@ -598,7 +605,11 @@ document.addEventListener('pointerdown', (e) => {
   if (!remedyPanel.hidden && !e.target.closest('#remedy-panel, #btn-remedy')) toggleRemedy(false);
 });
 $('#btn-refill').addEventListener('click', () => game.refill());
-$('#btn-leave').addEventListener('click', () => openReceipt());
+$('#btn-leave').addEventListener('click', () => {
+  // 앉은뱅이술: 다리가 풀려서 아직 못 일어난다
+  if (game.legsWait > 0) { toast(`다리가 풀려서 일어날 수가 없어요! (${Math.ceil(game.legsWait)}초)`); return; }
+  openReceipt();
+});
 
 // ── 소리 (첫 화면에서도) ─────────────────────────────────
 const sound = {

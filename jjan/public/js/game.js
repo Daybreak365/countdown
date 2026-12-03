@@ -1,23 +1,44 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { Room, LAYOUT, TABLE_Y } from './room.js';
+import { Room, LAYOUT, TABLE_Y, BAR } from './room.js';
 import { WorldFX } from './effects.js';
 import { GlassEntity, SCALE } from './glass.js';
 import { AudioEngine } from './audio.js';
 import { Bartender } from './bartender.js';
 import { AnjuPlate } from './anju.js';
-import { TABLES, seatPose, anjuPose, chairPose, SQUARE, LONG, BAR_SEATS, BIGROUND, U_REGION } from './tables.js';
+import { TABLES, seatPose, anjuPose, chairPose, SQUARE, LONG, BAR_SEATS, BIGROUND, U_REGION, ROUND, USHAPE } from './tables.js';
 import { cleanEmoji, QUICK_EMOJI } from './emoji.js';
 import { RemedyFx, REMEDY_RELIEF, REMEDY_COOLDOWN } from './remedy.js';
 import { venueById, DEFAULT_VENUE } from './venues.js';
 import { barkeepById, DEFAULT_BARKEEP } from './barkeeps.js';
 import { Tab } from './receipt.js';
+import { drinkById } from './data.js';
+import { ChampagneTower, towerPitch, towerShape } from './tower.js';
+import { levelsFor, place as placeTower } from './towerplan.js';
 
 // 취기: 순수 알코올 이만큼(ml) 마시면 1(만취)
 const ALC_PER_LEVEL = 60;
 // 가만히 있으면 초당 이만큼 깬다
 const SOBER_RATE = 0.0035;
 const DRUNK_KEY = 'jjan:drunk';
+// 앉은뱅이술: 한 잔을 다 마시면 이만큼(초) 자리에서 못 일어난다 (최대 LEGS_MAX)
+const LEGS_PER_GLASS = 14, LEGS_MAX = 40;
+// 샷 룰렛: 여섯 잔 중 한 잔 꼴로 고량주
+const ROULETTE_ODDS = 6;
+// 같이 마시는 사발: 빨대로 한 번에 빨아들이는 양(가득 찬 사발 대비)과 다시 빨 수 있을 때까지(초)
+const SHARE_SIP = 0.18, SHARE_GAP = 1.5;
+// 샴페인 타워를 놓을 수 있는 탁자 위 (탁자 종류별)
+const TOWER_REGION = {
+  bar: [BAR],
+  square: [{ x0: -SQUARE.half, x1: SQUARE.half, z0: -SQUARE.half, z1: SQUARE.half }],
+  round: [{ circle: ROUND.r }],
+  long: [{ x0: -LONG.halfX, x1: LONG.halfX, z0: -LONG.halfZ, z1: LONG.halfZ }],
+  biground: [{ circle: BIGROUND.r }],
+  ushape: ['base', 'armL', 'armR'].map((k) => USHAPE[k]),
+};
+// 탑이 비켜 가야 하는 것: 잔과 안주 접시 (반지름 + 조금)
+const GLASS_CLEAR = 9, PLATE_CLEAR = 12;
+const SHARE_LINES = ['같이 드시죠!', '빨대 하나 더 꽂을게요.', '천천히 드세요~'];
 
 // 잔을 들면 잔의 가운데가 이 높이(탁자 위)에 온다. 모두 같은 높이로 맞춰야 잔끼리 닿는다.
 const LIFT = 30;
@@ -122,6 +143,11 @@ export class Game {
     this.hicT = 20;
     this.remedies = [];
     this.remedyReadyAt = 0;
+    // 앉은뱅이술이 풀리는 시각, 샷 룰렛이 이번 잔에 걸렸는지, 마지막으로 남의 사발을 빤 시각, 쌓고 있는 샴페인 타워
+    this.legsUntil = 0;
+    this.rouletteHit = false;
+    this.lastShare = -9;
+    this.tower = null;
     // 계산서 (나갈 때 영수증)
     this.tab = new Tab();
     // 둘러보기: 자리에 앉은 채 고개를 돌린다 (yaw 좌우, pitch 위아래, 둘 다 원래 보던 방향에서 얼마나)
@@ -171,6 +197,9 @@ export class Game {
     this.bartender.removeGlass();
     for (const fx of this.remedies) fx.dispose();
     this.remedies = [];
+    this.endTower();
+    clearTimeout(this.rouletteTimer);
+    this.legsUntil = 0;
   }
 
   // 가게 옮기기: 방, 바텐더 옷차림, 가게 소리가 같이 바뀐다
@@ -230,6 +259,8 @@ export class Game {
     if (this.hitAnju(e)) { this.eatAnju(); return true; }
     const other = this.hitOtherAnju(e);
     if (other) { this.stealAnju(other); return true; }
+    const bowl = this.hitShareBowl(e);
+    if (bowl) { this.shareSip(bowl); return true; }
     if (this.hitDevice(e)) { this.hooks.onDevice?.(); return true; }
     return false;
   }
@@ -339,7 +370,9 @@ export class Game {
     this.barAnju = this.placeAnju(snackFor(this.venue, anjuId), new THREE.Vector3(BAR_SNACK.x, TABLE_Y, BAR_SNACK.z), BAR_SNACK.yaw);
     this.barStolen = 0;
     // 바텐더가 내 잔부터 만들어 따르고, 자기 것도 같은 걸로 한 잔. 처음엔 빈 잔이 바텐더 앞에 있다
-    this.bartender.setDrink(drinkId, glassId, { greet: true, guest: this.me, variant });
+    // (샴페인 타워면 바 위에 탑을 쌓아 한 잔씩 나눈다)
+    if (this.me.drink.effect === 'tower') this.orderTower();
+    else this.bartender.setDrink(drinkId, glassId, { greet: true, guest: this.me, variant });
     if (this.me.serveSpot) {
       this.phys.pos.copy(this.me.serveSpot);
       this.me.root.position.copy(this.me.serveSpot);
@@ -353,11 +386,14 @@ export class Game {
     this.net = net;
     this.myId = you.id;
     this.mySeat = you.seat;
-    this.spawnMe(you.drink, you.glass, this.seatYaw(you.seat), this.seatHome(you.seat), true, you.variant);
+    const tower = drinkById[you.drink]?.effect === 'tower';
+    this.spawnMe(you.drink, you.glass, this.seatYaw(you.seat), this.seatHome(you.seat), !tower, you.variant);
     this.myAnju = this.placeAnju(you.anju, this.seatAnjuPos(you.seat), this.seatYaw(you.seat));
     this.openTab({ mode: 'multi', table, seat: you.seat }, you.drink, you.variant, this.myAnju.def.id);
     this.myLabel = this.makeLabel(you.name, true);
     for (const p of peers) this.addRemote(p, false);
+    // 샴페인 타워를 들고 왔으면 탁자에 탑을 쌓는다 (먼저 와 있던 사람들도 손이 비었으면 한 잔씩)
+    if (tower) this.orderTower();
   }
 
   // 계산서 새로 펴기: 첫 잔과 첫 안주부터 적는다
@@ -375,7 +411,8 @@ export class Game {
 
   spawnMe(drinkId, glassId, yaw, home, serve = true, variant = null) {
     const e = (this.me = new GlassEntity(this.env, { drinkId, glassId, variant, yaw, local: true }));
-    e.onDrink = (ml) => this.addAlcohol(ml);
+    e.onDrink = (ml, df) => this.onDrink(e, ml, df);
+    this.rollRoulette();
     this.phys.home.copy(home);
     this.phys.pos.copy(home);
     this.phys.vel.set(0, 0, 0);
@@ -388,8 +425,16 @@ export class Game {
 
   setMyDrink(drinkId, glassId, variant = null) {
     if (!this.me) return;
+    // 탑에서 잔을 기다리다가 다른 술로 바꾸면 탑에서 빠진다 (혼자 짠은 바텐더가 탑을 치운다)
+    if (this.tower?.has(this.myId) && !this.tower.arrived.has(this.myId)) {
+      if (this.mode === 'single') this.endTower();
+      else this.leaveTower(this.myId, this.me);
+    }
     this.me.set(drinkId, glassId, variant);
     this.tab.drink(drinkId, variant, this.venue);
+    this.rollRoulette();
+    // 샴페인 타워: 탑을 쌓는다 (이미 쌓는 중이면 병으로 한 잔 따른다)
+    if (this.me.drink.effect === 'tower' && !this.tower) { this.orderTower(); return; }
     if (this.mode === 'single') this.bartender.setDrink(drinkId, glassId, { guest: this.me, variant });
     else this.me.serve();
     this.sendSet();
@@ -404,9 +449,225 @@ export class Game {
     this.sendSet();
   }
 
-  sendSet() {
+  // tower: 샴페인 타워를 주문했으면 내 id, 남이 주문한 탑에서 한 잔 받으면 주문한 사람 id
+  sendSet(tower = null) {
     if (!this.me) return;
-    this.net?.send({ t: 'set', drink: this.me.drink.id, variant: this.me.drink.variant ?? '', glass: this.me.glassDef.id, anju: this.myAnju?.def.id });
+    this.net?.send({ t: 'set', drink: this.me.drink.id, variant: this.me.drink.variant ?? '', glass: this.me.glassDef.id, anju: this.myAnju?.def.id, ...(tower ? { tower } : {}) });
+  }
+
+  // ── 특별한 술 ─────────────────────────────────────────
+  // 내가 마셨다 (df: 잔에서 줄어든 비율): 취기, 해장 음료, 앉은뱅이술, 샷 룰렛
+  onDrink(e, ml, df) {
+    const d = e.drink;
+    if (d.effect === 'roulette') {
+      // 걸렸을 때만 고량주, 아니면 물. 넘기고 나서 말풍선으로 알린다
+      const hit = this.rouletteHit;
+      if (!hit) ml = 0;
+      clearTimeout(this.rouletteTimer);
+      this.rouletteTimer = setTimeout(() => {
+        if (this.me !== e) return;
+        this.showBubble(e, hit ? '꽝!' : '휴~', true);
+        this.net?.send({ t: 'say', i: hit ? 21 : 22 });
+        if (hit) { this.audio.lighter(0); e.hit(0.35, 0, 1); }
+        this.hooks.onRoulette?.(hit);
+        if (this.mode === 'single') this.bartender.say(hit ? '아이고, 걸리셨네요!' : '휴, 운이 좋으시네요.', 300);
+      }, 900);
+    }
+    this.addAlcohol(ml);
+    if (d.relief > 0 && df > 0) {
+      this.drunkTarget = Math.max(0, this.drunkTarget - d.relief * Math.min(1, df));
+      this.saveDrunk();
+    }
+    if (d.effect === 'legs' && df > 0) {
+      const left = this.legsWait;
+      this.legsUntil = this.time + Math.min(LEGS_MAX, left + LEGS_PER_GLASS * Math.min(1, df));
+      if (left <= 0) this.hooks.onLegs?.(Math.ceil(this.legsWait));
+    }
+  }
+
+  // 앉은뱅이술: 일어날 수 있을 때까지 남은 초
+  get legsWait() {
+    return Math.max(0, this.legsUntil - this.time);
+  }
+
+  // 샷 룰렛: 잔을 받을 때마다 다시 돌린다
+  rollRoulette() {
+    this.rouletteHit = Math.floor(Math.random() * ROULETTE_ODDS) === 0;
+  }
+
+  // 같이 마시는 사발(스콜피온 볼): 남의 사발(혼자 짠은 바텐더 사발)을 눌렀나: { entity, remote } 또는 { entity, bartender: true }
+  hitShareBowl(e) {
+    const list = [];
+    for (const r of this.remotes.values()) if (r.entity.drink.effect === 'share' && r.entity.root.visible) list.push({ entity: r.entity, remote: r });
+    const bt = this.bartender.glass;
+    if (this.mode === 'single' && bt?.drink.effect === 'share' && bt.root.visible) list.push({ entity: bt, bartender: true });
+    if (!list.length) return null;
+    const rect = this.canvas.getBoundingClientRect();
+    _ndc.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
+    this.camera.updateMatrixWorld();
+    this.raycaster.setFromCamera(_ndc, this.camera);
+    let best = null, bd = Infinity;
+    for (const o of list) {
+      o.entity.root.updateMatrixWorld(true);
+      const hit = this.raycaster.intersectObject(o.entity.body, true)[0];
+      if (hit && hit.distance < bd) { bd = hit.distance; best = o; }
+    }
+    return best;
+  }
+
+  // 남의 사발에 빨대를 꽂아 한 번 쭉: 마신 술은 내 취기에, 사발은 그만큼 준다 (사발 주인 화면에서도 줄어든다)
+  shareSip(target) {
+    const { entity, remote, bartender } = target;
+    if (this.time - this.lastShare < SHARE_GAP) return false;
+    if (entity.busy) { this.hooks.onShareBusy?.(); return false; }
+    if (entity.fill < 0.02) { this.hooks.onShareEmpty?.(remote ? remote.name : this.hostName); return false; }
+    this.lastShare = this.time;
+    const df = Math.min(entity.fill, SHARE_SIP);
+    this.addAlcohol(entity.alcohol(df));
+    entity.fill -= df;
+    // 주인이 보내는 잔 상태가 줄어든 값으로 올 때까지 되돌아가지 않게
+    if (entity.netFill != null) entity.netFill = Math.max(0, entity.netFill - df);
+    entity.hit(0.2, 0, 0);
+    this.audio.slurp(0.7, this.panAt(entity.root.position));
+    this.showBubble(this.me, '쭈욱~', true);
+    this.net?.send({ t: 'act', a: 'share', v: remote?.id ?? '' });
+    if (bartender) this.bartender.say(SHARE_LINES[Math.floor(Math.random() * SHARE_LINES.length)], 300);
+    return true;
+  }
+
+  // 남이 누구 사발을 같이 마셨다 (v: 사발 주인)
+  onShared(r, owner) {
+    const mine = owner === this.myId;
+    const e = mine ? this.me : this.remotes.get(owner)?.entity;
+    if (e) {
+      const df = Math.min(e.fill, SHARE_SIP);
+      e.fill = Math.max(0, e.fill - df);
+      if (!mine && e.netFill != null) e.netFill = Math.max(0, e.netFill - df);
+      e.hit(0.2, 0, 0);
+      this.audio.slurp(0.7, this.panAt(e.root.position));
+    }
+    this.showBubble(r.entity, '쭈욱~', false, r);
+    if (mine) this.hooks.onShared?.(r.name);
+  }
+
+  // ── 샴페인 타워 ───────────────────────────────────────
+  // 탑을 놓을 곳: 받을 사람들 한가운데, 거기가 좁으면 잔·안주 접시를 비켜 가까운 곳에 (towerplan.place)
+  towerPlan(drinkId, variant, people) {
+    const pitch = towerPitch(towerShape(drinkId, variant));
+    const obstacles = [];
+    const add = (p, r) => obstacles.push({ x: p.x, z: p.z, r });
+    let region, center;
+    if (this.mode === 'single') {
+      // 바 위: 내 잔과 바텐더 잔 사이에서 가까운 빈 곳
+      region = [BAR];
+      const mine = this.phys.home, bt = this.bartender.glass?.root.position ?? mine;
+      add(mine, GLASS_CLEAR);
+      add(bt, GLASS_CLEAR);
+      for (const a of [this.myAnju, this.barAnju]) if (a) add(a.root.position, PLATE_CLEAR);
+      center = { x: (mine.x + bt.x) / 2, z: (mine.z + bt.z) / 2 };
+    } else {
+      region = TOWER_REGION[this.table] ?? TOWER_REGION.round;
+      const seats = [this.mySeat, ...[...this.remotes.values()].map((r) => r.seat)];
+      center = { x: 0, z: 0 };
+      for (const s of seats) {
+        const p = seatPose(this.table, s);
+        add(p, GLASS_CLEAR);
+        add(anjuPose(this.table, s), PLATE_CLEAR);
+        center.x += p.x / seats.length;
+        center.z += p.z / seats.length;
+      }
+    }
+    return placeTower({ region, obstacles, center, levels: levelsFor(people), pitch, unit: SCALE });
+  }
+
+  startTower(by, drinkId, variant, plan) {
+    this.endTower();
+    const tw = (this.tower = new ChampagneTower(this.env, this.scene, { drinkId, variant, plan, tableY: TABLE_Y }));
+    tw.by = by;
+    tw.onArrive = (m) => this.towerArrive(m);
+  }
+
+  // 샴페인 타워를 주문했다: 탑을 쌓아 붓고, 다 차면 받는 사람마다 한 잔씩 (혼자 짠은 나와 바텐더)
+  orderTower() {
+    const me = this.me, d = me.drink, variant = d.variant ?? null;
+    const single = this.mode === 'single';
+    if (single) this.bartender.prepareTower(d.id, me.glassDef.id, variant);
+    this.startTower(this.myId, d.id, variant, this.towerPlan(d.id, variant, single ? 2 : 1 + this.remotes.size));
+    this.meJoinTower(single ? 0 : this.mySeat);
+    if (single) {
+      const bg = this.bartender.glass;
+      bg.root.visible = false;
+      this.tower.add({ id: 'bartender', entity: bg, seat: 1 });
+      this.bartender.helper = this.tower;
+      this.bartender.say('샴페인 타워 갑니다!', 300);
+    }
+    this.sendSet(this.myId);
+  }
+
+  // 내 잔은 탑에서 올 때까지 자리에 없다 (그동안 마시거나 들 수 없다)
+  meJoinTower(seat) {
+    const me = this.me;
+    me.cancelSequences();
+    me.fill = 1;
+    me.waitingServe = true;
+    me.root.visible = false;
+    this.phys.held = false;
+    this.tower.add({ id: this.myId, entity: me, seat });
+  }
+
+  // 탑에서 들려 온 잔이 자리에 내려앉았다
+  towerArrive(m) {
+    const e = m.entity;
+    const now = m.id === this.myId ? this.me : m.id === 'bartender' ? this.bartender.glass : this.remotes.get(m.id)?.entity;
+    if (!e || e !== now) return;
+    e.root.visible = true;
+    e.fill = 1;
+    e.waitingServe = false;
+    e.bubbleBurst += 40;
+  }
+
+  // 잔을 기다리던 사람이 다른 술로 바꿨다: 탑에서 빼고 잔을 다시 보인다
+  leaveTower(id, entity) {
+    if (!this.tower?.has(id)) return;
+    this.tower.arrived.add(id);
+    entity.root.visible = true;
+    entity.waitingServe = false;
+  }
+
+  endTower() {
+    const tw = this.tower;
+    if (!tw) return;
+    this.tower = null;
+    // 아직 잔을 못 받은 사람은 여기서 받는다
+    for (const m of tw.members) if (!tw.arrived.has(m.id)) { tw.arrived.add(m.id); this.towerArrive(m); }
+    tw.dispose();
+    if (this.bartender.helper === tw) this.bartender.helper = null;
+  }
+
+  // 같이 짠: 누가 샴페인 타워를 주문했거나(tower = 그 사람 id), 남이 주문한 탑에서 한 잔 받는다(tower = 주문한 사람 id)
+  onTowerSet(r, msg) {
+    const variant = msg.variant || null;
+    if (msg.tower === r.id) {
+      // 이미 다른 탑을 쌓는 중이면 그냥 병으로 따른 잔이다
+      if (this.tower) return false;
+      this.startTower(r.id, msg.drink, variant, this.towerPlan(msg.drink, variant, 1 + this.remotes.size));
+      // 손이 비었으면 나도 한 잔 받는다
+      if (this.me && !this.me.busy && !this.phys.held) {
+        this.me.set(msg.drink, msg.glass, variant);
+        this.tab.drink(msg.drink, variant, this.venue);
+        this.meJoinTower(this.mySeat);
+        this.sendSet(r.id);
+        this.hooks.onTowerJoin?.(r.name);
+      }
+    } else if (!this.tower || this.tower.by !== msg.tower) {
+      return false;
+    }
+    // 이 사람 잔은 탑에서 온다
+    r.entity.set(msg.drink, msg.glass, variant);
+    r.entity.fill = 1;
+    r.entity.root.visible = false;
+    this.tower.add({ id: r.id, entity: r.entity, seat: r.seat });
+    return true;
   }
 
   // ── 안주 ───────────────────────────────────────────────
@@ -505,6 +766,7 @@ export class Game {
   refill() {
     if (!this.me || this.me.busy) return;
     this.tab.drink(this.me.drink.id, this.me.drink.variant, this.venue);
+    this.rollRoulette();
     // 혼자 짠: 바텐더가 채워 준다
     if (this.mode === 'single') this.bartender.serveGuest(this.me, { fromEmpty: false });
     else this.me.serve({ fromEmpty: false });
@@ -648,7 +910,7 @@ export class Game {
   // 원샷
   oneShot() {
     if (!this.me?.oneShot()) return false;
-    this.showBubble(this.me, '원샷!', true);
+    if (this.me.drink.effect !== 'roulette') this.showBubble(this.me, '원샷!', true);
     this.net?.send({ t: 'act', a: 'shot' });
     if (this.mode === 'single') this.bartender.followSip({ shot: true });
     return true;
@@ -735,6 +997,12 @@ export class Game {
         break;
       case 'set':
         if (!r) break;
+        if (msg.tower && this.onTowerSet(r, msg)) {
+          if (msg.anju && r.anju && msg.anju !== r.anju.def.id) r.anju.set(msg.anju);
+          break;
+        }
+        // 탑에서 잔을 기다리다가 다른 술로 바꿨다
+        if (this.tower?.has(r.id)) this.leaveTower(r.id, r.entity);
         if (msg.drink !== r.entity.drink.id || msg.glass !== r.entity.glassDef.id || (msg.variant || null) !== (r.entity.drink.variant ?? null)) {
           r.entity.set(msg.drink, msg.glass, msg.variant);
           r.entity.serve();
@@ -749,6 +1017,7 @@ export class Game {
         else if (msg.a === 'eat') r.anju?.eat();
         else if (msg.a === 'shot') { if (r.entity.flameOn) r.entity.strawSip(); this.showBubble(r.entity, '원샷!', false, r); }
         else if (msg.a === 'remedy') this.spawnRemedy(msg.v, r.entity);
+        else if (msg.a === 'share') this.onShared(r, msg.v);
         else if (msg.a === 'steal') {
           // 누가 누구 안주를 뺏어 먹었다: 그 접시에서 한 조각이 그 사람 입으로
           const mine = msg.v === this.myId;
@@ -1350,6 +1619,7 @@ export class Game {
 
     const all = [...this.decor, ...this.others()];
     if (this.me) all.push(this.me);
+    if (this.tower) all.push(this.tower);
     for (const e of all) {
       e.panHint = this.panAt(e.root.position);
       e.update(dt, t);
@@ -1360,6 +1630,7 @@ export class Game {
     all.sort((a, b) => b.root.position.distanceToSquared(cp) - a.root.position.distanceToSquared(cp));
     all.forEach((e, i) => { if (e.renderBase !== i * 10) e.setRenderBase(i * 10); });
 
+    if (this.tower?.done) this.endTower();
     this.updateFlameLight(all, t);
     for (const a of [this.myAnju, this.barAnju, ...this.decorAnju, ...[...this.remotes.values()].map((r) => r.anju)]) {
       if (!a) continue;

@@ -46,9 +46,32 @@ function gradientLUT(drink) {
 }
 
 const glassGeoCache = new Map();
-function glassGeometry(shape) {
+export function glassGeometry(shape) {
   if (!glassGeoCache.has(shape)) glassGeoCache.set(shape, meshGrid(shape.grid, { jitter: shape.transparent ? 0.025 : 0.05 }));
   return glassGeoCache.get(shape);
+}
+
+// 받침 접시가 있는 잔(찻잔): 잔과 받침을 따로 만든다. 아래 saucer 층 가운데 바로 위 칸이 잔인 칸(잔 굽)은 잔,
+// 나머지(맨 아래 층, 받침 테두리)는 받침이다. 그래서 잔을 들어도 받침은 탁자에 남는다
+const saucerGeoCache = new Map();
+export function saucerGeometry(shape) {
+  if (saucerGeoCache.has(shape)) return saucerGeoCache.get(shape);
+  const g = shape.grid, cut = shape.def.saucer ?? 0, y1 = g.y0 + g.sy;
+  const cup = new VoxelGrid(g.r, g.y0, y1), plate = new VoxelGrid(g.r, g.y0, y1);
+  for (let y = y1 - 1; y >= g.y0; y--) {
+    for (let z = -g.r; z < g.r; z++) {
+      for (let x = -g.r; x < g.r; x++) {
+        const c = g.get(x, y, z);
+        if (c < 0) continue;
+        if (y >= cut || (y > 0 && cup.get(x, y + 1, z) >= 0)) cup.set(x, y, z, c);
+        else plate.set(x, y, z, c);
+      }
+    }
+  }
+  const jitter = shape.transparent ? 0.025 : 0.05;
+  const out = { cup: meshGrid(cup, { jitter }), plate: meshGrid(plate, { jitter }) };
+  saucerGeoCache.set(shape, out);
+  return out;
 }
 
 export class GlassEntity {
@@ -120,13 +143,27 @@ export class GlassEntity {
     this.lutKey = '';
     this.parts = [];
 
-    const geo = glassGeometry(shape);
+    const split = def.saucer > 0 ? saucerGeometry(shape) : null;
+    const geo = split ? split.cup : glassGeometry(shape);
     const mats = glassMaterials(shape, env);
     this.glassMats = mats;
     if (mats.back) this.glassBack = this.add(new THREE.Mesh(geo, mats.back));
     this.glassFront = this.add(new THREE.Mesh(geo, mats.front));
     this.glassFront.castShadow = !shape.transparent;
     this.glassFront.receiveShadow = !shape.transparent;
+    // 받침 접시는 잔(pivot)이 아니라 root에 달아서, 잔을 들거나 기울여도 탁자에 남게 한다 (updatePlate)
+    this.plateAt = null;
+    if (split) {
+      const plate = (this.plate = new THREE.Group());
+      plate.scale.setScalar(SCALE);
+      for (const m of [mats.back, mats.front]) {
+        if (!m) continue;
+        const mesh = new THREE.Mesh(split.plate, m);
+        mesh.castShadow = mesh.receiveShadow = !shape.transparent;
+        plate.add(mesh);
+      }
+      this.root.add(plate);
+    }
     if (mats.front.userData.dim) {
       // 술이 어두울수록 앞 유리를 더 어둡게
       _c.set(drink.color);
@@ -227,9 +264,9 @@ export class GlassEntity {
     this.garnishProp = mk(pGeo);
     this.rim = mk(rGeo, false);
 
-    // 폭탄주용 샷잔
+    // 폭탄주용 샷잔: 빠뜨리기(drop), 띄웠다 가라앉히기(float, 타이타닉), 젓가락 위에서 떨어뜨리기(chopstick)
     this.shot = null;
-    if (drink.bomb?.type === 'drop') {
+    if (['drop', 'float', 'chopstick'].includes(drink.bomb?.type)) {
       const sShape = buildShape(glassById.dropshot);
       const fit = (shape.cavityR[shape.cavityStart] - 0.2) / sShape.rimR;
       if (fit > 0.55) {
@@ -273,6 +310,8 @@ export class GlassEntity {
   disposeParts() {
     if (!this.parts) return;
     for (const p of this.parts) this.body.remove(p);
+    this.plate?.removeFromParent();
+    this.plate = null;
     this.liquid?.geometry.dispose();
     this.garnishGeos?.forEach((g) => g.dispose());
     this.iceGeo?.dispose();
@@ -303,6 +342,7 @@ export class GlassEntity {
     this.ice.forEach((i) => (i.mesh.renderOrder = base + 1.8));
     if (this.bubbles) this.bubbles.renderOrder = base + 4;
     if (this.glassBack) this.glassFront.renderOrder = base + 5;
+    this.plate?.children.forEach((m, i) => (m.renderOrder = base + (this.glassBack && i === 0 ? 1 : 5)));
     for (const s of this.seq) if (s.stream) s.stream.renderOrder = base + 2;
   }
 
@@ -425,6 +465,8 @@ export class GlassEntity {
     if (this.shot) {
       this.shot.group.visible = this.drink.id === 'gojingamrae';
       this.shot.y = this.shot.restY;
+      this.shot.group.position.y = this.shot.restY;
+      this.shot.group.rotation.set(0, 0, 0);
     }
     if (fromEmpty) this.dropIce();
     this.sinkK = null;
@@ -1259,6 +1301,8 @@ export class GlassEntity {
     this.popGarnish();
     const b = drink.bomb?.type;
     if (b === 'drop' && this.shot && drink.id !== 'gojingamrae') this.startDrop();
+    else if (b === 'float' && this.shot) this.startFloat();
+    else if (b === 'chopstick' && this.shot) this.startChopstick();
     else if (b === 'tornado') this.startTornado();
     else if (b === 'stir') this.startTornado({ peak: 0.55, dur: 2.2, fizz: false });
     else if (drink.bomb) this.startFizz();
@@ -1441,29 +1485,40 @@ export class GlassEntity {
     }
   }
 
-  startDrop() {
+  // 샷잔이 술에 풍덩
+  shotSplash(n = 14, strength = 0.9) {
+    this.splash(n, 0, 0, strength);
+    this.bubbleBurst += 70;
+    if (this.drink.foam) this.foamBoost = 3;
+    this.slosh.vx += 4 * strength; this.slosh.vz -= 3 * strength;
+    this.env.audio?.plop(this.panHint);
+    this.env.audio?.fizz(2.2, 0.9, this.panHint);
+  }
+
+  // 샷잔을 from 높이에서 떨어뜨린다 (wait초 동안은 그 자리에 얹혀 있다: 젓가락 소맥)
+  startDrop({ from = this.shape.H + 14, wait = 0, extra = null } = {}) {
     const shot = this.shot;
-    const shape = this.shape;
     shot.group.visible = true;
-    shot.y = shape.H + 14;
+    shot.y = from;
     shot.vy = 0;
+    shot.group.position.y = from;
+    shot.group.rotation.set(0, 0, 0);
     let splashed = false;
     const s = {
       t: 0,
+      cleanup: () => { extra?.cleanup(); shot.y = shot.restY; shot.group.position.y = shot.y; shot.group.rotation.set(0, 0, 0); },
       update: (dt) => {
         s.t += dt;
+        extra?.update(s.t);
+        const t = s.t - wait;
+        if (t < 0) return false;
         if (!splashed) {
           shot.vy -= 260 * dt;
           shot.y += shot.vy * dt;
           if (shot.y < this.level - 0.5) {
             splashed = true;
             shot.vy *= 0.25;
-            this.splash(14, 0, 0, 0.9);
-            this.bubbleBurst += 70;
-            if (this.drink.foam) this.foamBoost = 3;
-            this.slosh.vx += 4; this.slosh.vz -= 3;
-            this.env.audio?.plop(this.panHint);
-            this.env.audio?.fizz(2.2, 0.9, this.panHint);
+            this.shotSplash();
           }
         } else {
           shot.vy += (-(shot.y - shot.restY) * 40 - shot.vy * 7) * dt;
@@ -1471,12 +1526,98 @@ export class GlassEntity {
           if (shot.y < shot.restY) { shot.y = shot.restY; shot.vy = 0; }
         }
         shot.group.position.y = shot.y;
-        shot.group.rotation.z = splashed ? Math.sin(s.t * 9) * 0.08 * Math.exp(-s.t * 2) : 0;
-        if (s.t > 3.2) { shot.y = shot.restY; shot.group.position.y = shot.y; return true; }
+        shot.group.rotation.z = splashed ? Math.sin(t * 9) * 0.08 * Math.exp(-t * 2) : 0;
+        if (t > 3.2) { s.cleanup(); return true; }
         return false;
       },
     };
     this.seq.push(s);
+  }
+
+  // 타이타닉: 소주잔이 수면에 떠서 까딱거리다가, 술이 넘어 들어오며 처음엔 천천히 나중엔 빠르게 기울며 가라앉는다 (배처럼)
+  startFloat() {
+    const shot = this.shot;
+    const SINK0 = 1.4, SINK1 = 5.6, HIT = SINK0 + (SINK1 - SINK0) * 0.6;
+    shot.group.visible = true;
+    let gurgled = false, splashed = false;
+    const s = {
+      t: 0, soft: true,
+      cleanup: () => {
+        shot.y = shot.restY;
+        shot.group.position.y = shot.y;
+        shot.group.rotation.set(0, 0, 0.2);
+      },
+      update: (dt) => {
+        s.t += dt;
+        const t = s.t;
+        const top = Math.max(shot.restY, this.level - 2.2);
+        let y, tilt;
+        if (t < SINK0) {
+          y = top + Math.sin(t * 3.2) * 0.15;
+          tilt = Math.sin(t * 2.1) * 0.06;
+        } else {
+          const u = smooth(clamp((t - SINK0) / (SINK1 - SINK0), 0, 1));
+          y = Math.max(shot.restY, top + (shot.restY - top) * u * u);
+          tilt = 0.5 * Math.sin(Math.min(1, u * 1.2) * Math.PI * 0.5) - (u > 0.9 ? (u - 0.9) * 3 : 0);
+          // 잔 입구로 술이 넘어 들어오며 보글보글
+          if (t < SINK1) this.bubbleBurst += dt * 30;
+        }
+        if (!gurgled && t > SINK0 + 0.3) { gurgled = true; this.env.audio?.fizz(1.8, 0.5, this.panHint); }
+        if (!splashed && t > HIT) { splashed = true; this.shotSplash(6, 0.5); }
+        shot.y = y;
+        shot.group.position.y = y;
+        shot.group.rotation.set(0, 0, tilt);
+        if (t > SINK1 + 0.6) { s.cleanup(); return true; }
+        return false;
+      },
+    };
+    this.seq.push(s);
+  }
+
+  // 젓가락 소맥: 잔 입구에 걸친 쇠젓가락 두 짝 위에 소주잔. 탁자를 쾅 치면 젓가락이 튕겨 나가고 소주잔이 풍덩
+  startChopstick() {
+    const shape = this.shape, BANG = 1.3;
+    const half = shape.rimR + 3.5;
+    const mat = new THREE.MeshStandardMaterial({ color: 0xc8cdd2, metalness: 0.8, roughness: 0.28, envMap: this.env.envMap });
+    const grip = new THREE.MeshStandardMaterial({ color: 0xa8aeb4, metalness: 0.8, roughness: 0.4, envMap: this.env.envMap });
+    const sticks = [-1, 1].map((side) => {
+      const g = new THREE.Group();
+      const stick = new THREE.Mesh(UNIT_BOX, mat);
+      stick.scale.set(half * 2, 0.7, 0.7);
+      stick.castShadow = true;
+      const band = new THREE.Mesh(UNIT_BOX, grip);
+      band.scale.set(3, 0.11, 0.72);
+      band.position.set(-half + 1.5, 0.305, 0);
+      g.add(stick, band);
+      g.userData.side = side;
+      this.body.add(g);
+      return g;
+    });
+    let banged = false;
+    const extra = {
+      cleanup: () => { sticks.forEach((g) => g.removeFromParent()); mat.dispose(); grip.dispose(); },
+      update: (t) => {
+        const tc = t - BANG;
+        const pop = smooth(clamp(t / 0.25, 0, 1)) * (tc > 0.4 ? 1 - smooth(clamp((tc - 0.4) / 0.3, 0, 1)) : 1);
+        for (const g of sticks) {
+          const side = g.userData.side, fly = Math.max(0, tc);
+          g.visible = pop > 0.01;
+          g.position.set(fly * 14 * 0.3, shape.H + 0.35 + fly * 16 - fly * fly * 40, side * (0.9 + fly * 22));
+          g.rotation.set(side * fly * 7, side * fly * 2.5, 0, 'YXZ');
+          g.scale.setScalar(Math.max(0.001, pop));
+        }
+        if (!banged && tc >= 0) {
+          // 쾅: 탁자를 내리치고 쇠젓가락이 쨍그랑 튕겨 나간다
+          banged = true;
+          const a = this.env.audio;
+          if (a?.ready) a.burst('lowpass', 180, 0.9, 0.16);
+          a?.tap(this.panHint);
+          a?.rattle(0.8, this.panHint, true);
+          this.hit(0.5, 0, 1);
+        }
+      },
+    };
+    this.startDrop({ from: shape.H + 0.7, wait: BANG, extra });
   }
 
   // 소맥 회오리 (와인 스월링, 살살 젓기도 같은 원리)
@@ -1516,7 +1657,7 @@ export class GlassEntity {
     if (this.flameOn) return this.strawSip();
     const f0 = this.fill;
     const f1 = this.drink.shot || this.glassDef.id === 'soju' || this.glassDef.id === 'shot' ? 0 : Math.max(0, f0 - 0.34);
-    this.onDrink?.(this.alcohol(f0 - f1));
+    this.onDrink?.(this.alcohol(f0 - f1), f0 - f1);
     let g1 = false, g2 = false;
     const s = {
       t: 0,
@@ -1549,7 +1690,7 @@ export class GlassEntity {
     if (this.busy || this.fill < 0.02) return false;
     if (this.flameOn) return this.strawSip();
     const f0 = this.fill;
-    this.onDrink?.(this.alcohol(f0));
+    this.onDrink?.(this.alcohol(f0), f0);
     // 많이 남았을수록 오래, 꿀꺽도 여러 번
     const dur = 0.7 + f0 * 1.0;
     const gulps = Math.max(1, Math.round(1 + f0 * 3));
@@ -1592,7 +1733,7 @@ export class GlassEntity {
     const bottom = shape.cavityStart + 0.3;
     const x = -0.6;
     const f0 = this.fill;
-    this.onDrink?.(this.alcohol(f0));
+    this.onDrink?.(this.alcohol(f0), f0);
     let slurped = false;
     const s = {
       t: 0,
@@ -1697,6 +1838,7 @@ export class GlassEntity {
       fg.position.y = this.level + (this.foamH || 0) - 0.15;
       fg.visible = this.fill > 0.03;
     }
+    if (this.plate) this.updatePlate(dt);
     this.root.updateMatrixWorld();
     this.updateBubbles(dt, t);
     this.updateFloaters(dt, t);
@@ -1705,6 +1847,19 @@ export class GlassEntity {
     this.emitFlame(dt);
     this.checkSpill(dt);
     this.rebuildLiquid(t);
+  }
+
+  // 받침 접시: 잔이 탁자에 놓여 있으면 잔 밑을 따라가고, 잔을 들면(마실 때, 짠 할 때) 놓였던 자리에 그대로 남는다
+  updatePlate(dt) {
+    const p = this.root.position, ty = this.env.tableY ?? p.y;
+    const A = this.plateAt ?? (this.plateAt = new THREE.Vector2(p.x, p.z));
+    if (p.y < ty + 0.8) {
+      const k = 1 - Math.exp(-dt * 25);
+      A.x += (p.x - A.x) * k;
+      A.y += (p.z - A.y) * k;
+    }
+    const dx = A.x - p.x, dz = A.y - p.z, a = this.root.rotation.y, c = Math.cos(a), s = Math.sin(a), k = 1 / (this.root.scale.x || 1);
+    this.plate.position.set((dx * c - dz * s) * k, (ty - p.y) * k, (dx * s + dz * c) * k);
   }
 
   updateBubbles(dt, t) {

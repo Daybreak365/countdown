@@ -288,13 +288,14 @@ function handle(ws, msg) {
       player.variant = cleanId(msg.variant);
       player.glass = cleanId(msg.glass);
       if (msg.anju) player.anju = cleanId(msg.anju);
-      broadcast(room, { t: 'set', id: player.id, drink: player.drink, variant: player.variant, glass: player.glass, anju: player.anju }, player.id);
+      // tower: 샴페인 타워를 주문했거나(자기 id) 남이 주문한 탑에서 한 잔 받는다(주문한 사람 id). 저장하지 않고 전하기만 한다
+      broadcast(room, { t: 'set', id: player.id, drink: player.drink, variant: player.variant, glass: player.glass, anju: player.anju, ...(msg.tower ? { tower: cleanId(msg.tower) } : {}) }, player.id);
       break;
     case 'clink':
       broadcast(room, { t: 'clink', from: player.id, with: cleanId(msg.with), s: num(msg.s) }, player.id);
       break;
     case 'say':
-      broadcast(room, { t: 'say', id: player.id, i: Math.max(0, Math.min(20, msg.i | 0)) }, player.id);
+      broadcast(room, { t: 'say', id: player.id, i: Math.max(0, Math.min(23, msg.i | 0)) }, player.id);
       break;
     case 'emo': {
       // 이모지 반응: 3초에 8개까지만 돌린다
@@ -309,8 +310,9 @@ function handle(ws, msg) {
       break;
     }
     case 'act':
-      // sip 마시기, shot 원샷, refill 채우기, eat 안주, remedy 숙취해소제(v: 어떤 것), steal 남의 안주 뺏어 먹기(v: 누구 것)
-      if (['sip', 'shot', 'refill', 'eat', 'remedy', 'steal'].includes(msg.a)) broadcast(room, { t: 'act', id: player.id, a: msg.a, v: cleanId(msg.v) }, player.id);
+      // sip 마시기, shot 원샷, refill 채우기, eat 안주, remedy 숙취해소제(v: 어떤 것), steal 남의 안주 뺏어 먹기(v: 누구 것),
+      // share 같이 마시는 사발에 빨대를 꽂아 한 모금(v: 누구 사발)
+      if (['sip', 'shot', 'refill', 'eat', 'remedy', 'steal', 'share'].includes(msg.a)) broadcast(room, { t: 'act', id: player.id, a: msg.a, v: cleanId(msg.v) }, player.id);
       break;
     // 가게 옮기기: 방 사람 모두 같이 옮겨 간다
     case 'venue':
