@@ -475,4 +475,9 @@ export const FLOATERS = {
   mint: { n: 7, scale: [1.5, 0.35, 1.0], colors: [0x3f9a3a, 0x5cb84a, 0x2e7a30], depth: [0.3, 4], speed: 0.05 },
   fruit: { n: 9, scale: [1.5, 1.3, 1.5], colors: [0xf08a24, 0xe9d36a, 0xc8202f, 0x9ec24a], depth: [0.3, 6], speed: 0.05 },
   cloudy: { n: 28, scale: [0.7, 0.3, 0.7], colors: [0xd9cfb8, 0xfaf6ea, 0xe0d6bf], depth: [0, 0.2], speed: 0.18 },
+  pinenut: { n: 7, scale: [0.9, 0.5, 0.6], colors: [0xf2e6c4, 0xe8d8b0], depth: [-0.2, 0], speed: 0.05 },
+  yolk: { n: 1, scale: [2.4, 1.1, 2.4], colors: [0xf2a81e], depth: [-0.5, -0.4], speed: 0.03 },
+  butter: { n: 1, scale: [2.2, 0.8, 2.2], colors: [0xf8e3a0], depth: [-0.4, -0.3], speed: 0.04 },
+  // 깊이를 아주 크게: 바닥에 가라앉아 쌓인다
+  boba: { n: 16, scale: [1.2, 1.2, 1.2], colors: [0x2a160c, 0x3a1e10], depth: [40, 60], speed: 0.02 },
 };

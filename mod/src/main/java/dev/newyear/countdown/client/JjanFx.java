@@ -142,6 +142,25 @@ final class JjanFx {
         return new float[]{(float) y, (float) (Math.sin(rel * 9) * 0.08 * Math.exp(-rel * 2))};
     }
 
+    /**
+     * 타이타닉주의 샷잔: 다 따른 뒤 rel 초의 {높이, 기울기}. 수면에 떠서 까딱거리다가, 술이 넘어 들어오며 처음엔 천천히,
+     * 나중엔 빠르게 기울며 가라앉아 바닥에 닿는다 (배처럼 한쪽으로 기운 채).
+     */
+    static float[] floatShot(double rel, float level, float restY) {
+        float top = level - 2.2f;
+        if (rel < JjanPour.FLOAT_SINK0) return new float[]{top + (float) Math.sin(rel * 3.2) * 0.15f, (float) Math.sin(rel * 2.1) * 0.06f};
+        double u = JjanPour.smooth((rel - JjanPour.FLOAT_SINK0) / (JjanPour.FLOAT_SINK1 - JjanPour.FLOAT_SINK0));
+        float y = (float) (top + (restY - top) * u * u);
+        float tilt = (float) (0.5 * Math.sin(Math.min(1, u * 1.2) * Math.PI * 0.5) - (u > 0.9 ? (u - 0.9) * 3 : 0));
+        return new float[]{Math.max(restY, y), tilt};
+    }
+
+    /** 젓가락 소맥의 샷잔: 쾅 치기 전에는 잔 위 젓가락에 얹혀 있고, 그 뒤엔 떨어져 풍덩 (폭탄주 dropShot 과 같다). */
+    static float[] chopShot(double rel, int H, float level, float restY) {
+        if (rel < JjanPour.CHOP_BANG) return new float[]{H + 0.7f, 0};
+        return dropShot(rel - JjanPour.CHOP_BANG, H + 0.7f, level, restY);
+    }
+
     /** 탄산 있는 맥주를 따르거나, 샷잔이 빠지거나, 회오리를 돌리면 거품이 잠깐 더 올라온다 (원작 foamBoost). */
     static double foamBoost(State st, JjanCatalog.Look look, double time, double rel, double dropHit) {
         if (look.foamHeight() <= 0 || st.plan == null) return 0;
@@ -239,7 +258,11 @@ final class JjanFx {
             State st = state(cat, s, look);
             int cs = glass.cavityStart(), H = glass.height();
 
-            if (pouring(s) && st.plan != null) {
+            if (JjanTowerFx.receiving(look, s)) {
+                // 샴페인 타워: 자리마다 따르는 소리 대신 탑의 소리를 한 번만 (대표 자리에서)
+                JjanTowerFx.Tower tw = be.clientSnap == null ? null : JjanTowerFx.find(cat, be.clientSnap.seats());
+                if (tw != null && tw.leader() == s.seat()) JjanTowerFx.sounds(level, be, tw, prev, now, rnd);
+            } else if (pouring(s) && st.plan != null) {
                 double a = (prev - s.actionStart()) / 20.0, b = (now - s.actionStart()) / 20.0;
                 pourSounds(cat, spot, glass, look, st, a, b, now, rnd);
             }
@@ -252,8 +275,20 @@ final class JjanFx {
                     if (look.bomb().equals("tornado")) spot.sound(Jjan.FIZZ, 0.7f, 1.0f, 0, level1, 0);
                     else if (!look.bomb().isEmpty() && !look.bomb().equals("drop") && !look.bomb().equals("stir")) spot.sound(Jjan.FIZZ, 0.45f, 1.1f, 0, level1, 0);
                 }
+                if (JjanPour.drops(drink.id(), look) && look.bomb().equals("chopstick") && hit(ra, rb, JjanPour.CHOP_BANG)) {
+                    // 쾅: 탁자를 내리치고 쇠젓가락이 쨍그랑 튕겨 나간다
+                    spot.sound(SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR, 0.35f, 1.4f, 0, 0, 0);
+                    spot.sound(SoundEvents.CHAIN_FALL, 0.6f, 1.6f, 0, H, 0);
+                }
+                if (JjanPour.drops(drink.id(), look) && look.bomb().equals("float")) {
+                    // 타이타닉: 배가 기울기 시작하면 꼬르륵, 다 잠기면 거품이 확
+                    if (hit(ra, rb, JjanPour.FLOAT_SINK0 + 0.3)) spot.sound(SoundEvents.BUBBLE_COLUMN_UPWARDS_INSIDE, 0.5f, 1.4f, 0, level1, 0);
+                    if (rb > JjanPour.FLOAT_SINK0 && rb < JjanPour.FLOAT_SINK1 && now % 4 == 0) {
+                        spot.particle(ParticleTypes.BUBBLE_POP, (rnd.nextDouble() - 0.5) * 2, level1 + 0.3, (rnd.nextDouble() - 0.5) * 2, 0, 0.01, 0);
+                    }
+                }
                 if (JjanPour.drops(drink.id(), look)) {
-                    double fall = JjanPour.dropFall(H + 14 - (level1 - 0.5));
+                    double fall = JjanPour.shotSplash(look, H, level1);
                     if (hit(ra, rb, fall)) {
                         // 풍덩
                         spot.sound(SoundEvents.FISHING_BOBBER_SPLASH, 0.35f, 1.3f, 0, level1, 0);

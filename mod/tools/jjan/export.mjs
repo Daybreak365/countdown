@@ -178,6 +178,8 @@ function drinkFields(d) {
     iceShape: d.iceShape ?? 'cube', bubble: d.bubble ?? '', bubbleColor: opt(d.bubbleColor),
     bomb: d.bomb?.type ?? '', bombShot: opt(d.bomb?.shot),
     pour: pourOf(d), after: d.after ?? '',
+    // 모드 전용: 취기 내리기(한 잔 다 마셨을 때), 특별한 동작(legs·roulette·tower·share), 카지노 칩 가격
+    relief: d.relief ?? 0, effect: d.effect ?? '', price: d.price ?? 0,
   };
 }
 const drinks = DRINKS.map((d) => ({

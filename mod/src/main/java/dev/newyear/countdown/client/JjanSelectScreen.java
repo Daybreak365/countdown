@@ -1,6 +1,8 @@
 package dev.newyear.countdown.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import dev.newyear.countdown.casino.CasinoBank;
+import dev.newyear.countdown.casino.CasinoChips;
 import dev.newyear.countdown.jjan.JjanCatalog;
 import dev.newyear.countdown.jjan.JjanPackets;
 import java.util.ArrayList;
@@ -317,8 +319,16 @@ public class JjanSelectScreen extends Screen {
         }
         ctx.text(font, font.plainSubstrByWidth(variant == null ? drink.name() : variant.name(), infoW), infoX, y, CREAM, false);
         int ml = glass.capacity(look.fill());
-        Component info = look.abv() <= 0 ? Component.translatable("jjan.newyearcountdown.select.info_soft", ml)
+        Component info = look.is("roulette") ? Component.translatable("jjan.newyearcountdown.select.info_roulette", ml)
+                : look.abv() <= 0 ? Component.translatable("jjan.newyearcountdown.select.info_soft", ml)
                 : Component.translatable("jjan.newyearcountdown.select.info", trim(look.abv()), ml);
+        // 카지노 칩으로만 파는 술: 값과 지금 가진 칩
+        if (look.price() > 0) {
+            Minecraft mc = Minecraft.getInstance();
+            long have = mc.player == null ? 0 : CasinoBank.chipValue(mc.player);
+            info = info.copy().append(Component.translatable("jjan.newyearcountdown.select.price", CasinoChips.format(look.price()), CasinoChips.format(have))
+                    .withColor(have >= look.price() ? 0xFFF0D060 : 0xFFE07060));
+        }
         ctx.text(font, info, infoX, y + 11, AMBER, false);
         List<FormattedCharSequence> lines = font.split(Component.literal(variant == null ? drink.desc() : variant.desc()), infoW);
         int room = Math.max(1, (controlsTop - 4 - (y + 23)) / 10);
@@ -338,7 +348,9 @@ public class JjanSelectScreen extends Screen {
         boolean hov = JjanUi.inside(mouseX, mouseY, infoX, orderY, orderW, 22);
         ctx.fill(infoX, orderY, infoX + orderW, orderY + 22, hov ? 0xFFF0B642 : AMBER);
         ctx.outline(infoX, orderY, orderW, 22, hov ? CREAM : 0xFF8A5A12);
-        ctx.centeredText(font, Component.translatable("jjan.newyearcountdown.select.order_enter"), infoX + orderW / 2, orderY + 7, 0xFF2A1A08);
+        Component orderText = look.price() > 0 ? Component.translatable("jjan.newyearcountdown.select.order_price", CasinoChips.format(look.price()))
+                : Component.translatable("jjan.newyearcountdown.select.order_enter");
+        ctx.centeredText(font, orderText, infoX + orderW / 2, orderY + 7, 0xFF2A1A08);
         int cx = infoX + orderW + 4, cw = infoW - orderW - 4;
         boolean chov = JjanUi.inside(mouseX, mouseY, cx, orderY, cw, 22);
         ctx.fill(cx, orderY, cx + cw, orderY + 22, chov ? TILE_HOVER : TILE);

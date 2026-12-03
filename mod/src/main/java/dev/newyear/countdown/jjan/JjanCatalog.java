@@ -102,11 +102,22 @@ public final class JjanCatalog {
     /** 술에 떠다니는 것 (밥알, 마시멜로, 민트 …). 원본 props.js 의 FLOATERS. */
     public record Floater(int count, double[] scale, int[] colors, double depthMin, double depthMax, double speed) {}
 
-    /** 술(또는 브랜드를 적용한 술)의 외형·도수. */
+    /**
+     * 술(또는 브랜드를 적용한 술)의 외형·도수. 모드 전용 값: relief = 한 잔을 다 마시면 내려가는 취기,
+     * effect = 특별한 동작(legs 앉은뱅이술, roulette 샷 룰렛, tower 샴페인 타워, share 같이 마시는 사발, 없으면 ""),
+     * price = 주문·채우기에 드는 카지노 칩 (0 이면 공짜).
+     */
     public record Look(int color, double opacity, double fill, double abv, int foamColor, double foamHeight, double carb,
                        int ice, boolean hot, boolean flame, boolean layered, double[] gradientAt, int[] gradientColor,
                        Bottle bottle, String prep, List<String> garnish, String floaters, boolean cloudy, boolean iceSphere,
-                       String bubble, int bubbleColor, String bomb, int bombShot, List<Step> pour, String after) {}
+                       String bubble, int bubbleColor, String bomb, int bombShot, List<Step> pour, String after,
+                       double relief, String effect, int price) {
+        public boolean is(String e) { return effect.equals(e); }
+    }
+
+    /** 폭탄주 연출: 회오리, 샷잔 빠뜨리기, 띄웠다 가라앉히기(타이타닉), 젓가락 위에서 떨어뜨리기, 살살 젓기. */
+    public static final List<String> BOMBS = List.of("", "tornado", "drop", "float", "chopstick", "stir");
+    public static final List<String> EFFECTS = List.of("", "legs", "roulette", "tower", "share");
 
     public record Variant(int index, String id, String name, String desc, Look look) {}
 
@@ -342,11 +353,18 @@ public final class JjanCatalog {
         for (JsonElement g : o.getAsJsonArray("garnish")) garnish.add(g.getAsString());
         String fl = str(o, "floaters");
         check(fl.isEmpty() || floaters.containsKey(fl), where + ": 떠다니는 것 " + fl);
+        double relief = o.has("relief") ? o.get("relief").getAsDouble() : 0;
+        String effect = o.has("effect") ? o.get("effect").getAsString() : "";
+        int price = o.has("price") ? o.get("price").getAsInt() : 0;
+        check(relief >= 0 && relief <= JjanRules.INTOX_MAX, where + ": 취기 내리기 " + relief);
+        check(EFFECTS.contains(effect), where + ": 특별한 동작 " + effect);
+        check(price >= 0, where + ": 가격 " + price);
+        check(BOMBS.contains(str(o, "bomb")), where + ": 폭탄주 " + str(o, "bomb"));
         return new Look(o.get("color").getAsInt(), o.get("op").getAsDouble(), fill, abv, foamColor, foamH, o.get("carb").getAsDouble(),
                 o.get("ice").getAsInt(), o.get("hot").getAsBoolean(), o.get("flame").getAsBoolean(), o.get("layered").getAsBoolean(),
                 at, col, bottle, str(o, "prep"), List.copyOf(garnish), fl, o.get("cloudy").getAsBoolean(),
                 "sphere".equals(str(o, "iceShape")), str(o, "bubble"), o.get("bubbleColor").getAsInt(), str(o, "bomb"), o.get("bombShot").getAsInt(),
-                List.copyOf(pour), str(o, "after"));
+                List.copyOf(pour), str(o, "after"), relief, effect, price);
     }
 
     private static Bottle bottle(JsonObject b, String where, int vesselCount) {

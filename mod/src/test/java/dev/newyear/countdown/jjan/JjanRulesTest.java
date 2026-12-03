@@ -14,15 +14,15 @@ class JjanRulesTest {
 
     @Test
     void catalogCounts() {
-        assertEquals(66, CAT.drinks().size());
-        assertEquals(7, CAT.categories().size());
-        assertEquals(22, CAT.publicGlasses().size());
-        assertEquals(23, CAT.glasses().size());
+        assertEquals(98, CAT.drinks().size());
+        assertEquals(8, CAT.categories().size());
+        assertEquals(24, CAT.publicGlasses().size());
+        assertEquals(25, CAT.glasses().size());
         assertTrue(CAT.glass("dropshot").hidden());
         assertFalse(CAT.phrases().isEmpty());
         int inCategories = 0;
         for (JjanCatalog.Category c : CAT.categories()) inCategories += CAT.drinksIn(c.id()).size();
-        assertEquals(66, inCategories, "모든 술이 분류 하나에 들어 있다");
+        assertEquals(98, inCategories, "모든 술이 분류 하나에 들어 있다");
         for (JjanCatalog.Drink d : CAT.drinks()) {
             JjanCatalog.Glass g = CAT.glass(d.glass());
             assertNotNull(g, d.id() + " 의 추천 잔");

@@ -42,6 +42,10 @@ public final class JjanSession {
 
     int clinks;
     double consumedMl;
+    /** 샷 룰렛: 이번 잔이 고량주인지 (주문·채우기 때마다 새로 정하고, 마셔 봐야 안다). */
+    boolean rouletteHit;
+    /** 같이 마시는 사발에 마지막으로 빨대를 꽂은 틱. */
+    long lastShare = -100;
     int say = -1;
 
     // 안주 접시 (술과 함께 나온다): 남은 조각 수, 다 먹으면 다시 채워질 시각, 마지막으로 집어 간 자리와 그 시각

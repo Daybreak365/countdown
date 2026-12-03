@@ -65,6 +65,30 @@ public final class CasinoBank {
         p.sendSystemMessage(Component.translatable("casino.newyearcountdown.pending", CasinoChips.format(v)).withStyle(ChatFormatting.GOLD));
     }
 
+    /**
+     * 가방의 칩으로 value 만큼 낸다 (짠의 비싼 술 등). 모자라면 아무것도 건드리지 않고 false.
+     * 작은 칩부터 거두고, 큰 칩을 깨야 하면 거스름돈을 큰 단위부터 돌려준다.
+     */
+    public static boolean pay(ServerPlayer p, long value) {
+        if (value <= 0) return true;
+        if (chipValue(p) < value) return false;
+        Inventory inv = p.getInventory();
+        long left = value;
+        for (int t = 0; t < CasinoChips.TIERS && left > 0; t++) {
+            for (int i = 0; i < inv.getContainerSize() && left > 0; i++) {
+                ItemStack s = inv.getItem(i);
+                if (Casino.tierOf(s) != t) continue;
+                long need = (left + CasinoChips.VALUES[t] - 1) / CasinoChips.VALUES[t];
+                int take = (int) Math.min(s.getCount(), need);
+                s.shrink(take);
+                left -= (long) take * CasinoChips.VALUES[t];
+            }
+        }
+        inv.setChanged();
+        if (left < 0) giveValue(p, -left);
+        return true;
+    }
+
     /** 가방(손·갑옷 칸 포함)에 든 칩의 합계. */
     public static long chipValue(Player p) {
         Inventory inv = p.getInventory();

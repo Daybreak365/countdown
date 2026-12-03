@@ -23,7 +23,7 @@ public final class JjanPackets {
     }
 
     // 행동 종류 (5 는 예전 "잔 들기": 이제 잔은 커서로 끌어서 든다. 6 은 예전 "건배사": 없앴다)
-    public static final int MENU = 0, SELECT = 1, SIP = 2, SHOT = 3, REFILL = 4, LEAVE = 7, MENU_CLOSED = 8, EAT = 9, ANJU = 10;
+    public static final int MENU = 0, SELECT = 1, SIP = 2, SHOT = 3, REFILL = 4, LEAVE = 7, MENU_CLOSED = 8, EAT = 9, ANJU = 10, SHARE = 11;
 
     /** 클라이언트 → 서버: 행동 요청. arg 는 건배사 번호, 안주를 집어 먹을 접시의 자리(EAT) 등. */
     public record ActionC2S(int action, int arg) implements CustomPacketPayload {

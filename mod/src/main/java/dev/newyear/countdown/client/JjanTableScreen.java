@@ -203,6 +203,29 @@ public class JjanTableScreen extends Screen {
         return best;
     }
 
+    /** 커서 아래 같이 마실 수 있는 사발(스콜피온 볼)의 자리 (-1 = 없음). 내 사발은 빼고, 빈 사발도 뺀다. */
+    private static int bowlAt(double mx, double my) {
+        Minecraft mc = Minecraft.getInstance();
+        JjanClient.Seated me = JjanClient.mine();
+        if (me == null || mc.level == null || !(mc.level.getBlockEntity(me.pos()) instanceof JjanTableEntity be) || be.clientSnap == null) return -1;
+        double[] p = JjanClient.onPlane(be, mx, my, 0.12);
+        if (p == null) return -1;
+        JjanCatalog cat = JjanCatalog.get();
+        int best = -1;
+        double bestD = Double.MAX_VALUE;
+        for (JjanPackets.SeatSnap s : be.clientSnap.seats()) {
+            if (s.seat() == me.snap().seat() || s.fill() <= JjanRules.EMPTY) continue;
+            JjanCatalog.Look look = JjanFx.look(cat, s);
+            JjanCatalog.Glass g = JjanClient.glassOf(s);
+            if (look == null || g == null || !look.is("share")) continue;
+            double[] at = JjanClient.glassAt(be, s);
+            double reach = (g.rimR() + 1.5) * JjanRules.GLASS_SCALE;
+            double d = (at[0] - p[0]) * (at[0] - p[0]) + (at[2] - p[1]) * (at[2] - p[1]);
+            if (d < reach * reach && d < bestD) { bestD = d; best = s.seat(); }
+        }
+        return best;
+    }
+
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         double mx = event.x(), my = event.y();
@@ -246,6 +269,11 @@ public class JjanTableScreen extends Screen {
             return true;
         }
         if (tap(mx, my)) return true;
+        int bowl = bowlAt(mx, my);
+        if (bowl >= 0) {
+            JjanClient.send(JjanPackets.SHARE, bowl);
+            return true;
+        }
         if (JjanClient.grab(mx, my)) {
             everGrabbed = true;
             return true;
@@ -397,6 +425,7 @@ public class JjanTableScreen extends Screen {
         long now = System.nanoTime();
         // 안주 접시는 화면 좌표 그대로 (월드 광선), 버튼은 HUD 배율 좌표로
         int plate = JjanCamera.lookMode() || JjanClient.holding() ? -1 : plateAt(rawX, rawY);
+        int bowl = plate >= 0 || JjanCamera.lookMode() || JjanClient.holding() ? -1 : bowlAt(rawX, rawY);
         int mouseX = Math.round(rawX / ui), mouseY = Math.round(rawY / ui);
         ctx.pose().pushMatrix();
         ctx.pose().scale(ui, ui);
@@ -443,6 +472,9 @@ public class JjanTableScreen extends Screen {
         }
         if (plate >= 0 && s != null) {
             hint = t(plate == s.seat() ? "hint_eat" : "hint_steal");
+            alpha = 1f;
+        } else if (bowl >= 0 && s != null) {
+            hint = t("hint_share");
             alpha = 1f;
         }
         if (hint != null && alpha > 0.02f) {

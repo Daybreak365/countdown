@@ -31,6 +31,9 @@ public final class JjanService {
     private static final Map<UUID, double[]> INTOX = new HashMap<>();
     private static final Set<JjanTableEntity> TABLES = Collections.newSetFromMap(new WeakHashMap<>());
     private static final Map<UUID, Double> SAVED = new HashMap<>();
+    /** 앉은뱅이술: 다리가 풀려 일어날 수 없는 마지막 게임 틱, 그리고 마지막으로 알려 준 틱. */
+    private static final Map<UUID, Long> LEGS = new HashMap<>();
+    private static final Map<UUID, Long> LEGS_NOTICE = new HashMap<>();
     /** 취기 효과 시간의 여유(틱): 이만큼 길게 붙이고, 이보다 많이 어긋날 때만 고친다. 효과가 저절로 끝나기 전에 늘 다시 맞춘다. */
     private static final int EFFECT_SLACK = 60;
     /** 이 서비스가 취기 효과를 붙이고 떼는 중 (그때 지워지는 효과는 술을 깨게 하지 않는다). */
@@ -94,7 +97,11 @@ public final class JjanService {
             case JjanPackets.REFILL -> t.refill(p, s);
             case JjanPackets.EAT -> t.eat(s, arg);
             case JjanPackets.ANJU -> t.chooseAnju(s, arg);
-            case JjanPackets.LEAVE -> p.stopRiding();
+            case JjanPackets.LEAVE -> {
+                if (legsLocked(p)) legsNotice(p);
+                else p.stopRiding();
+            }
+            case JjanPackets.SHARE -> t.share(p, s, arg);
             default -> { }
         }
         return true;
@@ -153,6 +160,56 @@ public final class JjanService {
         return v == null ? 0 : v[0];
     }
 
+    /** 꿀물·헛개수·숙취해소 음료: 마신 비율만큼 취기 목표를 내린다. 표시값은 원래처럼 천천히 따라 내려간다. */
+    static void relieve(ServerPlayer p, double relief, double drankFraction) {
+        double[] v = INTOX.get(p.getUUID());
+        if (v == null || v[0] <= 0) return;
+        double before = v[0];
+        v[0] = JjanRules.relieve(v[0], relief, drankFraction);
+        if (v[0] >= before) return;
+        save(p.level().getServer(), p.getUUID());
+        p.sendOverlayMessage(Component.translatable(v[0] <= 0 ? "jjan.newyearcountdown.relief_all" : "jjan.newyearcountdown.relief")
+                .withStyle(ChatFormatting.GREEN));
+    }
+
+    // ------------------------------------------------------------------ 앉은뱅이술
+
+    /** 남은 "다리 풀림" 시간(초). */
+    static double legsLeft(ServerPlayer p) {
+        Long until = LEGS.get(p.getUUID());
+        return until == null ? 0 : Math.max(0, (until - p.level().getGameTime()) / 20.0);
+    }
+
+    /** 앉은뱅이술을 drankFraction 만큼 마셨다: 그만큼 더 오래 일어날 수 없다. */
+    static void addLegs(ServerPlayer p, double drankFraction) {
+        double left = JjanRules.legsAfter(legsLeft(p), drankFraction);
+        if (left <= 0) return;
+        LEGS.put(p.getUUID(), p.level().getGameTime() + Math.round(left * 20));
+        p.sendOverlayMessage(Component.translatable("jjan.newyearcountdown.legs_warn", (int) Math.ceil(left)).withStyle(ChatFormatting.GOLD));
+    }
+
+    /** 짠 의자에 앉아 있고 다리가 풀린 동안은 일어날 수 없다 (Shift·일어나기 버튼. 사망·텔레포트·접속 종료는 막지 않는다). */
+    public static boolean legsLocked(net.minecraft.world.entity.player.Player p) {
+        if (!(p instanceof ServerPlayer sp) || !(sp.getVehicle() instanceof JjanSeatEntity)) return false;
+        Long until = LEGS.get(sp.getUUID());
+        if (until == null) return false;
+        if (sp.level().getGameTime() >= until) {
+            LEGS.remove(sp.getUUID());
+            return false;
+        }
+        return true;
+    }
+
+    /** "다리가 풀렸다" 안내 (Shift 를 누르고 있으면 매 틱 불리므로 0.5초에 한 번만). */
+    public static void legsNotice(net.minecraft.world.entity.player.Player p) {
+        if (!(p instanceof ServerPlayer sp)) return;
+        long now = sp.level().getGameTime();
+        Long last = LEGS_NOTICE.get(sp.getUUID());
+        if (last != null && now - last < 10 && now >= last) return;
+        LEGS_NOTICE.put(sp.getUUID(), now);
+        sp.sendOverlayMessage(Component.translatable("jjan.newyearcountdown.legs_locked", (int) Math.ceil(legsLeft(sp))).withStyle(ChatFormatting.GOLD));
+    }
+
     static void addClink(MinecraftServer server, UUID id) {
         JjanData data = JjanData.get(server);
         data.profile(id).totalClinks++;
@@ -175,6 +232,8 @@ public final class JjanService {
         save(p.level().getServer(), p.getUUID());
         INTOX.remove(p.getUUID());
         SAVED.remove(p.getUUID());
+        LEGS.remove(p.getUUID());
+        LEGS_NOTICE.remove(p.getUUID());
     }
 
     private static void save(MinecraftServer server, UUID id) {
@@ -194,6 +253,8 @@ public final class JjanService {
         SESSIONS.clear();
         INTOX.clear();
         SAVED.clear();
+        LEGS.clear();
+        LEGS_NOTICE.clear();
         TABLES.clear();
     }
 

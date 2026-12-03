@@ -84,6 +84,31 @@ public final class JjanRules {
         return Math.min(INTOX_MAX, target + alcoholMl * INTOX_PER_ML);
     }
 
+    /** 꿀물·헛개수·숙취해소 음료: 한 잔을 다 마시면 relief 만큼, 덜 마시면 마신 비율만큼 취기 목표가 내려간다 (0 아래로는 안 간다). */
+    public static double relieve(double target, double relief, double drankFraction) {
+        if (!(relief > 0) || !(drankFraction > 0)) return target;
+        return Math.max(0, target - relief * Math.min(1, drankFraction));
+    }
+
+    /** 앉은뱅이술(한산소곡주): 한 잔을 다 마실 때마다 일어날 수 없는 시간(초), 그리고 쌓일 수 있는 최대. */
+    public static final double LEGS_PER_GLASS = 14, LEGS_MAX = 40;
+
+    /** 앉은뱅이술을 마신 뒤 "다리가 풀린" 채 남은 시간(초): 지금 남은 시간에 마신 비율만큼 더한다. */
+    public static double legsAfter(double secondsLeft, double drankFraction) {
+        double add = LEGS_PER_GLASS * Math.max(0, Math.min(1, drankFraction));
+        return Math.min(LEGS_MAX, Math.max(0, secondsLeft) + add);
+    }
+
+    /** 샷 룰렛: 여섯 잔 중 한 잔 꼴로 걸린다. roll 은 0..ROULETTE_ODDS-1 의 고른 수. */
+    public static final int ROULETTE_ODDS = 6;
+
+    public static boolean rouletteHit(int roll) {
+        return Math.floorMod(roll, ROULETTE_ODDS) == 0;
+    }
+
+    /** 같이 마시는 사발(스콜피온 볼)에 빨대를 꽂아 한 번 빨아들이는 양 (최초 제공량 대비). */
+    public static final double SHARE_SIP = 0.18;
+
     /** 시간이 지나 깬다. 시계가 뒤로 가면(음수) 적용하지 않는다. */
     public static double decay(double target, double elapsedSeconds) {
         if (!(elapsedSeconds > 0)) return target;

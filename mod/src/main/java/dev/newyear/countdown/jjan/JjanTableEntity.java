@@ -5,6 +5,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import dev.newyear.countdown.casino.CasinoBank;
+import dev.newyear.countdown.casino.CasinoChips;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
@@ -14,6 +16,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
@@ -219,12 +222,33 @@ public class JjanTableEntity extends BlockEntity {
         ServerPlayNetworking.send(sp, new JjanPackets.OpenS2C(worldPosition, ses.seat, 0, d, v, g));
     }
 
-    /** 주문: 기존 잔은 버리고(취기에 넣지 않음) 새 술을 준비한다. 자기 잔만 바뀐다. */
+    /** 비싼 술(카지노 칩): 값을 내면 true. 모자라면 안내하고 false. */
+    private static boolean pay(ServerPlayer sp, JjanCatalog.Look look) {
+        if (look.price() <= 0) return true;
+        if (!CasinoBank.pay(sp, look.price())) {
+            sp.sendOverlayMessage(Component.translatable("jjan.newyearcountdown.need_chips", CasinoChips.format(look.price()),
+                    CasinoChips.format(CasinoBank.chipValue(sp))).withStyle(ChatFormatting.RED));
+            return false;
+        }
+        sp.sendSystemMessage(Component.translatable("jjan.newyearcountdown.paid", CasinoChips.format(look.price())).withStyle(ChatFormatting.GOLD));
+        return true;
+    }
+
+    /** 주문: 기존 잔은 버리고(취기에 넣지 않음) 새 술을 준비한다. 자기 잔만 바뀐다 (샴페인 타워는 손이 빈 모두의 잔이 바뀐다). */
     void order(ServerPlayer sp, JjanSession ses, JjanCatalog.Drink drink, JjanCatalog.Variant variant, JjanCatalog.Glass glass) {
         if (ses.busy()) {
             sp.sendOverlayMessage(Component.translatable("jjan.newyearcountdown.busy").withStyle(ChatFormatting.GRAY));
             return;
         }
+        JjanCatalog.Look look = drink.look(variant);
+        if (!pay(sp, look)) return;
+        serve(ses, drink, variant, glass);
+        JjanData.get(sp.level().getServer()).setPreference(sp.getUUID(), drink.id(), variant == null ? "" : variant.id(), glass.id());
+        if (look.is("tower")) tower(sp, ses, drink, variant);
+    }
+
+    /** 새 잔을 내놓는다: 잔·안주를 새로 하고, 만드는 과정(재료 넣기·섞기·따르기)을 시작한다. */
+    private void serve(JjanSession ses, JjanCatalog.Drink drink, JjanCatalog.Variant variant, JjanCatalog.Glass glass) {
         ses.drink = drink;
         ses.variant = variant;
         ses.glass = glass;
@@ -238,9 +262,28 @@ public class JjanTableEntity extends BlockEntity {
         ses.fill = 1;
         ses.pose = JjanSession.RESTING;
         home(ses);
+        JjanCatalog.Look look = drink.look(variant);
+        ses.rouletteHit = look.is("roulette") && JjanRules.rouletteHit(level.getRandom().nextInt(JjanRules.ROULETTE_ODDS));
         // 만드는 과정(재료 넣기·섞기·따르기)의 길이는 원작 시간표 그대로. 소리와 그림은 클라이언트가 같은 시간표로 낸다
-        startAction(ses, JjanSession.PREPARING, JjanPour.of(JjanCatalog.get(), drink.look(variant), true, 0).ticks());
-        JjanData.get(sp.level().getServer()).setPreference(sp.getUUID(), drink.id(), variant == null ? "" : variant.id(), glass.id());
+        startAction(ses, JjanSession.PREPARING, JjanPour.ticksFor(JjanCatalog.get(), look, true, 0));
+    }
+
+    /**
+     * 샴페인 타워: 테이블 가운데 쿠프 잔 탑에 붓고, 넘친 샴페인이 앉은 사람 모두의 잔으로 간다.
+     * 지금 무언가를 만들거나 마시는 사람은 빼고, 나머지는 잔을 바꿔(전에 든 술은 버린다) 같은 시각에 받는다.
+     */
+    private void tower(ServerPlayer sp, JjanSession by, JjanCatalog.Drink drink, JjanCatalog.Variant variant) {
+        JjanCatalog.Glass coupe = JjanCatalog.get().glass(drink.glass());
+        if (coupe == null || coupe.hidden() || level == null || level.getServer() == null) return;
+        for (JjanSession s : seats) {
+            if (s == null || s == by || s.busy() || s.state >= JjanSession.LEAVING) continue;
+            serve(s, drink, variant, coupe);
+        }
+        Component msg = Component.translatable("jjan.newyearcountdown.tower", sp.getDisplayName()).withStyle(ChatFormatting.GOLD);
+        for (JjanSession s : seats) {
+            ServerPlayer p = s == null ? null : level.getServer().getPlayerList().getPlayer(s.player);
+            if (p != null) p.sendOverlayMessage(msg);
+        }
     }
 
     /** 한 모금 또는 원샷. 시작할 때 잔량·취기·통계를 한 번만 바꾸고, 애니메이션은 그 결과를 보여 준다. */
@@ -261,8 +304,13 @@ public class JjanTableEntity extends BlockEntity {
         boolean empties = shot || straw || JjanRules.sipEmpties(ses.drink.shot(), ses.glass.id());
         double after = JjanRules.afterSip(before, empties);
         double ml = JjanRules.consumedMl(before, after, ses.glass.capacity(look.fill()));
-        double alcohol = JjanRules.alcoholMl(ml, look.abv());
+        // 샷 룰렛은 걸렸을 때만 고량주 도수, 아니면 물
+        double abv = look.is("roulette") && !ses.rouletteHit ? 0 : look.abv();
+        double alcohol = JjanRules.alcoholMl(ml, abv);
         JjanService.addAlcohol(sp, alcohol, ml);
+        if (look.relief() > 0) JjanService.relieve(sp, look.relief(), before - after);
+        if (look.is("legs")) JjanService.addLegs(sp, before - after);
+        if (look.is("roulette")) roulette(sp, ses);
         ses.consumedMl += ml;
         ses.fillFrom = before;
         ses.fill = after;
@@ -276,12 +324,56 @@ public class JjanTableEntity extends BlockEntity {
         if (shot) say(ses, 19);
     }
 
+    /** 샷 룰렛을 마셨다: 걸렸는지 알리고 (말풍선 "꽝!" / "휴~"), 걸렸으면 불 뿜는 소리. */
+    private void roulette(ServerPlayer sp, JjanSession ses) {
+        sp.sendOverlayMessage(Component.translatable(ses.rouletteHit ? "jjan.newyearcountdown.roulette_hit" : "jjan.newyearcountdown.roulette_miss")
+                .withStyle(ses.rouletteHit ? ChatFormatting.RED : ChatFormatting.AQUA));
+        say(ses, ses.rouletteHit ? 21 : 22);
+        if (ses.rouletteHit) play(SoundEvents.FIRECHARGE_USE, ses, 0.6f, 1.2f);
+    }
+
+    /**
+     * 같이 마시는 사발(스콜피온 볼): target 자리의 사발에 빨대를 꽂아 한 번 쭉. 마신 술은 마신 사람의 취기에 들어가고, 사발은 그만큼 준다.
+     * 사발 주인이 무언가 하는 중이면 기다린다. 한 사람이 1.5초에 한 번까지.
+     */
+    void share(ServerPlayer sp, JjanSession ses, int target) {
+        if (!(level instanceof ServerLevel sw) || ses.state >= JjanSession.LEAVING) return;
+        JjanSession owner = target >= 0 && target < seats.length ? seats[target] : null;
+        if (owner == null || owner == ses || !owner.ordered || owner.state != JjanSession.ACTIVE) return;
+        JjanCatalog.Look look = owner.drink.look(owner.variant);
+        if (!look.is("share")) return;
+        long now = sw.getGameTime();
+        if (now - ses.lastShare < 30 && now >= ses.lastShare) return;
+        if (owner.busy()) {
+            sp.sendOverlayMessage(Component.translatable("jjan.newyearcountdown.busy").withStyle(ChatFormatting.GRAY));
+            return;
+        }
+        if (JjanRules.isEmpty(owner.fill)) {
+            sp.sendOverlayMessage(Component.translatable("jjan.newyearcountdown.share_empty").withStyle(ChatFormatting.GRAY));
+            return;
+        }
+        double before = owner.fill, after = Math.max(0, before - JjanRules.SHARE_SIP);
+        double ml = JjanRules.consumedMl(before, after, owner.glass.capacity(look.fill()));
+        JjanService.addAlcohol(sp, JjanRules.alcoholMl(ml, look.abv()), ml);
+        ses.consumedMl += ml;
+        ses.lastShare = now;
+        owner.fillFrom = before;
+        owner.fill = after;
+        play(SoundEvents.GENERIC_DRINK.value(), owner, 0.6f, 1.25f + sw.getRandom().nextFloat() * 0.15f);
+        say(ses, 23);
+        dirty = true;
+    }
+
     void refill(ServerPlayer sp, JjanSession ses) {
         if (!ses.ordered || ses.busy()) return;
         if (ses.fill > JjanRules.REFILL_FULL) {
             sp.sendOverlayMessage(Component.translatable("jjan.newyearcountdown.full_glass").withStyle(ChatFormatting.GRAY));
             return;
         }
+        // 비싼 술은 채울 때도 값을 낸다 (샴페인 타워는 병에 남은 샴페인을 그냥 더 따라 준다). 샷 룰렛은 다시 돌린다
+        JjanCatalog.Look look = ses.drink.look(ses.variant);
+        if (!look.is("tower") && !pay(sp, look)) return;
+        if (look.is("roulette")) ses.rouletteHit = JjanRules.rouletteHit(level.getRandom().nextInt(JjanRules.ROULETTE_ODDS));
         ses.fillFrom = ses.fill;
         ses.fill = 1;
         ses.pose = JjanSession.RESTING;

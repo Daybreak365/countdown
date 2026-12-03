@@ -37,6 +37,10 @@
     {
       "config": "newyearcountdown.ai.mixins.json",
       "environment": "*"
+    },
+    {
+      "config": "newyearcountdown.jjan.mixins.json",
+      "environment": "*"
     }
   ]
 }
