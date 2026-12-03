@@ -98,6 +98,8 @@ export const GLASSES = [
     layers: [...solid(1, 4.6), L([[2.2, 0], [5.6, 4.6]]), ...solid(1, 2.9),
       ...walls([3.2, 3.6, 3.9, 4.1, 4.2, 4.3])],
     handle: { from: 4, to: 7, out: 2 },
+    // 아래 두 층은 받침 접시 (마인크래프트 모드 전용: 잔을 들어도 받침은 탁자에 남는다)
+    saucer: 2,
     paint: ({ y, d, edge }) => {
       if (y === 1 && d >= 4.6) return 0x5a7fb0;
       if (edge && (y === 7 || y === 5) && d > 3.5) return 0x5a7fb0;

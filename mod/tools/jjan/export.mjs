@@ -31,6 +31,7 @@ const glasses = GLASSES.map((g) => {
     cavity: s.cavityCols.map((cols) => cols.slice()),
     cavityR: s.cavityR.slice(), rimRing: g.layers[s.H - 1].rings[0].slice(),
     contactR: s.contactR, contactLow: s.contactLow, contactMid: s.contactMid, rimR: s.rimR,
+    saucer: g.saucer ?? 0,
     voxels: vox,
   };
 });

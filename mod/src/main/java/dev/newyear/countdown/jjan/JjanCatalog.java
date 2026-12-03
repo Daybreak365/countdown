@@ -24,10 +24,13 @@ import java.util.Map;
 public final class JjanCatalog {
     public record Category(String id, String name) {}
 
-    /** 잔. 단위는 원본 복셀(≈1cm). voxels = {x, y, z, rgb} 반복, cavity[y] = 그 층 액체 칸 {x, z} 반복. */
+    /**
+     * 잔. 단위는 원본 복셀(≈1cm). voxels = {x, y, z, rgb} 반복, cavity[y] = 그 층 액체 칸 {x, z} 반복.
+     * saucer = 받침 접시가 걸친 아래쪽 층수 (모드 전용, 0 이면 받침 없음): 잔을 들어도 받침은 탁자에 남는다.
+     */
     public record Glass(int index, String id, String name, String material, boolean hidden, int height, int radius,
                         int cavityStart, int[][] cavity, double contactR, double contactLow, double contactMid, double rimR, int[] voxels,
-                        double[] cavityR, double rimOuter, double rimInner) {
+                        double[] cavityR, double rimOuter, double rimInner, int saucer) {
         /** y 층의 액체 칸 반지름 (범위를 벗어나면 가장 가까운 층). */
         public double cavityRadius(int y) {
             if (cavityR.length == 0) return 1;
@@ -234,9 +237,11 @@ public final class JjanCatalog {
             Glass g = new Glass(glasses.size(), str(o, "id"), str(o, "name"), str(o, "material"), o.get("hidden").getAsBoolean(),
                     o.get("H").getAsInt(), o.get("R").getAsInt(), o.get("cavityStart").getAsInt(), cavity,
                     o.get("contactR").getAsDouble(), o.get("contactLow").getAsDouble(), o.get("contactMid").getAsDouble(),
-                    o.get("rimR").getAsDouble(), ints(o.getAsJsonArray("voxels")), doubles(o.getAsJsonArray("cavityR")), rim[0], rim[1]);
+                    o.get("rimR").getAsDouble(), ints(o.getAsJsonArray("voxels")), doubles(o.getAsJsonArray("cavityR")), rim[0], rim[1],
+                    o.has("saucer") ? o.get("saucer").getAsInt() : 0);
             check(g.height > 0 && g.height <= 64 && g.voxels.length % 4 == 0, "잔 " + g.id + ": 크기");
             check(g.contactR > 0 && g.contactMid >= g.contactLow, "잔 " + g.id + ": 부딪힘 치수");
+            check(g.saucer >= 0 && g.saucer <= g.cavityStart, "잔 " + g.id + ": 받침 층수 " + g.saucer);
             check(List.of("glass", "thick", "crystal", "metal", "ceramic", "wood").contains(g.material), "잔 " + g.id + ": 재질 " + g.material);
             glasses.add(g);
         }

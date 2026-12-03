@@ -12,7 +12,6 @@ import dev.newyear.countdown.jjan.JjanRules;
 import dev.newyear.countdown.jjan.JjanSession;
 import dev.newyear.countdown.jjan.JjanTableEntity;
 import dev.newyear.countdown.jjan.JjanTables;
-import dev.newyear.countdown.jjan.JjanTower;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -113,7 +112,7 @@ public class JjanTableRenderer implements BlockEntityRenderer<JjanTableEntity, B
                 }
             }
         }
-        // 샴페인 타워: 테이블 가운데 쿠프 잔 탑과 병, 넘쳐흐르는 샴페인, 모두의 잔으로 가는 물줄기
+        // 샴페인 타워: 테이블 가운데 쿠프 잔 탑과 병, 넘쳐흐르는 샴페인, 탑에서 한 잔씩 들려 각자 자리로 가는 잔
         if (!seats.isEmpty()) JjanTowerFx.draw(buffers, m, light, be, def, JjanCatalog.get(), seats, time);
         drawDrops(buffers, m, light, be);
 
@@ -321,8 +320,9 @@ public class JjanTableRenderer implements BlockEntityRenderer<JjanTableEntity, B
         double rel = pouring ? -1 : JjanFx.served(fx, time);
         // 불붙은 술은 잔을 들지 않고 빨대를 꽂아 마신다
         boolean straw = drinking && look.flame();
-        // 샴페인 타워를 받는 잔: 병 대신 테이블 가운데 탑에서 샴페인이 날아와 찬다
+        // 샴페인 타워를 받는 자리: 탑에서 가득 찬 잔이 들려 올 때까지는 자리에 잔이 없다 (오는 잔은 JjanTowerFx 가 그린다)
         boolean tower = JjanTowerFx.receiving(look, s);
+        if (tower && !JjanTowerFx.landed(cat, be.clientSnap == null ? List.of() : be.clientSnap.seats(), s, time)) return;
 
         // 보여 줄 잔량: 서버가 정한 시작값 → 끝값. 마시는 동작은 원작 sip · oneShot 의 시간표 그대로
         float fill = s.fill();
@@ -336,7 +336,7 @@ public class JjanTableRenderer implements BlockEntityRenderer<JjanTableEntity, B
             float p = Mth.clamp(((float) act - 0.4f) / (0.7f + s.fillFrom()), 0f, 1f);
             fill = s.fillFrom() * (1 - smooth(p));
         } else if (pouring) {
-            fill = tower ? (float) JjanTower.seatFill(act)
+            fill = tower ? 1f
                     : fx.plan != null ? (float) fx.plan.fill(act) : Mth.lerp(smooth((JjanClient.progress(s, time) - 0.15f) / 0.7f), s.fillFrom(), s.fill());
         }
 
@@ -485,10 +485,12 @@ public class JjanTableRenderer implements BlockEntityRenderer<JjanTableEntity, B
             // 술 만드는 과정: 그릇·재료 병·얼음·셰이커·스푼·물줄기 (원작과 같은 동작)
             if (pouring && fx.plan != null && !tower) JjanPourFx.draw(buffers, m, light, cat, glass, fx.plan, act, (float) level, sec);
         } else {
+            // 받침 접시가 있는 찻잔: 잔만 여기(든 자리)에 그리고, 받침은 아래에서 잔 자리에 따로 그린다
+            int part = glass.saucer() > 0 ? JjanGlassMesh.CUP : JjanGlassMesh.ALL;
             if (glass.transparent()) {
-                mesh.shell(translucent, e, light, JjanGlassMesh.glassAlpha(glass), 0, false, wet ? level - 0.3 : -1, JjanGlassMesh.glassDim(look));
+                mesh.shell(translucent, e, light, JjanGlassMesh.glassAlpha(glass), 0, false, wet ? level - 0.3 : -1, JjanGlassMesh.glassDim(look), part);
             } else {
-                mesh.shell(buffers.getBuffer(RenderTypes.entityCutout(WHITE)), e, light, 1f, 0, true, -1, 1f);
+                mesh.shell(buffers.getBuffer(RenderTypes.entityCutout(WHITE)), e, light, 1f, 0, true, -1, 1f, part);
             }
             // 뜨거운 음료: 잔 위로 피어오르며 옅어지는 김 (마시는 동안에는 잠깐 숨긴다)
             if (look.hot() && wet && !drinking) {
@@ -505,6 +507,16 @@ public class JjanTableRenderer implements BlockEntityRenderer<JjanTableEntity, B
             }
         }
         m.popPose();
+        // 찻잔 받침: 잔을 들어 짠 하거나 마셔도 받침은 잔 자리에 그대로 있다 (잔은 놓으면 늘 이 자리로 돌아온다)
+        if (pass == 1 && glass.saucer() > 0) {
+            m.pushPose();
+            m.translate(seat.homeX(), def.top, seat.homeZ());
+            m.rotate(Axis.YP.rotation(angle));
+            m.scale(S, S, S);
+            if (glass.transparent()) mesh.shell(translucent, m.last(), light, JjanGlassMesh.glassAlpha(glass), 0, false, -1, 1f, JjanGlassMesh.PLATE);
+            else mesh.shell(buffers.getBuffer(RenderTypes.entityCutout(WHITE)), m.last(), light, 1f, 0, true, -1, 1f, JjanGlassMesh.PLATE);
+            m.popPose();
+        }
     }
 
     /**

@@ -27,7 +27,9 @@ public final class JjanGlassMesh {
     /** 겉면: {x, y, z, 방향(0..5 = +X -X +Y -Y +Z -Z), rgb(밝기 차이 적용), 표시} 반복. */
     private final int[] faces;
     private static final int FACE = 6;
-    private static final int INNER = 1, GLINT = 2, RIM = 4;
+    private static final int INNER = 1, GLINT = 2, RIM = 4, SPLIT = 8, SAUCER = 16;
+    /** shell 에 그릴 부분: 잔 전체, 받침 접시를 뺀 잔, 받침 접시만 (받침이 있는 찻잔은 들어도 받침이 탁자에 남는다). */
+    public static final int ALL = 0, CUP = 1, PLATE = 2;
     /** 층별 액체 옆면: {x, z, 방향(0 +X, 1 -X, 4 +Z, 5 -Z)} 반복. */
     private final int[][] liquidSides;
     /** 층별 칸의 이웃 칸 번호(+X, -X, +Z, -Z 순, 없으면 -1). 거품 기둥의 옆면을 그릴 때 쓴다. */
@@ -47,18 +49,25 @@ public final class JjanGlassMesh {
         Set<Long> hollow = new HashSet<>();
         for (int y = 0; y < cav.length; y++)
             for (int i = 0; i + 1 < cav[y].length; i += 2) hollow.add(key(cav[y][i], y, cav[y][i + 1]));
+        Set<Long> plate = saucer(g, v, solid);
         int[] out = new int[v.length / 4 * 6 * FACE];
         int n = 0;
         for (int i = 0; i + 3 < v.length; i += 4) {
             int x = v[i], y = v[i + 1], z = v[i + 2];
             int rgb = jitter(v[i + 3], x, y, z, jitter);
+            boolean onPlate = plate.contains(key(x, y, z));
             // 유리에 맺힌 빛: 앉은 사람이 볼 때 왼쪽 앞의 세로 한 줄, 그리고 잔 입구 테두리
             double angle = Math.atan2(z + 0.5, x + 0.5), dist = Math.hypot(x + 0.5, z + 0.5);
             boolean glint = clear && y > g.cavityStart() && y < g.height() - 1 && Math.abs(angle - 2.25) < 0.21 && dist <= g.contactR() + 0.5;
             for (int f = 0; f < 6; f++) {
                 long next = key(x + D[f][0], y + D[f][1], z + D[f][2]);
-                if (solid.contains(next)) continue;
-                int flags = hollow.contains(next) ? INNER : 0;
+                int flags = onPlate ? SAUCER : 0;
+                // 잔과 받침이 맞닿은 면: 따로 그릴 때(잔을 들었을 때)만 보인다
+                if (solid.contains(next)) {
+                    if (onPlate == plate.contains(next)) continue;
+                    flags |= SPLIT;
+                }
+                if (hollow.contains(next)) flags |= INNER;
                 if (glint && f != 2 && f != 3 && flags == 0) flags |= GLINT;
                 if (clear && f == 2 && y == g.height() - 1) flags |= RIM;
                 out[n++] = x; out[n++] = y; out[n++] = z; out[n++] = f; out[n++] = rgb; out[n++] = flags;
@@ -96,6 +105,27 @@ public final class JjanGlassMesh {
             columnTop[y] = top;
             above = index;
         }
+    }
+
+    /**
+     * 받침 접시인 복셀 (잔에 saucer 층수가 있을 때만): 맨 아래 층은 모두 받침이고, 그 위 saucer 층 아래에서는
+     * 바로 위 칸이 잔인 칸(잔 굽)은 잔, 나머지(받침 테두리)는 받침이다.
+     */
+    private static Set<Long> saucer(JjanCatalog.Glass g, int[] v, Set<Long> solid) {
+        Set<Long> plate = new HashSet<>();
+        int cut = g.saucer();
+        if (cut <= 0) return plate;
+        Set<Long> cup = new HashSet<>();
+        for (int i = 0; i + 3 < v.length; i += 4) if (v[i + 1] >= cut) cup.add(key(v[i], v[i + 1], v[i + 2]));
+        for (int y = cut - 1; y >= 0; y--) {
+            for (int i = 0; i + 3 < v.length; i += 4) {
+                if (v[i + 1] != y) continue;
+                long k = key(v[i], y, v[i + 2]);
+                if (y > 0 && cup.contains(key(v[i], y + 1, v[i + 2]))) cup.add(k);
+                else plate.add(k);
+            }
+        }
+        return plate;
     }
 
     private static long key(int x, int y, int z) {
@@ -204,10 +234,16 @@ public final class JjanGlassMesh {
      * level(복셀 높이) 아래의 유리는 dim 배로 어둡게 그린다 (level < 0 이면 하지 않는다).
      */
     public void shell(VertexConsumer vc, PoseStack.Pose e, int light, float alpha, int ghost, boolean inner, double level, float dim) {
+        shell(vc, e, light, alpha, ghost, inner, level, dim, ALL);
+    }
+
+    /** part: ALL(잔 전체), CUP(받침 접시를 뺀 잔), PLATE(받침 접시만). 받침이 없는 잔은 CUP 이 곧 전체, PLATE 는 없다. */
+    public void shell(VertexConsumer vc, PoseStack.Pose e, int light, float alpha, int ghost, boolean inner, double level, float dim, int part) {
         boolean clear = alpha < 1f;
         int base = (int) (255 * alpha);
         for (int i = 0; i < faces.length; i += FACE) {
             int flags = faces[i + 5];
+            if (part == ALL ? (flags & SPLIT) != 0 : (part == PLATE) != ((flags & SAUCER) != 0)) continue;
             if (!inner && (flags & INNER) != 0) continue;
             int argb;
             if (ghost != 0) {

@@ -1,5 +1,6 @@
 package dev.newyear.countdown.jjan;
 
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
@@ -54,40 +55,74 @@ class JjanExtrasTest {
         assertEquals(JjanTower.ticks(), JjanPour.ticksFor(CAT, CAT.drink("champagnetower").look(), true, 0), "새 탑은 탑 시간표");
         assertNotEquals(JjanTower.ticks(), JjanPour.ticksFor(CAT, CAT.drink("champagnetower").look(), false, 0.3), "채우기는 병으로 그냥 따른다");
         assertTrue(JjanTower.CORK < JjanTower.POUR0 && JjanTower.POUR0 < JjanTower.POUR1 && JjanTower.POUR1 < JjanTower.BOTTLE_OUT);
-        // 위층부터 차고, 위층이 다 차 갈 무렵 넘쳐 아래층이 차기 시작한다
-        for (int lv = 0; lv < JjanTower.LEVELS; lv++) {
-            double last = 0;
-            for (double t = 0; t <= JjanTower.SECONDS; t += 0.05) {
-                double f = JjanTower.levelFill(lv, t);
-                assertTrue(f >= last - 1e-12, "층 " + lv + " 잔량은 줄지 않는다");
-                last = f;
+        for (int levels = JjanTower.MIN_LEVELS; levels <= JjanTower.MAX_LEVELS; levels++) {
+            // 위층부터 차고, 위층이 다 차 갈 무렵 넘쳐 아래층이 차기 시작한다
+            for (int lv = 0; lv < levels; lv++) {
+                double last = 0;
+                for (double t = 0; t <= JjanTower.SECONDS; t += 0.05) {
+                    double f = JjanTower.levelFill(levels, lv, t);
+                    assertTrue(f >= last - 1e-12, levels + "층 탑 " + lv + "층: 잔량은 줄지 않는다");
+                    last = f;
+                }
+                assertEquals(1, JjanTower.levelFill(levels, lv, JjanTower.POUR1), 1e-9, "다 붓기 전에 모든 층이 찬다");
+                if (lv > 0) {
+                    double startBelow = firstAbove(levels, lv, 0.001);
+                    assertTrue(JjanTower.levelFill(levels, lv - 1, startBelow) > 0.8, levels + "층 탑 " + lv + "층: 위층이 거의 찼을 때 넘친다");
+                    assertTrue(JjanTower.overflowing(levels, lv - 1, startBelow + 0.1));
+                }
+                assertEquals(1, JjanTower.appear(levels, lv, 2.0), 1e-9);
+                assertEquals(0, JjanTower.appear(levels, lv, JjanTower.SECONDS), 1e-9, "끝나면 탑은 없다");
             }
-            assertEquals(1, JjanTower.levelFill(lv, JjanTower.POUR1), 1e-9, "다 붓기 전에 모든 층이 찬다");
-            if (lv > 0) {
-                double startBelow = firstAbove(lv, 0.001);
-                assertTrue(JjanTower.levelFill(lv - 1, startBelow) > 0.8, "층 " + lv + ": 위층이 거의 찼을 때 넘친다");
-                assertTrue(JjanTower.overflowing(lv - 1, startBelow + 0.1));
+            assertFalse(JjanTower.overflowing(levels, levels - 1, 3), "맨 아래층은 넘쳐 흐를 곳이 없다");
+        }
+        // 나눠 주기: 병을 세워 치운 뒤에 잔을 들기 시작하고, 사람이 많아도 남은 탑이 사라지기 전에 마지막 잔을 들고, 끝나기 전에 모두 놓인다
+        assertEquals(0, JjanTower.tilt(JjanTower.SERVE0), 1e-9, "병이 세워진 뒤에 잔을 든다");
+        int most = JjanTables.ALL.stream().mapToInt(d -> d.capacity).max().orElse(0);
+        for (int n = 1; n <= most; n++) {
+            assertEquals(JjanTower.SERVE0, JjanTower.depart(0, n), 1e-12);
+            for (int k = 0; k < n; k++) {
+                assertTrue(JjanTower.depart(k, n) < JjanTower.FADE0, n + "명 " + k + "번째: 남은 탑이 사라지기 전에 든다");
+                assertTrue(JjanTower.arrive(k, n) <= JjanTower.SECONDS - 0.2, n + "명 " + k + "번째: 끝나기 전에 놓인다");
+                if (k > 0) assertTrue(JjanTower.depart(k, n) > JjanTower.depart(k - 1, n), "한 잔씩 차례로");
             }
         }
-        assertFalse(JjanTower.overflowing(JjanTower.LEVELS - 1, 3), "맨 아래층은 넘쳐 흐를 곳이 없다");
-        // 앉은 자리 잔은 탑이 다 찬 뒤에 차고, 탑은 다 나눠 준 뒤에 사라진다
-        assertEquals(0, JjanTower.seatFill(JjanTower.SERVE0), 1e-12);
-        assertEquals(1, JjanTower.seatFill(JjanTower.SERVE1), 1e-12);
-        assertTrue(JjanTower.SERVE1 < JjanTower.SECONDS);
-        for (int lv = 0; lv < JjanTower.LEVELS; lv++) {
-            assertEquals(1, JjanTower.appear(lv, 2.0), 1e-9);
-            assertEquals(0, JjanTower.appear(lv, JjanTower.SECONDS), 1e-9, "끝나면 탑은 없다");
-        }
+        assertEquals(0, JjanTower.carry(1, 4, JjanTower.depart(1, 4)), 1e-12);
+        assertEquals(1, JjanTower.carry(1, 4, JjanTower.arrive(1, 4)), 1e-12);
     }
 
-    private static double firstAbove(int level, double v) {
-        for (double t = 0; t <= JjanTower.SECONDS; t += 0.01) if (JjanTower.levelFill(level, t) > v) return t;
+    private static double firstAbove(int levels, int level, double v) {
+        for (double t = 0; t <= JjanTower.SECONDS; t += 0.01) if (JjanTower.levelFill(levels, level, t) > v) return t;
         return Double.NaN;
     }
 
     @Test
+    void towerFitsOnEveryTableWithAGlassForEveryone() {
+        JjanCatalog.Glass coupe = CAT.glass(CAT.drink("champagnetower").glass());
+        double pitch = coupe.rimR() * 2 - 0.3;
+        assertEquals(3, JjanTower.levelsFor(4));
+        assertEquals(3, JjanTower.levelsFor(14));
+        assertEquals(4, JjanTower.levelsFor(15));
+        for (JjanTables.Def def : JjanTables.ALL) {
+            JjanTower.Place at = JjanTower.place(def, pitch);
+            assertTrue(JjanTower.glasses(at.levels()) >= def.capacity, def.id + ": 앉은 사람 모두에게 한 잔씩");
+            assertTrue(def.inRegion(at.x(), at.z()), def.id + ": 탑이 테이블 위에 있다");
+            double half = JjanTower.halfWidth(at.levels(), pitch, at.scale());
+            assertTrue(half <= JjanTower.room(def, at.x(), at.z()) + 1e-9,
+                    def.id + ": 탑(반 너비 " + half + ")이 테이블 가장자리나 앉은 자리 잔에 닿지 않는다 (여유 " + JjanTower.room(def, at.x(), at.z()) + ")");
+            assertTrue(at.scale() >= JjanTower.MIN_SCALE && at.scale() <= JjanTower.SCALE, def.id + ": 크기 " + at.scale());
+        }
+        // 동그란 탁자는 한가운데, ㄷ자 탁자는 비어 있는 가운데가 아니라 탁자 위
+        JjanTower.Place round = JjanTower.place(JjanTables.byId("round"), pitch);
+        assertEquals(0, round.x(), 1e-9);
+        assertEquals(0, round.z(), 1e-9);
+        assertEquals(JjanTower.SCALE, round.scale(), 1e-12);
+        JjanTower.Place u = JjanTower.place(JjanTables.byId("ushape"), pitch);
+        assertTrue(JjanTower.room(JjanTables.byId("ushape"), u.x(), u.z()) > 0);
+    }
+
+    @Test
     void towerGlassesFormACenteredSquarePyramid() {
-        for (int lv = 0; lv < JjanTower.LEVELS; lv++) {
+        for (int lv = 0; lv < JjanTower.MAX_LEVELS; lv++) {
             assertEquals((lv + 1) * (lv + 1), JjanTower.count(lv));
             double sx = 0, sz = 0;
             Set<String> seen = new HashSet<>();
@@ -101,9 +136,34 @@ class JjanExtrasTest {
             assertEquals(0, sz, 1e-9);
         }
         // 위층 잔은 아래층 네 잔이 만나는 곳 위에 얹힌다
-        double[] top = JjanTower.spot(0, 0, 10);
-        assertArrayEquals(new double[]{0, 0}, top, 1e-12);
+        assertArrayEquals(new double[]{0, 0}, JjanTower.spot(0, 0, 10), 1e-12);
         assertArrayEquals(new double[]{-5, -5}, JjanTower.spot(1, 0, 10), 1e-12);
+        assertEquals(14, JjanTower.glasses(3));
+        assertEquals(30, JjanTower.glasses(4));
+    }
+
+    @Test
+    void towerGlassesAreTakenFromTheTopTowardEachSeat() {
+        assertArrayEquals(new int[]{0, 0}, JjanTower.assign(3, new double[][]{{1, 0}})[0], "혼자면 꼭대기 잔");
+        // 다섯 명: 꼭대기 한 잔, 그다음 둘째 층 네 잔을 각자 자기 쪽에서
+        double[][] dirs = {{0, 1}, {1, 1}, {-1, 1}, {1, -1}, {-1, -1}};
+        int[][] p = JjanTower.assign(3, dirs);
+        assertArrayEquals(new int[]{0, 0}, p[0]);
+        Set<Integer> seen = new HashSet<>();
+        for (int k = 1; k < dirs.length; k++) {
+            assertEquals(1, p[k][0], "위층을 다 비운 뒤 다음 층");
+            assertTrue(seen.add(p[k][1]), "같은 잔을 두 번 집지 않는다");
+            double[] s = JjanTower.spot(1, p[k][1], 1);
+            assertEquals(Math.signum(dirs[k][0]), Math.signum(s[0]), "자기 쪽 잔");
+            assertEquals(Math.signum(dirs[k][1]), Math.signum(s[1]), "자기 쪽 잔");
+        }
+        // 탑보다 사람이 많으면 남는 사람은 집을 잔이 없다
+        double[][] many = new double[JjanTower.glasses(3) + 2][];
+        Arrays.fill(many, new double[]{1, 0});
+        int[][] q = JjanTower.assign(3, many);
+        Set<String> all = new HashSet<>();
+        for (int k = 0; k < JjanTower.glasses(3); k++) assertTrue(all.add(q[k][0] + "/" + q[k][1]));
+        assertNull(q[JjanTower.glasses(3)]);
     }
 
     @Test
