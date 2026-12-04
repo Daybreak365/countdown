@@ -1,224 +1,108 @@
 package dev.newyear.countdown.jjan;
 
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** 짠 판정: 한 번 부딪히면 한 번만 세고(두 사람 모두 1회), 떼었다가 다시 부딪혀야 다시 센다. 느리게 닿거나 둘 다 내려놓은 잔은 짠이 아니다. */
+/**
+ * 짠 확정 (서버): 클라이언트가 알려 온 짠을 받아들일지, 셀지. 두 사람이 같은 짠을 함께 알려 와도 한 번만 세고,
+ * 멀리 있거나 바쁜 잔, 아무도 들지 않은 잔, 높이가 안 맞는 잔은 받지 않는다.
+ */
 class JjanClinksTest {
     private static final JjanCatalog CAT = JjanCatalog.load();
     private static final JjanTables.Def SQUARE = JjanTables.byId("square");
 
-    /** 한 테이블의 시뮬레이션: 자리별 변위를 주고 틱을 돌리며 소리·횟수를 센다. */
-    private static final class Sim implements JjanClinks.Listener {
-        final List<JjanSession> all = new ArrayList<>();
-        final Map<Long, JjanClinks.Pair> pairs = new HashMap<>();
-        final double[] dx = new double[4], dz = new double[4];
-        final List<Double> strengths = new ArrayList<>();
-        int sounds, counts;
-        long now;
+    private final Map<Long, JjanClinks.Pair> pairs = new HashMap<>();
 
-        JjanSession add(int seat, String glass, double x, double z, boolean raised) {
-            JjanSession s = new JjanSession(UUID.randomUUID(), seat, 1000 + seat);
-            s.ordered = true;
-            s.state = JjanSession.ACTIVE;
-            s.drink = CAT.drink("lager");
-            s.glass = CAT.glass(glass);
-            s.fill = 1;
-            s.x = x;
-            s.z = z;
-            s.pose = raised ? JjanSession.RAISED : JjanSession.RESTING;
-            s.y = raised ? Math.max(SQUARE.top + 0.02, SQUARE.top + JjanTableEntityHeights.RAISE_PLANE - s.glass.contactMid() * JjanRules.GLASS_SCALE) : SQUARE.top;
-            all.add(s);
-            return s;
-        }
-
-        void tick(int n) {
-            for (int i = 0; i < n; i++) {
-                List<JjanSession> moving = new ArrayList<>();
-                for (JjanSession s : all) if (s.pose == JjanSession.RAISED && s.action == JjanSession.IDLE) moving.add(s);
-                JjanClinks.step(SQUARE, all, moving, dx, dz, pairs, now++, this);
-            }
-        }
-
-        @Override
-        public void sound(JjanSession a, JjanSession b, double strength) {
-            sounds++;
-            strengths.add(strength);
-        }
-
-        @Override
-        public void count(JjanSession a, JjanSession b) {
-            counts++;
-            a.clinks++;
-            b.clinks++;
-        }
+    private static JjanSession glass(int seat, double x, double z, boolean held) {
+        JjanSession s = new JjanSession(UUID.randomUUID(), seat, 1000 + seat);
+        s.ordered = true;
+        s.state = JjanSession.ACTIVE;
+        s.drink = CAT.drink("lager");
+        s.glass = CAT.glass("pint");
+        s.fill = 1;
+        s.x = x;
+        s.z = z;
+        s.pose = held ? JjanSession.RAISED : JjanSession.RESTING;
+        s.y = held ? SQUARE.top + JjanRules.LIFT - s.glass.contactMid() * JjanRules.GLASS_SCALE : SQUARE.top;
+        return s;
     }
 
-    /** 테스트가 Minecraft 클래스(블록 엔티티)를 불러오지 않도록 높이 상수만 따로 둔다. 값은 JjanTableEntity.RAISE_PLANE 과 같아야 한다. */
-    private static final class JjanTableEntityHeights {
-        static final double RAISE_PLANE = 0.30;
+    /** 닿아 있는 두 잔 (하나는 들고 있다). */
+    private static JjanSession[] touching() {
+        JjanSession a = glass(0, 0, 0, true), b = glass(1, 0, 0, true);
+        b.x = a.radius() + b.radius() - 0.01;
+        return new JjanSession[]{a, b};
     }
 
     @Test
-    void oneHitCountsOnceForBothEvenWhileStillPushing() {
-        Sim sim = new Sim();
-        JjanSession a = sim.add(0, "pint", -0.5, 0, true), b = sim.add(1, "pint", 0.2, 0, false);
-        sim.dx[0] = 0.05;   // 1 블록/초로 다가간다
-        sim.tick(40);       // 닿은 뒤에도 계속 민다
-        assertEquals(1, sim.counts, "붙어 있는 동안에는 다시 세지 않는다");
-        assertEquals(1, sim.sounds);
-        assertEquals(1, a.clinks);
-        assertEquals(1, b.clinks);
-        assertEquals((1.0 - 0.06) / 1.70, sim.strengths.get(0), 1e-6, "세기는 접근 속도로 정한다");
-        double gap = Math.hypot(b.x - a.x, b.z - a.z);
-        assertTrue(gap >= a.radius() + b.radius() - 1e-6, "든 잔은 겹치지 않게 밀려난다");
-        assertEquals(0.2, b.x, 1e-9, "내려놓은 잔은 밀리지 않는다");
+    void bothSidesReportingTheSameClinkCountsOnce() {
+        JjanSession[] g = touching();
+        assertEquals(JjanClinks.Result.COUNT, JjanClinks.judge(g[0], g[1], true, pairs, 100));
+        assertEquals(JjanClinks.Result.REJECT, JjanClinks.judge(g[1], g[0], true, pairs, 101), "상대가 같은 짠을 알려 왔다");
     }
 
     @Test
-    void separatingAndComingBackCountsAgainAfterCooldown() {
-        Sim sim = new Sim();
-        sim.add(0, "pint", -0.5, 0, true);
-        sim.add(1, "pint", 0.2, 0, false);
-        sim.dx[0] = 0.05;
-        sim.tick(12);
-        assertEquals(1, sim.counts);
-        sim.dx[0] = -0.05;
-        sim.tick(8);        // 0.4 블록 물러난다 (재무장 거리 0.06 보다 멀리)
-        sim.dx[0] = 0.05;
-        sim.tick(12);
-        assertEquals(2, sim.counts);
-        assertEquals(2, sim.sounds);
+    void bounceWithinCountCooldownOnlySounds() {
+        JjanSession[] g = touching();
+        assertEquals(JjanClinks.Result.COUNT, JjanClinks.judge(g[0], g[1], true, pairs, 100));
+        assertEquals(JjanClinks.Result.SOUND, JjanClinks.judge(g[0], g[1], true, pairs, 100 + JjanRules.SOUND_COOLDOWN));
+        assertEquals(JjanClinks.Result.COUNT, JjanClinks.judge(g[0], g[1], true, pairs, 100 + JjanRules.COUNT_COOLDOWN));
     }
 
     @Test
-    void quickBounceSoundsAgainButDoesNotCountWithinCooldown() {
-        Sim sim = new Sim();
-        sim.add(0, "pint", -0.2, 0, true);
-        sim.add(1, "pint", 0.2, 0, false);
-        sim.dx[0] = 0.05;
-        sim.tick(4);        // 3번째 틱쯤 닿는다
-        assertEquals(1, sim.counts);
-        sim.dx[0] = -0.05;
-        sim.tick(3);        // 0.15 블록 물러났다가
-        sim.dx[0] = 0.05;
-        sim.tick(4);        // 곧바로 다시 (횟수 쿨다운 13틱 안)
-        assertEquals(1, sim.counts, "13틱 안의 재접촉은 횟수에 넣지 않는다");
-        assertEquals(2, sim.sounds, "소리는 3틱 쿨다운이라 다시 난다");
+    void notCountableIsSoundOnly() {
+        JjanSession[] g = touching();
+        assertEquals(JjanClinks.Result.SOUND, JjanClinks.judge(g[0], g[1], false, pairs, 100));
+        assertEquals(JjanClinks.Result.COUNT, JjanClinks.judge(g[0], g[1], true, pairs, 100 + JjanRules.SOUND_COOLDOWN), "센 적이 없으면 다음 셀 만한 짠은 센다");
     }
 
     @Test
-    void slowTouchIsNotAClink() {
-        Sim sim = new Sim();
-        sim.add(0, "pint", -0.3, 0, true);
-        sim.add(1, "pint", 0.0, 0, false);
-        sim.dx[0] = 0.004;  // 0.08 블록/초 < 최소 접근 속도 0.10
-        sim.tick(60);
-        assertEquals(0, sim.counts);
-        assertEquals(0, sim.sounds);
+    void farApartIsRejected() {
+        JjanSession a = glass(0, -0.7, 0, true), b = glass(1, 0.7, 0, true);
+        assertEquals(JjanClinks.Result.REJECT, JjanClinks.judge(a, b, true, pairs, 100));
+        b.x = a.x + a.radius() + b.radius() + JjanClinks.REACH_SLACK - 0.01;
+        assertEquals(JjanClinks.Result.COUNT, JjanClinks.judge(a, b, true, pairs, 100), "전송 지연만큼은 봐준다");
     }
 
     @Test
-    void restingGlassesNeverClink() {
-        Sim sim = new Sim();
-        sim.add(0, "pint", 0.0, 0, false);
-        sim.add(1, "pint", 0.1, 0, false);   // 겹쳐 놓여 있어도
-        sim.tick(20);
-        assertEquals(0, sim.counts);
-        assertEquals(0, sim.sounds);
+    void busyUnorderedOrSelfIsRejected() {
+        JjanSession[] g = touching();
+        g[1].action = JjanSession.SIPPING;
+        assertEquals(JjanClinks.Result.REJECT, JjanClinks.judge(g[0], g[1], true, pairs, 100));
+        g[1].action = JjanSession.IDLE;
+        g[1].ordered = false;
+        assertEquals(JjanClinks.Result.REJECT, JjanClinks.judge(g[0], g[1], true, pairs, 100));
+        assertEquals(JjanClinks.Result.REJECT, JjanClinks.judge(g[0], g[0], true, pairs, 100));
+        assertEquals(JjanClinks.Result.REJECT, JjanClinks.judge(g[0], null, true, pairs, 100));
     }
 
     @Test
-    void busyOrReturningGlassCannotClink() {
-        Sim sim = new Sim();
-        JjanSession a = sim.add(0, "pint", -0.5, 0, true), b = sim.add(1, "pint", 0.2, 0, false);
-        b.action = JjanSession.SIPPING;      // 마시는 중인 잔
-        sim.dx[0] = 0.05;
-        sim.tick(30);
-        assertEquals(0, sim.counts);
-
-        Sim sim2 = new Sim();
-        JjanSession c = sim2.add(0, "pint", -0.5, 0, true);
-        JjanSession d = sim2.add(1, "pint", 0.2, 0, false);
-        d.pose = JjanSession.RETURNING;      // 제자리로 돌아가는 잔
-        sim2.dx[0] = 0.05;
-        sim2.tick(30);
-        assertEquals(0, sim2.counts);
-        assertFalse(a.busy());
-        assertFalse(c.busy());
+    void someoneMustHoldOrJustHaveReleased() {
+        JjanSession a = glass(0, 0, 0, false), b = glass(1, 0, 0, false);
+        b.x = a.radius() + b.radius() - 0.01;
+        assertEquals(JjanClinks.Result.REJECT, JjanClinks.judge(a, b, true, pairs, 100), "둘 다 탁자에 놓인 잔");
+        a.heldTick = 100 - JjanClinks.HELD_GRACE;
+        assertEquals(JjanClinks.Result.COUNT, JjanClinks.judge(a, b, true, pairs, 100), "휘두르며 놓은 순간의 짠");
     }
 
     @Test
-    void fastSmallGlassesDoNotTunnelThroughEachOther() {
-        Sim sim = new Sim();
-        JjanSession a = sim.add(0, "soju", -0.6, 0, true), b = sim.add(1, "soju", 0.1, 0, false);
-        sim.dx[0] = 0.12;   // 최대 속도 2.4 블록/초
-        sim.tick(20);
-        assertEquals(1, sim.counts);
-        assertTrue(a.x < b.x, "작은 잔을 뚫고 지나가지 않는다");
+    void glassesAtDifferentHeightsAreRejected() {
+        JjanSession a = glass(0, 0, 0, true), b = glass(1, 0, 0, false);
+        b.x = a.radius() + b.radius() - 0.01;
+        a.y = SQUARE.top + 1.5;   // 하나는 한참 위
+        assertEquals(JjanClinks.Result.REJECT, JjanClinks.judge(a, b, true, pairs, 100));
     }
 
     @Test
-    void twoRaisedGlassesMeetingHeadOnCountOnce() {
-        Sim sim = new Sim();
-        JjanSession a = sim.add(0, "pint", -0.5, 0, true), b = sim.add(1, "pint", 0.5, 0, true);
-        sim.dx[0] = 0.04;
-        sim.dx[1] = -0.04;
-        sim.tick(30);
-        assertEquals(1, sim.counts);
-        assertEquals(1, a.clinks);
-        assertEquals(1, b.clinks);
-        assertEquals((1.6 - 0.06) / 1.70, sim.strengths.get(0), 1e-6, "마주 오면 두 속도의 합");
-    }
-
-    @Test
-    void threeGlassesCountPerPair() {
-        Sim sim = new Sim();
-        JjanSession a = sim.add(0, "pint", 0.0, -0.5, true);
-        JjanSession b = sim.add(1, "pint", -0.13, 0.2, false), c = sim.add(2, "pint", 0.13, 0.2, false);
-        sim.dz[0] = 0.05;   // 가운데로 들어가 두 잔에 함께 닿는다
-        sim.tick(30);
-        assertEquals(2, sim.counts);
-        assertEquals(2, a.clinks);
-        assertEquals(1, b.clinks);
-        assertEquals(1, c.clinks);
-    }
-
-    @Test
-    void glassesAtDifferentHeightsDoNotTouch() {
-        Sim sim = new Sim();
-        JjanSession a = sim.add(0, "pint", -0.5, 0, true);
-        sim.add(1, "soju", 0.2, 0, false);
-        a.y = SQUARE.top + 0.5;              // 낮은 소주잔 위로 지나간다
-        sim.dx[0] = 0.05;
-        sim.tick(30);
-        assertEquals(0, sim.counts);
-    }
-
-    @Test
-    void followLandsExactlyOnTheCursor() {
-        double[] st = {0, 0};
-        JjanClinks.follow(st, 0.3, -0.2, 0.05);
-        assertEquals(0.3, st[0], 0.0, "한 틱 안에 닿을 거리면 바로 커서 자리: 출렁임도 미끄러짐도 없다");
-        assertEquals(-0.2, st[1], 0.0);
-        JjanClinks.follow(st, 0.3, -0.2, 0.05);
-        assertEquals(0.3, st[0], 0.0, "멈춘 커서에서는 움직이지 않는다");
-        JjanClinks.follow(st, 0.31, -0.2, 0.004);
-        assertEquals(0.31, st[0], 0.0, "한 프레임의 작은 움직임도 그대로");
-    }
-
-    @Test
-    void followSpeedIsCapped() {
-        double[] st = {0, 0};
-        JjanClinks.follow(st, 30, 40, 0.05);
-        assertEquals(JjanClinks.FOLLOW_SPEED * 0.05, Math.hypot(st[0], st[1]), 1e-9, "멀리 뛴 목표로는 최고 속도로만");
-        assertEquals(0.75, st[1] / st[0] * 0.5625, 1e-9, "목표 방향으로 곧장");
-        assertTrue(JjanClinks.FOLLOW_SPEED * 0.05 / JjanClinks.SUBSTEPS < 0.1, "서브스텝 한 번의 이동은 작은 잔 지름보다 작다(통과 방지)");
+    void eachPairIsJudgedSeparately() {
+        JjanSession a = glass(0, 0, 0, true), b = glass(1, 0, 0, true), c = glass(2, 0, 0, true);
+        b.x = a.radius() + b.radius() - 0.01;
+        c.x = -(a.radius() + c.radius() - 0.01);
+        assertEquals(JjanClinks.Result.COUNT, JjanClinks.judge(a, b, true, pairs, 100));
+        assertEquals(JjanClinks.Result.COUNT, JjanClinks.judge(a, c, true, pairs, 100), "A 가 B, C 와 한 번씩이면 A 는 2회");
     }
 }

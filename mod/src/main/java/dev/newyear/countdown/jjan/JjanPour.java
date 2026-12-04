@@ -5,7 +5,7 @@ import java.util.List;
 
 /**
  * 술 만드는 과정의 시간표. 웹 원작(glass.js 의 startPourSeq / startPour)과 같은 순서·같은 길이다:
- * 그릇마다 [나타남 0.3초] → [준비: 얼음·재료 넣기·뚜껑·섞기(셰이크/스터/블렌드) 또는 코르크·캔 따기·막걸리 뒤집기·소주 회오리]
+ * 그릇마다 [나타남 0.3초] → [준비: 얼음·재료 넣기·뚜껑·섞기(셰이크/스터/블렌드) 또는 코르크·캔 따기·막걸리 뒤집기·소주 회오리·가지 꼭지 따기]
  * → [들어 올려 0.42초] → [따르기] → [되돌려 놓기 0.6초]. 여러 그릇을 쓰는 술은 차례로 이어진다.
  * 서버는 이 길이만큼 "준비 중"으로 두고, 클라이언트는 같은 시간표로 그릇·재료·물줄기·잔량을 그린다. Minecraft 와 무관한 순수 계산.
  */
@@ -20,7 +20,7 @@ public final class JjanPour {
     public static final class Step {
         public final JjanCatalog.Step def;
         public final boolean first, last, mixing;
-        /** 따르기 전에 하는 일: shake, stir, blend, cork, can, flip, swirl 또는 빈 문자열. */
+        /** 따르기 전에 하는 일: shake, stir, blend, cork, can, flip, swirl, pluck 또는 빈 문자열. */
         public final String kind;
         public final List<Phase> phases;
         /** 이 그릇의 시작 시각(전체 기준)과, 그 안에서의 시각들: 준비 끝(들어 올리기 시작), 따르기 시작·끝, 끝. */
@@ -104,13 +104,14 @@ public final class JjanPour {
             case "can" -> 0.6;
             case "flip" -> 1.35;
             case "swirl" -> 1.2;
+            case "pluck" -> 1.1;
             default -> 0;
         };
     }
 
     /**
      * look 의 술을 f0 만큼 차 있는 잔에 가득 따르는 시간표. fresh = 새로 주문한 잔(병을 새로 딴다),
-     * 아니면 리필(이미 딴 병·캔은 다시 따지 않는다. 칵테일은 다시 섞는다).
+     * 아니면 리필(이미 딴 병·캔·가지는 다시 따지 않는다. 칵테일은 다시 섞는다).
      */
     public static JjanPour of(JjanCatalog cat, JjanCatalog.Look look, boolean fresh, double f0) {
         List<JjanCatalog.Step> defs = look.pour();
@@ -122,7 +123,7 @@ public final class JjanPour {
             boolean last = i == defs.size() - 1;
             double to = last ? 1 : f0 + (1 - f0) * (st.to() >= 0 ? st.to() : (i + 1) / (double) defs.size());
             String kind = st.prep();
-            if (!fresh && (kind.equals("cork") || kind.equals("can") || kind.equals("swirl"))) kind = "";
+            if (!fresh && (kind.equals("cork") || kind.equals("can") || kind.equals("swirl") || kind.equals("pluck"))) kind = "";
             double act = prepTime(kind);
             boolean mixing = kind.equals("shake") || kind.equals("stir") || kind.equals("blend");
             List<Phase> phases = new ArrayList<>();
@@ -170,6 +171,12 @@ public final class JjanPour {
     /** 서버가 "준비 중"으로 두는 틱 수. */
     public int ticks() {
         return (int) Math.ceil(total * 20 - 1e-6);
+    }
+
+    /** 새로 주문하거나 채울 때 "준비 중"으로 두는 틱 수. 샴페인 타워를 새로 주문하면 탑을 쌓아 붓는 시간표(JjanTower)를 쓴다. */
+    public static int ticksFor(JjanCatalog cat, JjanCatalog.Look look, boolean fresh, double f0) {
+        if (fresh && look.is("tower")) return JjanTower.ticks();
+        return of(cat, look, fresh, f0).ticks();
     }
 
     /** 전체 시각 t(초)에 진행 중인 그릇. 끝난 뒤에는 마지막 그릇. */
@@ -226,9 +233,38 @@ public final class JjanPour {
         return Math.sqrt(2 * Math.max(0, drop) / 260.0);
     }
 
-    /** 다 따른 뒤 샷잔을 빠뜨리는 술인지 (고진감래는 처음부터 잔 속에 샷잔이 들어 있다). */
+    /** 잔 속에 작은 샷잔이 들어가는 폭탄주인지: 빠뜨리기(drop), 띄웠다 가라앉히기(float, 타이타닉), 젓가락 위에서 떨어뜨리기(chopstick). */
+    public static boolean shotBomb(JjanCatalog.Look look) {
+        String b = look.bomb();
+        return look.bombShot() >= 0 && (b.equals("drop") || b.equals("float") || b.equals("chopstick"));
+    }
+
+    /** 다 따른 뒤 샷잔이 들어가는 술인지 (고진감래는 처음부터 잔 속에 샷잔이 들어 있다). */
     public static boolean drops(String drinkId, JjanCatalog.Look look) {
-        return look.bomb().equals("drop") && look.bombShot() >= 0 && !drinkId.equals("gojingamrae");
+        return shotBomb(look) && !drinkId.equals("gojingamrae");
+    }
+
+    /** 타이타닉: 다 따른 뒤 샷잔이 수면에 떠 있다가 가라앉기 시작하는 시각과 바닥에 닿는 시각(초). */
+    public static final double FLOAT_SINK0 = 1.4, FLOAT_SINK1 = 5.6;
+    /** 젓가락 소맥: 다 따른 뒤 탁자를 쾅 치는 시각(초). 젓가락이 튕겨 나가고 샷잔이 떨어진다. */
+    public static final double CHOP_BANG = 1.3;
+
+    /** 다 따른 뒤 샷잔이 술에 닿는(풍덩) 시각(초). 잔 높이 H, 다 찬 액면 level. */
+    public static double shotSplash(JjanCatalog.Look look, int H, double level) {
+        return switch (look.bomb()) {
+            case "float" -> FLOAT_SINK0 + (FLOAT_SINK1 - FLOAT_SINK0) * 0.6;   // 잔 입구가 수면 아래로 잠길 때
+            case "chopstick" -> CHOP_BANG + dropFall(H + 0.6 - (level - 0.5));
+            default -> dropFall(H + 14 - (level - 0.5));
+        };
+    }
+
+    /** 샷잔 연출이 끝나는 시각(초). */
+    public static double shotDone(JjanCatalog.Look look) {
+        return switch (look.bomb()) {
+            case "float" -> FLOAT_SINK1 + 0.6;
+            case "chopstick" -> CHOP_BANG + DROP_TIME;
+            default -> DROP_TIME;
+        };
     }
 
     /** 불붙은 술을 빨대로 마시는 시간(초): 꽂고 0.4, 빨아들이기 1.05, 뽑기. */

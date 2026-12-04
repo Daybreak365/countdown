@@ -310,8 +310,11 @@ const PAIRING_BY_DRINK = {
   somaek: 'chicken', sopok: 'nogari', yangpok: 'nogari', gojingamrae: 'nogari',
   champagne: 'fruit', sangria: 'cheese', vinchaud: 'cheese',
   mojito: 'nachos', margarita: 'nachos', tequila: 'nachos',
+  cognac: 'cheese', mead: 'yakitori', roulette: 'tteokbokki', titanic: 'chicken', chopstick: 'chicken',
+  // 설날 아침엔 전, 정월대보름엔 부럼(땅콩)
+  dosoju: 'pajeon', gwibalgi: 'peanuts', eggnog: 'cheese', hotbutteredrum: 'cheese',
 };
-const PAIRING_BY_CAT = { beer: 'chicken', wine: 'cheese', whisky: 'peanuts', cocktail: 'nachos', korean: 'dubu', bomb: 'nogari', soft: 'fruit' };
+const PAIRING_BY_CAT = { beer: 'chicken', wine: 'cheese', whisky: 'peanuts', cocktail: 'nachos', korean: 'dubu', bomb: 'nogari', soft: 'fruit', winter: 'fruit' };
 
 export function pairAnju(drink) {
   return PAIRING_BY_DRINK[drink.id] ?? PAIRING_BY_CAT[drink.cat] ?? 'peanuts';

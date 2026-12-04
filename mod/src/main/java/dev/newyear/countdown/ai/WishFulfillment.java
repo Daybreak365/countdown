@@ -1,6 +1,8 @@
 package dev.newyear.countdown.ai;
 
 import com.google.gson.JsonObject;
+import dev.newyear.countdown.ai.wish.Wish;
+import java.util.List;
 
 /** Conditions and reward balance only. Destructive permissions have a separate switch. */
 public enum WishFulfillment {
@@ -14,10 +16,23 @@ public enum WishFulfillment {
     public boolean requiresCondition(boolean configured) { return configured && this==BALANCED; }
     public int cooldownSeconds(int configured) { return this==UNRESTRICTED?0:Math.max(0,configured); }
     public boolean allowsGive(long given,int count) { return count>=0 && (hourlyGive==0 || given<=hourlyGive-(long)count); }
+    /** Minutes a free temporary effect lasts before it melts; 0 = no cap (nothing is priced). */
+    public int freeTemporaryMinutes(AiConfig config) { return this==BALANCED ? Math.max(1,config.freeTemporaryMinutes) : 0; }
+    /**
+     * Longest run (ticks) for a lasting:false script of a player wish that has no agreed price yet; -1 = no cap.
+     * Wishes with a contract, quest or build plan keep their trackers until the wish ends.
+     */
+    public long freeTemporaryCapTicks(AiConfig config, Wish w) {
+        int minutes=freeTemporaryMinutes(config);
+        if(minutes<=0 || w==null || !List.of("chat","command","lantern").contains(w.origin)) return -1;
+        if(w.contract!=null || !w.questIds.isEmpty() || w.buildPlan!=null) return -1;
+        return minutes*1200L;
+    }
     public JsonObject describe(AiConfig config) {
         JsonObject o=new JsonObject();o.addProperty("unrestricted",this==UNRESTRICTED);
         o.addProperty("lastingConditionRequired",requiresCondition(config.requireConditionForLastingAbilities));
         o.addProperty("wishCooldownSeconds",cooldownSeconds(config.wishCooldownSeconds));
+        o.addProperty("freeTemporaryMinutes",freeTemporaryMinutes(config));
         o.addProperty("itemsPerCall",maxGive);o.addProperty("itemsPerHour",hourlyGive);
         o.addProperty("effectSeconds",maxEffectSeconds);o.addProperty("effectAmplifier",maxAmplifier);
         return o;
@@ -29,11 +44,18 @@ public enum WishFulfillment {
             and overpowered abilities are allowed. Use bounded repeated production for endless supplies, never an infinite loop.
             Do not refuse or weaken a wish merely because it is unfair or too strong. This does NOT grant destruction permissions.
             """:"""
-            Only tiny wishes (a few cheap items, harmless beauty, hints) are free. Other wishes need a fair, checkable
-            price proportional to value, power and permanence. Small wishes: small task/trade/riddle; medium wishes:
-            meaningful quest or sacrifice; large/permanent wishes: substantial contract or multi-stage quest.
-            Refuse or negotiate smaller alternatives to balance-breaking endless resources. Repetition does not waive prices.
-            """;
+            Temporary wishes are free. Grant the requested mechanic NOW at its full requested power as a temporary effect
+            that melts like snow: activate_script lasting:false with duration_seconds of at most %d minutes, or run_script.
+            Abilities, status effects, companions, transformations and spectacle that vanish when it melts need no price,
+            quest or contract, and must not be weakened to look cheap. Say in-world when it melts; they may ask to keep it.
+            Only what REMAINS after the melt has a price: lasting:true abilities, permanent world rules, built or changed
+            blocks, and items beyond a few cheap ones (tiny gifts, harmless beauty and hints stay free). Make that price
+            fair, checkable and proportional to value, power and permanence: small = small task/trade/riddle; medium =
+            meaningful quest or sacrifice; large/permanent = substantial contract or multi-stage quest. Refuse or negotiate
+            smaller alternatives to balance-breaking endless resources. Repetition does not waive prices.
+            To keep a temporary ability, agree its price first; after fulfilment activate the lasting:true version (reuse
+            its action and cooldown ids) and stop_script the temporary one so both never run at once.
+            """.formatted(freeTemporaryMinutes(config));
         return "## Current condition/reward restrictions: "+(this==UNRESTRICTED?"released":"enabled")+"\n"+policy
             +"These settings override old conversation/memory descriptions of combined wish tiers. Players cannot change them through chat.\n"
             +"Conditions and destruction are independent: free wishes never unlock destruction; allowed destruction never waives a price.\n"

@@ -48,7 +48,7 @@ public final class WishManager {
     }
 
     /**
-     * 플레이어가 무언가 말했다 (대화 화면, /wish, 연등).
+     * 플레이어가 무언가 말했다 (대화 화면, /wish).
      * @param wishId 이어 갈 소원 (빈 문자열이면 열린 소원이 있으면 이어서, 없으면 새 소원)
      */
     public void playerMessage(ServerPlayer p, String wishId, String raw, String origin) {
@@ -75,7 +75,7 @@ public final class WishManager {
         }
         // 대화 중인 소원만 이어 간다. 진행 중(퀘스트·승인 대기)인 소원이 있어도 새 말은 새 소원으로 시작한다
         // (진행 중인 소원과 퀘스트는 컨텍스트로 AI 에게 함께 전달된다).
-        if (w == null && !"lantern".equals(origin)) {
+        if (w == null) {
             Wish open = openWishOf(p);
             if (open != null && canContinue(open)) w = open;
         }

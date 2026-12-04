@@ -12,8 +12,9 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** 1인칭 손은 팔꿈치를 편 채로 그리고, 세배하는 플레이어의 이름표는 머리 높이로 내린다. */
+/** 1인칭 손은 팔꿈치를 편 채로 그리고, 세배하는 플레이어의 이름표는 머리 높이로 내린다. 짠 시점에서 잔을 가리는 내 몸은 반투명하게 그린다. */
 @Mixin(AvatarRenderer.class)
 public abstract class AvatarRendererMixin {
     @Inject(method = "renderHand", at = @At("HEAD"))
@@ -26,6 +27,11 @@ public abstract class AvatarRendererMixin {
     @Inject(method = "extractRenderState(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V",
             at = @At("TAIL"), require = 0)
     private void newyearcountdown$lowerNameTag(net.minecraft.world.entity.Avatar entity, AvatarRenderState state, float partialTicks, CallbackInfo ci) {
+        if (dev.newyear.countdown.client.JjanSelf.ghost(entity)) {
+            // 짠 시점에서 잔을 가리는 내 몸: 바닐라의 반투명 길로 그린다 (불투명도·순서는 LivingEntityRendererMixin)
+            state.isInvisible = true;
+            state.isInvisibleToPlayer = false;
+        }
         if (dev.newyear.countdown.client.PhotoBoothSession.isViewing()) {   // 포토부스 촬영 시점: 사진에 이름표가 찍히지 않게
             state.nameTag = null;
             state.scoreText = null;
@@ -38,5 +44,11 @@ public abstract class AvatarRendererMixin {
         if (state.nameTagAttachment == null) return;
         float[] off = SebaePose.cameraOffset(entity.getUUID());
         if (off != null) state.nameTagAttachment = state.nameTagAttachment.subtract(0, off[0], 0);
+    }
+
+    /** 반투명한 내 몸에는 갑옷·망토·든 물건을 얹지 않는다 (그것들은 불투명해서 잔을 그대로 가린다). */
+    @Inject(method = "shouldRenderLayers(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;)Z", at = @At("HEAD"), cancellable = true)
+    private void newyearcountdown$noLayersOnGhost(AvatarRenderState state, CallbackInfoReturnable<Boolean> cir) {
+        if (dev.newyear.countdown.client.JjanSelf.isGhost(state)) cir.setReturnValue(false);
     }
 }

@@ -24,10 +24,13 @@ import java.util.Map;
 public final class JjanCatalog {
     public record Category(String id, String name) {}
 
-    /** 잔. 단위는 원본 복셀(≈1cm). voxels = {x, y, z, rgb} 반복, cavity[y] = 그 층 액체 칸 {x, z} 반복. */
+    /**
+     * 잔. 단위는 원본 복셀(≈1cm). voxels = {x, y, z, rgb} 반복, cavity[y] = 그 층 액체 칸 {x, z} 반복.
+     * saucer = 받침 접시가 걸친 아래쪽 층수 (모드 전용, 0 이면 받침 없음): 잔을 들어도 받침은 탁자에 남는다.
+     */
     public record Glass(int index, String id, String name, String material, boolean hidden, int height, int radius,
                         int cavityStart, int[][] cavity, double contactR, double contactLow, double contactMid, double rimR, int[] voxels,
-                        double[] cavityR, double rimOuter, double rimInner) {
+                        double[] cavityR, double rimOuter, double rimInner, int saucer) {
         /** y 층의 액체 칸 반지름 (범위를 벗어나면 가장 가까운 층). */
         public double cavityRadius(int y) {
             if (cavityR.length == 0) return 1;
@@ -61,7 +64,7 @@ public final class JjanCatalog {
     public record Ingredient(Bottle bottle, boolean dash) {}
 
     /**
-     * 따르는 순서의 한 단계 (원본 data.js 의 pour). prep = 따르기 전에 하는 일(shake, stir, blend, cork, can, flip, swirl, 없으면 ""),
+     * 따르는 순서의 한 단계 (원본 data.js 의 pour). prep = 따르기 전에 하는 일(shake, stir, blend, cork, can, flip, swirl, pluck, 없으면 ""),
      * to = 이 단계가 끝났을 때의 잔량(-1 이면 고르게 나눈다), layer = 바 스푼 위로 살살 띄워 층을 쌓는다,
      * dur·carb·tint·sinkFrom = -1 이면 기본값, hot = -1 기본 / 0 / 1, sink = 따른 뒤 바닥에 깔리며 번진다(그레나딘).
      */
@@ -75,16 +78,17 @@ public final class JjanCatalog {
      * 따르는 그릇의 겉면 (원본 props.js 의 buildVessel 결과). 좌표는 복셀, 따르는 입구가 원점이고 몸통은 그 아래.
      * faces = {x, y, z, 방향(0..5 = +X -X +Y -Y +Z -Z), c} 반복. c ≥ 0 이면 구운 색(rgb),
      * c < 0 이면 n = -c - 1 에서 자리 n % 4 (0 몸통, 1 라벨, 2 뚜껑, 3 비치는 술), 밝기 n / 4 / 1000.
+     * off = 면 칸이 입구 기준 격자에서 비켜 있는 만큼 {x, y, z} (가지처럼 입구가 칸 모서리에 있지 않은 그릇. 대개 0).
      */
     public record Vessel(String kind, boolean glassy, boolean metal, boolean spout, double angle, int bottom, int[] faces, int[] defaults,
-                         double[] box) {
+                         double[] off, double[] box) {
         /** 겉면이 차지하는 범위 {minX, minY, minZ, maxX, maxY, maxZ}. */
-        static double[] boxOf(int[] f) {
+        static double[] boxOf(int[] f, double[] off) {
             double[] b = {1e9, 1e9, 1e9, -1e9, -1e9, -1e9};
             for (int i = 0; i < f.length; i += 5) {
                 for (int k = 0; k < 3; k++) {
-                    b[k] = Math.min(b[k], f[i + k]);
-                    b[k + 3] = Math.max(b[k + 3], f[i + k] + 1);
+                    b[k] = Math.min(b[k], f[i + k] + off[k]);
+                    b[k + 3] = Math.max(b[k + 3], f[i + k] + 1 + off[k]);
                 }
             }
             return b;
@@ -101,11 +105,22 @@ public final class JjanCatalog {
     /** 술에 떠다니는 것 (밥알, 마시멜로, 민트 …). 원본 props.js 의 FLOATERS. */
     public record Floater(int count, double[] scale, int[] colors, double depthMin, double depthMax, double speed) {}
 
-    /** 술(또는 브랜드를 적용한 술)의 외형·도수. */
+    /**
+     * 술(또는 브랜드를 적용한 술)의 외형·도수. 모드 전용 값: relief = 한 잔을 다 마시면 내려가는 취기,
+     * effect = 특별한 동작(legs 앉은뱅이술, roulette 샷 룰렛, tower 샴페인 타워, share 같이 마시는 사발, 없으면 ""),
+     * price = 주문·채우기에 드는 카지노 칩 (0 이면 공짜).
+     */
     public record Look(int color, double opacity, double fill, double abv, int foamColor, double foamHeight, double carb,
                        int ice, boolean hot, boolean flame, boolean layered, double[] gradientAt, int[] gradientColor,
                        Bottle bottle, String prep, List<String> garnish, String floaters, boolean cloudy, boolean iceSphere,
-                       String bubble, int bubbleColor, String bomb, int bombShot, List<Step> pour, String after) {}
+                       String bubble, int bubbleColor, String bomb, int bombShot, List<Step> pour, String after,
+                       double relief, String effect, int price) {
+        public boolean is(String e) { return effect.equals(e); }
+    }
+
+    /** 폭탄주 연출: 회오리, 샷잔 빠뜨리기, 띄웠다 가라앉히기(타이타닉), 젓가락 위에서 떨어뜨리기, 살살 젓기. */
+    public static final List<String> BOMBS = List.of("", "tornado", "drop", "float", "chopstick", "stir");
+    public static final List<String> EFFECTS = List.of("", "legs", "roulette", "tower", "share");
 
     public record Variant(int index, String id, String name, String desc, Look look) {}
 
@@ -130,11 +145,15 @@ public final class JjanCatalog {
     private final Shaker shaker;
     private List<Anju> anju = List.of();
     private Map<String, Integer> pairing = Map.of();
+    private float[] calyx = new float[0];
 
     /** 안주 한 접시 (원작 anju.js). plate·pieces 는 상자 목록 [x0, y0, z0, x1, y1, z1, rgb]… 복셀 단위, 접시 가운데 바닥이 원점. */
     public record Anju(int index, String id, String name, boolean hot, float[] plate, List<float[]> pieces) {}
 
     public List<Anju> anju() { return anju; }
+
+    /** 가지 꼭지 (가지 쥬스를 따르기 전에 똑 딴다, 원작 buildEggplantCalyx): 상자 [x0, y0, z0, x1, y1, z1, rgb]…, 원점이 가지 입구. */
+    public float[] calyx() { return calyx; }
 
     /** 이 술에 곁들여 나오는 안주 (원작 pairAnju). 없으면 null. */
     public Anju anjuFor(Drink d) {
@@ -218,9 +237,11 @@ public final class JjanCatalog {
             Glass g = new Glass(glasses.size(), str(o, "id"), str(o, "name"), str(o, "material"), o.get("hidden").getAsBoolean(),
                     o.get("H").getAsInt(), o.get("R").getAsInt(), o.get("cavityStart").getAsInt(), cavity,
                     o.get("contactR").getAsDouble(), o.get("contactLow").getAsDouble(), o.get("contactMid").getAsDouble(),
-                    o.get("rimR").getAsDouble(), ints(o.getAsJsonArray("voxels")), doubles(o.getAsJsonArray("cavityR")), rim[0], rim[1]);
+                    o.get("rimR").getAsDouble(), ints(o.getAsJsonArray("voxels")), doubles(o.getAsJsonArray("cavityR")), rim[0], rim[1],
+                    o.has("saucer") ? o.get("saucer").getAsInt() : 0);
             check(g.height > 0 && g.height <= 64 && g.voxels.length % 4 == 0, "잔 " + g.id + ": 크기");
             check(g.contactR > 0 && g.contactMid >= g.contactLow, "잔 " + g.id + ": 부딪힘 치수");
+            check(g.saucer >= 0 && g.saucer <= g.cavityStart, "잔 " + g.id + ": 받침 층수 " + g.saucer);
             check(List.of("glass", "thick", "crystal", "metal", "ceramic", "wood").contains(g.material), "잔 " + g.id + ": 재질 " + g.material);
             glasses.add(g);
         }
@@ -230,9 +251,11 @@ public final class JjanCatalog {
         List<Vessel> vessels = new ArrayList<>();
         for (JsonElement e : root.getAsJsonArray("vessels")) {
             JsonObject o = e.getAsJsonObject();
+            int[] faces = ints(o.getAsJsonArray("faces"));
+            double[] off = o.has("off") ? doubles(o.getAsJsonArray("off")) : new double[3];
+            check(off.length == 3, "그릇 " + str(o, "kind") + ": 비킨 만큼");
             Vessel v = new Vessel(str(o, "kind"), o.get("glassy").getAsBoolean(), o.get("metal").getAsBoolean(), o.get("spout").getAsBoolean(),
-                    o.get("angle").getAsDouble(), o.get("bottom").getAsInt(), ints(o.getAsJsonArray("faces")), ints(o.getAsJsonArray("defaults")),
-                    Vessel.boxOf(ints(o.getAsJsonArray("faces"))));
+                    o.get("angle").getAsDouble(), o.get("bottom").getAsInt(), faces, ints(o.getAsJsonArray("defaults")), off, Vessel.boxOf(faces, off));
             check(v.faces.length % 5 == 0 && v.faces.length > 0 && v.defaults.length == 4, "그릇 " + v.kind + ": 면");
             vessels.add(v);
         }
@@ -283,6 +306,13 @@ public final class JjanCatalog {
             made.anju = List.copyOf(list);
             made.pairing = Map.copyOf(pair);
         }
+        if (root.has("calyx")) {
+            made.calyx = floats(root.get("calyx"));
+            check(made.calyx.length % 7 == 0, "가지 꼭지 상자");
+        }
+        boolean plucks = drinks.stream().flatMap(d -> java.util.stream.Stream.concat(java.util.stream.Stream.of(d.look), d.variants.stream().map(Variant::look)))
+                .anyMatch(l -> l.pour().stream().anyMatch(st -> st.prep().equals("pluck")));
+        check(!plucks || made.calyx.length > 0, "꼭지를 따는 술이 있는데 가지 꼭지가 없습니다 (카탈로그를 다시 내보내세요)");
         return made;
     }
 
@@ -319,7 +349,7 @@ public final class JjanCatalog {
             Step st = new Step(bottle(p, where, vesselCount), str(p, "prep"), p.get("to").getAsDouble(), p.get("layer").getAsBoolean(),
                     p.get("dur").getAsDouble(), p.get("carb").getAsDouble(), p.get("hot").getAsInt(), p.get("tint").getAsInt(),
                     p.get("sink").getAsBoolean(), p.get("sinkFrom").getAsInt(), List.copyOf(build));
-            check(List.of("", "shake", "stir", "blend", "cork", "can", "flip", "swirl").contains(st.prep), where + ": 준비 동작 " + st.prep);
+            check(List.of("", "shake", "stir", "blend", "cork", "can", "flip", "swirl", "pluck").contains(st.prep), where + ": 준비 동작 " + st.prep);
             check(st.to < 0 || st.to <= 1, where + ": 따르는 양 " + st.to);
             pour.add(st);
         }
@@ -328,11 +358,18 @@ public final class JjanCatalog {
         for (JsonElement g : o.getAsJsonArray("garnish")) garnish.add(g.getAsString());
         String fl = str(o, "floaters");
         check(fl.isEmpty() || floaters.containsKey(fl), where + ": 떠다니는 것 " + fl);
+        double relief = o.has("relief") ? o.get("relief").getAsDouble() : 0;
+        String effect = o.has("effect") ? o.get("effect").getAsString() : "";
+        int price = o.has("price") ? o.get("price").getAsInt() : 0;
+        check(relief >= 0 && relief <= JjanRules.INTOX_MAX, where + ": 취기 내리기 " + relief);
+        check(EFFECTS.contains(effect), where + ": 특별한 동작 " + effect);
+        check(price >= 0, where + ": 가격 " + price);
+        check(BOMBS.contains(str(o, "bomb")), where + ": 폭탄주 " + str(o, "bomb"));
         return new Look(o.get("color").getAsInt(), o.get("op").getAsDouble(), fill, abv, foamColor, foamH, o.get("carb").getAsDouble(),
                 o.get("ice").getAsInt(), o.get("hot").getAsBoolean(), o.get("flame").getAsBoolean(), o.get("layered").getAsBoolean(),
                 at, col, bottle, str(o, "prep"), List.copyOf(garnish), fl, o.get("cloudy").getAsBoolean(),
                 "sphere".equals(str(o, "iceShape")), str(o, "bubble"), o.get("bubbleColor").getAsInt(), str(o, "bomb"), o.get("bombShot").getAsInt(),
-                List.copyOf(pour), str(o, "after"));
+                List.copyOf(pour), str(o, "after"), relief, effect, price);
     }
 
     private static Bottle bottle(JsonObject b, String where, int vesselCount) {

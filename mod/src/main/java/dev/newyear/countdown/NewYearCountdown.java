@@ -44,6 +44,7 @@ public class NewYearCountdown implements ModInitializer {
         dev.newyear.countdown.gacha.GachaBlocks.init();
         dev.newyear.countdown.photo.PhotoBooth.init();
         dev.newyear.countdown.jjan.Jjan.init();
+        dev.newyear.countdown.casino.Casino.init();
         ModItemGroup.init();
         dev.newyear.countdown.ai.compat.RetiredMaterials.init();
 

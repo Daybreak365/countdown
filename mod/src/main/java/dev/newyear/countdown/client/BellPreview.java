@@ -32,7 +32,7 @@ public final class BellPreview {
 
     private BellPreview() {}
 
-    /** 들고 있는 설치 아이템: 0 없음, 1 보신각, 2 오미쿠지 뽑기대, 3 가챠 머신, 4 포토부스. */
+    /** 들고 있는 설치 아이템: 0 없음, 1 보신각, 2 오미쿠지 뽑기대, 3 가챠 머신, 4 포토부스, 5 룰렛 테이블, 10~ 짠 테이블. */
     private static int holding(Minecraft mc) {
         for (InteractionHand h : InteractionHand.values()) {
             ItemStack s = mc.player.getItemInHand(h);
@@ -41,6 +41,7 @@ public final class BellPreview {
             if (s.is(GachaBlocks.GACHA_ITEM)) return 3;
             if (s.is(dev.newyear.countdown.photo.PhotoBooth.BOOTH_ITEM)) return 4;
             if (s.getItem() instanceof dev.newyear.countdown.jjan.JjanTableItem t) return 10 + t.def.index;   // 짠 테이블 6종
+            if (s.is(dev.newyear.countdown.casino.Casino.ROULETTE_ITEM)) return 5;   // 룰렛 테이블
         }
         return 0;
     }
@@ -61,6 +62,7 @@ public final class BellPreview {
             cacheValid = kind == 1 ? BellLayout.canPlace(mc.level, place, facing)
                     : kind == 2 ? OmikujiLayout.canPlace(mc.level, place, facing)
                     : kind == 4 ? dev.newyear.countdown.photo.PhotoBoothLayout.canPlace(mc.level, place, facing)
+                    : kind == 5 ? dev.newyear.countdown.casino.RouletteLayout.canPlace(mc.level, place, facing)
                     : kind >= 10 ? dev.newyear.countdown.jjan.JjanLayout.canPlace(mc.level, place, facing, dev.newyear.countdown.jjan.JjanTables.ALL.get(kind - 10))
                     : GachaMachineItem.canPlace(mc.level, place);
             cachePos = place.immutable();
@@ -80,6 +82,7 @@ public final class BellPreview {
         if (kind == 1) BellModel.drawGhost(providers, m, argb);
         else if (kind == 2) OmikujiModel.drawGhost(providers, m, argb);
         else if (kind == 4) PhotoBoothModel.drawGhost(providers, m, argb);
+        else if (kind == 5) RouletteRenderer.drawGhost(providers, m, argb);
         else if (kind >= 10) JjanTableRenderer.drawGhost(providers, m, argb, dev.newyear.countdown.jjan.JjanTables.ALL.get(kind - 10));
         else GachaRenderer.drawGhost(providers, m, argb);
         m.popPose();

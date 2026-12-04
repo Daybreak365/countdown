@@ -36,6 +36,8 @@ public final class ClientConfig {
     public boolean tickSound = true;
     /** 디스코드 채팅 미디어 미리보기. false면 텍스트만 표시하고 다운로드하지 않는다. */
     public boolean discordMedia = true;
+    /** 짠 시점에서 앉은 내 모습을 그린다 (짠 화면 왼쪽 위 버튼으로 켜고 끈다). */
+    public boolean jjanShowSelf = true;
 
     public static ClientConfig get() {
         return instance;

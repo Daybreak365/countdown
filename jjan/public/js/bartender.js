@@ -671,6 +671,25 @@ export class Bartender {
     this.say(pick(lines), greet ? 400 : 900);
   }
 
+  // 샴페인 타워: 바텐더도 탑에서 한 잔 받는다 (따로 따르지 않고, 잔은 탑에서 올 때까지 보이지 않는다)
+  prepareTower(drinkId, glassId, variant = null) {
+    this.cancelService();
+    if (!this.glass) {
+      this.glass = new GlassEntity(this.env, { drinkId, glassId, variant, yaw: 0 });
+      this.glass.peerId = 'bartender';
+      this.scene.add(this.glass.root);
+      this.gp.set(BAR_REST.x, TABLE_Y, BAR_REST.z);
+      this.gv.set(0, 0, 0);
+      this.glass.root.position.copy(this.gp);
+    } else {
+      this.glass.set(drinkId, glassId, variant);
+    }
+    this.glass.fill = 1;
+    this.glass.waitingServe = true;
+    this.sipT = -1;
+    this.refillT = -1;
+  }
+
   // 손님이 한 잔 더 달라고 할 때
   serveGuest(entity, { fromEmpty = false } = {}) {
     if (this.queue.some((j) => j.e === entity) || this.serving === entity) return;
@@ -728,6 +747,7 @@ export class Bartender {
 
   removeGlass() {
     this.cancelService();
+    this.helper = null;
     this.glass?.dispose();
     this.glass = null;
     this.sipT = -1;
@@ -799,7 +819,8 @@ export class Bartender {
       this.handoff = undefined;
       this.nextService(h);
     }
-    const hands = this.serving?.hands;
+    // 따르는 잔이 없으면 샴페인 타워 병을 쥔다 (병이 보일 때만 hands.right가 있다)
+    const hands = this.serving?.hands ?? (this.helper?.hands.right ? this.helper.hands : null);
     // 술 만들 땐 바 앞으로 다가서서 손이 그릇에 닿게, 아니면 제자리
     const work = hands?.right;
     // 두 손을 다 쓰면 두 손 사이에, 한 손이면 오른손(화면 왼쪽)이 닿게
@@ -917,7 +938,8 @@ export class Bartender {
     const e = this.glass;
     if (!e || !this.armCtx) return;
     const { held, breath } = this.armCtx;
-    const hands = this.serving?.hands;
+    // 따르는 잔이 없으면 샴페인 타워 병을 쥔다 (병이 보일 때만 hands.right가 있다)
+    const hands = this.serving?.hands ?? (this.helper?.hands.right ? this.helper.hands : null);
     // 오른손(화면 왼쪽)은 잔을 쥐고, 왼손은 바에 짚는다. 술 만들 땐 두 손 다 그릇으로
     const rh = this.rightHand || (this.rightHand = new THREE.Vector3());
     const lean = held ? 1 : 0;

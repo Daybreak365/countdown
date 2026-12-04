@@ -27,7 +27,6 @@ public final class JjanCommands {
                 .then(Commands.literal("sip").executes(c -> act(c, JjanPackets.SIP)))
                 .then(Commands.literal("shot").executes(c -> act(c, JjanPackets.SHOT)))
                 .then(Commands.literal("refill").executes(c -> act(c, JjanPackets.REFILL)))
-                .then(Commands.literal("raise").executes(c -> act(c, JjanPackets.RAISE)))
                 .then(Commands.literal("leave").executes(c -> act(c, JjanPackets.LEAVE)))
                 .then(Commands.literal("status").executes(JjanCommands::status))
                 .then(Commands.literal("effects")

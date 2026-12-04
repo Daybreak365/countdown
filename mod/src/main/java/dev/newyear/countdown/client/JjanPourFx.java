@@ -15,12 +15,15 @@ import org.joml.Quaternionf;
  * 그릇이 잔 왼쪽에 나타나고 → 셰이커·믹싱 글라스·블렌더는 재료 병이 하나씩 와서 붓고, 얼음이 떨어지고, 뚜껑을 덮고,
  * 흔들거나(셰이크) 바 스푼으로 젓거나(스터) 갈고(블렌드) → 마개를 빼거나 스트레이너를 얹고 → 들어 올려 잔 위에서 기울여 따르고 → 내려놓는다.
  * 샴페인은 코르크를 따고, 캔은 딸깍 따고, 막걸리는 뒤집어 섞고, 초록 소주병은 휘휘 돌려 바닥을 툭 친다.
+ * 가지 쥬스는 가지 꼭지를 쥐고 비틀다가 똑 따서 옆으로 치우고, 잘린 자리로 따른다.
  * 층을 쌓는 술(B-52, 아이리시 커피의 크림)은 수면에 바 스푼을 대고 그 위로 가늘게 따른다.
  * 좌표는 잔 복셀 단위, 잔의 +Z 가 앉은 사람 쪽이다. 시간표는 {@link JjanPour}.
  */
 final class JjanPourFx {
     private static final float ING_S = 0.9f;
     private static final JjanCatalog.Bottle PLAIN = new JjanCatalog.Bottle("", 0, -1, -1, -1, -1, 0xFFFFFF);
+    /** 가지 꼭지가 똑 떨어지는 순간 (준비 동작 안에서의 비율, 원작 snapAt). */
+    static final float PLUCK_SNAP = 0.5f;
 
     private JjanPourFx() {}
 
@@ -163,6 +166,10 @@ final class JjanPourFx {
                     p[4] = spin * Mth.PI * 5;
                     p[5] = 0.4f * Mth.sin(spin * Mth.PI);
                 }
+                case "pluck" -> {
+                    // 가지: 꼭지가 똑 떨어지는 순간 몸통이 살짝 튀어 오른다
+                    if (u > PLUCK_SNAP) p[1] += (float) Math.exp(-(u - PLUCK_SNAP) * 16) * 0.8f;
+                }
                 default -> { }
             }
             return p;
@@ -268,6 +275,19 @@ final class JjanPourFx {
         }
         if (st.kind.equals("cork") && (t < JjanPour.APPEAR || (acting && u(cur, tp) <= 0.45f))) {
             JjanGlassMesh.box(solid, m.last(), -0.9f, -0.1f, -0.9f, 0.9f, 1.5f, 0.9f, 0xFFC9A26B, light);
+        }
+        // 가지 꼭지: 쥐고 비틀다가 똑 따서 옆으로 치운다 (리필할 땐 이미 딴 가지라 없다)
+        if (st.kind.equals("pluck") && (t < JjanPour.APPEAR || acting)) {
+            float pu = acting ? u(cur, tp) : 0;
+            float k = sm((pu - PLUCK_SNAP) / 0.4);
+            if (k < 0.95f) {
+                float wig = pu < PLUCK_SNAP ? Mth.sin(pu * 55) * 0.35f * sm(pu / PLUCK_SNAP) : 0;
+                m.pushPose();
+                m.translate(-k * 5, sm(pu / PLUCK_SNAP) * 0.3f + k * 6, 0);
+                m.rotate(new Quaternionf().rotationXYZ(0, wig, k * 0.9f));
+                JjanTableRenderer.boxes(solid, m.last(), cat.calyx(), light);
+                m.popPose();
+            }
         }
         // 섞는 그릇에 넣는 얼음: 위에서 하나씩 떨어진다 (불투명한 셰이커 속으로 들어가면 안 보인다)
         if (st.mixing && started(ice, tp)) {

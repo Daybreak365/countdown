@@ -357,6 +357,15 @@ export class AudioEngine {
     this.burst('bandpass', 1200, 0.25, 0.03, t, dest, 1.5);
   }
 
+  // 가지 꼭지 똑 따는 소리
+  snap(pan = 0) {
+    if (!this.ready) return;
+    const t = this.ctx.currentTime;
+    const dest = this.out(pan);
+    this.tone(1500, 700, 0.3, 0.04, t, dest, 'triangle');
+    this.burst('bandpass', 2600, 0.45, 0.03, t, dest, 2);
+  }
+
   // 라이터: 칙 + 화르륵
   lighter(pan = 0) {
     if (!this.ready) return;

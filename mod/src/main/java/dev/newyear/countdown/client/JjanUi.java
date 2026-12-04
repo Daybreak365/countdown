@@ -1,17 +1,14 @@
 package dev.newyear.countdown.client;
 
 import dev.newyear.countdown.jjan.JjanCatalog;
-import dev.newyear.countdown.jjan.JjanRules;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.network.chat.Component;
 
 /**
- * 짠 화면 공용 그리기: 취기 칸, 잔 미리보기.
+ * 짠 화면 공용 그리기: 잔 미리보기, 안주 그림.
  */
 final class JjanUi {
     private JjanUi() {}
@@ -20,18 +17,35 @@ final class JjanUi {
         return mx >= x && mx < x + w && my >= y && my < y + h;
     }
 
-    /** 취기 단계 이름과 다섯 칸 (오른쪽 끝이 right). 바닐라 HUD 글씨처럼 그림자 있는 글자와 단순한 칸. */
-    static void tipsy(GuiGraphicsExtractor ctx, Font font, int right, int y, float level) {
-        int stage = JjanRules.stage(level);
-        int cells = Math.min(5, (int) Math.ceil(level / 0.2 - 0.001));
-        int x = right - 5 * 5 + 1;
-        for (int i = 0; i < 5; i++) {
-            int cx = x + i * 5;
-            ctx.fill(cx, y, cx + 4, y + 8, 0xFF000000);
-            ctx.fill(cx + 1, y + 1, cx + 3, y + 7, i < cells ? (stage >= 3 ? 0xFFFF5555 : 0xFFFFAA00) : 0xFF3F3F3F);
-        }
-        Component name = JjanClient.stageName(level);
-        ctx.text(font, name, x - 4 - font.width(name), y, stage >= 3 ? 0xFFFF5555 : 0xFFFFFFFF, true);
+    // ------------------------------------------------------------------ 안주 그림
+
+    // 위에서 내려다본 모습. 낮은 상자부터 칠해 높은 것이 위에 온다
+    private static final Map<JjanCatalog.Anju, List<int[]>> TOP_DOWN = new HashMap<>();
+
+    private static synchronized List<int[]> topDown(JjanCatalog.Anju a) {
+        return TOP_DOWN.computeIfAbsent(a, k -> {
+            List<float[]> boxes = new ArrayList<>();
+            List<float[]> all = new ArrayList<>(a.pieces());
+            all.add(a.plate());
+            for (float[] b : all) for (int i = 0; i + 6 < b.length; i += 7) boxes.add(new float[]{b[i], b[i + 2], b[i + 3], b[i + 5], b[i + 4], b[i + 6]});
+            boxes.sort(java.util.Comparator.comparingDouble(b -> b[4]));
+            List<int[]> out = new ArrayList<>();
+            for (float[] b : boxes) {
+                int x0 = Math.round(b[0] * 4), z0 = Math.round(b[1] * 4), x1 = Math.round(b[2] * 4), z1 = Math.round(b[3] * 4);
+                out.add(new int[]{x0, z0, Math.max(x1, x0 + 2), Math.max(z1, z0 + 2), 0xFF000000 | (int) b[5]});
+            }
+            return out;
+        });
+    }
+
+    /** 안주를 (cx, cy) 가운데, 한 변 size 픽셀 안에 그린다. */
+    static void anjuIcon(GuiGraphicsExtractor ctx, JjanCatalog.Anju a, float cx, float cy, float size) {
+        float k = size / (24f * 4f);   // 접시는 지름 24복셀 안쪽, 좌표는 4배로 키운 정수
+        ctx.pose().pushMatrix();
+        ctx.pose().translate(cx, cy);
+        ctx.pose().scale(k, k);
+        for (int[] r : topDown(a)) ctx.fill(r[0], r[1], r[2], r[3], r[4]);
+        ctx.pose().popMatrix();
     }
 
     // ------------------------------------------------------------------ 잔 미리보기

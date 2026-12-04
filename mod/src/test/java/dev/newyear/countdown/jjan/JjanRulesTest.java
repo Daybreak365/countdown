@@ -14,15 +14,15 @@ class JjanRulesTest {
 
     @Test
     void catalogCounts() {
-        assertEquals(64, CAT.drinks().size());
-        assertEquals(7, CAT.categories().size());
-        assertEquals(22, CAT.publicGlasses().size());
-        assertEquals(23, CAT.glasses().size());
+        assertEquals(98, CAT.drinks().size());
+        assertEquals(8, CAT.categories().size());
+        assertEquals(24, CAT.publicGlasses().size());
+        assertEquals(25, CAT.glasses().size());
         assertTrue(CAT.glass("dropshot").hidden());
         assertFalse(CAT.phrases().isEmpty());
         int inCategories = 0;
         for (JjanCatalog.Category c : CAT.categories()) inCategories += CAT.drinksIn(c.id()).size();
-        assertEquals(64, inCategories, "모든 술이 분류 하나에 들어 있다");
+        assertEquals(98, inCategories, "모든 술이 분류 하나에 들어 있다");
         for (JjanCatalog.Drink d : CAT.drinks()) {
             JjanCatalog.Glass g = CAT.glass(d.glass());
             assertNotNull(g, d.id() + " 의 추천 잔");
@@ -48,6 +48,53 @@ class JjanRulesTest {
         assertEquals(5.0, CAT.drink("lager").look().abv());
         assertEquals(16.5, CAT.drink("soju").look().abv());
         assertEquals(0.0, CAT.drink("cola").look().abv());
+    }
+
+    @Test
+    void stageEffectTimeLeft() {
+        assertEquals(0, JjanRules.stage(Double.NaN), "이상한 값은 말짱");
+        assertEquals(0, JjanRules.stageSecondsLeft(0.05, 0.05));
+        // 깨는 중: 목표가 단계 바닥까지 초당 0.0035
+        assertEquals((0.5 - 0.3) / 0.0035, JjanRules.stageSecondsLeft(0.5, 0.5), 1e-9);
+        assertEquals((1.6 - 0.8) / 0.0035, JjanRules.stageSecondsLeft(1.6, 1.6), 1e-9);
+        // 오르는 중: 다음 단계까지 초당 0.06
+        assertEquals((0.3 - 0.2) / 0.06, JjanRules.stageSecondsLeft(0.2, 1.0), 1e-9);
+        // 목표가 이미 아래: 표시값이 초당 0.12 로 내려간다
+        assertEquals((0.6 - 0.55) / 0.12, JjanRules.stageSecondsLeft(0.6, 0.2), 1e-9);
+    }
+
+    @Test
+    void stageEffectTimeMatchesTheTicks() {
+        // 서버처럼 20분의 1초씩 깨고 따라가게 돌려서, 단계가 실제로 바뀌는 때와 남은 시간 계산이 1초 안으로 맞는지
+        double[][] starts = {{0.7, 0.7}, {1.6, 1.6}, {0.2, 1.2}, {0.35, 0.5}, {0.9, 0.2}};
+        for (double[] st : starts) {
+            double d = st[0], t = st[1];
+            int stage = JjanRules.stage(d);
+            double predicted = JjanRules.stageSecondsLeft(d, t), elapsed = 0;
+            while (JjanRules.stage(d) == stage && elapsed < 1000) {
+                t = JjanRules.decay(t, 0.05);
+                d = JjanRules.approachDisplayed(d, t, 0.05);
+                elapsed += 0.05;
+            }
+            assertEquals(predicted, elapsed, 1.0, "표시 " + st[0] + ", 목표 " + st[1]);
+        }
+    }
+
+    @Test
+    void faustSinksCassisUnderTwoRums() {
+        // 151 럼 → 화이트 럼 → 카시스가 바닥으로 가라앉는다 (데킬라 선라이즈의 그레나딘처럼). 가장 독한 술
+        JjanCatalog.Drink d = CAT.drink("faust");
+        assertNotNull(d);
+        assertEquals("cocktail", d.category());
+        assertEquals("rocks", d.glass());
+        java.util.List<JjanCatalog.Step> pour = d.look().pour();
+        assertEquals(3, pour.size());
+        assertEquals(0.4, pour.get(0).to(), 1e-9);
+        assertEquals(0.8, pour.get(1).to(), 1e-9);
+        assertTrue(pour.get(2).sink(), "카시스는 가라앉는다");
+        assertFalse(pour.get(0).sink() || pour.get(1).sink());
+        assertEquals(49.0, d.look().abv());
+        for (JjanCatalog.Drink o : CAT.drinks()) assertTrue(o.look().abv() <= d.look().abv(), o.id());
     }
 
     @Test
@@ -118,18 +165,17 @@ class JjanRulesTest {
     }
 
     @Test
-    void dragMovesTheGlassTheSameDistanceEverywhere() {
-        double g = JjanRules.DRAG_PER_DEGREE;
-        // 남쪽(+Z)을 볼 때: 오른쪽은 -X, 마우스를 위로(pitch 음수) 밀면 멀리(+Z)
-        assertArrayEquals(new double[]{-10 * g, 0}, JjanRules.drag(10, 0, 0), 1e-12);
-        assertArrayEquals(new double[]{0, 10 * g}, JjanRules.drag(0, -10, 0), 1e-12);
-        // 서쪽(-X, yaw 90)을 볼 때: 오른쪽은 북쪽(-Z), 위는 -X
-        assertArrayEquals(new double[]{0, -10 * g}, JjanRules.drag(10, 0, 90), 1e-12);
-        assertArrayEquals(new double[]{-10 * g, 0}, JjanRules.drag(0, -10, 90), 1e-12);
-        for (double yaw = -180; yaw < 180; yaw += 37) {
-            double[] d = JjanRules.drag(3, 4, yaw);
-            assertEquals(5 * g, Math.hypot(d[0], d[1]), 1e-12, "어느 쪽을 보든 같은 거리");
+    void heldGlassWobblesOnlyWhenDrunk() {
+        assertArrayEquals(new double[]{0, 0}, JjanRules.heldWobble(3.7, 0, false), 1e-12);
+        double max = 0;
+        for (double t = 0; t < 10; t += 0.01) {
+            double[] w = JjanRules.heldWobble(t, 1.0, false);
+            max = Math.max(max, Math.hypot(w[0], w[1]));
+            double[] r = JjanRules.heldWobble(t, 1.0, true);
+            assertEquals(w[0] * 0.4, r[0], 1e-12);
         }
+        assertTrue(max > 5 * JjanRules.CM && max < 12 * JjanRules.CM, "원작: 많이 취하면 손끝이 몇 cm 흔들린다");
+        assertArrayEquals(JjanRules.heldWobble(1.2, 1.4, false), JjanRules.heldWobble(1.2, 5.0, false), 1e-12, "1.4 에서 더 커지지 않는다");
     }
 
     @Test
@@ -146,9 +192,10 @@ class JjanRulesTest {
 
     @Test
     void clinkStrength() {
-        assertEquals(0.05, JjanRules.clinkStrength(0.10), 1e-9);
-        assertEquals((1.0 - 0.06) / 1.70, JjanRules.clinkStrength(1.0), 1e-9);
-        assertEquals(1.0, JjanRules.clinkStrength(5.0));
+        // 원작 strengthOf: (속도 − 6cm/s) / 170cm/s, 0.05..1
+        assertEquals(0.05, JjanRules.clinkStrength(JjanRules.CLINK_MIN_SPEED), 1e-9);
+        assertEquals((100 - 6) / 170.0, JjanRules.clinkStrength(100 * JjanRules.CM), 1e-9);
+        assertEquals(1.0, JjanRules.clinkStrength(400 * JjanRules.CM));
         assertTrue(JjanRules.SOUND_COOLDOWN < JjanRules.COUNT_COOLDOWN);
         assertTrue(JjanRules.SOUND_REARM_GAP < JjanRules.COUNT_REARM_GAP);
     }

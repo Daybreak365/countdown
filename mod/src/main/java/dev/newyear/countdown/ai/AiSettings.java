@@ -15,6 +15,7 @@ public final class AiSettings {
     static {
         bool("unrestrictedWishes", "소원 수락", "소원 대가 제한 해제", "소원의 대가·보상 제한을 해제합니다. 세계 파괴 권한과 별개입니다");
         bool("allowDestructiveWishes", "소원 수락", "파괴 권한 허용", "요청한 건축물·컨테이너 파괴, 불·용암·폭발을 허용합니다. 소원 대가와 별개입니다");
+        integer("freeTemporaryMinutes", "소원 수락", "무료 임시 능력 시간 (분)", "대가 없이 바로 주는 임시 능력·효과가 녹아 사라지기까지의 최대 시간. 영구로 가지려면 대가가 필요합니다. 대가 제한 해제 시에는 쓰지 않습니다", 1, 1440);
         String g = "모델·응답";
         text("model", g, "대화 모델", "Sol: gpt-6.1-sol / Terra: gpt-6.1-terra. 다음 요청부터 적용", 1, 160);
         choice("reasoningEffort", g, "대화 추론 강도", "높을수록 응답 시간과 토큰 사용량이 늘어납니다", "low", "medium", "high", "xhigh", "max", "none", "minimal");

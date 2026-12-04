@@ -61,6 +61,11 @@ public final class JjanTables {
         public final List<Part> parts;
         public final List<Seat> seats;
         public final List<Shape> region;
+        /**
+         * 든 잔이 갈 수 있는 곳: 보통은 상판 영역과 같고, ㄷ자처럼 영역이 여럿이면 그 전체를 감싸는 직사각형.
+         * 든 잔은 공중에 있으니 ㄷ자 가운데 빈 곳 위로도 지나가서 맞은편 팔의 잔과 부딪힐 수 있다.
+         */
+        public final List<Shape> reach;
         /** occupied[x - minX][y][z - minZ] */
         private final boolean[][][] occupied;
         private final List<int[]> cells = new ArrayList<>();
@@ -73,6 +78,7 @@ public final class JjanTables {
             this.parts = List.copyOf(parts);
             this.seats = List.copyOf(seats);
             this.region = List.copyOf(region);
+            this.reach = region.size() <= 1 ? this.region : List.of(bound(region));
             this.capacity = seats.size();
             int x0 = 0, x1 = 0, z0 = 0, z1 = 0, y1 = 0;
             for (Part p : parts) {
@@ -144,6 +150,35 @@ public final class JjanTables {
             for (Seat s : seats) {
                 double d = (x - s.homeX) * (x - s.homeX) + (z - s.homeZ) * (z - s.homeZ);
                 if (d < bestD) { bestD = d; best = s.index; }
+            }
+            return best;
+        }
+
+        /** 여러 직사각형을 감싸는 직사각형. */
+        private static Shape bound(List<Shape> shapes) {
+            double x0 = Double.MAX_VALUE, x1 = -Double.MAX_VALUE, z0 = Double.MAX_VALUE, z1 = -Double.MAX_VALUE;
+            for (Shape s : shapes) {
+                double r = s.circle ? s.a : 0;
+                x0 = Math.min(x0, s.circle ? -r : s.a); x1 = Math.max(x1, s.circle ? r : s.b);
+                z0 = Math.min(z0, s.circle ? -r : s.c); z1 = Math.max(z1, s.circle ? r : s.d);
+            }
+            return Shape.rect(x0, x1, z0, z1);
+        }
+
+        public boolean inReach(double x, double z) {
+            for (Shape s : reach) if (s.contains(x, z)) return true;
+            return false;
+        }
+
+        /** 든 잔이 갈 수 있는 곳 밖이면 가장 가까운 안쪽 점으로. */
+        public double[] clampReach(double x, double z) {
+            if (inReach(x, z)) return new double[]{x, z};
+            double[] best = null;
+            double bestD = Double.MAX_VALUE;
+            for (Shape s : reach) {
+                double[] p = s.project(x, z);
+                double d = (p[0] - x) * (p[0] - x) + (p[1] - z) * (p[1] - z);
+                if (d < bestD) { bestD = d; best = p; }
             }
             return best;
         }

@@ -128,7 +128,17 @@ public final class JjanGarnish {
                         }
                     }
                 }
-                case "straw" -> o.line(1.0, cs + 1, -1.2, rimR + 1.6, H + 6, -2.2, 0.8, i -> (i / 2) % 2 != 0 ? 0xffffff : 0xd8443a);
+                case "straw" -> {
+                    // 바닥 한쪽에서 반대쪽 테두리에 기대어 위로 비죽. 잔 속에서는 가장 좁은 곳 반지름 안에서만
+                    // 기울여 벽을 뚫지 않는다 (긴 잔일수록 거의 곧게 선다). 레몬·라임 반대쪽(+x)으로 기운다.
+                    double r = Double.POSITIVE_INFINITY;
+                    double[] cr = glass.cavityR();
+                    for (int y = cs; y < Math.min(H, cr.length); y++) if (cr[y] > 0) r = Math.min(r, cr[y]);
+                    r = Double.isFinite(r) ? Math.max(0, r - 1.2) : 0;
+                    double dx = 0.94, dz = -0.34, y0 = cs + 0.6, top = H + 6;
+                    double s = -r + (2 * r * (top - y0)) / (H - y0);   // 테두리 높이에서 r 에 닿는 선을 위로 늘린 끝
+                    o.line(-dx * r, y0, -dz * r, dx * s, top, dz * s, 0.8, i -> (i / 2) % 2 != 0 ? 0xffffff : 0xd8443a);
+                }
                 case "salt" -> {
                     for (int x = -7; x < 7; x++) for (int z = -7; z < 7; z++) {
                         double d = Math.hypot(x + 0.5, z + 0.5);

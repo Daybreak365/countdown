@@ -33,6 +33,8 @@ public final class ModItemGroup {
                     e.accept(GachaBlocks.GACHA_ITEM);
                     e.accept(dev.newyear.countdown.photo.PhotoBooth.BOOTH_ITEM);
                     for (net.minecraft.world.item.Item t : dev.newyear.countdown.jjan.Jjan.ITEMS) e.accept(t);
+                    e.accept(dev.newyear.countdown.casino.Casino.ROULETTE_ITEM);
+                    for (int t = 0; t < dev.newyear.countdown.casino.CasinoChips.TIERS; t++) e.accept(dev.newyear.countdown.casino.Casino.chip(t));
                     for (int i = 0; i < CapsuleItem.RGB.length; i++) e.accept(CapsuleItem.of(i));
                     for (Souvenirs.Entry s : Souvenirs.ALL) e.accept(s.item());
                     e.accept(dev.newyear.countdown.curling.Curling.HOUSE_ITEM);

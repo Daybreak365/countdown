@@ -41,6 +41,31 @@ class JjanPourTest {
     }
 
     @Test
+    void eggplantJuiceIsPluckedOnceThenPouredFromTheEggplant() {
+        JjanCatalog.Drink d = CAT.drink("eggplant");
+        assertNotNull(d, "가지 쥬스");
+        assertEquals("soft", d.category());
+        assertEquals("highball", d.glass());
+        assertEquals(0, d.look().abv(), 1e-9, "무알코올");
+        assertEquals(java.util.List.of("straw"), d.look().garnish());
+        JjanPour p = fresh("eggplant");
+        assertEquals(1, p.steps.size());
+        JjanPour.Step s = p.steps.get(0);
+        assertEquals("pluck", s.kind, "꼭지를 똑 딴다");
+        assertEquals(0.3 + 1.1, s.t0, 1e-9, "꼭지 따는 1.1초");
+        assertEquals(0x6e3478, s.def.bottle().stream());
+        JjanCatalog.Vessel v = CAT.vessels().get(s.def.bottle().vessel());
+        assertEquals("eggplant", v.kind());
+        assertEquals(2.0, v.angle(), 1e-9, "가지째로 콸콸 (거의 거꾸로)");
+        // 휜 가지라 입구가 칸 모서리에 있지 않다: 그만큼 비켜 그려야 꼭지와 맞는다
+        assertEquals(-0.18, v.off()[0], 0.01);
+        assertEquals(-3.18, v.minX(), 0.01);
+        assertEquals(-23, v.minY(), 1e-9);
+        assertTrue(CAT.calyx().length > 0 && CAT.calyx().length % 7 == 0, "가지 꼭지");
+        assertEquals("", JjanPour.of(CAT, d.look(), false, 0.3).steps.get(0).kind, "리필할 땐 이미 딴 가지");
+    }
+
+    @Test
     void shakerTakesEveryIngredientThenIceCapShakeAndUncap() {
         JjanCatalog.Drink d = null;
         for (JjanCatalog.Drink x : CAT.drinks()) {

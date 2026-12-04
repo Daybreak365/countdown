@@ -57,7 +57,7 @@ public final class Wish {
     public String player;
     public String playerName;
     public String text = "";
-    /** lantern / chat / command / autonomous / script */
+    /** chat / command / autonomous / script (lantern 은 예전 저장 데이터에만 있다) */
     public String origin = "chat";
     public State state = State.CREATED;
     public long created;

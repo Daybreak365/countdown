@@ -86,6 +86,11 @@ public final class AiConfig {
      * 그 소원에 수락된 계약이나 완료된 퀘스트가 있어야 한다 (아주 작은 소원은 지속 능력이 아니라 run_script 로 끝난다).
      */
     public boolean requireConditionForLastingAbilities = true;
+    /**
+     * 대가 없이 바로 주는 임시 능력·효과(activate_script lasting:false)가 녹아 사라지기까지의 최대 시간 (분).
+     * 대가를 정한 소원(계약·퀘스트·건축)의 스크립트와 대가 제한 해제 상태에는 적용하지 않는다.
+     */
+    public int freeTemporaryMinutes = 30;
     /** Independent operator switches; disabling restores the configured base limits. */
     public boolean unrestrictedWishes;
     public boolean allowDestructiveWishes;
@@ -316,6 +321,7 @@ public final class AiConfig {
         requestTimeoutSeconds = clamp(requestTimeoutSeconds, 10, 600);
         scriptValidationAttempts = clamp(scriptValidationAttempts, 1, 10);
         wishCooldownSeconds = clamp(wishCooldownSeconds, 0, 86_400);
+        freeTemporaryMinutes = clamp(freeTemporaryMinutes, 1, 1440);
         if (worldEditMode == null || !List.of("natural", "empty_only", "any").contains(worldEditMode)) worldEditMode = "natural";
         globalBlocksPerTick = clamp(globalBlocksPerTick, 1, 4096);
         skyChangeCooldownMinutes = clamp(skyChangeCooldownMinutes, 0, 1440);

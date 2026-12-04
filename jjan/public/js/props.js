@@ -106,14 +106,18 @@ const SPOUTED = {
 
 // step: { v: 그릇 종류, color: 몸통 색, label: 라벨 색, liquid: 비치는 술 색, cap: 뚜껑 색 }
 export function buildVessel(step) {
-  const kind = SPOUTED[step.v] || VESSELS[step.v] ? step.v : 'beer';
+  const kind = SPOUTED[step.v] || VESSELS[step.v] || step.v === 'eggplant' ? step.v : 'beer';
   const key = `${kind}|${step.color ?? ''}|${step.label ?? ''}|${step.liquid ?? ''}|${step.cap ?? ''}|${step.noBand ? 1 : 0}`;
   if (propCache.has(key)) return propCache.get(key);
-  let built, metal = false, angle = 1.0, glassy = false;
+  let built, metal = false, angle = 1.0, glassy = false, rough;
   const opts = step;
   if (SPOUTED[kind]) {
     built = teapot(SPOUTED[kind]);
     metal = !!SPOUTED[kind].metal;
+  } else if (kind === 'eggplant') {
+    built = eggplantBody();
+    angle = 2.0;
+    rough = 0.12; // 반들반들
   } else {
     const spec = VESSELS[kind];
     built = revolveProp(spec, opts);
@@ -125,7 +129,7 @@ export function buildVessel(step) {
   // 입구가 원점에 오도록 옮긴다
   geo.translate(-built.mouth.x, -built.mouth.y, -built.mouth.z);
   geo.computeBoundingBox();
-  const result = { geo, metal, angle, glassy, spout: !!built.spout, box: geo.boundingBox.clone(), kind };
+  const result = { geo, metal, angle, glassy, rough, spout: !!built.spout, box: geo.boundingBox.clone(), kind };
   propCache.set(key, result);
   return result;
 }
@@ -237,6 +241,88 @@ export function buildStraw() {
   return strawGeo;
 }
 
+// ── 가지 ──────────────────────────────────────────────────
+// 길쭉하고 살짝 휜 한국 가지. 아래(꽃 진 자리)는 둥글고 꼭지 쪽으로 가늘어진다.
+// 몸통과 꼭지가 같은 치수를 쓴다: 층마다 반지름 EGG_R[y], 휜 만큼 가운데가 +x로 eggCx(y)만큼 밀린다.
+const EGG_R = [1.3, 2.0, 2.4, 2.7, 2.8, 2.9, 2.9, 2.9, 2.8, 2.8, 2.7, 2.7, 2.6, 2.5, 2.4, 2.3, 2.2, 2.1, 2.0, 1.9, 1.8, 1.6, 1.4];
+const EGG_H = EGG_R.length;
+const eggCx = (y) => 2.6 * Math.sin((Math.PI * 0.85 * y) / (EGG_H - 1));
+const EGG_TOP = eggCx(EGG_H - 1);
+const EGG_LIGHT = [-0.8, 0.6]; // 반들반들한 껍질에 빛이 맺히는 쪽 (앞 왼쪽)
+
+// 원점(따르는 입구)은 꼭대기 한가운데. 꼭지를 따면 맨 위층의 하얀 속살이 드러난다
+function eggplantBody() {
+  const H = EGG_H;
+  const R = Math.ceil(Math.max(...EGG_R) + 2.6) + 1;
+  const grid = new VoxelGrid(R, 0, H + 1);
+  const ll = Math.hypot(...EGG_LIGHT);
+  // 꼭지에 가려 햇빛을 못 본 자리는 연보라에서 보라로 짙어진다
+  const PALE = [0xeee6c8, 0xddd2e2, 0xc2a6cf, 0x93659f];
+  EGG_R.forEach((r, y) => {
+    const cx = eggCx(y), up = H - 1 - y;
+    const cells = [];
+    let best = null;
+    for (let x = -R; x < R; x++) {
+      for (let z = -R; z < R; z++) {
+        const px = x + 0.5 - cx, pz = z + 0.5;
+        const d = Math.hypot(px, pz);
+        if (d >= r) continue;
+        const lit = (px * EGG_LIGHT[0] + pz * EGG_LIGHT[1]) / (Math.max(d, 1e-6) * ll);
+        const cell = { x, z, lit, shell: d > r - 1 };
+        cells.push(cell);
+        if (cell.shell && (!best || lit > best.lit)) best = cell;
+      }
+    }
+    // 광택: 층마다 빛을 가장 잘 받는 겉칸 하나만 밝게 → 휜 몸통을 따라 한 줄로 이어진다 (양 끝은 빼고)
+    const shine = y >= 3 && up >= PALE.length + 2 ? best : null;
+    for (const c of cells) {
+      const col = up < PALE.length ? PALE[up]
+        : c === shine ? 0x8a5a9c
+        : c.lit > 0.75 ? 0x58246c : c.lit < -0.35 ? 0x2b0f36 : 0x42175a;
+      grid.set(c.x, y, c.z, col);
+    }
+  });
+  return { grid, H, mouth: new THREE.Vector3(EGG_TOP, H, 0) };
+}
+
+// 가지 꼭지: 원점이 가지 입구. 둥근 받침에서 꽃받침 다섯 갈래가 몸통에 붙어 뾰족하게 내려오고,
+// 위로는 굵은 줄기 (끝은 잘린 자리라 연하다)
+let calyxGeo = null;
+export function buildEggplantCalyx() {
+  if (calyxGeo) return calyxGeo;
+  const b = new BoxBuilder();
+  for (let x = -3; x < 3; x++) {
+    for (let z = -3; z < 3; z++) {
+      const d = Math.hypot(x + 0.5, z + 0.5);
+      if (d < 2.1) b.box(x, -0.3, z, 1, 0.9, 1, d < 1.2 ? 0x4a6828 : 0x557530, 0.03);
+      if (d < 1.3) b.box(x, 0.6, z, 1, 0.5, 1, 0x4a6828, 0.03);
+    }
+  }
+  const N = 5;
+  for (let k = 0; k < N; k++) {
+    const a0 = (k / N) * Math.PI * 2 + 0.35;
+    const L = 3.6 + (k % 2) * 1.2 + (k === 2 ? 0.6 : 0); // 갈래마다 길이가 조금씩 다르다
+    for (let dy = 0.2; dy < L; dy += 0.45) {
+      const li = Math.max(0, EGG_H - 1 - Math.floor(dy));
+      const r = EGG_R[li] + 0.5, ox = eggCx(li) - EGG_TOP;
+      const f = dy / L;
+      const w = (Math.PI / N) * 0.95 * Math.pow(1 - f, 0.7); // 끝으로 갈수록 뾰족하게 (반폭, 각도)
+      const n = Math.max(1, Math.ceil((2 * w * r) / 0.55));
+      for (let i = 0; i <= n; i++) {
+        const a = a0 - w + (2 * w * i) / n;
+        const c = Math.abs(a - a0) < 0.12 ? 0x3d5a22 : f > 0.75 ? 0x4a5f2a : 0x52722e;
+        b.cbox(ox + Math.cos(a) * r, -dy - 0.4, Math.sin(a) * r, 0.8, 0.8, 0.8, c, 0.03);
+      }
+    }
+  }
+  for (let i = 0; i <= 10; i++) {
+    const t = i / 10, s = 1.25 - t * 0.25;
+    b.cbox(Math.sin(t * 1.2) * 0.9, 0.9 + t * 3.4, t * 0.3, s, 0.5, s, t > 0.92 ? 0xc9c48e : 0x5a7634, 0.02);
+  }
+  calyxGeo = b.geometry();
+  return calyxGeo;
+}
+
 // ── 장식 ──────────────────────────────────────────────────
 const CITRUS = {
   lime: [0x4e8f2b, 0xb8d86a],
@@ -318,7 +404,15 @@ export function buildGarnish(drink, shape, only = null) {
         break;
       }
       case 'straw': {
-        const a = new V(1.0, cavityStart + 1, -1.2), c = new V(rimR + 1.6, H + 6, -2.2);
+        // 바닥 한쪽에서 반대쪽 테두리에 기대어 위로 비죽. 잔 속에서는 가장 좁은 곳 반지름 안에서만
+        // 기울여 벽을 뚫지 않는다 (긴 잔일수록 거의 곧게 선다). 레몬·라임 반대쪽(+x)으로 기운다.
+        let r = Infinity;
+        for (let y = cavityStart; y < H; y++) if (shape.cavityR[y] > 0) r = Math.min(r, shape.cavityR[y]);
+        r = Number.isFinite(r) ? Math.max(0, r - 1.2) : 0;
+        const dx = 0.94, dz = -0.34;
+        const y0 = cavityStart + 0.6, top = H + 6;
+        const s = -r + (2 * r * (top - y0)) / (H - y0); // 테두리 높이에서 r에 닿는 선을 위로 늘린 끝
+        const a = new V(-dx * r, y0, -dz * r), c = new V(dx * s, top, dz * s);
         line(b, a, c, 0.8, (t, i) => (Math.floor(i / 2) % 2 ? 0xffffff : 0xd8443a));
         break;
       }
@@ -381,4 +475,9 @@ export const FLOATERS = {
   mint: { n: 7, scale: [1.5, 0.35, 1.0], colors: [0x3f9a3a, 0x5cb84a, 0x2e7a30], depth: [0.3, 4], speed: 0.05 },
   fruit: { n: 9, scale: [1.5, 1.3, 1.5], colors: [0xf08a24, 0xe9d36a, 0xc8202f, 0x9ec24a], depth: [0.3, 6], speed: 0.05 },
   cloudy: { n: 28, scale: [0.7, 0.3, 0.7], colors: [0xd9cfb8, 0xfaf6ea, 0xe0d6bf], depth: [0, 0.2], speed: 0.18 },
+  pinenut: { n: 7, scale: [0.9, 0.5, 0.6], colors: [0xf2e6c4, 0xe8d8b0], depth: [-0.2, 0], speed: 0.05 },
+  yolk: { n: 1, scale: [2.4, 1.1, 2.4], colors: [0xf2a81e], depth: [-0.5, -0.4], speed: 0.03 },
+  butter: { n: 1, scale: [2.2, 0.8, 2.2], colors: [0xf8e3a0], depth: [-0.4, -0.3], speed: 0.04 },
+  // 깊이를 아주 크게: 바닥에 가라앉아 쌓인다
+  boba: { n: 16, scale: [1.2, 1.2, 1.2], colors: [0x2a160c, 0x3a1e10], depth: [40, 60], speed: 0.02 },
 };

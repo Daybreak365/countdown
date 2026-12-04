@@ -300,8 +300,13 @@ public final class Tools {
         if (!isUpdate && r.lasting && cfg.lastingConditionRequired() && conditionMissing(ctx)) {
             throw new ToolError("The current wish profile requires a condition for lasting:true. Follow its price level: "
                     + "propose_contract (the player must accept it), or create_quest + a tracker script, and grant the ability only after the "
-                    + "contract is accepted / the quest is completed. A temporary effect with duration_seconds and lasting:false is allowed now.");
+                    + "contract is accepted / the quest is completed. A temporary version (lasting:false, up to "
+                    + cfg.fulfillment().freeTemporaryMinutes(cfg) + " minutes) needs no price and is allowed now.");
         }
+        // 대가 없는 임시 효과는 눈처럼 녹는다: 길이를 안 주거나 더 길게 줘도 정해진 시간으로 자른다
+        long freeCap = isUpdate || r.lasting ? -1 : cfg.fulfillment().freeTemporaryCapTicks(cfg, ctx.wish);
+        boolean melts = freeCap > 0 && (r.durationTicks < 0 || r.durationTicks > freeCap);
+        if (melts) r.durationTicks = freeCap;
         if (!isUpdate) {
             int mine = 0, total = 0;
             for (ScriptRecord x : ctx.eng.state().scripts.values()) {
@@ -322,6 +327,8 @@ public final class Tools {
         ScriptValidator.Report rep = ScriptValidator.validate(r, sims(a), (int) Math.min(2400, num(a, "simulate_ticks", 0)));
         JsonObject out = new JsonObject();
         out.add("validation", rep.toJson());
+        if (melts) out.addProperty("duration_capped", "A free temporary effect lasts at most " + freeCap / 1200
+                + " minutes, so duration was set to that. Tell the player when it melts; keeping it needs the agreed price.");
         if (!rep.ok) {
             out.addProperty("activated", false);
             out.addProperty("hint", "Fix the errors above and call again.");
