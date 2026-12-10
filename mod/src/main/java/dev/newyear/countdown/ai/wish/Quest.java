@@ -69,6 +69,10 @@ public final class Quest {
         return null;
     }
 
+    public boolean isPreparing() {
+        return preparing && state == State.ACTIVE;
+    }
+
     public boolean allRequiredDone() {
         for (Objective o : objectives) if (!o.optional && !o.done) return false;
         return !objectives.isEmpty();

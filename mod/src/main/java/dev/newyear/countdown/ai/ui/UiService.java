@@ -443,8 +443,12 @@ public final class UiService {
         closeOnClient(p, id, "answered");
         if (pd.wishId != null) {
             Wish w = eng.state().wishes.get(pd.wishId);
-            if (w != null) w.addLine("player", (pd.kind.equals("input") ? "" : "[선택] ") + v, System.currentTimeMillis());
-            playerLine(p, pd.wishId, (pd.kind.equals("input") ? "" : "[선택] ") + v);
+            if (w != null) {
+                String line = (pd.kind.equals("input") ? "" : "[선택] ") + v;
+                if (!p.getUUID().toString().equals(w.player)) line = "[" + p.getGameProfile().name() + "] " + line;
+                w.addLine("player", line, System.currentTimeMillis());
+                playerLine(eng.wishes().onlineOwner(w), w.id, line);
+            }
             eng.scripts().emitUiResponse(pd.wishId, p, id, v);
         }
         if (pd.responder != null) {

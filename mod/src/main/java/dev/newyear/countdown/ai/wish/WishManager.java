@@ -73,8 +73,7 @@ public final class WishManager {
             Wish c = eng.state().wishes.get(wishId);
             if (c != null && uuid.equals(c.player) && canContinue(c)) w = c;
         }
-        // 대화 중인 소원만 이어 간다. 진행 중(퀘스트·승인 대기)인 소원이 있어도 새 말은 새 소원으로 시작한다
-        // (진행 중인 소원과 퀘스트는 컨텍스트로 AI 에게 함께 전달된다).
+        // /wish 명령처럼 소원 ID가 없는 답변도 현재 열린 대화를 이어 간다.
         if (w == null) {
             Wish open = openWishOf(p);
             if (open != null && canContinue(open)) w = open;
@@ -133,7 +132,7 @@ public final class WishManager {
             if (w == null || w.state.terminal()) return;
             String msg;
             if (timedOut) msg = "[UI " + kind + " timed out without an answer] prompt: " + prompt;
-            else msg = "[UI " + kind + " answer] prompt: " + prompt + " → player answered: \"" + value + "\"";
+            else msg = "[UI " + kind + " answer] prompt: " + prompt + " → " + player.getGameProfile().name() + " answered: \"" + value + "\"";
             if (kind.equals("contract")) {
                 if (timedOut || w.contract == null) return;
                 if (index == 0) {
@@ -151,8 +150,7 @@ public final class WishManager {
                     msg = "[CONTRACT DECLINED] The player declined the contract. Negotiate, offer a different deal, or let it go.";
                 }
             }
-            UUID pid = player != null ? player.getUUID() : UUID.fromString(w.player);
-            eng.agent().submit(new TurnRequest(wishId, pid, TurnRequest.Kind.UI, msg, null));
+            eng.agent().submit(TurnRequest.ui(w, msg));
         };
     }
 
@@ -188,13 +186,13 @@ public final class WishManager {
         while (w.history.size() > 40) w.history.remove(0);
         w.state = to;
         w.updated = System.currentTimeMillis();
-        ServerPlayer p = online(w);
+        ServerPlayer p = onlineOwner(w);
         if (p != null) eng.ui().wishState(p, w);
         eng.scripts().emit("wish_state", new JsObject().put("wish", w.id).put("state", to.name()), ScriptManager.Ctx.NONE);
         if (to.terminal()) onTerminal(w, from, reason);
     }
 
-    private ServerPlayer online(Wish w) {
+    public ServerPlayer onlineOwner(Wish w) {
         if (w.player == null) return null;
         return eng.player(UUID.fromString(w.player));
     }
@@ -313,7 +311,7 @@ public final class WishManager {
         if(w.buildPlan!=null && w.buildPlan.status.equals("COMPLETE")) w.outcome=summary;
         transition(w, Wish.State.COMPLETED, summary == null || summary.isEmpty() ? "fulfilled" : summary);
         if(w.state!=Wish.State.COMPLETED) return;
-        ServerPlayer p = online(w);
+        ServerPlayer p = onlineOwner(w);
         if (p != null) eng.ui().cinematic(p, "소원 성취", clip(w.text, 40), "wish", 4);
     }
 

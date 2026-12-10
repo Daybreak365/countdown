@@ -49,7 +49,7 @@ public final class QuestService {
         inst.awaitingQuestUi = eng.ui().hasPendingForScript(inst.rec.id);
         for (String id : inst.preparingQuests.keySet()) {
             Quest q = eng.state().quests.get(id);
-            if (q != null && q.preparing && q.state == Quest.State.ACTIVE) QuestPreparation.validate(q, inst);
+            if (q != null && q.isPreparing()) QuestPreparation.validate(q, inst);
         }
     }
 
@@ -95,13 +95,13 @@ public final class QuestService {
     }
 
     public boolean hasPreparing(String wishId) {
-        return wishId != null && eng.state().quests.values().stream().anyMatch(q -> wishId.equals(q.wishId) && q.preparing && q.state == Quest.State.ACTIVE);
+        return wishId != null && eng.state().quests.values().stream().anyMatch(q -> wishId.equals(q.wishId) && q.isPreparing());
     }
 
     public String preparationHint(String wishId) {
         if (!hasPreparing(wishId)) return "";
         if (eng.state().scripts.values().stream().anyMatch(s -> wishId.equals(s.wishId) && s.state == ScriptRecord.State.PENDING_APPROVAL)) return "";
-        var ids = eng.state().quests.values().stream().filter(q -> wishId.equals(q.wishId) && q.preparing && q.state == Quest.State.ACTIVE).map(q -> q.id).toList();
+        var ids = eng.state().quests.values().stream().filter(q -> wishId.equals(q.wishId) && q.isPreparing()).map(q -> q.id).toList();
         return "Quests " + ids + " are hidden drafts: completion trackers are missing. Before your final answer, implement and activate their condition/reward scripts. "
                 + "Read each quests.get(id) at top level, register event listeners/timers, simulate the relevant events, then activate_script with lasting:false. "
                 + "Reuse these quest IDs; do not create replacement panels or claim they are running. If implementation is impossible, cancel the draft with update_quest and explain honestly.";

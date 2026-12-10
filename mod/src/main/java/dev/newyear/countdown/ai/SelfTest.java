@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.google.gson.JsonPrimitive;
 import com.mojang.authlib.GameProfile;
 import com.sun.net.httpserver.HttpServer;
 import dev.newyear.countdown.NewYearCountdown;
@@ -164,6 +165,12 @@ public final class SelfTest {
     private Object stateOf(String scriptId, String key) {
         ScriptInstance inst = eng.scripts().instance(scriptId);
         return inst == null ? null : inst.state.get(key);
+    }
+
+    private static String interactionId(List<JsonObject> packets, String kind) {
+        return packets.stream().filter(o -> "interaction".equals(o.get("op").getAsString())
+                        && kind.equals(o.get("kind").getAsString()))
+                .map(o -> o.get("id").getAsString()).findFirst().orElse(null);
     }
 
     // ---------------------------------------------------------------- 시나리오
@@ -355,6 +362,7 @@ public final class SelfTest {
             a.jumpFromGround();
             check("restore keeps state and re-subscribes listeners", res.ok() && again != null && again.restored && Interpreter.toNumber(again.state.get("j")) == 4.0,
                     res.ok() ? "j=" + (again == null ? null : again.state.get("j")) : res.error());
+            eng.scripts().stop(jumpId[0], ScriptRecord.State.STOPPED, "restore test finished", true);
         });
 
         // 7b. 주인이 접속해 있지 않을 때의 복구 → 접속하면 재개
@@ -451,39 +459,89 @@ public final class SelfTest {
         });
 
         String[] w3 = new String[1];
+        String[] draftId = new String[1];
+        String retry = "계속 준비해줘";
         then(1, () -> {
             sinkA.clear();
+            sinkB.clear();
             eng.wishes().playerMessage(a, "", "다이아몬드 줘", "chat");
             Wish w = eng.wishes().openWishOf(a);
             w3[0] = w == null ? null : w.id;
         });
         waitFor("AI proposes a contract (contract UI shown)", 200,
-                () -> sinkA.stream().anyMatch(o -> "interaction".equals(o.get("op").getAsString()) && "contract".equals(o.get("kind").getAsString())),
+                () -> interactionId(sinkA, "contract") != null && !eng.agent().busyPlayer(a.getUUID()),
                 () -> "ops=" + sinkA.size());
         then(1, () -> {
-            String id = null;
-            for (JsonObject o : sinkA) if ("interaction".equals(o.get("op").getAsString()) && "contract".equals(o.get("kind").getAsString())) id = o.get("id").getAsString();
+            String id = interactionId(sinkA, "contract");
             String r = id == null ? "no id" : eng.ui().handleInteract(a, id, 0, "", 21);
             check("player accepts contract", r == null, r);
         });
-        waitFor("after acceptance the AI creates a quest and tracker", 300, () -> {
-            Wish w = w3[0] == null ? null : eng.state().wishes.get(w3[0]);
-            if (w == null || w.questIds.isEmpty()) return false;
-            Quest q = eng.state().quests.get(w.questIds.get(0));
-            return q != null && q.state == Quest.State.ACTIVE && w.state == Wish.State.ACTIVE;
+        waitFor("friend receives consent card", 200, () -> interactionId(sinkB, "consent") != null, () -> "no consent card");
+        then(1, () -> {
+            String id = interactionId(sinkB, "consent");
+            String error = id == null ? "no id" : eng.ui().handleInteract(b, id, 0, "", 22);
+            Wish w = eng.state().wishes.get(w3[0]);
+            check("consent belongs to the responding friend", error == null && w.consents.equals(List.of(b.getUUID().toString())), error);
+        });
+        waitFor("owner receives the unfinished quest reply", 300, () -> !eng.agent().busyPlayer(a.getUUID())
+                && sinkA.stream().anyMatch(o -> o.has("quick") && o.getAsJsonArray("quick").contains(new JsonPrimitive(retry))),
+                () -> "wish=" + w3[0]);
+        then(1, () -> {
+            Wish w = eng.state().wishes.get(w3[0]);
+            boolean foreignChat = sinkB.stream().anyMatch(o -> List.of("line", "thinking").contains(o.get("op").getAsString())
+                    && w.id.equals(o.get("wishId").getAsString()));
+            check("friend keeps their own chat and the owner sees who answered", !foreignChat && sinkA.stream().anyMatch(o ->
+                    o.has("text") && o.get("text").getAsString().contains("WishTestB") && o.get("text").getAsString().contains("동의한다")), "");
+            if (w.questIds.isEmpty()) return;
+            draftId[0] = w.questIds.getFirst();
+            Quest draft = eng.state().quests.get(draftId[0]);
+            check("unfinished quest belongs to the wish owner", w.state == Wish.State.PREPARING && draft.preparing && w.player.equals(draft.owner), "");
+            AiConfig.get().wishCooldownSeconds = 60;
+            int before = wishesOf(a);
+            eng.server().getCommands().performPrefixedCommand(a.createCommandSourceStack(), "wish 준비 상태를 알려줘");
+            check("/wish resumes the open draft without its ID", eng.agent().busyPlayer(a.getUUID())
+                    && wishesOf(a) == before && eng.wishes().openWishOf(a) == w, "");
+        });
+        waitFor("command reply finishes", 200, () -> !eng.agent().busyPlayer(a.getUUID()), () -> "player still busy");
+        then(1, () -> {
+            Wish w = eng.state().wishes.get(w3[0]);
+            int before = wishesOf(a);
+            eng.wishes().playerMessage(a, w.id, retry, "chat");
+            check("retry continues the wish during new-wish cooldown", eng.agent().busyPlayer(a.getUUID())
+                    && wishesOf(a) == before && eng.wishes().openWishOf(a) == w, "");
+        });
+        waitFor("same quest and owner tracker become active after retry", 300, () -> {
+            Wish w = eng.state().wishes.get(w3[0]);
+            Quest q = eng.state().quests.get(draftId[0]);
+            if (q == null || !w.questIds.equals(List.of(q.id)) || q.preparing || q.state != Quest.State.ACTIVE) return false;
+            ScriptRecord tracker = eng.state().scripts.get(q.scriptId);
+            return w.state == Wish.State.ACTIVE && tracker != null && w.player.equals(q.owner) && w.player.equals(tracker.owner);
         }, () -> {
             Wish w = w3[0] == null ? null : eng.state().wishes.get(w3[0]);
             return w == null ? "no wish" : "state=" + w.state + " quests=" + w.questIds;
         });
+        then(1, () -> {
+            int ownerBefore = count(a, Items.DIAMOND), friendBefore = count(b, Items.DIAMOND);
+            GameEvents.onItemPickup(b, new ItemStack(Items.APPLE), 1, a);
+            check("completed wish rewards the owner after the friend consents", eng.state().wishes.get(w3[0]).state == Wish.State.COMPLETED
+                    && count(a, Items.DIAMOND) == ownerBefore + 16 && count(b, Items.DIAMOND) == friendBefore, "");
+        });
 
         // 새 소원 쿨타임: 막힘 → OP 명령으로 초기화 → 다시 빌 수 있음 (대화 이어 가기는 막지 않음)
+        int[] wishesBeforeCooldown = new int[1];
         then(1, () -> {
             AiConfig.get().wishCooldownSeconds = 60;
             var prof = eng.state().profile(b.getUUID().toString(), "WishTestB");
             prof.lastWishAt = 0;
-            int before = wishesOf(b);
+            wishesBeforeCooldown[0] = wishesOf(b);
             sinkB.clear();
             eng.wishes().playerMessage(b, "", "사과 하나 줘", "chat");
+        });
+        waitFor("first wish finishes before testing new-wish cooldown", 200,
+                () -> !eng.agent().busyPlayer(b.getUUID()), () -> "player still busy");
+        then(1, () -> {
+            var prof = eng.state().profile(b.getUUID().toString(), "WishTestB");
+            int before = wishesBeforeCooldown[0];
             prof.openWishId = null;                              // "새 소원" 버튼과 같다
             eng.wishes().playerMessage(b, "", "사과 하나 더 줘", "chat");
             boolean blocked = wishesOf(b) == before + 1
@@ -827,14 +885,18 @@ public final class SelfTest {
             if (o.has("type") && "function_call_output".equals(o.get("type").getAsString())) outputs.add(o.get("output").getAsString());
         }
         if (lastUser.contains("CONTRACT ACCEPTED")) {
+            if (outputs.isEmpty()) return call("request_consent", obj("player", "WishTestB", "text", "선물을 받겠느냐?"));
+            return finalJson("친구의 동의를 기다리자.", true);
+        }
+        if (lastUser.startsWith("[UI consent") || lastUser.equals("계속 준비해줘")) {
             if (outputs.isEmpty()) {
-                JsonObject args = obj("title", "나눔의 계약", "reward", "다이아몬드 16개");
+                JsonObject args = obj("title", lastUser.equals("계속 준비해줘") ? "친구와 나눔" : "나눔의 계약", "reward", "다이아몬드 16개");
                 JsonArray objs = new JsonArray();
                 objs.add(obj("id", "gift", "text", "친구에게 선물하기", "target", 1));
                 args.add("objectives", objs);
                 return call("create_quest", args);
             }
-            if (outputs.size() == 1) {
+            if (outputs.size() == 1 && lastUser.equals("계속 준비해줘")) {
                 String qid = JsonParser.parseString(outputs.get(0)).getAsJsonObject().get("quest_id").getAsString();
                 return call("activate_script", obj("name", "gift-tracker", "lasting", false,
                         "code", "const q = quests.get('" + qid + "'); on('item_give', (e) => { if (e.from.is(owner)) q.add('gift'); });\non('quest_completed', (e) => { if (e.quest.id === '" + qid + "') { owner.give('diamond', 16); wish.complete('선물하고 다이아몬드 16개'); } });"));

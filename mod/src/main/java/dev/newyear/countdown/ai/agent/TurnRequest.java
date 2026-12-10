@@ -1,5 +1,7 @@
 package dev.newyear.countdown.ai.agent;
 
+import dev.newyear.countdown.ai.wish.Wish;
+
 import java.util.UUID;
 
 /** AI 에게 맡길 한 번의 턴. */
@@ -17,5 +19,10 @@ public record TurnRequest(String wishId, UUID player, Kind kind, String message,
 
     public static TurnRequest player(String wishId, UUID player, String text) {
         return new TurnRequest(wishId, player, Kind.PLAYER, text, null);
+    }
+
+    public static TurnRequest ui(Wish wish, String text) {
+        UUID owner = wish.player == null ? null : UUID.fromString(wish.player);
+        return new TurnRequest(wish.id, owner, Kind.UI, text, null);
     }
 }

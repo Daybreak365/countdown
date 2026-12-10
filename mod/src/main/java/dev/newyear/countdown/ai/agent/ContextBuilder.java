@@ -352,7 +352,7 @@ public final class ContextBuilder {
             JsonArray qs = new JsonArray();
             for (String qid : w.questIds) {
                 Quest q = eng.state().quests.get(qid);
-                if (q != null) qs.add(q.id + " " + q.title + " " + q.state.name());
+                if (q != null) qs.add(q.id + " " + q.title + " " + (q.isPreparing() ? "PREPARING" : q.state.name()));
             }
             if (!qs.isEmpty()) wj.add("quests", qs);
             if (w.conversationSummary != null && !w.conversationSummary.isEmpty()) wj.addProperty("earlier_conversation_summary", w.conversationSummary);

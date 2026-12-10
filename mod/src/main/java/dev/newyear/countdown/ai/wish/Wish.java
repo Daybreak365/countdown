@@ -18,7 +18,8 @@ public final class Wish {
 
         /** 플레이어 대화가 아직 열려 있는 상태. */
         public boolean conversational() {
-            return this == CREATED || this == ANALYZING || this == NEGOTIATING || this == AWAITING_ACCEPTANCE;
+            return this == CREATED || this == ANALYZING || this == NEGOTIATING
+                    || this == AWAITING_ACCEPTANCE || this == PREPARING;
         }
     }
 

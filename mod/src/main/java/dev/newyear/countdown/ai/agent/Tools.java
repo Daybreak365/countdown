@@ -47,6 +47,7 @@ public final class Tools {
         public int validations;
         public int imageRequests;
         public final List<String> createdScripts = new ArrayList<>();
+        private final List<String> resumedQuestIds;
         /** search_memories 질의의 임베딩 (작업 스레드가 미리 만들어 둔다; 없으면 키워드 검색만). */
         public volatile float[] queryVector;
 
@@ -55,6 +56,8 @@ public final class Tools {
             this.req = req;
             this.turnId = turnId;
             this.wish = wish;
+            resumedQuestIds = wish != null && wish.state == Wish.State.PREPARING && req.kind() == TurnRequest.Kind.PLAYER
+                    ? List.copyOf(wish.questIds) : List.of();
         }
 
         public ServerPlayer player() {
@@ -385,6 +388,18 @@ public final class Tools {
             }
         }
         return out;
+    }
+
+    static Quest reusableDraft(Wish wish, Map<String, Quest> quests, List<String> resumedIds, String title) {
+        List<Quest> resumed = new ArrayList<>();
+        for (String id : wish.questIds) {
+            Quest draft = quests.get(id);
+            if (draft == null || !draft.isPreparing()) continue;
+            if (title.equals(draft.title)) return draft;
+            if (resumedIds.contains(id)) resumed.add(draft);
+        }
+        if (resumed.size() > 1) throw new ToolError("Use quests.get(id) to finish an existing draft: " + resumed.stream().map(q -> q.id).toList());
+        return resumed.isEmpty() ? null : resumed.getFirst();
     }
 
     // ================================================================= 정의
@@ -726,7 +741,7 @@ public final class Tools {
                             if(w.contract!=null && !w.contract.accepted) ctx.eng.ui().contract(player,w,ctx.eng.wishes().aiResponder(w.id,"contract",w.contract.terms));
                             message="[BUILD REVISION ACCEPTED] Player explicitly accepted "+candidate.summary()+". Preserve the existing terms and completed quest progress.";
                         }
-                        ctx.eng.agent().submit(new TurnRequest(w.id,viewer.getUUID(),TurnRequest.Kind.UI,message,null));
+                        ctx.eng.agent().submit(TurnRequest.ui(w, message));
                     });
                     out.addProperty("confirmation_required",true);out.addProperty("interaction_id",id);return out;
                 });
@@ -908,15 +923,13 @@ public final class Tools {
                 (ctx, a) -> {
                     Wish w = ctx.wish;
                     if (w != null && w.buildPlan == null) {
-                        for (String id : w.questIds) {
-                            Quest existing = ctx.eng.state().quests.get(id);
-                            if (existing != null && existing.preparing && existing.state == Quest.State.ACTIVE
-                                    && existing.title.equals(McUtil.clean(req(a, "title"), 48))) {
-                                JsonObject out = ok(); out.addProperty("quest_id", id); out.addProperty("reused", true);
-                                out.addProperty("ready", false); out.add("quest", ctx.eng.ui().questJson(existing));
-                                out.addProperty("next", "Reuse this hidden draft. Implement and activate its condition tracker before replying.");
-                                return out;
-                            }
+                        String title = McUtil.clean(req(a, "title"), 48);
+                        Quest draft = reusableDraft(w, ctx.eng.state().quests, ctx.resumedQuestIds, title);
+                        if (draft != null) {
+                            JsonObject out = ok(); out.addProperty("quest_id", draft.id); out.addProperty("reused", true);
+                            out.addProperty("ready", false); out.add("quest", ctx.eng.ui().questJson(draft));
+                            out.addProperty("next", "Reuse this hidden draft. Implement and activate its condition tracker before replying.");
+                            return out;
                         }
                     }
                     if(w!=null && w.buildPlan!=null && !w.questIds.isEmpty()) {
