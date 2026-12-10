@@ -267,6 +267,42 @@ public final class JjanPour {
         };
     }
 
+    // ------------------------------------------------------------------ 건더기 퐁당 (after = dropin, 쌍화차 노른자)
+
+    /** 다 따른 뒤 떠다니는 건더기를 잔 위에서 떨어뜨리는 술인지. 빈 잔에 따르는 동안에는 건더기를 숨겨 둔다. */
+    public static boolean dropsIn(JjanCatalog.Look look) {
+        return look.after().equals("dropin") && !look.floaters().isEmpty();
+    }
+
+    /** 원작 FLOAT_DROP: 떨어뜨리는 높이(잔 높이 위로 칸), 나타나기까지 쉬는 시간(초), 중력, 연출이 끝나는 시각(초). */
+    public static final double FLOAT_ABOVE = 8, FLOAT_DELAY = 0.15, FLOAT_G = 260, FLOAT_DONE = 2.4;
+
+    /** 높이 H 인 잔, 액면 level 에서 건더기가 떨어지는 거리(칸). */
+    public static double floatFall(int H, double level) {
+        return H + FLOAT_ABOVE - level;
+    }
+
+    /** 다 따른 뒤 건더기가 수면에 닿는(퐁당) 시각(초). */
+    public static double floatHit(double fall) {
+        return FLOAT_DELAY + Math.sqrt(2 * Math.max(0, fall) / FLOAT_G);
+    }
+
+    /**
+     * 다 따른 뒤 t 초에 건더기의 {떠 있을 자리에서 벗어난 높이(칸), 세로 배율, 가로 배율}. 아직 안 보이면 null (원작 floatDropPose).
+     * 떨어지는 동안은 살짝 길쭉하고, 수면에 닿으면 납작해졌다가 살짝 잠겼다 떠오르며 출렁인다.
+     */
+    public static double[] floatDrop(double t, double fall) {
+        if (t < FLOAT_DELAY) return null;
+        double hit = floatHit(fall);
+        if (t < hit) {
+            double u = t - FLOAT_DELAY;
+            return new double[]{fall - 0.5 * FLOAT_G * u * u, 1.1, 0.95};
+        }
+        double u = t - hit;
+        double q = 0.32 * Math.exp(-6 * u) * Math.cos(2 * Math.PI * 2.4 * u);
+        return new double[]{-Math.exp(-3.2 * u) * Math.sin(2 * Math.PI * 1.4 * u), 1 - q, 1 + q * 0.5};
+    }
+
     /** 불붙은 술을 빨대로 마시는 시간(초): 꽂고 0.4, 빨아들이기 1.05, 뽑기. */
     public static final double STRAW_SECONDS = 2.1;
 

@@ -30,6 +30,23 @@ const EDIBLE = new Set(['lime', 'lemon', 'orange', 'olive', 'cherry']);
 const FLOATING = new Set(['beans']);
 const PREP_TIME = { shake: 1.15, stir: 1.3, blend: 1.4, cork: 1.0, can: 0.6, flip: 1.35, swirl: 1.2, pluck: 1.1 };
 
+// after: 'dropin' — 다 따른 뒤 건더기를 잔 위에서 퐁당 떨어뜨린다 (쌍화차 노른자). 모드 JjanPour.floatDrop 과 같은 시간표
+const FLOAT_DROP = { above: 8, delay: 0.15, g: 260, done: 2.4 };
+const floatDropHit = (fall) => FLOAT_DROP.delay + Math.sqrt((2 * Math.max(0, fall)) / FLOAT_DROP.g);
+// 떨어뜨린 지 t초: 떠 있을 자리에서 벗어난 높이(dy)와 세로·가로 배율. null이면 아직 안 보인다.
+// 떨어지는 동안은 살짝 길쭉하고, 수면에 닿으면 납작해졌다가 살짝 잠겼다 떠오르며 출렁인다
+function floatDropPose(t, fall) {
+  if (t < FLOAT_DROP.delay) return null;
+  const hit = floatDropHit(fall);
+  if (t < hit) {
+    const u = t - FLOAT_DROP.delay;
+    return { dy: fall - 0.5 * FLOAT_DROP.g * u * u, sy: 1.1, sxz: 0.95 };
+  }
+  const u = t - hit;
+  const q = 0.32 * Math.exp(-6 * u) * Math.cos(2 * Math.PI * 2.4 * u);
+  return { dy: -Math.exp(-3.2 * u) * Math.sin(2 * Math.PI * 1.4 * u), sy: 1 - q, sxz: 1 + q * 0.5 };
+}
+
 function gradientLUT(drink) {
   const lut = new Int32Array(17);
   const g = drink.gradient;
@@ -451,6 +468,7 @@ export class GlassEntity {
     this.offset.set(0, 0, 0);
     this.extraTilt.x = this.extraTilt.z = 0;
     this.swirl = 0;
+    this.floatDrop = null;
   }
 
   // 따르기 → 폭탄주·스월링·불붙이기 같은 마무리
@@ -469,6 +487,8 @@ export class GlassEntity {
       this.shot.group.rotation.set(0, 0, 0);
     }
     if (fromEmpty) this.dropIce();
+    // 다 따른 뒤 떨어뜨릴 건더기(쌍화차 노른자)는 빈 잔에 따르는 동안 숨겨 둔다. 남은 잔을 채울 땐 그대로 떠 있다
+    if (this.drink.after === 'dropin' && this.floaters && this.fill <= 0.03) this.floatDrop = { hold: true, t: 0, fall: 0 };
     this.sinkK = null;
     this.setTint(null);
     this.waitingServe = false;
@@ -1309,7 +1329,32 @@ export class GlassEntity {
     if (st.sink) this.startSink(st.sinkFrom ?? drink.color);
     if (drink.after === 'swirl') this.startTornado({ peak: 0.45, dur: 2.0, fizz: false });
     if (drink.after === 'stir') this.startStirGlass();
+    if (this.floatDrop?.hold) this.startFloatDrop();
     if (drink.flame) this.ignite();
+  }
+
+  // 건더기를 잔 위에서 퐁당 (쌍화차 노른자). 떨어지는 동안에도 마실 수 있다
+  startFloatDrop() {
+    const fd = (this.floatDrop = { hold: false, t: 0, fall: this.shape.H + FLOAT_DROP.above - this.level });
+    const hit = floatDropHit(fd.fall);
+    let splashed = false;
+    const s = {
+      soft: true,
+      cleanup: () => { if (this.floatDrop === fd) this.floatDrop = null; },
+      update: (dt) => {
+        fd.t += dt;
+        if (!splashed && fd.t >= hit) {
+          splashed = true;
+          this.splash(4, 0, 0, 0.3);
+          this.slosh.vx += 1.2;
+          this.slosh.vz -= 0.8;
+          this.env.audio?.plop(this.panHint);
+        }
+        if (fd.t >= FLOAT_DROP.done) { s.cleanup(); return true; }
+        return false;
+      },
+    };
+    this.seq.push(s);
   }
 
   garnishParts() {
@@ -1933,14 +1978,18 @@ export class GlassEntity {
     const cs = shape.cavityStart;
     const lv = clamp(Math.floor(this.level), cs, shape.H - 1);
     const cr = shape.cavityR[lv] || shape.cavityR[cs];
-    const visible = this.fill > 0.03;
+    // 다 따른 뒤 떨어뜨리는 건더기(쌍화차 노른자): 따르는 동안은 숨기고, 떨어지는 동안은 그 자리에서 벗어나 있다
+    const fd = this.floatDrop;
+    const pose = fd && !fd.hold ? floatDropPose(fd.t, fd.fall) : null;
+    const visible = this.fill > 0.03 && !(fd && (fd.hold || !pose));
+    const dy = pose ? pose.dy : 0, sy = pose ? pose.sy : 1, sxz = pose ? pose.sxz : 1;
     this.fdata.forEach((f, i) => {
       f.a += f.sp * dt * (1 + this.swirl * 10);
       const r = f.r * Math.max(0.2, cr - spec.scale[0] * 0.6);
       const x = Math.cos(f.a) * r, z = Math.sin(f.a) * r;
-      const y = Math.max(cs + spec.scale[1] * 0.5, this.surfaceAt(x, z) - f.d - spec.scale[1] * 0.3 + Math.sin(t * 1.3 + f.rot) * 0.08);
+      const y = Math.max(cs + spec.scale[1] * 0.5, this.surfaceAt(x, z) - f.d - spec.scale[1] * 0.3 + Math.sin(t * 1.3 + f.rot) * 0.08) + dy;
       _q.setFromEuler(_e.set(this.slosh.z * 0.4, f.a + f.rot, -this.slosh.x * 0.4));
-      _s.set(spec.scale[0], spec.scale[1], spec.scale[2]).multiplyScalar(visible ? 1 : 0.001);
+      _s.set(spec.scale[0] * sxz, spec.scale[1] * sy, spec.scale[2] * sxz).multiplyScalar(visible ? 1 : 0.001);
       _m.compose(_v.set(x, y, z), _q, _s);
       this.floaters.setMatrixAt(i, _m);
     });

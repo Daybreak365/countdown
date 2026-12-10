@@ -364,7 +364,7 @@ export const DRINKS = [
   { id: 'hutgae', cat: 'soft', name: '헛개수', desc: '시원한 헛개차 한 병. (취기를 조금 내린다)', color: 0xd9b46a, op: 0.6, fill: 0.86, ice: 2, glass: 'highball', pour: [{ v: 'spirit', color: 0xd9b46a, label: 0xefe2c4, cap: 0x8a5a2a, stream: 0xd9b46a }], relief: 0.3 },
   { id: 'remedy', cat: 'soft', name: '숙취해소 음료', desc: '작은 병 하나를 한 번에 쭉. (취기를 크게 내린다)', color: 0x8a4a1a, op: 0.9, fill: 0.85, glass: 'shot', pour: [{ v: 'liqueur', color: 0x6b3a12, label: 0xf2c63a, cap: 0xc9a23a, stream: 0x8a4a1a }], shot: true, relief: 0.45 },
   { id: 'sujeonggwa', cat: 'soft', name: '수정과', desc: '계피·생강 달인 물에 잣이 동동. 차갑게.', color: 0x8a4a1e, op: 0.85, fill: 0.84, floaters: 'pinenut', garnish: ['cinnamon'], glass: 'rocks', bottle: 'carafe' },
-  { id: 'ssanghwa', cat: 'soft', name: '쌍화차', desc: '다방식으로 달걀노른자 하나 톡, 대추·잣 듬뿍.', color: 0x3a1c0c, op: 1, fill: 0.8, hot: true, floaters: 'yolk', glass: 'teacup', bottle: 'teapot' },
+  { id: 'ssanghwa', cat: 'soft', name: '쌍화차', desc: '다방식으로 달걀노른자 하나 톡, 대추·잣 듬뿍.', color: 0x3a1c0c, op: 1, fill: 0.8, hot: true, floaters: 'yolk', after: 'dropin', glass: 'teacup', bottle: 'teapot' },
   { id: 'bananamilk', cat: 'soft', name: '바나나우유', desc: '목욕탕 다녀오면 꼭 하나. 빨대 꽂고 쪽.', color: 0xf6e39a, op: 1, fill: 0.86, garnish: ['straw'], glass: 'highball', pour: [{ v: 'carton', color: 0xf6e39a, label: 0x2f8f4e, stream: 0xf6e39a }] },
   { id: 'shirleytemple', cat: 'soft', name: '셜리 템플', desc: '사이다에 그레나딘이 스르르, 체리 하나. 술 없이도 짠!', color: 0xf07a8a, op: 0.6, fill: 0.86, carb: 0.9, ice: 3, gradient: [[0, 0xb5122b], [0.35, 0xe0405a], [0.7, 0xf07a8a], [1, 0xf6b0b8]], garnish: ['cherry', 'straw'], glass: 'highball', pour: [to(V.cider, 0.9, { tint: 0xeef7ee }), { ...V.grenadine, tint: 0xeef7ee, sink: true, sinkFrom: 0xeef7ee }] },
   { id: 'bubbletea', cat: 'soft', name: '버블티', desc: '쫀득한 타피오카 펄이 바닥에 가득. 굵은 빨대로.', color: 0xc8a07a, op: 1, fill: 0.86, ice: 3, floaters: 'boba', garnish: ['straw'], glass: 'highball', pour: [{ v: 'carafe', stream: 0xc8a07a }] },
@@ -374,8 +374,6 @@ export const DRINKS = [
   { id: 'champagnetower', cat: 'winter', name: '샴페인 타워', desc: '테이블 가운데 쿠프 잔 탑을 쌓고 꼭대기에 콸콸. 넘친 샴페인이 둘러앉은 모두의 잔으로!', color: 0xf3dc8c, op: 0.52, fill: 0.8, carb: 1, bubble: 'stream', foam: { h: 0.6, color: 0xfff8e3 }, glass: 'coupe', bottle: 'champagne', effect: 'tower', price: 500 },
   { id: 'eggnog', cat: 'winter', name: '에그노그', desc: '우유, 달걀, 설탕에 럼 조금. 위에 계피를 솔솔.', color: 0xf2e2b0, op: 1, fill: 0.82, foam: { h: 1.0, color: 0xfbf3dc }, garnish: ['cinnamon'], glass: 'tankard', pour: [to(V.rum, 0.2), V.eggnog] },
   { id: 'hotbutteredrum', cat: 'winter', name: '핫 버터드 럼', desc: '다크 럼에 뜨거운 물, 버터 한 조각이 사르르.', color: 0xc8862e, op: 0.85, fill: 0.8, hot: true, floaters: 'butter', garnish: ['cinnamon'], glass: 'tankard', pour: [to(V.darkrum, 0.3), V.hotwater] },
-  { id: 'dosoju', cat: 'winter', name: '도소주', desc: '설날 아침, 나이 어린 사람부터 한 잔씩. 한 해 나쁜 기운을 막는 약주.', color: 0xd8b04a, op: 0.6, fill: 0.8, glass: 'celadon', bottle: 'tokkuri', bottleColor: 0xb8402a },
-  { id: 'gwibalgi', cat: 'winter', name: '귀밝이술', desc: '정월대보름 아침, 데우지 않은 청주를 단숨에. 한 해 좋은 소식만 듣게.', color: 0xf0e2a8, op: 0.42, fill: 0.8, glass: 'ochoko', bottle: 'tokkuri', shot: true },
 ];
 
 // ── 같은 술, 다른 상품 ────────────────────────────────────
@@ -492,7 +490,7 @@ const ABV = {
   somaek: 9, yangpok: 10, jagerbomb: 8, gojingamrae: 8, maksa: 4, sopok: 9, osipseju: 15, titanic: 9, chopstick: 9,
   // 샷 룰렛: 고량주가 걸렸을 때의 도수 (물이면 0)
   roulette: 42,
-  champagnetower: 12, eggnog: 6, hotbutteredrum: 10, dosoju: 13, gwibalgi: 13,
+  champagnetower: 12, eggnog: 6, hotbutteredrum: 10,
 };
 for (const d of DRINKS) d.abv = ABV[d.id] ?? 0;
 

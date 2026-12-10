@@ -152,4 +152,31 @@ class JjanPourTest {
         assertEquals(0.5, JjanPour.strawLeft(0.4 + 0.525), 1e-9);
         assertEquals(0, JjanPour.strawLeft(2.0), 1e-9);
     }
+
+    @Test
+    void ssanghwaYolkDropsInAfterPouring() {
+        JjanCatalog.Look look = CAT.drink("ssanghwa").look();
+        assertTrue(JjanPour.dropsIn(look), "쌍화차는 다 따른 뒤 노른자를 떨어뜨린다");
+        assertEquals("yolk", look.floaters());
+        assertFalse(JjanPour.dropsIn(CAT.drink("dongdongju").look()), "동동주 밥알은 따르는 동안 같이 떠오른다");
+        for (JjanCatalog.Drink d : CAT.drinks())
+            assertTrue(JjanCatalog.AFTERS.contains(d.look().after()), d.id() + ": 다 따른 뒤 " + d.look().after());
+
+        double fall = JjanPour.floatFall(10, 7.5);
+        assertEquals(10.5, fall, 1e-9, "잔 높이보다 8칸 위에서");
+        double hit = JjanPour.floatHit(fall);
+        assertEquals(0.15 + Math.sqrt(2 * 10.5 / 260), hit, 1e-9);
+        assertNull(JjanPour.floatDrop(0.1, fall), "잠깐 쉬었다가 나타난다");
+        assertEquals(fall, JjanPour.floatDrop(0.15, fall)[0], 1e-9, "처음엔 잔 위에");
+        double[] before = JjanPour.floatDrop(hit - 1e-6, fall), after = JjanPour.floatDrop(hit + 1e-6, fall);
+        assertEquals(0, before[0], 1e-3, "수면에 닿는 순간 떠 있을 자리");
+        assertEquals(0, after[0], 1e-3);
+        assertTrue(after[1] < 0.75 && after[2] > 1.1, "닿자마자 납작");
+        assertTrue(JjanPour.floatDrop(hit + 0.15, fall)[0] < -0.4, "살짝 잠겼다가");
+        assertTrue(JjanPour.floatDrop(hit + 0.45, fall)[0] > 0.1, "다시 떠오른다");
+        double[] end = JjanPour.floatDrop(JjanPour.FLOAT_DONE, fall);
+        assertEquals(0, end[0], 0.01, "끝날 땐 제자리");
+        assertEquals(1, end[1], 0.01);
+        assertEquals(1, end[2], 0.01);
+    }
 }

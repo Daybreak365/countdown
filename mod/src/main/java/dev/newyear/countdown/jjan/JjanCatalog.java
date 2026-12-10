@@ -121,6 +121,8 @@ public final class JjanCatalog {
     /** 폭탄주 연출: 회오리, 샷잔 빠뜨리기, 띄웠다 가라앉히기(타이타닉), 젓가락 위에서 떨어뜨리기, 살살 젓기. */
     public static final List<String> BOMBS = List.of("", "tornado", "drop", "float", "chopstick", "stir");
     public static final List<String> EFFECTS = List.of("", "legs", "roulette", "tower", "share");
+    /** 다 따른 뒤 연출: 잔 안 젓기(stir), 와인 스월링(swirl), 떠다니는 건더기를 잔 위에서 퐁당 떨어뜨리기(dropin, 쌍화차 노른자). */
+    public static final List<String> AFTERS = List.of("", "stir", "swirl", "dropin");
 
     public record Variant(int index, String id, String name, String desc, Look look) {}
 
@@ -365,11 +367,14 @@ public final class JjanCatalog {
         check(EFFECTS.contains(effect), where + ": 특별한 동작 " + effect);
         check(price >= 0, where + ": 가격 " + price);
         check(BOMBS.contains(str(o, "bomb")), where + ": 폭탄주 " + str(o, "bomb"));
+        String after = str(o, "after");
+        check(AFTERS.contains(after), where + ": 다 따른 뒤 " + after);
+        check(!after.equals("dropin") || !fl.isEmpty(), where + ": 떨어뜨릴 건더기가 없다");
         return new Look(o.get("color").getAsInt(), o.get("op").getAsDouble(), fill, abv, foamColor, foamH, o.get("carb").getAsDouble(),
                 o.get("ice").getAsInt(), o.get("hot").getAsBoolean(), o.get("flame").getAsBoolean(), o.get("layered").getAsBoolean(),
                 at, col, bottle, str(o, "prep"), List.copyOf(garnish), fl, o.get("cloudy").getAsBoolean(),
                 "sphere".equals(str(o, "iceShape")), str(o, "bubble"), o.get("bubbleColor").getAsInt(), str(o, "bomb"), o.get("bombShot").getAsInt(),
-                List.copyOf(pour), str(o, "after"), relief, effect, price);
+                List.copyOf(pour), after, relief, effect, price);
     }
 
     private static Bottle bottle(JsonObject b, String where, int vesselCount) {

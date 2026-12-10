@@ -394,7 +394,17 @@ public class JjanTableRenderer implements BlockEntityRenderer<JjanTableEntity, B
                 if (fill > 0.03f) garnish.draw(solid, ge, light, JjanGarnish.FLOATING, (float) (level + foamH - 0.15));
                 m.popPose();
             }
-            drawFloaters(solid, m, light, cat, glass, look, s.seat(), sec + turn * 10f, (float) level, fill);
+            // 쌍화차 노른자: 빈 잔에 따르는 동안은 숨겨 두고, 다 따르면 잔 위에서 퐁당 떨어진다
+            double[] plop = null;
+            boolean held = false;
+            if (JjanPour.dropsIn(look) && fx.hidGarnish) {
+                if (pouring) held = true;
+                else if (rel >= 0 && rel < JjanPour.FLOAT_DONE) {
+                    plop = JjanPour.floatDrop(rel, JjanPour.floatFall(H, fullTop));
+                    held = plop == null;
+                }
+            }
+            if (!held) drawFloaters(solid, m, light, cat, glass, look, s.seat(), sec + turn * 10f, (float) level, fill, plop);
             if (JjanPour.shotBomb(look) && !(drops && pouring)) {
                 float[] shot = !drops ? new float[]{cs, 0} : switch (look.bomb()) {
                     case "float" -> JjanFx.floatShot(rel, (float) level, cs);
@@ -592,15 +602,21 @@ public class JjanTableRenderer implements BlockEntityRenderer<JjanTableEntity, B
         }
     }
 
-    /** 술에 떠다니는 것: 밥알·마시멜로·유자 껍질·민트·과일 조각·막걸리 앙금 (원본 updateFloaters). */
+    /**
+     * 술에 떠다니는 것: 밥알·마시멜로·유자 껍질·민트·과일 조각·막걸리 앙금 (원본 updateFloaters).
+     * plop = 잔 위에서 떨어지는 중인 건더기의 {벗어난 높이, 세로 배율, 가로 배율} (JjanPour.floatDrop), 아니면 null.
+     */
     private void drawFloaters(VertexConsumer vc, PoseStack m, int light, JjanCatalog cat, JjanCatalog.Glass glass, JjanCatalog.Look look,
-                              int seat, float sec, float level, float fill) {
+                              int seat, float sec, float level, float fill, double[] plop) {
         JjanCatalog.Floater fl = cat.floater(look.floaters());
         if (fl == null || fill <= 0.03f) return;
         int cs = glass.cavityStart();
         float cr = (float) glass.cavityRadius(Mth.clamp(Mth.floor(level), cs, glass.height() - 1));
         float sx = (float) fl.scale()[0], sy = (float) fl.scale()[1], sz = (float) fl.scale()[2];
         float reach = Math.max(0.2f, cr - sx * 0.6f);
+        // 떨어지는 중이면 자리에서 dy 만큼 벗어나 있고, 모양은 길쭉하거나 납작하다 (자리는 원래 크기로 정한다)
+        float dy = plop == null ? 0f : (float) plop[0], ky = plop == null ? 1f : (float) plop[1], kxz = plop == null ? 1f : (float) plop[2];
+        float bx = sx * kxz / 2, by = sy * ky / 2, bz = sz * kxz / 2;
         for (int i = 0; i < fl.count(); i++) {
             float rot = rnd(i, 23, seat) * Mth.PI;
             float speed = (float) fl.speed() * (0.6f + 0.8f * rnd(i, 29, seat)) * (rnd(i, 31, seat) < 0.5f ? -1f : 1f);
@@ -608,12 +624,12 @@ public class JjanTableRenderer implements BlockEntityRenderer<JjanTableEntity, B
             float r = Mth.sqrt(rnd(i, 41, seat)) * 0.85f * reach;
             float depth = (float) Mth.lerp(rnd(i, 43, seat), fl.depthMin(), fl.depthMax());
             float fx = Mth.cos(a) * r, fz = Mth.sin(a) * r;
-            float fy = Math.max(cs + sy * 0.5f, level - depth - sy * 0.3f + Mth.sin(sec * 1.3f + rot) * 0.08f);
+            float fy = Math.max(cs + sy * 0.5f, level - depth - sy * 0.3f + Mth.sin(sec * 1.3f + rot) * 0.08f) + dy;
             m.pushPose();
             m.translate(fx, fy, fz);
             m.rotate(Axis.YP.rotation(a + rot));
             int rgb = JjanGlassMesh.jitter(fl.colors()[i % fl.colors().length], i, seat, 3, 0.03);
-            JjanGlassMesh.box(vc, m.last(), -sx / 2, -sy / 2, -sz / 2, sx / 2, sy / 2, sz / 2, 0xFF000000 | rgb, light);
+            JjanGlassMesh.box(vc, m.last(), -bx, -by, -bz, bx, by, bz, 0xFF000000 | rgb, light);
             m.popPose();
         }
     }

@@ -299,6 +299,14 @@ final class JjanFx {
                         }
                     }
                 }
+                // 쌍화차: 노른자가 수면에 퐁당 (빈 잔에 따랐을 때만 떨어뜨린다)
+                if (JjanPour.dropsIn(look) && st.hidGarnish && hit(ra, rb, JjanPour.floatHit(JjanPour.floatFall(H, level1)))) {
+                    spot.sound(SoundEvents.FISHING_BOBBER_SPLASH, 0.2f, 1.7f, 0, level1, 0);
+                    for (int i = 0; i < 4; i++) {
+                        double ang = rnd.nextDouble() * Math.PI * 2, r = glass.rimR() * (0.2 + 0.4 * rnd.nextDouble());
+                        spot.particle(ParticleTypes.SPLASH, Math.cos(ang) * r, level1 + 0.5, Math.sin(ang) * r, 0, 0, 0);
+                    }
+                }
                 // 잔 안을 바 스푼으로 젓는 소리 (올드 패션드, 모히토)
                 if (look.after().equals("stir") && rb > 0.25 && rb < 1.6 && now % 6 == 0) {
                     spot.sound(SoundEvents.AMETHYST_BLOCK_STEP, 0.12f, 1.5f + rnd.nextFloat() * 0.3f, 0, level1, 0);

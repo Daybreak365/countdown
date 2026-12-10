@@ -197,9 +197,9 @@ class JjanExtrasTest {
     @Test
     void winterCategoryAndCounts() {
         assertTrue(CAT.categories().stream().anyMatch(c -> c.id().equals("winter")));
-        assertEquals(5, CAT.drinksIn("winter").size());
+        assertEquals(3, CAT.drinksIn("winter").size());
         assertEquals("tankard", CAT.drink("eggnog").glass(), "나무 잔을 쓰는 술이 생겼다");
-        assertEquals(98, CAT.drinks().size());
+        assertEquals(96, CAT.drinks().size());
         for (JjanCatalog.Drink d : CAT.drinks()) {
             assertNotNull(CAT.anjuFor(d), d.id() + ": 곁들이는 안주");
             for (JjanCatalog.Variant v : d.variants()) {
