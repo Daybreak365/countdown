@@ -1,12 +1,12 @@
 {
     "mod":  {
-                "name":  "newyear-countdown-1.2.49.jar",
-                "version":  "1.2.49",
-                "size":  3970617,
-                "sha256":  "601424dc0484c4ffee2be89cee5fb89f6e48dd854a2c1a2ee1273dcce8f55df2",
+                "name":  "newyear-countdown-1.2.51.jar",
+                "version":  "1.2.51",
+                "size":  4983935,
+                "sha256":  "5c74184d23485567c3a1056f8d7adac51df5485ce8aa3324fb8b8ea6a1476048",
                 "minecraft":  "26.3",
                 "java":  25,
-                "classCount":  761,
+                "classCount":  793,
                 "bundledAsSubmitted":  true
             },
     "fabricApi":  {
