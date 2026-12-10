@@ -118,6 +118,7 @@ public class NewYearCountdownClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(dev.newyear.countdown.photo.PhotoBooth.LookS2C.ID,
                 (payload, context) -> PhotoPose.set(payload.player(), payload.pose()));
         ClientTickEvents.END_CLIENT_TICK.register(PhotoBoothSession::tick);
+        dev.newyear.countdown.client.fireworks.FireworksClient.init();   // 불꽃 쇼: 받기, 그리기, 빛, 소리
         RouletteClient.init();   // 카지노 룰렛: 테이블 렌더러, 베팅 자리 강조, 화면 표시
         JjanClient.init(CATEGORY);   // 짠: 테이블 렌더러, 스냅숏 수신, 잔 들기·메뉴 키, 좌클릭 한 모금
         ItemAnim.register();   // 캡슐/기념품 모델 상태 전환 (흔들림·열림·불꽃…)

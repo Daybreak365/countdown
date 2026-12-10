@@ -211,5 +211,142 @@
         "attenuation_distance": 20
       }
     ]
+  },
+  "fw_lift": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:fw_lift_1",
+        "stream": false,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "newyearcountdown:fw_lift_2",
+        "stream": false,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "newyearcountdown:fw_lift_3",
+        "stream": false,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "fw_whistle": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:fw_whistle_1",
+        "stream": false,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "newyearcountdown:fw_whistle_2",
+        "stream": false,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "fw_burst_near": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:fw_burst_near_1",
+        "stream": false,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "newyearcountdown:fw_burst_near_2",
+        "stream": false,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "newyearcountdown:fw_burst_near_3",
+        "stream": false,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "newyearcountdown:fw_burst_near_4",
+        "stream": false,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "fw_burst_far": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:fw_burst_far_1",
+        "stream": false,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "newyearcountdown:fw_burst_far_2",
+        "stream": false,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "newyearcountdown:fw_burst_far_3",
+        "stream": false,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "fw_salute": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:fw_salute_1",
+        "stream": false,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "newyearcountdown:fw_salute_2",
+        "stream": false,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "fw_crackle": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:fw_crackle_1",
+        "stream": false,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "newyearcountdown:fw_crackle_2",
+        "stream": false,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "newyearcountdown:fw_crackle_3",
+        "stream": false,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "fw_hiss": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:fw_hiss_1",
+        "stream": false,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "newyearcountdown:fw_hiss_2",
+        "stream": false,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "fw_comet": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:fw_comet_1",
+        "stream": false,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "newyearcountdown:fw_comet_2",
+        "stream": false,
+        "attenuation_distance": 48
+      }
+    ]
   }
 }

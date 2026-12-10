@@ -54,6 +54,8 @@ public class NewYearCountdown implements ModInitializer {
         BellPackets.register();
         dev.newyear.countdown.sebae.Sebae.init();
         dev.newyear.countdown.curling.Curling.init();
+        // 불꽃 쇼: 대본·발사장·자정 쇼 예약 (그리기는 클라이언트가 한다)
+        dev.newyear.countdown.fireworks.FireworksServer.init();
         // AI 소원 엔진 (첫눈): 설정·이벤트·명령 등록. 엔진 자체는 서버 시작 시 만들어진다.
         dev.newyear.countdown.ai.AiConfig.load();
         dev.newyear.countdown.ai.GameEvents.register();

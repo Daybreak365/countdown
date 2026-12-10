@@ -69,6 +69,26 @@ public class SettingsScreen extends Screen {
             cfg.tickSound = !cfg.tickSound;
             b.setMessage(tickLabel(cfg));
         }).bounds(x + hw + 6, y, hw, 20).build());
+        y += 24;
+
+        // 불꽃놀이: 품질 · 자동 조절 / 빛 · 연기
+        addRenderableWidget(Button.builder(fwQualityLabel(cfg), b -> {
+            cfg.fireworksQuality = (cfg.fireworksQuality + 1) % 4;
+            b.setMessage(fwQualityLabel(cfg));
+        }).bounds(x, y, hw, 20).build());
+        addRenderableWidget(Button.builder(onOff("screen.newyearcountdown.fw_auto", cfg.fireworksAuto), b -> {
+            cfg.fireworksAuto = !cfg.fireworksAuto;
+            b.setMessage(onOff("screen.newyearcountdown.fw_auto", cfg.fireworksAuto));
+        }).bounds(x + hw + 6, y, hw, 20).build());
+        y += 24;
+        addRenderableWidget(Button.builder(onOff("screen.newyearcountdown.fw_light", cfg.fireworksLight), b -> {
+            cfg.fireworksLight = !cfg.fireworksLight;
+            b.setMessage(onOff("screen.newyearcountdown.fw_light", cfg.fireworksLight));
+        }).bounds(x, y, hw, 20).build());
+        addRenderableWidget(Button.builder(onOff("screen.newyearcountdown.fw_smoke", cfg.fireworksSmoke), b -> {
+            cfg.fireworksSmoke = !cfg.fireworksSmoke;
+            b.setMessage(onOff("screen.newyearcountdown.fw_smoke", cfg.fireworksSmoke));
+        }).bounds(x + hw + 6, y, hw, 20).build());
         y += 28;
 
         if (DebugAccess.unlocked()) {
@@ -149,6 +169,15 @@ public class SettingsScreen extends Screen {
                 Component.translatable(cfg.tickSound ? "screen.newyearcountdown.on" : "screen.newyearcountdown.off"));
     }
 
+    private static Component onOff(String key, boolean on) {
+        return Component.translatable(key, Component.translatable(on ? "screen.newyearcountdown.on" : "screen.newyearcountdown.off"));
+    }
+
+    private static Component fwQualityLabel(ClientConfig cfg) {
+        return Component.translatable("screen.newyearcountdown.fw_quality",
+                Component.translatable("screen.newyearcountdown.fw_quality." + Math.max(0, Math.min(3, cfg.fireworksQuality))));
+    }
+
     private static Component scaleLabel(ClientConfig cfg) {
         return Component.translatable("screen.newyearcountdown.scale", Math.round(cfg.scale() * 100) + "%");
     }
@@ -160,7 +189,7 @@ public class SettingsScreen extends Screen {
 
         if (DebugAccess.unlocked()) {
             int x = width / 2 - 100;
-            int hy = 36 + 24 * 2 + 28 + 2;
+            int hy = 36 + 24 * 4 + 28 + 2;
             Component header = Component.translatable("debug.newyearcountdown.header");
             ctx.text(font, header, x, hy, 0xFFFF6B6B);
             ctx.text(font, Component.translatable("debug.newyearcountdown.field_hint", ClientCountdown.zone().getId()),

@@ -38,6 +38,14 @@ public final class ClientConfig {
     public boolean discordMedia = true;
     /** 짠 시점에서 앉은 내 모습을 그린다 (짠 화면 왼쪽 위 버튼으로 켜고 끈다). */
     public boolean jjanShowSelf = true;
+    /** 불꽃 품질: 0 낮음, 1 보통, 2 높음, 3 최고. 단계마다 한 프레임에 그리는 양의 상한이 다르다. */
+    public int fireworksQuality = 2;
+    /** 프레임이 떨어지면 별·꼬리·연기를 알아서 줄인다. */
+    public boolean fireworksAuto = true;
+    /** 불꽃이 땅과 하늘을 그 색으로 비춘다. */
+    public boolean fireworksLight = true;
+    /** 터진 자리에 남는 연기. */
+    public boolean fireworksSmoke = true;
 
     public static ClientConfig get() {
         return instance;

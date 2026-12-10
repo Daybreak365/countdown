@@ -22,7 +22,8 @@
     "DrunkNauseaMixin",
     "JjanBlockOutlineMixin",
     "LevelExtractorMixin",
-    "LivingEntityRendererMixin"
+    "LivingEntityRendererMixin",
+    "FireworksLightmapMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -17,6 +17,15 @@ public final class ModSounds {
     public static final SoundEvent OMIKUJI_REVEAL = register("omikuji_reveal");
     public static final SoundEvent PHOTO_SHUTTER = register("photo_shutter");
     public static final SoundEvent PHOTO_BEEP = register("photo_beep");
+    // 불꽃놀이 (tools/sounds/fireworks.py). 여러 녹음 중 하나를 무작위로 튼다.
+    public static final SoundEvent FW_LIFT = register("fw_lift");
+    public static final SoundEvent FW_WHISTLE = register("fw_whistle");
+    public static final SoundEvent FW_BURST_NEAR = register("fw_burst_near");
+    public static final SoundEvent FW_BURST_FAR = register("fw_burst_far");
+    public static final SoundEvent FW_SALUTE = register("fw_salute");
+    public static final SoundEvent FW_CRACKLE = register("fw_crackle");
+    public static final SoundEvent FW_HISS = register("fw_hiss");
+    public static final SoundEvent FW_COMET = register("fw_comet");
 
     private ModSounds() {}
 

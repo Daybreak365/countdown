@@ -1,0 +1,476 @@
+package dev.newyear.countdown.fireworks;
+
+import com.mojang.brigadier.arguments.DoubleArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.suggestion.SuggestionProvider;
+import dev.newyear.countdown.CountdownState;
+import dev.newyear.countdown.NewYearCountdown;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.stream.Stream;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+
+/**
+ * 불꽃 쇼 서버 쪽: 대본을 읽어 검사하고, 쇼를 시작해 모두에게 알리고, 늦게 온 사람에게도 보낸다.
+ * 자정 쇼는 카운트다운 목표 시각에 맞춰 미리(약 2분 전) 보내 두므로 모두의 화면에서 같은 순간에 시작한다.
+ * 쇼 전에는 하늘을 밤으로 돌리고 날씨를 맑게 할 수 있다.
+ */
+public final class FireworksServer {
+    private FireworksServer() {}
+
+    /** 자정 쇼를 미리 보내는 시간. */
+    private static final long PRESEND_MS = 150_000;
+
+    record Script(String name, String json, ShowScript show) {}
+
+    record Active(int id, String name, String json, ShowScript show, long startMs, String dim, Site site, long seed, String tag) {
+        long endMs() {
+            return startMs + (long) (show.end() * 1000);
+        }
+
+        FireworksPackets.ShowS2C packet() {
+            return new FireworksPackets.ShowS2C(id, json, startMs, dim, site.x(), site.y(), site.z(), site.yaw(), seed);
+        }
+    }
+
+    private static final Map<String, Script> SCRIPTS = new LinkedHashMap<>();
+    private static final List<Active> ACTIVE = new ArrayList<>();
+    private static int nextId = 1;
+    private static MinecraftServer server;
+
+    // 밤 전환
+    private static long nightBeginMs = -1, nightEndMs = -1, nightFrom, nightDist;
+    /** 이때까지 날씨를 맑게 둔다 (쇼가 끝날 때까지). */
+    private static long clearUntilMs;
+    private static boolean nightStarted;
+
+    public static void init() {
+        FireworksPackets.register();
+        FireworksConfig.load();
+        ServerLifecycleEvents.SERVER_STARTED.register(s -> {
+            server = s;
+            reload(null);
+        });
+        ServerLifecycleEvents.SERVER_STOPPED.register(s -> {
+            server = null;
+            ACTIVE.clear();
+            nightBeginMs = -1;
+        });
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, s) -> {
+            long now = System.currentTimeMillis();
+            for (Active a : ACTIVE) if (a.endMs() > now) ServerPlayNetworking.send(handler.player, a.packet());
+        });
+        ServerTickEvents.END_SERVER_TICK.register(FireworksServer::tick);
+        CommandRegistrationCallback.EVENT.register((d, ctx, sel) -> FireworksCommands.register(d));
+    }
+
+    // ------------------------------------------------------------------ 대본
+
+    /** 대본을 다시 읽는다. 오류 목록(없으면 빈 목록). */
+    public static List<String> reload(CommandSourceStack src) {
+        List<String> errors = new ArrayList<>();
+        SCRIPTS.clear();
+        put("catalog", FireworksCatalog.catalog(), errors);
+        put("stress", FireworksCatalog.stress(), errors);
+        Path dir = FireworksConfig.scriptDir();
+        try {
+            Files.createDirectories(dir);
+            Path ex = dir.resolve("example.json");
+            if (!Files.exists(ex)) Files.writeString(ex, FireworksCatalog.example(), StandardCharsets.UTF_8);
+            try (Stream<Path> files = Files.list(dir)) {
+                for (Path p : files.sorted().toList()) {
+                    String fn = p.getFileName().toString();
+                    if (!fn.toLowerCase(Locale.ROOT).endsWith(".json")) continue;
+                    String name = fn.substring(0, fn.length() - 5).toLowerCase(Locale.ROOT);
+                    put(name, Files.readString(p, StandardCharsets.UTF_8), errors);
+                }
+            }
+        } catch (IOException e) {
+            errors.add("대본 폴더를 읽지 못했습니다: " + e.getMessage());
+        }
+        for (String e : errors) NewYearCountdown.LOGGER.warn("[불꽃] {}", e);
+        return errors;
+    }
+
+    private static void put(String name, String json, List<String> errors) {
+        try {
+            ShowScript s = ShowScript.parse(json);
+            SCRIPTS.put(name, new Script(name, json, s));
+        } catch (ShowScript.ScriptException e) {
+            errors.add(name + ".json: " + e.getMessage());
+        }
+    }
+
+    public static Iterable<String> scriptNames() {
+        return SCRIPTS.keySet();
+    }
+
+    static Script script(String name) {
+        return SCRIPTS.get(name.toLowerCase(Locale.ROOT));
+    }
+
+    // ------------------------------------------------------------------ 쇼
+
+    static Active start(Script sc, long startMs, String dim, Site site, String tag) {
+        return start(sc.name, sc.json, sc.show, startMs, dim, site, tag);
+    }
+
+    static Active start(String name, String json, ShowScript show, long startMs, String dim, Site site, String tag) {
+        long seed = FwRandom.mix(System.nanoTime() ^ ((long) nextId << 32));
+        Active a = new Active(nextId++, name, json, show, startMs, dim, site, seed, tag);
+        ACTIVE.add(a);
+        if (server != null) {
+            for (ServerPlayer p : server.getPlayerList().getPlayers()) ServerPlayNetworking.send(p, a.packet());
+        }
+        if (!"test".equals(tag)) prepareSky(startMs + (long) (show.firstLaunch() * 1000), a.endMs());
+        return a;
+    }
+
+    static int stop(int id) {
+        int n = 0;
+        for (Iterator<Active> it = ACTIVE.iterator(); it.hasNext(); ) {
+            Active a = it.next();
+            if (id < 0 || a.id == id) {
+                it.remove();
+                n++;
+                if (server != null) {
+                    for (ServerPlayer p : server.getPlayerList().getPlayers()) ServerPlayNetworking.send(p, new FireworksPackets.StopS2C(a.id));
+                }
+            }
+        }
+        if (id < 0) nightBeginMs = -1;
+        return n;
+    }
+
+    /** 가장 최근 쇼를 sec 초 지점으로 옮긴다. */
+    static Active seek(double sec) {
+        Active last = null;
+        for (Active a : ACTIVE) if (!"test".equals(a.tag)) last = a;
+        if (last == null) return null;
+        stop(last.id);
+        Active moved = start(last.name, last.json, last.show, System.currentTimeMillis() - (long) (sec * 1000), last.dim, last.site, last.tag);
+        nightBeginMs = -1;
+        return moved;
+    }
+
+    static List<Active> active() {
+        return ACTIVE;
+    }
+
+    private static void tick(MinecraftServer s) {
+        long now = System.currentTimeMillis();
+        if (s.getTickCount() % 20 == 0) {
+            ACTIVE.removeIf(a -> a.endMs() < now);
+            scheduleMidnight(now);
+        }
+        tickNight(s, now);
+    }
+
+    private static void scheduleMidnight(long now) {
+        FireworksConfig cfg = FireworksConfig.get();
+        if (cfg.midnightShow.isEmpty() || !cfg.hasSite) return;
+        Script sc = script(cfg.midnightShow);
+        if (sc == null) return;
+        long start = CountdownState.targetMs() + (long) (cfg.midnightOffset * 1000);
+        long first = start + (long) (sc.show.firstLaunch() * 1000);
+        // 목표 시각이 바뀌었으면(디버그) 아직 시작 전인 자정 쇼를 다시 잡는다
+        for (Active a : new ArrayList<>(ACTIVE)) {
+            if ("midnight".equals(a.tag) && a.startMs != start && now < a.startMs + (long) (a.show.firstLaunch() * 1000)) stop(a.id);
+        }
+        for (Active a : ACTIVE) if ("midnight".equals(a.tag) && a.startMs == start) return;
+        if (now < first - PRESEND_MS || now > first + 30_000) return;
+        start(sc, start, cfg.siteDimension, cfg.site(), "midnight");
+        NewYearCountdown.LOGGER.info("[불꽃] 자정 쇼 '{}' 예약: 시작까지 {}초", sc.name, (start - now) / 1000);
+    }
+
+    // ------------------------------------------------------------------ 하늘
+
+    /** 첫 발사 nightLead 초 전부터 시간을 빨리 흘려 밤으로, 날씨는 맑게. */
+    private static void prepareSky(long firstLaunchMs, long endMs) {
+        FireworksConfig cfg = FireworksConfig.get();
+        if (!cfg.nightBeforeShow && !cfg.clearWeather) return;
+        clearUntilMs = Math.max(clearUntilMs, endMs);
+        long now = System.currentTimeMillis();
+        long begin = Math.max(now, firstLaunchMs - (long) (cfg.nightLead * 1000));
+        long dur = (long) (cfg.nightTransition * 1000);
+        if (firstLaunchMs - begin < dur) dur = Math.max(1000, firstLaunchMs - begin);
+        nightBeginMs = begin;
+        nightEndMs = begin + dur;
+        nightStarted = false;
+    }
+
+    private static void tickNight(MinecraftServer s, long now) {
+        if (nightBeginMs < 0 || now < nightBeginMs) return;
+        FireworksConfig cfg = FireworksConfig.get();
+        long cur = s.overworld().getOverworldClockTime();
+        if (!nightStarted) {
+            nightStarted = true;
+            // 쇼가 끝날 때까지 (+30초) 비가 다시 오지 않게
+            if (cfg.clearWeather) command(s, "weather clear " + Math.max(1200, Math.min(1_000_000, (clearUntilMs - now) / 50 + 600)));
+            long tod = Math.floorMod(cur, 24000L);
+            nightFrom = cur;
+            // 이미 깊은 밤이면 그대로 둔다
+            nightDist = (!cfg.nightBeforeShow || (tod >= 15000 && tod <= 21000)) ? 0 : Math.floorMod(18000 - tod, 24000L);
+        }
+        if (nightDist <= 0) {
+            nightBeginMs = -1;
+            return;
+        }
+        double f = Math.min(1.0, (now - nightBeginMs) / (double) Math.max(1, nightEndMs - nightBeginMs));
+        double eased = f * f * (3 - 2 * f);
+        long want = nightFrom + Math.round(nightDist * eased);
+        if (want > cur) command(s, "time add " + (want - cur));
+        if (f >= 1.0) nightBeginMs = -1;
+    }
+
+    static void nightNow() {
+        long first = System.currentTimeMillis() + (long) (FireworksConfig.get().nightTransition * 1000);
+        prepareSky(first, first + 600_000);
+        nightBeginMs = System.currentTimeMillis();
+    }
+
+    private static void command(MinecraftServer s, String cmd) {
+        s.getCommands().performPrefixedCommand(s.createCommandSourceStack().withSuppressedOutput(), cmd);
+    }
+
+    // ------------------------------------------------------------------ 명령어
+
+    static final class FireworksCommands {
+        private FireworksCommands() {}
+
+        static final SuggestionProvider<CommandSourceStack> TYPES = (c, b) -> {
+            for (ShellType t : ShellType.values()) b.suggest(t.id());
+            return b.buildFuture();
+        };
+        static final SuggestionProvider<CommandSourceStack> COLORS = (c, b) -> SharedSuggestionProvider.suggest(FwColor.names(), b);
+        static final SuggestionProvider<CommandSourceStack> SCRIPTS_S = (c, b) -> SharedSuggestionProvider.suggest(scriptNames(), b);
+
+        static void register(com.mojang.brigadier.CommandDispatcher<CommandSourceStack> d) {
+            var root = Commands.literal("fireworks").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                    .executes(FireworksCommands::status)
+                    .then(Commands.literal("test")
+                            .then(Commands.argument("type", StringArgumentType.word()).suggests(TYPES)
+                                    .executes(c -> test(c, null))
+                                    .then(Commands.argument("color", StringArgumentType.word()).suggests(COLORS)
+                                            .executes(c -> test(c, StringArgumentType.getString(c, "color"))))))
+                    .then(Commands.literal("show")
+                            .then(Commands.argument("name", StringArgumentType.word()).suggests(SCRIPTS_S)
+                                    .executes(c -> show(c, 3))
+                                    .then(Commands.argument("delay", DoubleArgumentType.doubleArg(0, 3600))
+                                            .executes(c -> show(c, DoubleArgumentType.getDouble(c, "delay"))))))
+                    .then(Commands.literal("stop").executes(c -> {
+                        int n = stop(-1);
+                        c.getSource().sendSuccess(() -> Component.literal("[불꽃] 쇼 " + n + "개를 멈췄습니다."), true);
+                        return n;
+                    }))
+                    .then(Commands.literal("seek")
+                            .then(Commands.argument("seconds", DoubleArgumentType.doubleArg(-60, 36000)).executes(c -> {
+                                Active a = seek(DoubleArgumentType.getDouble(c, "seconds"));
+                                if (a == null) {
+                                    c.getSource().sendFailure(Component.literal("[불꽃] 진행 중인 쇼가 없습니다."));
+                                    return 0;
+                                }
+                                c.getSource().sendSuccess(() -> Component.literal("[불꽃] '" + a.name + "' 를 " + DoubleArgumentType.getDouble(c, "seconds") + "초 지점으로 옮겼습니다."), true);
+                                return 1;
+                            })))
+                    .then(Commands.literal("site")
+                            .executes(FireworksCommands::siteInfo)
+                            .then(Commands.literal("set")
+                                    .executes(c -> siteSet(c, FireworksConfig.get().testDistance))
+                                    .then(Commands.argument("distance", DoubleArgumentType.doubleArg(0, 1000))
+                                            .executes(c -> siteSet(c, DoubleArgumentType.getDouble(c, "distance")))))
+                            .then(Commands.literal("clear").executes(c -> {
+                                FireworksConfig.get().hasSite = false;
+                                FireworksConfig.save();
+                                c.getSource().sendSuccess(() -> Component.literal("[불꽃] 발사장을 지웠습니다."), true);
+                                return 1;
+                            })))
+                    .then(Commands.literal("midnight")
+                            .executes(FireworksCommands::midnightInfo)
+                            .then(Commands.literal("off").executes(c -> {
+                                FireworksConfig.get().midnightShow = "";
+                                FireworksConfig.save();
+                                c.getSource().sendSuccess(() -> Component.literal("[불꽃] 자정 쇼를 껐습니다."), true);
+                                return 1;
+                            }))
+                            .then(Commands.argument("name", StringArgumentType.word()).suggests(SCRIPTS_S)
+                                    .executes(c -> midnight(c, 0))
+                                    .then(Commands.argument("offset", DoubleArgumentType.doubleArg(-600, 600))
+                                            .executes(c -> midnight(c, DoubleArgumentType.getDouble(c, "offset"))))))
+                    .then(Commands.literal("night").executes(c -> {
+                        nightNow();
+                        c.getSource().sendSuccess(() -> Component.literal("[불꽃] 하늘을 밤으로 돌립니다."), true);
+                        return 1;
+                    }))
+                    .then(Commands.literal("list").executes(FireworksCommands::list))
+                    .then(Commands.literal("reload").executes(c -> {
+                        List<String> errors = reload(c.getSource());
+                        c.getSource().sendSuccess(() -> Component.literal("[불꽃] 대본 " + SCRIPTS.size() + "개를 읽었습니다.").withStyle(ChatFormatting.GOLD), true);
+                        for (String e : errors) c.getSource().sendFailure(Component.literal(e));
+                        return errors.isEmpty() ? 1 : 0;
+                    }));
+            d.register(root);
+        }
+
+        private static Site siteOrInFront(CommandSourceStack src, String[] dimOut) {
+            FireworksConfig cfg = FireworksConfig.get();
+            ServerPlayer p = src.getPlayer();
+            if (cfg.hasSite) {
+                dimOut[0] = cfg.siteDimension;
+                return cfg.site();
+            }
+            if (p == null) return null;
+            float yaw = p.getYRot();
+            double fx = -Math.sin(Math.toRadians(yaw)), fz = Math.cos(Math.toRadians(yaw));
+            dimOut[0] = p.level().dimension().identifier().toString();
+            return new Site(p.getX() + fx * cfg.testDistance, p.getY(), p.getZ() + fz * cfg.testDistance, yaw);
+        }
+
+        private static int test(CommandContext<CommandSourceStack> c, String color) {
+            String type = StringArgumentType.getString(c, "type");
+            ShellType t = ShellType.byId(type);
+            if (t == null) {
+                c.getSource().sendFailure(Component.literal("[불꽃] 모르는 종류: " + type));
+                return 0;
+            }
+            if (color != null && FwColor.parse(color) == null) {
+                c.getSource().sendFailure(Component.literal("[불꽃] 모르는 색: " + color));
+                return 0;
+            }
+            String[] dim = new String[1];
+            Site site = siteOrInFront(c.getSource(), dim);
+            if (site == null) {
+                c.getSource().sendFailure(Component.literal("[불꽃] 발사장이 없습니다. /fireworks site set"));
+                return 0;
+            }
+            Cue q = new Cue();
+            q.type = t;
+            q.color = color == null ? null : FwColor.parse(color);
+            q.t = q.liftSeconds() + 0.6;
+            if (t == ShellType.SHAPE) q.text = "2027";
+            String json = "{\"name\":\"test\",\"wind\":[1.2,0],\"cues\":[{\"t\":" + q.t + ",\"type\":\"" + t.id() + "\""
+                    + (color != null ? ",\"color\":\"" + color + "\"" : "") + (t == ShellType.SHAPE ? ",\"text\":\"2027\"" : "") + "}]}";
+            ShowScript s;
+            try {
+                s = ShowScript.parse(json);
+            } catch (ShowScript.ScriptException e) {
+                c.getSource().sendFailure(Component.literal("[불꽃] " + e.getMessage()));
+                return 0;
+            }
+            start("test", json, s, System.currentTimeMillis(), dim[0], site, "test");
+            c.getSource().sendSuccess(() -> Component.literal("[불꽃] " + t.id() + " 한 발!"), false);
+            return 1;
+        }
+
+        private static int show(CommandContext<CommandSourceStack> c, double delay) {
+            String name = StringArgumentType.getString(c, "name");
+            Script sc = script(name);
+            if (sc == null) {
+                c.getSource().sendFailure(Component.literal("[불꽃] 대본이 없습니다: " + name + " (/fireworks list)"));
+                return 0;
+            }
+            String[] dim = new String[1];
+            Site site = siteOrInFront(c.getSource(), dim);
+            if (site == null) {
+                c.getSource().sendFailure(Component.literal("[불꽃] 발사장이 없습니다. /fireworks site set"));
+                return 0;
+            }
+            // 첫 발이 delay 초 뒤에 오르도록
+            long start = System.currentTimeMillis() + (long) ((delay - Math.min(0, sc.show.firstLaunch())) * 1000);
+            Active a = start(sc, start, dim[0], site, "show");
+            c.getSource().sendSuccess(() -> Component.literal(String.format(Locale.ROOT, "[불꽃] '%s' 시작 (#%d, %d발, %.0f초)", sc.name, a.id, sc.show.cues.size(), sc.show.visualEnd()))
+                    .withStyle(ChatFormatting.GOLD), true);
+            return 1;
+        }
+
+        private static int siteSet(CommandContext<CommandSourceStack> c, double distance) {
+            ServerPlayer p = c.getSource().getPlayer();
+            if (p == null) return 0;
+            FireworksConfig cfg = FireworksConfig.get();
+            float yaw = p.getYRot();
+            double fx = -Math.sin(Math.toRadians(yaw)), fz = Math.cos(Math.toRadians(yaw));
+            cfg.hasSite = true;
+            cfg.siteDimension = p.level().dimension().identifier().toString();
+            cfg.siteX = p.getX() + fx * distance;
+            cfg.siteY = p.getY();
+            cfg.siteZ = p.getZ() + fz * distance;
+            cfg.siteYaw = yaw;
+            FireworksConfig.save();
+            c.getSource().sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
+                    "[불꽃] 발사장: 지금 보는 방향 %.0f블록 앞 (%.0f, %.0f, %.0f). 관객은 지금 서 있는 쪽에서 봅니다.", distance, cfg.siteX, cfg.siteY, cfg.siteZ)), true);
+            return 1;
+        }
+
+        private static int siteInfo(CommandContext<CommandSourceStack> c) {
+            FireworksConfig cfg = FireworksConfig.get();
+            c.getSource().sendSuccess(() -> Component.literal(cfg.hasSite
+                    ? String.format(Locale.ROOT, "[불꽃] 발사장 %s (%.0f, %.0f, %.0f), 방향 %.0f°", cfg.siteDimension, cfg.siteX, cfg.siteY, cfg.siteZ, cfg.siteYaw)
+                    : "[불꽃] 발사장이 없습니다. 관객 자리에서 쏠 방향을 보고 /fireworks site set [거리]"), false);
+            return 1;
+        }
+
+        private static int midnight(CommandContext<CommandSourceStack> c, double offset) {
+            String name = StringArgumentType.getString(c, "name");
+            if (script(name) == null) {
+                c.getSource().sendFailure(Component.literal("[불꽃] 대본이 없습니다: " + name));
+                return 0;
+            }
+            FireworksConfig cfg = FireworksConfig.get();
+            cfg.midnightShow = name.toLowerCase(Locale.ROOT);
+            cfg.midnightOffset = offset;
+            FireworksConfig.save();
+            return midnightInfo(c);
+        }
+
+        private static int midnightInfo(CommandContext<CommandSourceStack> c) {
+            FireworksConfig cfg = FireworksConfig.get();
+            if (cfg.midnightShow.isEmpty()) {
+                c.getSource().sendSuccess(() -> Component.literal("[불꽃] 자정 쇼가 꺼져 있습니다. /fireworks midnight <대본> [초]"), false);
+                return 1;
+            }
+            Script sc = script(cfg.midnightShow);
+            long in = (CountdownState.targetMs() + (long) (cfg.midnightOffset * 1000) - System.currentTimeMillis()) / 1000;
+            c.getSource().sendSuccess(() -> Component.literal(String.format(Locale.ROOT, "[불꽃] 자정 쇼 '%s'%s, 0초 = 카운트다운 %+.1f초, 시작까지 %d초%s",
+                    cfg.midnightShow, sc == null ? " (대본 없음!)" : "", cfg.midnightOffset, in, cfg.hasSite ? "" : " — 발사장이 없어 쏘지 않습니다!")), false);
+            return 1;
+        }
+
+        private static int list(CommandContext<CommandSourceStack> c) {
+            for (Script s : SCRIPTS.values()) {
+                c.getSource().sendSuccess(() -> Component.literal(String.format(Locale.ROOT, " %s — %d발, %.0f초", s.name, s.show.cues.size(), s.show.visualEnd())), false);
+            }
+            return SCRIPTS.size();
+        }
+
+        private static int status(CommandContext<CommandSourceStack> c) {
+            long now = System.currentTimeMillis();
+            if (ACTIVE.isEmpty()) c.getSource().sendSuccess(() -> Component.literal("[불꽃] 진행 중인 쇼 없음. /fireworks test|show|site|midnight|list|reload"), false);
+            for (Active a : ACTIVE) {
+                c.getSource().sendSuccess(() -> Component.literal(String.format(Locale.ROOT, "[불꽃] #%d '%s' %.1f초 / %.0f초", a.id, a.name,
+                        (now - a.startMs) / 1000.0, a.show.visualEnd())), false);
+            }
+            siteInfo(c);
+            return 1;
+        }
+    }
+}
