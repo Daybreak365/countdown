@@ -140,6 +140,70 @@ class FireworksEngineTest {
     }
 
     @Test
+    void temperatureAndLingeringSmokeStayFinite() {
+        FwLod lod = FwLod.full();
+        lod.temperature = true;
+        lod.smokeFade = 0.9f;
+        lod.smokeGrow = 1.15f;
+        for (ShellType t : ShellType.values()) {
+            Cue q = cue(t, 6);
+            q.crackle = t == ShellType.PEONY;
+            Shell s = Shell.build(q, SITE, 7, 1.5, 0.3);
+            Recorder r = new Recorder();
+            for (double t1 = s.tLaunch; t1 < s.tEnd + 1; t1 += 0.1) {
+                s.collect(t1, r, lod);
+                s.collectSmoke(t1, r, lod);
+            }
+            assertTrue(r.bad.isEmpty(), t.id() + " NaN: " + r.bad.subList(0, Math.min(5, r.bad.size())));
+        }
+    }
+
+    /** 색 온도: 켜지는 순간은 흰빛(초록·파랑이 높다), 다 탈 무렵엔 주황·빨간 불씨(초록·파랑이 낮다). */
+    @Test
+    void starsBurnWhiteHotThenCoolToEmbers() {
+        Cue q = cue(ShellType.PEONY, 6);
+        q.color = new float[]{0.2f, 0.4f, 1f};
+        Shell s = Shell.build(q, SITE, 11, 0, 0);
+        FwLod lod = FwLod.full();
+        lod.temperature = true;
+        float[] early = meanColor(s, s.tBreak + 0.02, lod);
+        float[] mid = meanColor(s, s.tBreak + q.burnSeconds() * 0.4, lod);
+        float[] late = meanColor(s, s.tBreak + q.burnSeconds() * 0.95, lod);
+        assertTrue(early[0] > mid[0] + 0.3f, "켜지는 순간 흰빛이 아님: " + java.util.Arrays.toString(early) + " / " + java.util.Arrays.toString(mid));
+        assertTrue(late[0] > late[2], "다 탈 무렵 불씨색이 아님: " + java.util.Arrays.toString(late));
+        // 끄면 예전처럼 한 색
+        FwLod plain = FwLod.full();
+        float[] flat = meanColor(s, s.tBreak + 0.02, plain);
+        assertEquals(0.2f, flat[0], 0.05f);
+    }
+
+    /** 시각 t 의 별 머리(가장 큰 둥근 빛들) 색 평균. */
+    private static float[] meanColor(Shell s, double t, FwLod lod) {
+        float[] sum = new float[4];
+        s.collect(t, new FwSink() {
+            @Override
+            public void glow(double x, double y, double z, float r, float g, float b, float intensity, float size) {
+                if (size < 0.5f) return;
+                sum[0] += r;
+                sum[1] += g;
+                sum[2] += b;
+                sum[3]++;
+            }
+
+            @Override
+            public void streak(double x0, double y0, double z0, double x1, double y1, double z1, float r, float g, float b, float i0, float i1, float width) {}
+
+            @Override
+            public void light(double x, double y, double z, float r, float g, float b, float intensity, float radius) {}
+
+            @Override
+            public void smoke(double x, double y, double z, float radius, float alpha, float shade, int seed) {}
+        }, lod);
+        float n = Math.max(1, sum[3]);
+        return new float[]{sum[0] / n, sum[1] / n, sum[2] / n};
+    }
+
+    @Test
     void burstRadiusIsAboutTheSize() {
         for (ShellType t : new ShellType[]{ShellType.PEONY, ShellType.CHRYSANTHEMUM, ShellType.WILLOW, ShellType.RING}) {
             Shell s = Shell.build(cue(t, 6), SITE, 5, 0, 0);

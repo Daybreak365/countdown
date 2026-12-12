@@ -17,6 +17,15 @@ public final class FwLod {
     public float liftSparks = 1f;
     /** 연기 덩이 비율 0..1 (0 = 연기 없음). */
     public float smoke = 1f;
+    /**
+     * 별 색의 온도 변화: 켜지는 순간은 거의 흰색, 타는 동안 고유색, 다 탈 무렵 주황·빨간 불씨로 식는다.
+     * 꼬리도 머리 쪽은 희고 끝으로 갈수록 붉게 식는다. 끄면 한 색으로 타다 밝기만 준다(예전 모습).
+     */
+    public boolean temperature;
+    /** 연기가 옅어지는 곡선의 지수. 작을수록 오래 짙게 남아 쇼 후반에 연기층이 쌓인다(기본 1.4). */
+    public float smokeFade = 1.4f;
+    /** 연기 덩이가 퍼지는 크기 배율. */
+    public float smokeGrow = 1f;
 
     public boolean keep(float rank) {
         return rank < detail;

@@ -21,10 +21,10 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 
 /**
- * 카지노(온라인 도박장): 가상의 칩과 게임 테이블. 첫 게임은 겨울 룰렛 테이블이다.
+ * 카지노(온라인 도박장): 가상의 칩과 게임 테이블. 겨울 룰렛 테이블과 바닥에 세우는 돌림판 두 가지(복주머니·복불복)가 있다.
  * 칩은 아이템이지만 조합법이 없는 가상의 돈이다. 테이블의 칩 받침을 누르면 칩 교환소(ChipExchangeMenu)가 열려
  * 처음 한 번 무료 칩을 받거나 원목·철·금·다이아몬드·네더라이트를 칩으로 바꾼다.
- * 게임 진행·정산은 모두 서버(RouletteBlockEntity)가 확정하고, 클라이언트는 동기화된 상태로 휠·칩을 그린다.
+ * 게임 진행·정산은 모두 서버(RouletteBlockEntity·WheelBlockEntity)가 확정하고, 클라이언트는 동기화된 상태로 휠·칩을 그린다.
  */
 public final class Casino {
     private static BlockBehaviour.Properties tableSettings() {
@@ -43,6 +43,23 @@ public final class Casino {
     public static final BlockEntityType<RouletteBlockEntity> ROULETTE_BE = ModReg.blockEntity("roulette_table", RouletteBlockEntity::new, ROULETTE);
     public static final Item ROULETTE_ITEM = ModReg.blockItem("roulette_table", p -> new RouletteTableItem(ROULETTE, p), new Item.Properties().stacksTo(1));
 
+    /**
+     * 일반 돌림판(휠의 칸을 눌러 그 배수에 거는 휠)과 복불복 돌림판 셋(위험 낮음·보통·높음, 휠 어디를 눌러도 걸리고 휠이 배수를 정한다).
+     * 부속 블록·블록 엔티티는 같이 쓴다. 순서는 WheelGame 과 같다.
+     */
+    public static final Block WHEEL = ModReg.block("fortune_wheel", p -> new WheelBlock(WheelGame.FORTUNE, p), tableSettings().mapColor(MapColor.COLOR_RED));
+    public static final Block LUCK_WHEEL_LOW = ModReg.block("luck_wheel_low", p -> new WheelBlock(WheelGame.LUCK_LOW, p), tableSettings().mapColor(MapColor.COLOR_BLUE));
+    public static final Block LUCK_WHEEL_MID = ModReg.block("luck_wheel_mid", p -> new WheelBlock(WheelGame.LUCK_MID, p), tableSettings().mapColor(MapColor.COLOR_GREEN));
+    public static final Block LUCK_WHEEL_HIGH = ModReg.block("luck_wheel_high", p -> new WheelBlock(WheelGame.LUCK_HIGH, p), tableSettings().mapColor(MapColor.CRIMSON_NYLIUM));
+    public static final Block[] WHEELS = {WHEEL, LUCK_WHEEL_LOW, LUCK_WHEEL_MID, LUCK_WHEEL_HIGH};
+    public static final Block WHEEL_PART = ModReg.block("fortune_wheel_part", WheelPartBlock::new, tableSettings().mapColor(MapColor.COLOR_RED));
+    public static final BlockEntityType<WheelBlockEntity> WHEEL_BE = ModReg.blockEntity("fortune_wheel", WheelBlockEntity::new, WHEELS);
+    public static final Item WHEEL_ITEM = ModReg.blockItem("fortune_wheel", p -> new WheelItem(WHEEL, p), new Item.Properties().stacksTo(1));
+    public static final Item LUCK_WHEEL_LOW_ITEM = ModReg.blockItem("luck_wheel_low", p -> new WheelItem(LUCK_WHEEL_LOW, p), new Item.Properties().stacksTo(1));
+    public static final Item LUCK_WHEEL_MID_ITEM = ModReg.blockItem("luck_wheel_mid", p -> new WheelItem(LUCK_WHEEL_MID, p), new Item.Properties().stacksTo(1));
+    public static final Item LUCK_WHEEL_HIGH_ITEM = ModReg.blockItem("luck_wheel_high", p -> new WheelItem(LUCK_WHEEL_HIGH, p), new Item.Properties().stacksTo(1));
+    public static final Item[] WHEEL_ITEMS = {WHEEL_ITEM, LUCK_WHEEL_LOW_ITEM, LUCK_WHEEL_MID_ITEM, LUCK_WHEEL_HIGH_ITEM};
+
     private static final Item[] CHIPS = new Item[CasinoChips.TIERS];
 
     static {
@@ -59,6 +76,10 @@ public final class Casino {
     public static final SoundEvent CHIP = sound("casino_chip");
     public static final SoundEvent SPIN = sound("roulette_spin");
     public static final SoundEvent WIN = sound("casino_win");
+    /** 돌림판 바늘이 못에 걸리는 딸깍 (클라이언트가 못이 지날 때마다 튼다). */
+    public static final SoundEvent WHEEL_TICK = sound("fortune_wheel_tick");
+    /** 돌림판 레버를 당기는 소리 (톱니 드르륵 + 덜컥 + 용수철). */
+    public static final SoundEvent WHEEL_LEVER = sound("wheel_lever");
 
     private Casino() {}
 

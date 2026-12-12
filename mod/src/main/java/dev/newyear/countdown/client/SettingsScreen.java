@@ -73,7 +73,7 @@ public class SettingsScreen extends Screen {
 
         // 불꽃놀이: 품질 · 자동 조절 / 빛 · 연기
         addRenderableWidget(Button.builder(fwQualityLabel(cfg), b -> {
-            cfg.fireworksQuality = (cfg.fireworksQuality + 1) % 4;
+            cfg.fireworksQuality = (cfg.fireworksQuality + 1) % 5;
             b.setMessage(fwQualityLabel(cfg));
         }).bounds(x, y, hw, 20).build());
         addRenderableWidget(Button.builder(onOff("screen.newyearcountdown.fw_auto", cfg.fireworksAuto), b -> {
@@ -89,6 +89,16 @@ public class SettingsScreen extends Screen {
             cfg.fireworksSmoke = !cfg.fireworksSmoke;
             b.setMessage(onOff("screen.newyearcountdown.fw_smoke", cfg.fireworksSmoke));
         }).bounds(x + hw + 6, y, hw, 20).build());
+        y += 24;
+        addRenderableWidget(Button.builder(onOff("screen.newyearcountdown.fw_clouds", cfg.fireworksClearClouds), b -> {
+            cfg.fireworksClearClouds = !cfg.fireworksClearClouds;
+            b.setMessage(onOff("screen.newyearcountdown.fw_clouds", cfg.fireworksClearClouds));
+        }).bounds(x, y, hw, 20).build());
+        addRenderableWidget(Button.builder(onOff("screen.newyearcountdown.fw_music", cfg.fireworksMusic), b -> {
+            cfg.fireworksMusic = !cfg.fireworksMusic;
+            b.setMessage(onOff("screen.newyearcountdown.fw_music", cfg.fireworksMusic));
+        }).tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("screen.newyearcountdown.fw_music.tip")))
+                .bounds(x + hw + 6, y, hw, 20).build());
         y += 28;
 
         if (DebugAccess.unlocked()) {
@@ -175,7 +185,7 @@ public class SettingsScreen extends Screen {
 
     private static Component fwQualityLabel(ClientConfig cfg) {
         return Component.translatable("screen.newyearcountdown.fw_quality",
-                Component.translatable("screen.newyearcountdown.fw_quality." + Math.max(0, Math.min(3, cfg.fireworksQuality))));
+                Component.translatable("screen.newyearcountdown.fw_quality." + Math.max(0, Math.min(4, cfg.fireworksQuality))));
     }
 
     private static Component scaleLabel(ClientConfig cfg) {

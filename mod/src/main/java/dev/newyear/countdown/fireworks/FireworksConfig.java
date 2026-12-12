@@ -36,6 +36,13 @@ public final class FireworksConfig {
     /** 발사장이 없을 때 시험 발사 거리(블록). */
     public double testDistance = 150;
 
+    /** 음악 쇼(/fireworks music): yt-dlp 가 없으면 공식 GitHub 릴리스에서 config/newyearcountdown-fireworks/tools/ 로 받는다. */
+    public boolean musicAutoInstall = true;
+    /** 음악 쇼에 쓸 수 있는 가장 긴 곡(분). */
+    public double musicMaxMinutes = 12;
+    /** 곡을 모두에게 나눠 주고 기다리는 가장 긴 시간(초). 모두 받으면 곧바로 시작한다. */
+    public double musicWaitSeconds = 25;
+
     public static FireworksConfig get() {
         return instance;
     }

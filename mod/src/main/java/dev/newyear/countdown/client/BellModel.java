@@ -211,6 +211,8 @@ public final class BellModel {
         Identifier current;
         int color = WHITE;
         int lightOverride = -1; // 0 이상이면 이 밝기로 그린다(등불 등 발광)
+        /** true 면 발광면(lightOverride ≥ 0)의 법선을 월드 위쪽으로 돌려 엔티티 방향광에 덜 어두워지게 한다 (아래·옆을 보는 등도 제 밝기로). */
+        boolean evenGlow;
         boolean translucent;    // true 면 반투명 레이어(색의 알파 사용)
         boolean fullUv;         // true 면 면 하나에 텍스처 전체(0~1)를 입힌다 (작은 부품에 전용 텍스처를 쓸 때)
         VertexConsumer vc;
@@ -329,6 +331,11 @@ public final class BellModel {
                             float nx, float ny, float nz) {
             float uu = rotate ? v : u;
             float vv = rotate ? 1f - u : v;
+            if (evenGlow && lightOverride >= 0) {
+                // 포즈의 회전을 되돌린 위쪽: 변환 뒤 법선이 월드 위를 향해 두 방향광을 모두 정면으로 받는다
+                org.joml.Matrix3f nm = e.normal();
+                nx = nm.m01(); ny = nm.m11(); nz = nm.m21();
+            }
             vc.addVertex(e, x, y, z).setColor(color).setUv(uu, vv)
                     .setOverlay(OverlayTexture.NO_OVERLAY).setLight(lightOverride >= 0 ? lightOverride : light).setNormal(e, nx, ny, nz);
         }

@@ -23,7 +23,17 @@
     "JjanBlockOutlineMixin",
     "LevelExtractorMixin",
     "LivingEntityRendererMixin",
-    "FireworksLightmapMixin"
+    "FireworksLightmapMixin",
+    "LevelRendererPhaseMixin",
+    "GameRendererMixin",
+    "WalkAnimationAccessor",
+    "FramerateLimitMixin",
+    "GameRendererAccessor",
+    "LevelRendererReplayMixin",
+    "ViewAreaAccessor",
+    "SkyRendererReplayMixin",
+    "SkyRendererAccessor",
+    "MusicManagerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

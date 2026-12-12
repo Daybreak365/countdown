@@ -34,19 +34,32 @@ public final class ShowScript {
     public final String name;
     public final double windX, windZ;
     public final List<Cue> cues;
+    /** 함께 트는 음악 (없으면 null). */
+    public final Music music;
 
-    private ShowScript(String name, double windX, double windZ, List<Cue> cues) {
+    /**
+     * 대본에 붙은 음악: {@code "music": {"url": "https://youtu.be/…", "title": "…", "start": 0}}.
+     * start 는 곡의 0초가 오는 쇼 시각(초). 서버가 유튜브에서 받아 모두에게 나눠 주고, 쇼 시계에 맞춰 튼다.
+     */
+    public record Music(String url, String videoId, String title, double start) {}
+
+    private ShowScript(String name, double windX, double windZ, List<Cue> cues, Music music) {
         this.name = name;
         this.windX = windX;
         this.windZ = windZ;
         this.cues = Collections.unmodifiableList(cues);
+        this.music = music;
     }
 
     public static ShowScript of(String name, double windX, double windZ, List<Cue> cues) {
+        return of(name, windX, windZ, cues, null);
+    }
+
+    public static ShowScript of(String name, double windX, double windZ, List<Cue> cues, Music music) {
         List<Cue> list = new ArrayList<>(cues);
         list.sort(Comparator.comparingDouble(Cue::launchTime));
         for (int i = 0; i < list.size(); i++) list.get(i).index = i;
-        return new ShowScript(name, windX, windZ, list);
+        return new ShowScript(name, windX, windZ, list, music);
     }
 
     /** 빛이 남는 마지막 시각(연기 제외). */
@@ -87,6 +100,16 @@ public final class ShowScript {
             if (w.size() >= 1) wx = w.get(0).getAsDouble();
             if (w.size() >= 2) wz = w.get(1).getAsDouble();
         }
+        Music music = null;
+        if (o.has("music") && !o.get("music").isJsonNull()) {
+            if (!o.get("music").isJsonObject()) throw new ScriptException("\"music\" 은 {\"url\": \"유튜브 링크\"} 객체여야 합니다");
+            JsonObject m = o.getAsJsonObject("music");
+            String url = m.has("url") ? m.get("url").getAsString() : "";
+            String id = dev.newyear.countdown.fireworks.music.YouTube.videoId(url);
+            if (id == null) throw new ScriptException("music.url 은 유튜브·유튜브 뮤직 곡 링크여야 합니다: " + url);
+            String title = m.has("title") && !m.get("title").isJsonNull() ? m.get("title").getAsString() : "";
+            music = new Music(url, id, title, num(m, "start", 0));
+        }
         if (!o.has("cues") || !o.get("cues").isJsonArray()) throw new ScriptException("\"cues\" 배열이 없습니다");
         List<Cue> list = new ArrayList<>();
         JsonArray arr = o.getAsJsonArray("cues");
@@ -112,7 +135,7 @@ public final class ShowScript {
             }
             if (list.size() > MAX_CUES) throw new ScriptException("불꽃이 너무 많습니다 (최대 " + MAX_CUES + ")");
         }
-        return of(name, wx, wz, list);
+        return of(name, wx, wz, list, music);
     }
 
     private static Cue cue(JsonObject c) throws ScriptException {

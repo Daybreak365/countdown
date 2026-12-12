@@ -1,0 +1,42 @@
+{
+ "parent": "minecraft:item/handheld",
+ "textures": {
+  "layer0": "newyearcountdown:item/sparkler"
+ },
+ "display": {
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    -90,
+    70
+   ],
+   "translation": [
+    1.13,
+    3.2,
+    -3.67
+   ],
+   "scale": [
+    0.68,
+    0.68,
+    0.68
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    90,
+    -70
+   ],
+   "translation": [
+    1.13,
+    3.2,
+    -3.67
+   ],
+   "scale": [
+    0.68,
+    0.68,
+    0.68
+   ]
+  }
+ }
+}

@@ -7,6 +7,19 @@
 #include <minecraft:fog.glsl>
 #include <minecraft:dynamictransforms.glsl>
 
+#ifdef SOFT
+// 보통 품질부터: 지형과 닿는 가장자리를 부드럽게(깊이 차이만큼 옅게), 지형 뒤는 직접 가린다
+#include <minecraft:projection.glsl>
+uniform sampler2D SceneDepth;
+
+float fwLinear(float dev) {
+#ifndef RENDERPEARL_DEPTH_IS_ZERO_TO_ONE
+    dev = dev * 2.0 - 1.0;
+#endif
+    return ProjMat[3][2] / (dev + ProjMat[2][2]);
+}
+#endif
+
 layout(location = 0) in float sphericalVertexDistance;
 layout(location = 1) in vec2 texCoord0;
 layout(location = 2) in vec4 vertexColor;
@@ -37,6 +50,15 @@ void main() {
     float a = vertexColor.a * d * (0.5 + 0.5 * n);
     // 불꽃 빛과 같은 규칙: 코앞만 보이는 짧은 환경 안개에서만 가린다
     a *= FogEnvironmentalEnd < 48.0 ? 1.0 - linear_fog_value(sphericalVertexDistance, FogEnvironmentalStart, FogEnvironmentalEnd) : 1.0;
+#ifdef SOFT
+    float sd = texelFetch(SceneDepth, ivec2(gl_FragCoord.xy), 0).r;
+    if (sd > 0.0) {
+        if (gl_FragCoord.z < sd) {
+            discard;
+        }
+        a *= clamp((fwLinear(sd) - fwLinear(gl_FragCoord.z)) / 5.0, 0.0, 1.0);
+    }
+#endif
     if (a < 0.002) {
         discard;
     }

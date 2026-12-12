@@ -35,6 +35,7 @@ public class NewYearCountdownClient implements ClientModInitializer {
     private static KeyMapping openSettings;
     private static KeyMapping openWishes;
     private static KeyMapping sebae;
+    private static KeyMapping replay;
     private static KeyMapping wishChat;
     private static KeyMapping wishHud;
     private static KeyMapping wishAdmin;
@@ -91,6 +92,7 @@ public class NewYearCountdownClient implements ClientModInitializer {
         HudElementRegistry.addLast(ModReg.id("omikuji"), OmikujiHud::render);
         // AI 소원 엔진 (첫눈): 선언형 UI 연산 수신 + HUD
         HudElementRegistry.addLast(ModReg.id("wish_ai"), dev.newyear.countdown.client.ai.AiHud::render);
+        HudElementRegistry.addLast(ModReg.id("replay_progress"), dev.newyear.countdown.client.replay.ReplayExport::renderHud);
         ClientPlayNetworking.registerGlobalReceiver(dev.newyear.countdown.ai.net.AiPackets.UiS2C.ID,
                 (payload, context) -> dev.newyear.countdown.client.ai.AiClientState.apply(payload.json()));
 
@@ -119,7 +121,16 @@ public class NewYearCountdownClient implements ClientModInitializer {
                 (payload, context) -> PhotoPose.set(payload.player(), payload.pose()));
         ClientTickEvents.END_CLIENT_TICK.register(PhotoBoothSession::tick);
         dev.newyear.countdown.client.fireworks.FireworksClient.init();   // 불꽃 쇼: 받기, 그리기, 빛, 소리
+        dev.newyear.countdown.client.replay.ReplayRecorder.init();       // 최근 3분 기록 (영상 만들기)
+        dev.newyear.countdown.client.replay.ReplayExport.init();
+        net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback.EVENT.register((d, reg) -> d.register(
+                net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal("영상").executes(c -> {
+                    Minecraft mc = Minecraft.getInstance();
+                    mc.execute(() -> mc.gui.setScreen(new dev.newyear.countdown.client.replay.ReplayScreen()));
+                    return 1;
+                })));
         RouletteClient.init();   // 카지노 룰렛: 테이블 렌더러, 베팅 자리 강조, 화면 표시
+        WheelClient.init();      // 카지노 돌림판(일반·복불복): 렌더러, 칸 강조, 화면 표시, 레버, 바늘 딸깍
         JjanClient.init(CATEGORY);   // 짠: 테이블 렌더러, 스냅숏 수신, 잔 들기·메뉴 키, 좌클릭 한 모금
         ItemAnim.register();   // 캡슐/기념품 모델 상태 전환 (흔들림·열림·불꽃…)
         ClientPlayNetworking.registerGlobalReceiver(OmikujiPackets.AnimS2C.ID, (payload, context) -> {
@@ -199,6 +210,9 @@ public class NewYearCountdownClient implements ClientModInitializer {
         wishAdmin = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.newyearcountdown.wish_admin", InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(),
                 CATEGORY));
+        replay = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.newyearcountdown.replay", InputConstants.Type.KEYBOARD, InputConstants.KEY_F9,
+                CATEGORY));
         ClientPlayNetworking.registerGlobalReceiver(dev.newyear.countdown.sebae.Sebae.StateS2C.ID, (payload, context) -> {
             if (payload.bowing()) SebaePose.start(payload.player());
             else SebaePose.stop(payload.player());
@@ -206,6 +220,9 @@ public class NewYearCountdownClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             dev.newyear.countdown.client.ai.RuntimeHud.tick(client);
             CountdownTicker.tick(client);
+            while (replay.consumeClick()) {
+                if (client.gui.screen() == null && client.player != null) client.gui.setScreen(new dev.newyear.countdown.client.replay.ReplayScreen());
+            }
             while (openWishes.consumeClick()) {
                 if (WishBook.size() > 0 && client.gui.screen() == null) client.gui.setScreen(new WishBookScreen());
             }

@@ -39,8 +39,8 @@ public final class ModReg {
         return item(name, factory, props.useBlockDescriptionPrefix());
     }
 
-    public static <T extends BlockEntity> BlockEntityType<T> blockEntity(String name, BlockEntityType.BlockEntitySupplier<T> factory, Block block) {
-        return Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id(name), new BlockEntityType<>(factory, Set.of(block)));
+    public static <T extends BlockEntity> BlockEntityType<T> blockEntity(String name, BlockEntityType.BlockEntitySupplier<T> factory, Block... blocks) {
+        return Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id(name), new BlockEntityType<>(factory, Set.of(blocks)));
     }
 
     public static <T extends Entity> EntityType<T> entity(String name, EntityType.Builder<T> builder) {

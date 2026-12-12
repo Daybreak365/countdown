@@ -34,6 +34,7 @@ public final class ModItemGroup {
                     e.accept(dev.newyear.countdown.photo.PhotoBooth.BOOTH_ITEM);
                     for (net.minecraft.world.item.Item t : dev.newyear.countdown.jjan.Jjan.ITEMS) e.accept(t);
                     e.accept(dev.newyear.countdown.casino.Casino.ROULETTE_ITEM);
+                    for (var wheel : dev.newyear.countdown.casino.Casino.WHEEL_ITEMS) e.accept(wheel);
                     for (int t = 0; t < dev.newyear.countdown.casino.CasinoChips.TIERS; t++) e.accept(dev.newyear.countdown.casino.Casino.chip(t));
                     for (int i = 0; i < CapsuleItem.RGB.length; i++) e.accept(CapsuleItem.of(i));
                     for (Souvenirs.Entry s : Souvenirs.ALL) e.accept(s.item());
@@ -41,6 +42,7 @@ public final class ModItemGroup {
                     e.accept(dev.newyear.countdown.curling.Curling.STONE_RED);
                     e.accept(dev.newyear.countdown.curling.Curling.STONE_YELLOW);
                     e.accept(dev.newyear.countdown.curling.Curling.BROOM);
+                    e.accept(dev.newyear.countdown.sparkler.Sparkler.ITEM);
                 })
                 .build());
     }

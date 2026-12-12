@@ -1,0 +1,22 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "newyearcountdown:font/keys_mouse.png",
+      "ascent": 8,
+      "height": 10,
+      "chars": [
+        "\ue9a0\ue9a1"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "newyearcountdown:font/keys_shift.png",
+      "ascent": 8,
+      "height": 10,
+      "chars": [
+        "\ue9a2"
+      ]
+    }
+  ]
+}

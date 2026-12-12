@@ -55,6 +55,14 @@ public abstract class CameraMixin {
     @Inject(method = "alignWithEntity", at = @At("TAIL"))
     private void newyearcountdown$overrideCamera(float partialTicks, CallbackInfo ci) {
         Camera self = (Camera) (Object) this;
+        double[] film = dev.newyear.countdown.client.replay.ReplayExport.camera();
+        if (film != null) {
+            // 영상 만들기: 감독이 고른 카메라 (몸에서 떨어진 카메라라 1인칭 손을 그리지 않는다)
+            detached = true;
+            setRotation((float) film[3], (float) film[4]);
+            setPosition(film[0], film[1], film[2]);
+            return;
+        }
         if (!BellCamera.isActive()) {
             if (!detached && entity != null) {
                 double[] jj = JjanCamera.compute(self.position(), self.yRot(), self.xRot());
@@ -90,10 +98,28 @@ public abstract class CameraMixin {
         setPosition(pose[0], pose[1], pose[2]);
     }
 
+    /** 영상 장면: 시야 비율을 창이 아닌 영상 크기로 잡는다 (화면 밖 버퍼에 그리므로). */
+    @org.spongepowered.asm.mixin.injection.Redirect(method = {"update", "createProjectionMatrixForCulling"},
+            at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/platform/Window;getWidth()I"))
+    private int newyearcountdown$filmWidth(com.mojang.blaze3d.platform.Window window) {
+        int w = dev.newyear.countdown.client.replay.ReplayExport.passWidth();
+        return w > 0 ? w : window.getWidth();
+    }
+
+    @org.spongepowered.asm.mixin.injection.Redirect(method = {"update", "createProjectionMatrixForCulling"},
+            at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/platform/Window;getHeight()I"))
+    private int newyearcountdown$filmHeight(com.mojang.blaze3d.platform.Window window) {
+        int h = dev.newyear.countdown.client.replay.ReplayExport.passHeight();
+        return h > 0 ? h : window.getHeight();
+    }
+
     /** 포토부스 미리보기: 화면의 촬영 틀이 사진 한 컷의 화각이 되도록 시야각을 넓힌다. 짠 시점은 원작 화각(45도)으로 좁힌다. */
     @Inject(method = "calculateFov", at = @At("RETURN"), cancellable = true)
     private void newyearcountdown$photoFov(float partialTicks, CallbackInfoReturnable<Float> cir) {
-        if (dev.newyear.countdown.client.PhotoBoothSession.isViewing()) {
+        double[] film = dev.newyear.countdown.client.replay.ReplayExport.camera();
+        if (film != null) {
+            cir.setReturnValue((float) film[5]);
+        } else if (dev.newyear.countdown.client.PhotoBoothSession.isViewing()) {
             cir.setReturnValue(dev.newyear.countdown.client.PhotoBoothSession.fov(cir.getReturnValue()));
         } else if (JjanCamera.active()) {
             cir.setReturnValue(JjanCamera.fov(cir.getReturnValue()));

@@ -6,6 +6,8 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import dev.newyear.countdown.CountdownState;
 import dev.newyear.countdown.NewYearCountdown;
+import dev.newyear.countdown.fireworks.music.MusicLibrary;
+import dev.newyear.countdown.fireworks.music.MusicServer;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -41,15 +43,25 @@ public final class FireworksServer {
     /** 자정 쇼를 미리 보내는 시간. */
     private static final long PRESEND_MS = 150_000;
 
-    record Script(String name, String json, ShowScript show) {}
+    public record Script(String name, String json, ShowScript show) {}
 
-    record Active(int id, String name, String json, ShowScript show, long startMs, String dim, Site site, long seed, String tag) {
+    /** 진행 중인 쇼. music 은 함께 트는 곡(없으면 null). */
+    public record Active(int id, String name, String json, ShowScript show, long startMs, String dim, Site site, long seed, String tag,
+                         MusicLibrary.Track music) {
         long endMs() {
-            return startMs + (long) (show.end() * 1000);
+            long end = startMs + (long) (show.end() * 1000);
+            if (music != null && show.music != null) end = Math.max(end, startMs + (long) ((show.music.start() + music.duration()) * 1000));
+            return end;
         }
 
         FireworksPackets.ShowS2C packet() {
             return new FireworksPackets.ShowS2C(id, json, startMs, dim, site.x(), site.y(), site.z(), site.yaw(), seed);
+        }
+
+        /** 이 쇼를 받은 사람에게 보낼 것들 (쇼, 곡). */
+        void sendTo(ServerPlayer p) {
+            ServerPlayNetworking.send(p, packet());
+            if (music != null) ServerPlayNetworking.send(p, MusicServer.packet(id, show, music));
         }
     }
 
@@ -67,9 +79,13 @@ public final class FireworksServer {
     public static void init() {
         FireworksPackets.register();
         FireworksConfig.load();
+        MusicServer.init();
         ServerLifecycleEvents.SERVER_STARTED.register(s -> {
             server = s;
             reload(null);
+            // 자정 쇼에 곡이 붙어 있으면 미리 받아 둔다
+            Script mid = script(FireworksConfig.get().midnightShow);
+            if (mid != null && mid.show.music != null) MusicServer.prefetch(mid.show.music);
         });
         ServerLifecycleEvents.SERVER_STOPPED.register(s -> {
             server = null;
@@ -78,7 +94,7 @@ public final class FireworksServer {
         });
         ServerPlayConnectionEvents.JOIN.register((handler, sender, s) -> {
             long now = System.currentTimeMillis();
-            for (Active a : ACTIVE) if (a.endMs() > now) ServerPlayNetworking.send(handler.player, a.packet());
+            for (Active a : ACTIVE) if (a.endMs() > now) a.sendTo(handler.player);
         });
         ServerTickEvents.END_SERVER_TICK.register(FireworksServer::tick);
         CommandRegistrationCallback.EVENT.register((d, ctx, sel) -> FireworksCommands.register(d));
@@ -125,22 +141,34 @@ public final class FireworksServer {
         return SCRIPTS.keySet();
     }
 
-    static Script script(String name) {
-        return SCRIPTS.get(name.toLowerCase(Locale.ROOT));
+    public static Script script(String name) {
+        return name == null ? null : SCRIPTS.get(name.toLowerCase(Locale.ROOT));
     }
 
     // ------------------------------------------------------------------ 쇼
 
     static Active start(Script sc, long startMs, String dim, Site site, String tag) {
-        return start(sc.name, sc.json, sc.show, startMs, dim, site, tag);
+        return start(sc.name, sc.json, sc.show, startMs, dim, site, tag, null);
+    }
+
+    public static Active start(Script sc, long startMs, String dim, Site site, String tag, MusicLibrary.Track music) {
+        return start(sc.name, sc.json, sc.show, startMs, dim, site, tag, music);
     }
 
     static Active start(String name, String json, ShowScript show, long startMs, String dim, Site site, String tag) {
+        return start(name, json, show, startMs, dim, site, tag, null);
+    }
+
+    static Active start(String name, String json, ShowScript show, long startMs, String dim, Site site, String tag, MusicLibrary.Track music) {
+        // 곡은 한 번에 하나만: 곡이 붙은 쇼를 시작하면 앞서 틀던 곡의 쇼를 멈춘다
+        if (music != null) {
+            for (Active old : new ArrayList<>(ACTIVE)) if (old.music != null) stop(old.id);
+        }
         long seed = FwRandom.mix(System.nanoTime() ^ ((long) nextId << 32));
-        Active a = new Active(nextId++, name, json, show, startMs, dim, site, seed, tag);
+        Active a = new Active(nextId++, name, json, show, startMs, dim, site, seed, tag, music);
         ACTIVE.add(a);
         if (server != null) {
-            for (ServerPlayer p : server.getPlayerList().getPlayers()) ServerPlayNetworking.send(p, a.packet());
+            for (ServerPlayer p : server.getPlayerList().getPlayers()) a.sendTo(p);
         }
         if (!"test".equals(tag)) prepareSky(startMs + (long) (show.firstLaunch() * 1000), a.endMs());
         return a;
@@ -158,7 +186,10 @@ public final class FireworksServer {
                 }
             }
         }
-        if (id < 0) nightBeginMs = -1;
+        if (id < 0) {
+            nightBeginMs = -1;
+            MusicServer.cancelPending();
+        }
         return n;
     }
 
@@ -168,13 +199,17 @@ public final class FireworksServer {
         for (Active a : ACTIVE) if (!"test".equals(a.tag)) last = a;
         if (last == null) return null;
         stop(last.id);
-        Active moved = start(last.name, last.json, last.show, System.currentTimeMillis() - (long) (sec * 1000), last.dim, last.site, last.tag);
+        Active moved = start(last.name, last.json, last.show, System.currentTimeMillis() - (long) (sec * 1000), last.dim, last.site, last.tag, last.music);
         nightBeginMs = -1;
         return moved;
     }
 
     static List<Active> active() {
         return ACTIVE;
+    }
+
+    public static List<Active> activeShows() {
+        return List.copyOf(ACTIVE);
     }
 
     private static void tick(MinecraftServer s) {
@@ -198,8 +233,15 @@ public final class FireworksServer {
             if ("midnight".equals(a.tag) && a.startMs != start && now < a.startMs + (long) (a.show.firstLaunch() * 1000)) stop(a.id);
         }
         for (Active a : ACTIVE) if ("midnight".equals(a.tag) && a.startMs == start) return;
+        if (sc.show.music != null) first = Math.min(first, start + (long) (sc.show.music.start() * 1000));
         if (now < first - PRESEND_MS || now > first + 30_000) return;
-        start(sc, start, cfg.siteDimension, cfg.site(), "midnight");
+        MusicLibrary.Track music = null;
+        if (sc.show.music != null) {
+            // 곡을 아직 못 받았으면 받는 대로 (1초마다 다시 본다). 늦어도 쇼는 30초 안에 시작한다
+            music = MusicServer.trackNow(sc.show.music);
+            if (music == null && now < first) return;
+        }
+        start(sc, start, cfg.siteDimension, cfg.site(), "midnight", music);
         NewYearCountdown.LOGGER.info("[불꽃] 자정 쇼 '{}' 예약: 시작까지 {}초", sc.name, (start - now) / 1000);
     }
 
@@ -243,14 +285,31 @@ public final class FireworksServer {
         if (f >= 1.0) nightBeginMs = -1;
     }
 
-    static void nightNow() {
+    public static void nightNow() {
         long first = System.currentTimeMillis() + (long) (FireworksConfig.get().nightTransition * 1000);
         prepareSky(first, first + 600_000);
         nightBeginMs = System.currentTimeMillis();
     }
 
+    /** 밤으로 바뀌는 중이면 끝나는 시각, 아니면 0. 이미 깊은 밤이면 바로 0 이 된다. */
+    public static long nightEndMs() {
+        if (nightBeginMs < 0) return 0;
+        if (nightStarted && nightDist <= 0) return 0;
+        // 아직 시작 전이면 지금 하늘이 이미 밤인지 미리 본다
+        if (!nightStarted && server != null) {
+            long tod = Math.floorMod(server.overworld().getOverworldClockTime(), 24000L);
+            if (!FireworksConfig.get().nightBeforeShow || (tod >= 15000 && tod <= 21000)) return 0;
+        }
+        return nightEndMs;
+    }
+
     private static void command(MinecraftServer s, String cmd) {
         s.getCommands().performPrefixedCommand(s.createCommandSourceStack().withSuppressedOutput(), cmd);
+    }
+
+    /** 발사장(없으면 명령을 친 사람 앞 testDistance). 둘 다 없으면 null. dimOut[0] 에 차원. */
+    public static Site siteOrInFront(CommandSourceStack src, String[] dimOut) {
+        return FireworksCommands.siteOrInFront(src, dimOut);
     }
 
     // ------------------------------------------------------------------ 명령어
@@ -322,6 +381,7 @@ public final class FireworksServer {
                         c.getSource().sendSuccess(() -> Component.literal("[불꽃] 하늘을 밤으로 돌립니다."), true);
                         return 1;
                     }))
+                    .then(MusicServer.command())
                     .then(Commands.literal("list").executes(FireworksCommands::list))
                     .then(Commands.literal("reload").executes(c -> {
                         List<String> errors = reload(c.getSource());
@@ -332,7 +392,7 @@ public final class FireworksServer {
             d.register(root);
         }
 
-        private static Site siteOrInFront(CommandSourceStack src, String[] dimOut) {
+        static Site siteOrInFront(CommandSourceStack src, String[] dimOut) {
             FireworksConfig cfg = FireworksConfig.get();
             ServerPlayer p = src.getPlayer();
             if (cfg.hasSite) {
@@ -389,6 +449,7 @@ public final class FireworksServer {
                 c.getSource().sendFailure(Component.literal("[불꽃] 대본이 없습니다: " + name + " (/fireworks list)"));
                 return 0;
             }
+            if (sc.show.music != null) return MusicServer.playScript(c, sc, delay);
             String[] dim = new String[1];
             Site site = siteOrInFront(c.getSource(), dim);
             if (site == null) {
@@ -439,6 +500,8 @@ public final class FireworksServer {
             cfg.midnightShow = name.toLowerCase(Locale.ROOT);
             cfg.midnightOffset = offset;
             FireworksConfig.save();
+            Script sc = script(name);
+            if (sc.show.music != null) MusicServer.prefetch(sc.show.music);
             return midnightInfo(c);
         }
 
@@ -457,7 +520,8 @@ public final class FireworksServer {
 
         private static int list(CommandContext<CommandSourceStack> c) {
             for (Script s : SCRIPTS.values()) {
-                c.getSource().sendSuccess(() -> Component.literal(String.format(Locale.ROOT, " %s — %d발, %.0f초", s.name, s.show.cues.size(), s.show.visualEnd())), false);
+                c.getSource().sendSuccess(() -> Component.literal(String.format(Locale.ROOT, " %s — %d발, %.0f초%s", s.name, s.show.cues.size(), s.show.visualEnd(),
+                        s.show.music == null ? "" : " ♪ " + (s.show.music.title().isEmpty() ? s.show.music.url() : s.show.music.title()))), false);
             }
             return SCRIPTS.size();
         }

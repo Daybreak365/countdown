@@ -160,11 +160,11 @@ public final class RouletteClient {
             Component hint = be.phase != RouletteBlockEntity.OPEN ? Component.translatable("casino.newyearcountdown.hud.locked")
                     : tier >= 0 ? Component.translatable("casino.newyearcountdown.hud.bet_hint", Casino.chipName(tier), CasinoChips.format(CasinoChips.VALUES[tier]))
                     : Component.translatable("casino.newyearcountdown.hud.need_chip");
-            ctx.centeredText(font, hint, w / 2, cy, 0xC0FFFFFF);
+            ctx.centeredText(font, hint, w / 2, cy, 0xFFFFFFFF);   // 흰색: 마우스·SHIFT 아이콘 글리프가 제 색으로 보이게
         } else if (h.zone() == WHEEL) {
-            ctx.centeredText(font, Component.translatable("casino.newyearcountdown.hud.wheel", be.votes.size(), be.bettors().size()), w / 2, cy, 0xFFBFE6FF);
+            ctx.centeredText(font, Component.translatable("casino.newyearcountdown.hud.wheel", be.votes.size(), be.bettors().size()), w / 2, cy, 0xFFFFFFFF);
         } else if (h.zone() == TRAY) {
-            ctx.centeredText(font, Component.translatable("casino.newyearcountdown.hud.tray"), w / 2, cy, 0xFFFFE9A8);
+            ctx.centeredText(font, Component.translatable("casino.newyearcountdown.hud.tray"), w / 2, cy, 0xFFFFFFFF);
         }
     }
 }

@@ -26,6 +26,10 @@ public final class ModSounds {
     public static final SoundEvent FW_CRACKLE = register("fw_crackle");
     public static final SoundEvent FW_HISS = register("fw_hiss");
     public static final SoundEvent FW_COMET = register("fw_comet");
+    // 스파클러: 불붙이기, 타는 소리(되풀이), 꺼짐
+    public static final SoundEvent FW_SPARKLER_LIGHT = register("fw_sparkler_light");
+    public static final SoundEvent FW_SPARKLER_LOOP = register("fw_sparkler_loop");
+    public static final SoundEvent FW_SPARKLER_OUT = register("fw_sparkler_out");
 
     private ModSounds() {}
 

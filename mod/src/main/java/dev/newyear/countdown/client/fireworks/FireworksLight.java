@@ -11,31 +11,52 @@ import org.joml.Vector3f;
 public final class FireworksLight {
     private FireworksLight() {}
 
-    private static volatile float r, g, b;
-    private static boolean wasActive;
+    /** 빛 하나 (게임 화면용과, 뒤에서 만드는 영상용을 따로 둔다: 둘이 번갈아 라이트맵을 쓰므로). */
+    private static final class Light {
+        volatile float r, g, b;
+        boolean wasActive;
 
-    static void set(float nr, float ng, float nb) {
-        r = nr;
-        g = ng;
-        b = nb;
+        boolean active() {
+            return r + g + b > 0.004f;
+        }
     }
 
-    private static boolean active() {
-        return r + g + b > 0.004f;
+    private static final Light LIVE = new Light(), REPLAY = new Light();
+    /** 다른 쪽이 라이트맵을 덮어썼으니 다음에 꼭 다시 그린다. */
+    private static boolean dirty;
+
+    private static Light cur() {
+        return FwClock.replaying() ? REPLAY : LIVE;
+    }
+
+    static void set(float nr, float ng, float nb) {
+        Light l = cur();
+        l.r = nr;
+        l.g = ng;
+        l.b = nb;
+    }
+
+    /** 영상 장면을 그리기 앞뒤: 라이트맵을 그 장면의 빛으로 다시 그리게 한다. */
+    public static void markDirty() {
+        dirty = true;
     }
 
     /** 이번 프레임에 라이트맵을 다시 그려야 하는지 (빛이 있거나, 방금 꺼져서 되돌려야 할 때). */
     public static boolean needsUpdate() {
-        return active() || wasActive;
+        Light l = cur();
+        boolean d = dirty;
+        dirty = false;
+        return d || l.active() || l.wasActive;
     }
 
     public static void apply(LightmapRenderState s) {
-        if (!active()) {
-            wasActive = false;
+        Light l = cur();
+        if (!l.active()) {
+            l.wasActive = false;
             return;
         }
-        wasActive = true;
-        float lr = r, lg = g, lb = b;
+        l.wasActive = true;
+        float lr = l.r, lg = l.g, lb = l.b;
         float lum = Math.min(1.2f, Math.max(lr, Math.max(lg, lb)));
         s.skyFactor = Math.min(1f, s.skyFactor + lum * 0.55f);
         float m = Math.max(1e-4f, lum);

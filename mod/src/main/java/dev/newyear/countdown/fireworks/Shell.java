@@ -22,6 +22,8 @@ public final class Shell {
     private static final float[] SPARK_GOLD = {1f, 0.62f, 0.26f};
     private static final float[] WARM_WHITE = {1f, 0.9f, 0.72f};
     private static final float[] FLASH = {1f, 0.95f, 0.86f};
+    /** 다 타 가는 별·식은 꼬리 끝의 불씨 색. */
+    private static final float[] EMBER = {1f, 0.36f, 0.09f};
 
     public final Cue cue;
     public final long seed;
@@ -652,6 +654,42 @@ public final class Shell {
         return t >= tLaunch;
     }
 
+    /** 하늘에서 터지는 포탄인지 (땅에서 쏘는 혜성·부채가 아니면). */
+    public boolean aerial() {
+        return aerial;
+    }
+
+    /** 터지는 자리(세계 좌표)와 별이 퍼지는 반지름. */
+    public double burstX() {
+        return bx;
+    }
+
+    public double burstY() {
+        return by;
+    }
+
+    public double burstZ() {
+        return bz;
+    }
+
+    public float burstRadius() {
+        return radius;
+    }
+
+    /** 주 색 (r, g, b). */
+    public float[] color() {
+        return mainColor.clone();
+    }
+
+    /** 시각 t 에 오르는 포탄 머리의 자리 (오르기 전이면 발사통, 지나면 터지는 곳). */
+    public void liftPos(double t, double[] out) {
+        double u = Math.max(0, Math.min(1, (t - tLaunch) / liftSec));
+        double e = 1 - (1 - u) * (1 - u);
+        out[0] = mx + (bx - mx) * e;
+        out[1] = my + (by - my) * e;
+        out[2] = mz + (bz - mz) * e;
+    }
+
     /** 아직 오르는 중인지 (그리는 것이 {@link #liftR} 구 안에 있다). */
     public boolean lifting(double t) {
         return aerial && t < tBreak;
@@ -744,7 +782,7 @@ public final class Shell {
     private float starGlow(double e) {
         double L = cue.burnSeconds();
         if (cue.type == ShellType.CROSSETTE) L *= 2.2;
-        if (e < 0 || e > L * 1.15) return 0;
+        if (L <= 1e-6 || e < 0 || e > L * 1.15) return 0;   // 탈 시간이 없는 것(혜성 등)은 0/0 이 되지 않게
         double ramp = Math.min(1, e / 0.12);
         double fade = e < L * 0.75 ? 1 : Math.max(0, 1 - (e - L * 0.75) / (L * 0.4));
         return (float) (glowI * ramp * fade);
@@ -803,6 +841,15 @@ public final class Shell {
                 }
                 float base = bright[i] * comp;
                 boolean alive = e <= L;
+                // 색 온도: 켜지는 순간 흰빛 → 고유색 → 다 탈 무렵 불씨색
+                if (lod.temperature) {
+                    float hot = (float) Math.exp(-e / 0.09) * 0.85f;
+                    float cool = smooth(0.7f, 1.02f, x) * 0.8f;
+                    for (int c = 0; c < 3; c++) {
+                        float v = col[c] + (1f - col[c]) * hot;
+                        col[c] = v + (EMBER[c] - v) * cool;
+                    }
+                }
                 double hx = ox + vx * g.a[0] + g.vix * g.c[0];
                 double hy = oy + vy * g.a[0] + g.viy * g.c[0];
                 double hz = oz + vz * g.a[0] + g.viz * g.c[0];
@@ -832,7 +879,14 @@ public final class Shell {
                         double qz = oz + vz * g.a[k] + g.viz * g.c[k];
                         float fade = (float) Math.pow(Math.max(0, 1 - age / g.trail), 1.6);
                         float qin = steady * fade * (k == 0 ? 0.9f : 1f) * Math.min(1f, (float) sk / 0.08f + 0.2f);
-                        if (have) s.streak(px, py, pz, qx, qy, qz, tr, tg, tb, pin, qin, size[i] * 0.34f);
+                        if (have && lod.temperature) {
+                            // 꼬리 마디는 흘린 지 오래될수록 붉은 불씨로 식는다
+                            float cool = (float) Math.min(1, Math.max(0, age - dt * 0.5) / Math.max(0.05, g.trail)) * 0.75f;
+                            s.streak(px, py, pz, qx, qy, qz, tr + (EMBER[0] - tr) * cool, tg + (EMBER[1] - tg) * cool,
+                                    tb + (EMBER[2] - tb) * cool, pin, qin, size[i] * 0.34f);
+                        } else if (have) {
+                            s.streak(px, py, pz, qx, qy, qz, tr, tg, tb, pin, qin, size[i] * 0.34f);
+                        }
                         px = qx;
                         py = qy;
                         pz = qz;
@@ -910,8 +964,8 @@ public final class Shell {
             double x = sp[i * 3] + sv[i * 3] * age;
             double y = sp[i * 3 + 1] + sv[i * 3 + 1] * age;
             double z = sp[i * 3 + 2] + sv[i * 3 + 2] * age;
-            float r = (float) (sR0[i] + sGrow[i] * Math.sqrt(age) + 0.25 * age);
-            float a = (float) (sAlpha[i] * Math.min(1, age / 0.7) * Math.pow(1 - age / sLife[i], 1.4));
+            float r = (float) (sR0[i] + (sGrow[i] * Math.sqrt(age) + 0.25 * age) * lod.smokeGrow);
+            float a = (float) (sAlpha[i] * Math.min(1, age / 0.7) * Math.pow(1 - age / sLife[i], lod.smokeFade));
             float shade = (float) (sShade[i] * Math.exp(-age / 0.35));
             if (a > 0.002f) s.smoke(x, y, z, r, a, shade, i * 7 + (int) (seed & 0xFF));
         }

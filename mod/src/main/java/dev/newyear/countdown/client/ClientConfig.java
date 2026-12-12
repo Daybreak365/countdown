@@ -38,7 +38,10 @@ public final class ClientConfig {
     public boolean discordMedia = true;
     /** 짠 시점에서 앉은 내 모습을 그린다 (짠 화면 왼쪽 위 버튼으로 켜고 끈다). */
     public boolean jjanShowSelf = true;
-    /** 불꽃 품질: 0 낮음, 1 보통, 2 높음, 3 최고. 단계마다 한 프레임에 그리는 양의 상한이 다르다. */
+    /**
+     * 불꽃 품질: 0 낮음, 1 보통, 2 높음, 3 최고, 4 광선 추적. 단계마다 한 프레임에 그리는 양의 상한이 다르고,
+     * 보통부터는 HDR·블룸, 높음부터 물 반사, 최고부터 방향 있는 조명·그림자, 광선 추적은 빛마다 그림자를 추적한다.
+     */
     public int fireworksQuality = 2;
     /** 프레임이 떨어지면 별·꼬리·연기를 알아서 줄인다. */
     public boolean fireworksAuto = true;
@@ -46,6 +49,17 @@ public final class ClientConfig {
     public boolean fireworksLight = true;
     /** 터진 자리에 남는 연기. */
     public boolean fireworksSmoke = true;
+    /** 불꽃 쇼 동안 구름을 걷는다 (쇼 15초 전부터 천천히, 끝나고 10초 뒤 다시 덮임). */
+    public boolean fireworksClearClouds = true;
+    /** 음악이 붙은 불꽃 쇼(/fireworks music)의 곡을 튼다 ('음반' 음량을 따른다). */
+    public boolean fireworksMusic = true;
+    /** 영상 만들기용으로 최근 3분을 늘 기록해 둔다 (둘레 엔티티의 움직임만, 메모리 수십 MB 이하). */
+    public boolean replayRecord = true;
+    /** 영상: 길이(초), 초당 프레임, 시네마 비율 띠, 가장 볼만한 구간을 고를지. */
+    public int replaySeconds = 60;
+    public int replayFps = 60;
+    public boolean replayLetterbox = true;
+    public boolean replayHighlight = true;
 
     public static ClientConfig get() {
         return instance;

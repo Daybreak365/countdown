@@ -69,12 +69,16 @@ public class ChipItem extends Item {
 
     @Override
     public InteractionResult useOn(UseOnContext ctx) {
-        // 웅크린 채 베팅판을 누르면 테이블 블록의 상호작용을 건너뛰고 여기로 온다: 그 자리의 내 칩 회수
+        // 웅크린 채 베팅판(룰렛)이나 배수 칸(돌림판)을 누르면 블록의 상호작용을 건너뛰고 여기로 온다: 그 자리의 내 칩 회수
         Level world = ctx.getLevel();
         RouletteBlockEntity be = RouletteLayout.tableAt(world, ctx.getClickedPos());
-        if (be == null) return InteractionResult.PASS;
+        WheelBlockEntity wheel = be == null ? WheelLayout.wheelAt(world, ctx.getClickedPos()) : null;
+        if (be == null && wheel == null) return InteractionResult.PASS;
         if (world.isClientSide()) return InteractionResult.SUCCESS;
-        if (ctx.getPlayer() instanceof ServerPlayer sp) be.withdraw(sp, ctx.getClickLocation());
+        if (ctx.getPlayer() instanceof ServerPlayer sp) {
+            if (be != null) be.withdraw(sp, ctx.getClickLocation());
+            else wheel.withdraw(sp, ctx.getClickLocation());
+        }
         return InteractionResult.SUCCESS;
     }
 

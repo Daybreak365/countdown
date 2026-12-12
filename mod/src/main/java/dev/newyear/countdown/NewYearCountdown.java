@@ -45,6 +45,7 @@ public class NewYearCountdown implements ModInitializer {
         dev.newyear.countdown.photo.PhotoBooth.init();
         dev.newyear.countdown.jjan.Jjan.init();
         dev.newyear.countdown.casino.Casino.init();
+        dev.newyear.countdown.sparkler.Sparkler.init();
         ModItemGroup.init();
         dev.newyear.countdown.ai.compat.RetiredMaterials.init();
 

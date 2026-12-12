@@ -212,6 +212,39 @@
       }
     ]
   },
+  "fortune_wheel_tick": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:fortune_wheel_tick_1",
+        "stream": false,
+        "attenuation_distance": 16
+      },
+      {
+        "name": "newyearcountdown:fortune_wheel_tick_2",
+        "stream": false,
+        "attenuation_distance": 16
+      },
+      {
+        "name": "newyearcountdown:fortune_wheel_tick_3",
+        "stream": false,
+        "attenuation_distance": 16
+      },
+      {
+        "name": "newyearcountdown:fortune_wheel_tick_4",
+        "stream": false,
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "wheel_lever": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:wheel_lever",
+        "stream": false,
+        "attenuation_distance": 16
+      }
+    ]
+  },
   "fw_lift": {
     "sounds": [
       {
@@ -228,6 +261,11 @@
         "name": "newyearcountdown:fw_lift_3",
         "stream": false,
         "attenuation_distance": 48
+      },
+      {
+        "name": "newyearcountdown:fw_lift_4",
+        "stream": false,
+        "attenuation_distance": 48
       }
     ]
   },
@@ -240,6 +278,11 @@
       },
       {
         "name": "newyearcountdown:fw_whistle_2",
+        "stream": false,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "newyearcountdown:fw_whistle_3",
         "stream": false,
         "attenuation_distance": 48
       }
@@ -266,6 +309,11 @@
         "name": "newyearcountdown:fw_burst_near_4",
         "stream": false,
         "attenuation_distance": 48
+      },
+      {
+        "name": "newyearcountdown:fw_burst_near_5",
+        "stream": false,
+        "attenuation_distance": 48
       }
     ]
   },
@@ -285,6 +333,16 @@
         "name": "newyearcountdown:fw_burst_far_3",
         "stream": false,
         "attenuation_distance": 48
+      },
+      {
+        "name": "newyearcountdown:fw_burst_far_4",
+        "stream": false,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "newyearcountdown:fw_burst_far_5",
+        "stream": false,
+        "attenuation_distance": 48
       }
     ]
   },
@@ -297,6 +355,11 @@
       },
       {
         "name": "newyearcountdown:fw_salute_2",
+        "stream": false,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "newyearcountdown:fw_salute_3",
         "stream": false,
         "attenuation_distance": 48
       }
@@ -318,6 +381,11 @@
         "name": "newyearcountdown:fw_crackle_3",
         "stream": false,
         "attenuation_distance": 48
+      },
+      {
+        "name": "newyearcountdown:fw_crackle_4",
+        "stream": false,
+        "attenuation_distance": 48
       }
     ]
   },
@@ -330,6 +398,11 @@
       },
       {
         "name": "newyearcountdown:fw_hiss_2",
+        "stream": false,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "newyearcountdown:fw_hiss_3",
         "stream": false,
         "attenuation_distance": 48
       }
@@ -346,6 +419,54 @@
         "name": "newyearcountdown:fw_comet_2",
         "stream": false,
         "attenuation_distance": 48
+      },
+      {
+        "name": "newyearcountdown:fw_comet_3",
+        "stream": false,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "fw_sparkler_light": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:fw_sparkler_light_1",
+        "stream": false,
+        "attenuation_distance": 16
+      },
+      {
+        "name": "newyearcountdown:fw_sparkler_light_2",
+        "stream": false,
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.newyearcountdown.fw_sparkler_light"
+  },
+  "fw_sparkler_loop": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:fw_sparkler_loop_1",
+        "stream": false,
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.newyearcountdown.fw_sparkler_loop"
+  },
+  "fw_sparkler_out": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:fw_sparkler_out_1",
+        "stream": false,
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.newyearcountdown.fw_sparkler_out"
+  },
+  "fw_music": {
+    "sounds": [
+      {
+        "name": "fabric-sound-api-v1:empty",
+        "stream": true
       }
     ]
   }

@@ -168,7 +168,9 @@ public final class ChipExchangeMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return stillValid(access, player, Casino.ROULETTE);
+        if (stillValid(access, player, Casino.ROULETTE)) return true;
+        for (var wheel : Casino.WHEELS) if (stillValid(access, player, wheel)) return true;
+        return false;
     }
 
     @Override
