@@ -1,5 +1,6 @@
 package dev.newyear.countdown.client;
 
+import net.minecraft.ChatFormatting;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -107,13 +108,13 @@ public class WheelRenderer implements BlockEntityRenderer<WheelBlockEntity, BeSt
         boolean result = be.phase == WheelBlockEntity.RESULT && be.result >= 0;
         if (dist < 40) {
             drawHistory(buffers, m, light, be);
-            drawChips(buffers, m, light, be, time, angle);
+            drawChips(buffers, m, light, be, time);
             if (result) drawWinner(buffers, m, be, time, angle);
             if (hovered) drawHover(buffers, m, be, hover, time, angle, lever);
         }
         if (dist < 24) {
             drawPlate(buffers, m, light, game);
-            if (game.luck()) drawTableText(buffers, m, light, game);
+            drawTableText(buffers, m, light, game);
             drawHistoryText(buffers, m, light, be);
         }
         if (dist < 18) drawStatus(buffers, m, camera, yaw, be, time);
@@ -328,27 +329,19 @@ public class WheelRenderer implements BlockEntityRenderer<WheelBlockEntity, BeSt
         }
     }
 
-    // ------------------------------------------------------------------ 휠에 붙은 칩
+    // ------------------------------------------------------------------ 테이블 위 칩
 
-    /** 칩 더미가 붙는 휠 앞면 자리 {x, y} (휠 각도 angle 에서, 같은 칸의 k 번째 사람). */
-    static double[] chipSpot(WheelGame g, int spot, int k, double angle) {
-        double[] radii = WheelStand.chipRadii(g);
-        double r = radii[k % radii.length];
-        double dir = WheelSpin.segmentDirection(spot, angle, g.segments);
-        return new double[]{WheelStand.WX + Math.sin(dir) * r, WheelStand.WY + Math.cos(dir) * r};
-    }
+    /** 칩 더미 바닥 자리 (테이블 펠트 위, 위로 쌓인다). */
+    private record Anchor(double x, double y, double z, float scale) {}
 
-    /** 칩 더미 바닥 자리: 일반 돌림판은 휠 앞면(앞으로 쌓인다), 복불복은 테이블 펠트 위(위로 쌓인다). */
-    private record Anchor(double x, double y, double z, boolean face, float scale) {}
-
-    /** 칩 더미 자리: 일반 돌림판은 칸 spot 의 k 번째 사람 자리(휠 각도 angle 에서), 복불복은 테이블의 slot 번째 자리. */
-    private static Anchor anchorOf(WheelGame game, int spot, int k, int slot, double angle) {
+    /** 칩 더미 자리: 일반 돌림판은 배수 칸 spot 의 k 번째 사람 자리, 복불복은 테이블의 slot 번째(베팅한 순서) 자리. */
+    private static Anchor anchorOf(WheelGame game, int spot, int k, int slot) {
         if (game.luck()) {
             double[] t = WheelStand.tableSlot(slot);
-            return new Anchor(t[0], WheelStand.TABLE_Y + 0.001, t[1], false, WheelStand.TABLE_CHIP_SCALE);
+            return new Anchor(t[0], WheelStand.TABLE_Y + 0.001, t[1], WheelStand.TABLE_CHIP_SCALE);
         }
-        double[] at = chipSpot(game, spot, k, angle);
-        return new Anchor(at[0], at[1], WheelStand.FACE_Z + 0.001, true, WheelStand.chipScale(game));
+        double[] t = WheelStand.boxSlot(spot, k);
+        return new Anchor(t[0], WheelStand.TABLE_Y + 0.002, t[1], WheelStand.BOX_CHIP_SCALE);
     }
 
     /**
@@ -357,7 +350,6 @@ public class WheelRenderer implements BlockEntityRenderer<WheelBlockEntity, BeSt
     private static void stack(VertexConsumer vc, PoseStack m, Anchor a, int[] order, double[] lift, int owner, int light, int alpha) {
         m.pushPose();
         m.translate(a.x(), a.y(), a.z());
-        if (a.face()) m.rotate(Axis.XP.rotationDegrees(90));   // 칩의 위(+Y)가 판 앞(+Z)을 향하게
         m.scale(a.scale(), a.scale(), a.scale());
         float cr = RouletteRenderer.CR, ct = RouletteRenderer.CT;
         if (owner != 0) box(vc, m, -cr - 0.014, 0, -cr - 0.014, cr + 0.014, 0.003, cr + 0.014, (alpha << 24) | (owner & 0xFFFFFF), light);
@@ -369,11 +361,10 @@ public class WheelRenderer implements BlockEntityRenderer<WheelBlockEntity, BeSt
     }
 
     /**
-     * 칩 더미: 일반 돌림판은 누른 칸에 붙어 휠과 같이 돌고, 복불복은 테이블에 사람마다 한 더미. 결과가 나오면: 이긴 더미 위로 딴 칩이
-     * 차례로 날아와 붙는다. 진 더미는 휠에서 떨어져 아래로(테이블에서는 휠 쪽으로 쓸려) 사라지고, 일부만 돌려받으면(×0.2 같은 칸)
-     * 그 자리에 돌려받은 만큼의 작은 더미가 남는다.
+     * 테이블 위 칩 더미: 일반 돌림판은 배수 칸마다 건 사람 순서대로, 복불복은 사람마다 한 더미. 결과가 나오면: 이긴 더미 위로 딴 칩이
+     * 차례로 내려와 쌓인다. 진 더미는 휠 쪽으로 쓸려 사라지고, 일부만 돌려받으면(×0.2 같은 칸) 그 자리에 돌려받은 만큼의 작은 더미가 남는다.
      */
-    private void drawChips(GeoBuffers buffers, PoseStack m, int light, WheelBlockEntity be, double time, double angle) {
+    private void drawChips(GeoBuffers buffers, PoseStack m, int light, WheelBlockEntity be, double time) {
         if (be.bets.isEmpty()) return;
         WheelGame game = be.game();
         VertexConsumer vc = buffers.getBuffer(RenderTypes.entityCutout(WHITE));
@@ -384,7 +375,7 @@ public class WheelRenderer implements BlockEntityRenderer<WheelBlockEntity, BeSt
         int slot = 0;
         for (WheelBlockEntity.Bet b : be.bets) {
             int k = perSpot.merge(b.spot, 1, Integer::sum) - 1;
-            Anchor at = anchorOf(game, b.spot, k, slot++, angle);
+            Anchor at = anchorOf(game, b.spot, k, slot++);
             int owner = 0xFF000000 | RouletteRenderer.ownerColor(b.player);
             long stake = b.value();
             long back = result ? game.returnFor(b.spot, stake, be.result) : stake;
@@ -395,11 +386,9 @@ public class WheelRenderer implements BlockEntityRenderer<WheelBlockEntity, BeSt
                     stack(vc, m, at, RouletteRenderer.stackOrder(CasinoChips.breakdown(back), 12), null, owner, light, 255);
                 }
                 if (u >= 1) continue;
-                // 휠: 판에서 떨어져 앞으로 살짝 튀었다가 아래로 떨어진다. 테이블: 휠 쪽으로 쓸려 가며 사라진다
+                // 휠 쪽으로 쓸려 가며 사라진다
                 int alpha = (int) (255 * (1 - u));
-                Anchor gone = at.face()
-                        ? new Anchor(at.x(), at.y() - 1.1 * u * u, at.z() + 0.12 * Math.sin(u * Math.PI * 0.5), true, at.scale())
-                        : new Anchor(at.x(), at.y() + 0.04 * Math.sin(u * Math.PI), at.z() - 0.5 * u, false, at.scale());
+                Anchor gone = new Anchor(at.x(), at.y() + 0.04 * Math.sin(u * Math.PI), at.z() - 0.5 * u, at.scale());
                 stack(alpha < 255 ? fade : vc, m, gone, order, null, owner, light, alpha);
                 continue;
             }
@@ -408,7 +397,7 @@ public class WheelRenderer implements BlockEntityRenderer<WheelBlockEntity, BeSt
             if (!result && drop >= 0 && drop < 5 && order.length > 0) lift[order.length - 1] = Math.pow(1 - drop / 5.0, 2) * 0.35;
             int[] all = order;
             if (back > stake) {
-                // 딴 칩이 한 장씩 날아와 더미 위에 붙는다
+                // 딴 칩이 한 장씩 내려와 더미 위에 쌓인다
                 int[] pay = RouletteRenderer.stackOrder(CasinoChips.breakdown(back - stake), 12);
                 int shown = 0;
                 for (int i = 0; i < pay.length; i++) {
@@ -470,31 +459,32 @@ public class WheelRenderer implements BlockEntityRenderer<WheelBlockEntity, BeSt
                     }
                     int base = mine == null ? 0 : RouletteRenderer.stackOrder(mine.chips, 12).length;
                     double[] lift = {base * RouletteRenderer.CT + 0.03 + 0.012 * pulse};
-                    stack(vc, m, anchorOf(game, 0, 0, slot, angle), new int[]{tier}, lift, 0, FULL_BRIGHT, 150);
+                    stack(vc, m, anchorOf(game, 0, 0, slot), new int[]{tier}, lift, 0, FULL_BRIGHT, 150);
                 }
                 return;
-            } else {
-                // 일반 돌림판: 같은 배수 칸을 모두 밝히고, 가리키는 칸은 더 밝게
-                int kind = WheelRules.kindAt(spot);
-                for (int s = 0; s < game.segments; s++) {
-                    if (WheelRules.kindAt(s) != kind) continue;
-                    int a = s == spot ? (int) (70 + 60 * pulse) : (int) (25 + 25 * pulse);
-                    segmentGlow(vc, m, game, s, angle, innerRadius(game), rOut, 0.003f, (a << 24) | 0xFFFFFF);
-                }
             }
+            // 일반 돌림판: 테이블의 그 배수 칸과 휠의 같은 배수 칸을 모두 밝힌다 (휠을 가리키면 그 칸은 더 밝게)
+            int kind = h.zone() == WheelClient.FACE ? WheelRules.kindAt(spot) : spot;
+            if (kind < 0) return;
+            for (int s = 0; s < game.segments; s++) {
+                if (WheelRules.kindAt(s) != kind) continue;
+                int a = h.zone() == WheelClient.FACE && s == spot ? (int) (70 + 60 * pulse) : (int) (30 + 30 * pulse);
+                segmentGlow(vc, m, game, s, angle, innerRadius(game), rOut, 0.003f, (a << 24) | 0xFFFFFF);
+            }
+            boxGlow(vc, m, kind, ((int) (45 + 45 * pulse) << 24) | 0xFFF3C4);
             int tier = RouletteClient.heldTier();
             if (tier >= 0) {
                 int k = 0;
                 for (WheelBlockEntity.Bet b : be.bets) {
-                    if (b.spot != spot) continue;
+                    if (b.spot != kind) continue;
                     if (WheelClient.isMine(b)) break;
                     k++;
                 }
                 // 놓일 자리(내 더미가 있으면 그 맨 위)에 들고 있는 칩 한 장을 반투명으로
-                WheelBlockEntity.Bet mine = WheelClient.myBetAt(be, spot);
+                WheelBlockEntity.Bet mine = WheelClient.myBetAt(be, kind);
                 int base = mine == null ? 0 : RouletteRenderer.stackOrder(mine.chips, 12).length;
                 double[] lift = {base * RouletteRenderer.CT + 0.03 + 0.012 * pulse};
-                stack(vc, m, anchorOf(game, spot, k, 0, angle), new int[]{tier}, lift, 0, FULL_BRIGHT, 150);
+                stack(vc, m, anchorOf(game, kind, k, 0), new int[]{tier}, lift, 0, FULL_BRIGHT, 150);
             }
         } else if (h.zone() == WheelClient.LEVER) {
             // 손잡이 둘레의 빛
@@ -516,7 +506,14 @@ public class WheelRenderer implements BlockEntityRenderer<WheelBlockEntity, BeSt
         }
     }
 
-    /** 당첨: 휠의 결과 칸이 금빛으로 깜빡인다. 일반 돌림판은 같은 배수 칸도 옅게 함께. */
+    /** 테이블의 배수 칸 하나를 밝힌다 (칸 색 판 바로 위). */
+    private static void boxGlow(VertexConsumer vc, PoseStack m, int kind, int argb) {
+        double[] b = WheelStand.box(kind);
+        double y = WheelStand.TABLE_Y + 0.0035;
+        box(vc, m, b[0] + 0.004, y, b[1] + 0.004, b[2] - 0.004, y + 0.002, b[3] - 0.004, argb, FULL_BRIGHT);
+    }
+
+    /** 당첨: 휠의 결과 칸이 금빛으로 깜빡인다. 일반 돌림판은 같은 배수 칸과 테이블의 그 배수 칸도 함께. */
     private static void drawWinner(GeoBuffers buffers, PoseStack m, WheelBlockEntity be, double time, double angle) {
         VertexConsumer vc = buffers.getBuffer(RenderTypes.entityTranslucent(WHITE));
         WheelGame game = be.game();
@@ -527,6 +524,7 @@ public class WheelRenderer implements BlockEntityRenderer<WheelBlockEntity, BeSt
             for (int s = 0; s < game.segments; s++) {
                 if (s != be.result && WheelRules.kindAt(s) == kind) segmentGlow(vc, m, game, s, angle, r0, r1, 0.004f, ((int) (20 + 30 * pulse) << 24) | 0xFFF3C4);
             }
+            boxGlow(vc, m, kind, ((int) (60 + 80 * pulse) << 24) | 0xFFF3C4);
         }
         segmentGlow(vc, m, game, be.result, angle, r0, r1, 0.004f, ((int) (50 + 70 * pulse) << 24) | 0xFFF3C4);
     }
@@ -607,14 +605,23 @@ public class WheelRenderer implements BlockEntityRenderer<WheelBlockEntity, BeSt
         m.popPose();
     }
 
-    /** 복불복 테이블 펠트 앞쪽에 쓴 휠 이름 (앞에서 읽힌다). */
+    /** 테이블 펠트 앞쪽에 쓴 휠 이름과, 일반 돌림판 배수 칸의 배수 글자 (앞에서 읽힌다). */
     private void drawTableText(GeoBuffers buffers, PoseStack m, int light, WheelGame game) {
-        Component t = Component.translatable("casino.newyearcountdown.luck.plate", WheelGame.ringName(game.ring));
+        Component t = game.luck() ? Component.translatable("casino.newyearcountdown.luck.plate", WheelGame.ringName(game.ring))
+                : Component.translatable("casino.newyearcountdown.wheel.plate");
         float scale = 0.0045f;
         double room = WheelStand.BET_X1 - WheelStand.BET_X0 - 0.04;
         if (font.width(t) * scale > room) scale = (float) (room / font.width(t));
-        flatText(buffers, m, t, (WheelStand.BET_X0 + WheelStand.BET_X1) / 2, WheelStand.TABLE_Y + 0.002,
+        flatText(buffers, m, t, (WheelStand.BET_X0 + WheelStand.BET_X1) / 2, WheelStand.TABLE_Y + 0.003,
                 WheelStand.TABLE_TEXT_Z - 4 * scale, scale, 0xFFE8C46A, FULL_BRIGHT);
+        if (game.luck()) return;
+        float s = 0.0058f;
+        for (int k = 0; k < WheelRules.KINDS; k++) {
+            double[] b = WheelStand.box(k);
+            Component label = Component.literal("×" + WheelRules.MULT[k]).withStyle(ChatFormatting.BOLD);
+            flatText(buffers, m, label, (b[0] + b[2]) / 2, WheelStand.TABLE_Y + 0.003, b[3] - WheelStand.BOX_LABEL / 2 - 4 * s, s,
+                    0xFF000000 | WheelRules.INK[k], FULL_BRIGHT);
+        }
     }
 
     /** 누운 글자. (x, z) 는 글자 가운데 위(휠 쪽) 끝, y 는 높이. */

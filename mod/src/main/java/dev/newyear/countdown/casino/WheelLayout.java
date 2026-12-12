@@ -38,11 +38,11 @@ public final class WheelLayout {
         return master != null && world.getBlockEntity(master) instanceof WheelBlockEntity be ? be : null;
     }
 
-    /** 점유 칸이 모두 비어 있고(교체 가능, 유체 없음, 높이 안) 받침대(와 테이블) 아래가 단단해야 설치할 수 있다. */
-    public static boolean canPlace(Level world, BlockPos master, Direction facing, WheelGame game) {
+    /** 점유 칸이 모두 비어 있고(교체 가능, 유체 없음, 높이 안) 받침대와 테이블 아래가 단단해야 설치할 수 있다. */
+    public static boolean canPlace(Level world, BlockPos master, Direction facing) {
         if (!free(world, master)) return false;
-        for (int[] c : WheelStand.partCells(game)) if (!free(world, cell(master, facing, c[0], c[1], c[2]))) return false;
-        for (int[] f : WheelStand.feet(game)) {
+        for (int[] c : WheelStand.partCells()) if (!free(world, cell(master, facing, c[0], c[1], c[2]))) return false;
+        for (int[] f : WheelStand.FEET) {
             BlockPos below = cell(master, facing, f[0], -1, f[1]);
             if (!world.getBlockState(below).isFaceSturdy(world, below, Direction.UP)) return false;
         }
@@ -55,7 +55,7 @@ public final class WheelLayout {
 
     public static void place(Level world, BlockPos master, Direction facing, WheelBlock block) {
         world.setBlock(master, block.defaultBlockState().setValue(WheelBlock.FACING, facing), Block.UPDATE_ALL);
-        for (int[] c : WheelStand.partCells(block.game)) world.setBlock(cell(master, facing, c[0], c[1], c[2]), partState(c, facing), Block.UPDATE_CLIENTS);
+        for (int[] c : WheelStand.partCells()) world.setBlock(cell(master, facing, c[0], c[1], c[2]), partState(c, facing), Block.UPDATE_CLIENTS);
     }
 
     private static BlockState partState(int[] c, Direction facing) {
@@ -73,7 +73,7 @@ public final class WheelLayout {
             Block masterBlock = world.getBlockState(master).getBlock();
             boolean hadMaster = masterBlock instanceof WheelBlock;
             if (hadMaster) world.setBlock(master, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
-            for (int[] c : WheelStand.allPartCells()) {
+            for (int[] c : WheelStand.partCells()) {
                 BlockPos p = cell(master, facing, c[0], c[1], c[2]);
                 if (world.getBlockState(p) == partState(c, facing)) world.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
             }

@@ -63,7 +63,7 @@ public class WheelAssets {
             System.out.println(name + ": " + g.segments + " segments, " + WheelStand.parts(g).size() + " parts");
         }
         text("blockstates/fortune_wheel_part.json", "{ \"variants\": { \"\": { \"model\": \"newyearcountdown:block/fortune_wheel\" } } }\n");
-        System.out.println(WheelStand.partCells(WheelGame.FORTUNE).size() + "/" + WheelStand.partCells(WheelGame.LUCK_LOW).size() + " part cells, korean font " + koreanFont());
+        System.out.println(WheelStand.partCells().size() + " part cells, korean font " + koreanFont());
     }
 
     static void write(BufferedImage img, String rel) throws Exception {
@@ -163,7 +163,7 @@ public class WheelAssets {
             double[] radii = num.length() == 1 ? new double[]{0.86} : new double[]{0.885, 0.755};
             for (int k = 0; k < num.length(); k++) glyph(g, digit, String.valueOf(num.charAt(k)), c, ppb, i, radii[k], ink, jack);
             double ru = num.length() == 1 ? 0.70 : 0.625;
-            glyph(g, unit, jack ? "복" : "배", c, ppb, i, ru, ink, jack);
+            glyph(g, unit, "배", c, ppb, i, ru, ink, jack);
         }
         g.dispose();
         return img;
@@ -555,15 +555,16 @@ public class WheelAssets {
 
     /**
      * 복불복 휠(위험 ring) 앞면: 칸 i 는 12시에서 시계 방향 i·SEG 를 중심으로 하고, 칸마다 그 휠의 배수를 크게 쓴다.
-     * 칸 색은 LuckRules.cellColor (꽝 먹색, ×1 미만 옅게, 이기면 휠 색), ×12 는 색동 줄무늬. 가운데는 눈꽃 브로치 원판(LUCK_HUB).
-     * 칩은 원판 가까이(WheelStand.chipRadii)에 붙으므로 글자는 바깥쪽에 쓴다. 바깥 끝은 바늘이 덮으므로 숫자는 그보다 안쪽.
+     * 칸 색은 LuckRules.cellColor (꽝 먹색, ×1 미만 옅게, 이기면 휠 색), 가장 큰 배수(×30)는 색동 줄무늬. 가운데는 눈꽃 브로치 원판(LUCK_HUB).
+     * 글자는 바깥쪽에 쓰되, 바깥 끝은 바늘이 덮으므로 숫자는 그보다 안쪽. 칸이 많은 휠(위험 높음 32칸)은 글자를 줄인다.
      */
     static BufferedImage luckFace(int size, int ring) {
         BufferedImage img = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
         double c = size / 2.0, ppb = c / WheelStand.R_FACE;
         double rRim = WheelStand.R_FACE - 0.018, hub = WheelStand.LUCK_HUB, r0 = WheelStand.LUCK_IN, hubScale = hub / 0.38;
-        double seg = WheelGame.LUCK_LOW.seg;
-        int n = LuckRules.SEGMENTS;
+        double seg = WheelGame.byRing(ring).seg;
+        int n = LuckRules.segments(ring);
+        double fit = Math.min(1, 24.0 / n);
         for (int y = 0; y < size; y++) {
             for (int x = 0; x < size; x++) {
                 double dx = x + 0.5 - c, dy = y + 0.5 - c;
@@ -613,13 +614,13 @@ public class WheelAssets {
             int ink = LuckRules.cellInk(ring, f);
             int outline = f == LuckRules.TOP ? INK_DARK : -1;
             if (f == 0) {
-                glyphAt(g, new Font(kr, Font.BOLD, (int) Math.round(78 * k)), "꽝", c, ppb, a, 0.80, ink, -1);
+                glyphAt(g, new Font(kr, Font.BOLD, (int) Math.round(78 * k * fit)), "꽝", c, ppb, a, 0.80, ink, -1);
                 continue;
             }
             String num = LuckRules.number(f);
             int px = num.length() >= 3 ? 62 : 84;
-            glyphAt(g, new Font("Arial", Font.BOLD, (int) Math.round(px * k)), num, c, ppb, a, 0.855, ink, outline);
-            glyphAt(g, new Font(kr, Font.BOLD, (int) Math.round(42 * k)), "배", c, ppb, a, 0.705, ink, outline);
+            glyphAt(g, new Font("Arial", Font.BOLD, (int) Math.round(px * k * fit)), num, c, ppb, a, 0.855, ink, outline);
+            glyphAt(g, new Font(kr, Font.BOLD, (int) Math.round(42 * k * fit)), "배", c, ppb, a, 0.705, ink, outline);
         }
         g.dispose();
         return img;
@@ -669,8 +670,8 @@ public class WheelAssets {
         // 받침대 앞쪽: 칩 받침과 최근 결과 판
         add(boxes, WheelStand.TRAY_X0, WheelStand.PLINTH_Y, WheelStand.TRAY_Z0, WheelStand.TRAY_X1, WheelStand.PLINTH_Y + 0.02, WheelStand.TRAY_Z1, 0x2A6E4A);
         add(boxes, WheelStand.HIST_X0, WheelStand.PLINTH_Y, WheelStand.HIST_Z0, WheelStand.HIST_X1, WheelStand.PLINTH_Y + 0.01, WheelStand.HIST_Z1, WheelStand.LACQUER_BLACK);
-        // 복불복: 앞의 작은 베팅 테이블 (발판, 기둥, 검은 상판, 휠 색 펠트, 칩 받침)
-        if (game.luck()) {
+        // 앞의 작은 베팅 테이블 (발판, 기둥, 검은 상판, 휠 색 펠트, 칩 받침)
+        {
             double cz = (WheelStand.TABLE_Z0 + WheelStand.TABLE_Z1) / 2, tx = WheelStand.TABLE_X, ty = WheelStand.TABLE_Y;
             add(boxes, -0.24, 0, cz - 0.24, 0.24, 0.05, cz + 0.24, dark);
             add(boxes, -0.06, 0.05, cz - 0.06, 0.06, 0.78, cz + 0.06, lacquer);

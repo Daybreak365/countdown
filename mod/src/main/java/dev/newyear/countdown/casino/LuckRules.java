@@ -7,7 +7,7 @@ package dev.newyear.countdown.casino;
  * 휠 어디를 눌러도 그 휠에 걸리고, 휠이 서면 바늘 아래 칸의 배수만큼 돌려받는다. 배수는 건 칩을 포함한 양이고 1 보다 작을 수도 있다:
  * ×0.2 에 50 을 걸었으면 10 을 돌려받는다(40 을 잃음). 꽝(×0)이면 다 잃는다.
  *
- * 기대 반환은 위험 보통·높음이 95%, 위험 낮음이 90% 다 (낮음은 본전 칸 없이 작은 손해 칸이 많다). 오르내림의 크기는 위험이 높을수록 크다.
+ * 기대 반환은 위험 낮음 90% (본전 칸 없이 작은 손해 칸이 많다), 보통 95%, 높음 93.75% (32칸 중 ×30 한 칸). 오르내림의 크기는 위험이 높을수록 크다.
  * 배수는 10분의 1 단위라 10 의 배수로 건 칩은 소수점 없이 딱 떨어진다. 나머지는 소수점 아래를 버린다.
  */
 public final class LuckRules {
@@ -25,21 +25,26 @@ public final class LuckRules {
 
     /**
      * 휠마다 칸 배수, 10분의 1 단위 (12 = ×1.2, 5 = ×0.5, 0 = 꽝). 칸 0 이 처음 바늘 아래에 있고 앞에서 볼 때 시계 방향으로 번호가 커진다.
-     * 위험 낮음: ×0.2 두 칸·×0.4 다섯 칸·×0.5 네 칸(일부만 돌려받음), ×1.2~×2 아홉 칸, 꽝·본전 없음 (기대 반환 90%).
-     * 위험 보통: 꽝 일곱 칸과 ×5 까지. 위험 높음: 꽝 열일곱 칸과 ×2·×5·×12 한 칸씩. 같은 배수는 이웃하지 않는다.
+     * 위험 낮음 (20칸): ×0.2 두 칸·×0.4 다섯 칸·×0.5 네 칸(일부만 돌려받음), ×1.2~×2 아홉 칸, 꽝·본전 없음.
+     * 위험 보통 (20칸): 꽝 일곱 칸과 ×5 까지. 같은 배수는 이웃하지 않는다.
+     * 위험 높음 (32칸): 칸 0 의 ×30 한 칸 말고는 모두 꽝.
      */
     public static final int[][] TENTHS = {
             {12, 4, 5, 12, 4, 2, 5, 12, 20, 5, 16, 4, 5, 16, 12, 20, 2, 4, 16, 4},
             {0, 12, 16, 0, 20, 0, 16, 12, 0, 2, 4, 0, 2, 0, 4, 0, 30, 50, 2, 20},
-            {0, 0, 0, 0, 0, 120, 0, 0, 0, 0, 0, 20, 0, 0, 0, 0, 0, 0, 50, 0},
+            {300, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
     };
-    public static final int SEGMENTS = TENTHS[0].length;
-    /** 가장 큰 배수 (위험 높음 ×12). */
-    public static final int TOP = 120;
+    /** 가장 큰 배수 (위험 높음 ×30). */
+    public static final int TOP = 300;
+
+    /** 휠(ring)의 칸 수. */
+    public static int segments(int ring) {
+        return TENTHS[ring].length;
+    }
 
     /** 휠(ring) 칸의 배수 (10분의 1 단위). */
     public static int tenths(int ring, int segment) {
-        return TENTHS[ring][Math.floorMod(segment, SEGMENTS)];
+        return TENTHS[ring][Math.floorMod(segment, segments(ring))];
     }
 
     /** 돌려받는 칩 (건 칩 포함, 소수점 아래 버림). 아직 결과가 없으면 0. */
@@ -51,7 +56,7 @@ public final class LuckRules {
     public static double rtp(int ring) {
         int sum = 0;
         for (int t : TENTHS[ring]) sum += t;
-        return sum / (double) UNIT / SEGMENTS;
+        return sum / (double) UNIT / segments(ring);
     }
 
     /** 휠의 가장 큰 배수 (10분의 1 단위). */
@@ -68,7 +73,7 @@ public final class LuckRules {
         return n;
     }
 
-    /** 위험 높음 휠의 ×12 칸인지 (잔치). */
+    /** 위험 높음 휠의 ×30 칸인지 (잔치). */
     public static boolean jackpot(int segment) {
         return segment >= 0 && tenths(HIGH, segment) == TOP;
     }
@@ -80,7 +85,7 @@ public final class LuckRules {
 
     /**
      * 칸 색 (휠 그림·최근 결과): 꽝은 휠 색이 살짝 도는 먹색, 1 보다 작으면 휠 색을 아주 옅게, 본전은 조금 옅게, 이기는 칸은 휠 색 그대로.
-     * ×12 는 색동 줄무늬라 대표색(금)만 준다.
+     * ×30 은 색동 줄무늬라 대표색(금)만 준다.
      */
     public static int cellColor(int ring, int tenths) {
         int c = RING_COLOR[ring];

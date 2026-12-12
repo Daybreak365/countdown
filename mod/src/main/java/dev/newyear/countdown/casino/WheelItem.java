@@ -36,9 +36,9 @@ public class WheelItem extends BlockItem {
         Level world = context.getLevel();
         BlockPos master = context.getClickedPos();
         Direction facing = context.getHorizontalDirection().getOpposite();
-        if (!WheelLayout.canPlace(world, master, facing, game())) {
+        if (!WheelLayout.canPlace(world, master, facing)) {
             if (!world.isClientSide() && context.getPlayer() != null) {
-                context.getPlayer().sendOverlayMessage(Component.translatable(game().key("no_space")));
+                context.getPlayer().sendOverlayMessage(Component.translatable("casino.newyearcountdown.wheel.no_space"));
             }
             return InteractionResult.FAIL;
         }
@@ -53,8 +53,7 @@ public class WheelItem extends BlockItem {
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag type) {
         tooltip.accept(Component.translatable(getBlock().getDescriptionId() + ".desc").withStyle(ChatFormatting.GRAY));
-        tooltip.accept(Component.translatable(game().luck() ? "block.newyearcountdown.luck_wheel.size" : "block.newyearcountdown.fortune_wheel.size")
-                .withStyle(ChatFormatting.DARK_GRAY));
+        tooltip.accept(Component.translatable("block.newyearcountdown.fortune_wheel.size").withStyle(ChatFormatting.DARK_GRAY));
         super.appendHoverText(stack, context, display, tooltip, type);
     }
 }

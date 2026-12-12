@@ -13,9 +13,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * 좌표는 로컬 블록 단위로, 원점은 기준(마스터) 칸의 바닥 중심, 정면(플레이어 쪽)이 +Z, 오른쪽이 +X 다. 바닥에 세우는 구조물이라 벽이 필요 없다.
  *
  * 옻칠 받침대 위에 선 세로 휠(지름 약 2.2)과 그것을 두른 전구 틀, 맨 위의 가죽 바늘, 틀 오른쪽의 레버(당기면 휠이 돈다).
- * 일반 돌림판은 칩을 들고 휠 앞면을 직접 누른다: 칩은 누른 칸에 붙어 휠과 같이 돈다. 복불복 돌림판은 휠 앞 한 칸에 작은 베팅 테이블이 있어
- * 칩이 그 위에 쌓인다 (테이블이나 휠 어디를 눌러도 걸린다). 받침대 앞쪽 윗면에는 왼쪽에 칩 받침(누르면 칩 교환소), 오른쪽에 최근 결과 칸,
- * 앞면에는 이름판. 일반 돌림판은 3 x 1 칸, 복불복은 테이블까지 3 x 2 칸(앞 줄은 가운데 한 칸만), 높이 3.
+ * 휠 앞 한 칸에 작은 베팅 테이블이 있고 칩은 그 위에 쌓인다: 일반 돌림판은 펠트에 그린 배수 칸 여섯 중 하나에, 복불복은 사람마다 한 더미.
+ * 받침대 앞쪽 윗면에는 왼쪽에 칩 받침, 오른쪽에 최근 결과 칸, 앞면에는 이름판. 테이블 왼쪽 칩 받침이나 받침대를 누르면 칩 교환소.
+ * 테이블까지 3 x 2 칸(앞 줄은 가운데 한 칸만), 높이 3.
  */
 public final class WheelStand {
     private WheelStand() {}
@@ -44,16 +44,6 @@ public final class WheelStand {
     public static final double LUCK_HUB = 0.33, LUCK_IN = 0.35;
     /** 휠 뒤 축 기둥. */
     public static final double AXLE_Z0 = WZ - 0.22, AXLE_Z1 = BACK_Z;
-
-    /** 휠에 붙는 칩: 칸 가운데 줄의 반지름 (같은 칸에 건 사람마다 차례로). 첫 두 자리는 글자를 가리지 않게 원판 가까이에 붙인다. */
-    public static double[] chipRadii(WheelGame g) {
-        return g.luck() ? new double[]{0.535, 0.415, 0.655, 0.775} : new double[]{0.505, 0.425, 0.585, 0.665};
-    }
-
-    /** 휠에 붙는 칩 크기 (룰렛 칩 대비). 일반 돌림판은 칸이 좁아(r 0.5 에서 폭 0.075) 칸 경계를 살짝 넘는다. */
-    public static float chipScale(WheelGame g) {
-        return g.luck() ? 0.85f : 0.66f;
-    }
 
     /**
      * 로컬 점이 휠 앞면의 어느 칸 위인지 (휠 각도 angle 에서). 휠 밖이면 -1, 일반 돌림판의 가운데 원판이면 -2.
@@ -97,16 +87,45 @@ public final class WheelStand {
     /** 이름판 (받침대 앞면 가운데). */
     public static final double PLATE_X = 0.5, PLATE_Y0 = 0.025, PLATE_Y1 = 0.135;
 
-    // ------------------------------------------------------------------ 복불복 베팅 테이블 (휠 앞 가운데 한 칸)
+    // ------------------------------------------------------------------ 베팅 테이블 (휠 앞 가운데 한 칸)
 
     /** 펠트 윗면 높이와 상판 범위 (둘레는 조금 높은 옻칠 난간). */
     public static final double TABLE_Y = 0.86, TABLE_X = 0.42, TABLE_Z0 = 0.64, TABLE_Z1 = 1.36, TABLE_RAIL = 0.03;
     /** 테이블 왼쪽의 칩 받침 (누르면 칩 교환소). */
     public static final double RACK_X0 = -0.385, RACK_X1 = -0.235, RACK_Z0 = 0.70, RACK_Z1 = 1.30;
-    /** 펠트에 금줄로 그린 베팅 자리와, 그 앞에 쓰는 휠 이름 줄. */
+    /** 복불복: 펠트에 금줄로 그린 베팅 자리. 그 앞(TABLE_TEXT_Z)에 휠 이름을 쓴다. */
     public static final double BET_X0 = -0.19, BET_X1 = 0.37, BET_Z0 = 0.69, BET_Z1 = 1.22, TABLE_TEXT_Z = 1.285;
-    /** 테이블 칩은 룰렛 칩 크기. */
+    /** 복불복 테이블 칩은 룰렛 칩 크기. */
     public static final float TABLE_CHIP_SCALE = 1.0f;
+
+    /**
+     * 일반 돌림판: 펠트의 배수 칸 여섯 (3 x 2, 뒤 줄 ×2 백 · ×4 청 · ×8 황, 앞 줄 ×10 적 · ×20 흑 · ×40 복).
+     * 칸마다 앞쪽 띠에 배수 글자, 뒤쪽에 칩 더미 네 자리 (2 x 2, 건 순서대로).
+     */
+    public static final double GRID_X0 = -0.205, GRID_X1 = 0.385, GRID_Z0 = 0.68, GRID_Z1 = 1.245;
+    public static final double BOX_W = (GRID_X1 - GRID_X0) / 3, BOX_H = (GRID_Z1 - GRID_Z0) / 2, BOX_LABEL = 0.075;
+    public static final float BOX_CHIP_SCALE = 0.68f;
+
+    /** 배수 칸(kind) 범위 {x0, z0, x1, z1}. */
+    public static double[] box(int kind) {
+        double x0 = GRID_X0 + (kind % 3) * BOX_W, z0 = GRID_Z0 + (kind / 3) * BOX_H;
+        return new double[]{x0, z0, x0 + BOX_W, z0 + BOX_H};
+    }
+
+    /** 테이블 윗면의 점이 어느 배수 칸인지 (칸 밖이나 상판 아래면 -1). */
+    public static int boxAt(double x, double y, double z) {
+        if (y < TABLE_Y - 0.03 || x < GRID_X0 || x >= GRID_X1 || z < GRID_Z0 || z >= GRID_Z1) return -1;
+        int col = Math.min(2, (int) ((x - GRID_X0) / BOX_W)), row = Math.min(1, (int) ((z - GRID_Z0) / BOX_H));
+        return row * 3 + col;
+    }
+
+    /** 배수 칸 kind 에서 k 번째(그 칸에 건 순서) 사람의 칩 더미 자리 {x, z}. 다섯 번째부터는 다시 처음 자리. */
+    public static double[] boxSlot(int kind, int k) {
+        double[] b = box(kind);
+        double cx = (b[0] + b[2]) / 2, cz = (b[1] + b[3] - BOX_LABEL) / 2;
+        int i = Math.floorMod(k, 4);
+        return new double[]{cx + (i % 2 == 0 ? -0.047 : 0.047), cz + (i < 2 ? 0.047 : -0.047)};
+    }
     /** 사람마다 칩 더미 자리 (베팅 자리 가운데부터 아홉 자리, 열 번째부터는 다시 처음). */
     private static final double[][] TABLE_SLOTS = {
             {0.09, 0.955}, {-0.09, 0.955}, {0.27, 0.955}, {0.09, 0.785}, {-0.09, 0.785}, {0.27, 0.785},
@@ -117,7 +136,7 @@ public final class WheelStand {
         return TABLE_SLOTS[Math.floorMod(k, TABLE_SLOTS.length)];
     }
 
-    /** 테이블 칸(휠 앞 줄) 위인지. 일반 돌림판에는 이 칸이 없다. */
+    /** 테이블 칸(휠 앞 줄) 위인지. */
     public static boolean onTable(double x, double y, double z) {
         return z > 0.5;
     }
@@ -139,18 +158,13 @@ public final class WheelStand {
 
     /** 단단한 부분 {x0, y0, z0, x1, y1, z1}. */
     public static final List<double[]> SOLID = new ArrayList<>();
-    /** 복불복 베팅 테이블의 단단한 부분 (앞 줄 가운데 칸에만 있다). */
+    /** 베팅 테이블의 단단한 부분 (앞 줄 가운데 칸에만 있다). */
     public static final List<double[]> TABLE_SOLID = List.of(
             new double[]{-0.24, 0, 0.76, 0.24, 0.05, 1.24},
             new double[]{-0.07, 0.05, 0.93, 0.07, 0.78, 1.07},
             new double[]{-TABLE_X, 0.76, TABLE_Z0, TABLE_X, TABLE_Y + 0.016, TABLE_Z1});
     /** 설치할 때 아래가 단단해야 하는 칸 {x, z}. */
-    private static final int[][] FEET = {{-1, 0}, {0, 0}, {1, 0}};
-    private static final int[][] FEET_TABLE = {{-1, 0}, {0, 0}, {1, 0}, {0, 1}};
-
-    public static int[][] feet(WheelGame g) {
-        return g.luck() ? FEET_TABLE : FEET;
-    }
+    public static final int[][] FEET = {{-1, 0}, {0, 0}, {1, 0}, {0, 1}};
 
     static {
         // 받침대·기둥·축
@@ -177,7 +191,6 @@ public final class WheelStand {
     /** 부속 블록 상태의 칸 번호 = 로컬 좌표 + OFF. */
     public static final int OFF = 1;
     private static final List<int[]> CELLS = new ArrayList<>();
-    private static final List<int[]> CELLS_TABLE = new ArrayList<>();
     private static final Map<Long, VoxelShape> SHAPES = new HashMap<>();
 
     static {
@@ -185,18 +198,12 @@ public final class WheelStand {
             for (int y = 0; y <= MAX_Y; y++)
                 for (int z = MIN_Z; z <= MAX_Z; z++)
                     if (!(x == 0 && y == 0 && z == 0) && occupies(x, y, z)) CELLS.add(new int[]{x, y, z});
-        CELLS_TABLE.addAll(CELLS);
-        CELLS_TABLE.add(new int[]{0, 0, 1});
+        CELLS.add(new int[]{0, 0, 1});   // 베팅 테이블
     }
 
-    /** 기준 칸을 뺀, 이 돌림판이 차지하는 칸들 (복불복은 앞 줄 가운데 테이블 칸까지). */
-    public static List<int[]> partCells(WheelGame g) {
-        return g.luck() ? CELLS_TABLE : CELLS;
-    }
-
-    /** 어느 돌림판이든 차지할 수 있는 칸 전부 (치울 때). */
-    public static List<int[]> allPartCells() {
-        return CELLS_TABLE;
+    /** 기준 칸을 뺀, 구조물이 차지하는 칸들 (앞 줄 가운데 테이블 칸까지). */
+    public static List<int[]> partCells() {
+        return CELLS;
     }
 
     public static boolean occupies(int x, int y, int z) {
@@ -339,7 +346,7 @@ public final class WheelStand {
         // ---- 최근 결과 칸 자리: 금 테 두른 검은 옻칠 판 (칸 색은 렌더러가 칠한다)
         p(l, HIST_X0 - 0.02, ty, HIST_Z0 - 0.02, HIST_X1 + 0.02, ty + 0.006, HIST_Z1 + 0.02, "jjan_metal", GOLD);
         p(l, HIST_X0, ty + 0.006, HIST_Z0, HIST_X1, ty + 0.008, HIST_Z1, "jjan_wood", LACQUER_BLACK);
-        if (g.luck()) table(l, g);
+        table(l, g);
         // ---- 받침대 뒤 모서리에 쌓인 눈
         for (double s : new double[]{-1, 1}) {
             double x = s * PLINTH_X;
@@ -351,8 +358,8 @@ public final class WheelStand {
     }
 
     /**
-     * 복불복 베팅 테이블: 금 테 두른 옻칠 받침과 기둥, 검은 옻칠 난간 안의 휠 색 펠트, 금줄로 그린 베팅 자리,
-     * 왼쪽에 칩 받침, 앞 난간 위에 눈 조금. 휠 이름 글자는 렌더러가 펠트에 쓴다.
+     * 베팅 테이블: 금 테 두른 옻칠 받침과 기둥, 검은 옻칠 난간 안의 휠 색 펠트, 왼쪽에 칩 받침, 뒤 난간 위에 눈 조금.
+     * 펠트에는 복불복이면 금줄 베팅 자리 하나, 일반 돌림판이면 배수 색 칸 여섯. 글자(휠 이름·배수)는 렌더러가 쓴다.
      */
     private static void table(List<RouletteTable.Part> l, WheelGame g) {
         int lacquer = lacquer(g), lacquerDark = lacquerDark(g);
@@ -380,12 +387,40 @@ public final class WheelStand {
         p(l, gi, top, g0, gi + 0.008, top + 0.004, g1, "jjan_metal", GOLD);
         // 펠트 (휠 색)
         p(l, -gi, ty - 0.012, g0, gi, ty, g1, "jjan_fabric", lacquer);
-        // 베팅 자리: 금줄 네모
         double w = 0.008, fy = ty + 0.0015;
-        p(l, BET_X0, ty, BET_Z0, BET_X1, fy, BET_Z0 + w, "jjan_metal", GOLD);
-        p(l, BET_X0, ty, BET_Z1 - w, BET_X1, fy, BET_Z1, "jjan_metal", GOLD);
-        p(l, BET_X0, ty, BET_Z0, BET_X0 + w, fy, BET_Z1, "jjan_metal", GOLD);
-        p(l, BET_X1 - w, ty, BET_Z0, BET_X1, fy, BET_Z1, "jjan_metal", GOLD);
+        if (g.luck()) {
+            // 베팅 자리: 금줄 네모
+            p(l, BET_X0, ty, BET_Z0, BET_X1, fy, BET_Z0 + w, "jjan_metal", GOLD);
+            p(l, BET_X0, ty, BET_Z1 - w, BET_X1, fy, BET_Z1, "jjan_metal", GOLD);
+            p(l, BET_X0, ty, BET_Z0, BET_X0 + w, fy, BET_Z1, "jjan_metal", GOLD);
+            p(l, BET_X1 - w, ty, BET_Z0, BET_X1, fy, BET_Z1, "jjan_metal", GOLD);
+        } else {
+            // 배수 칸 여섯: 칸 색 판 (복은 색동 줄), 칸 사이와 둘레는 금줄
+            for (int k = 0; k < WheelRules.KINDS; k++) {
+                double[] b = box(k);
+                double x0 = b[0] + w, x1 = b[2] - w, z0 = b[1] + w, z1 = b[3] - w;
+                if (k == WheelRules.JACKPOT) {
+                    // 색동 줄, 앞쪽 글자 띠는 금색 (줄 위에서는 글자가 안 읽힌다)
+                    int n = WheelRules.SAEKDONG.length;
+                    double zl = b[3] - BOX_LABEL;
+                    for (int i = 0; i < n; i++) {
+                        double a = x0 + (x1 - x0) * i / n, c = x0 + (x1 - x0) * (i + 1) / n;
+                        p(l, a, ty, z0, c, ty + 0.001, zl, "jjan_white", 0xFF000000 | WheelRules.SAEKDONG[i]);
+                    }
+                    p(l, x0, ty, zl, x1, ty + 0.001, z1, "jjan_white", GOLD);
+                } else {
+                    p(l, x0, ty, z0, x1, ty + 0.001, z1, "jjan_white", 0xFF000000 | WheelRules.COLOR[k]);
+                }
+            }
+            for (int c = 0; c <= 3; c++) {
+                double x = GRID_X0 + c * BOX_W;
+                p(l, x - w / 2, ty, GRID_Z0 - w / 2, x + w / 2, fy, GRID_Z1 + w / 2, "jjan_metal", GOLD);
+            }
+            for (int r = 0; r <= 2; r++) {
+                double z = GRID_Z0 + r * BOX_H;
+                p(l, GRID_X0 - w / 2, ty, z - w / 2, GRID_X1 + w / 2, fy, z + w / 2, "jjan_metal", GOLD);
+            }
+        }
         // 칩 받침: 금 테, 검은 통, 칩 줄 (칩 종류마다 두 줄)
         p(l, RACK_X0 - 0.012, ty, RACK_Z0 - 0.012, RACK_X1 + 0.012, ty + 0.006, RACK_Z1 + 0.012, "jjan_metal", GOLD);
         p(l, RACK_X0, ty + 0.006, RACK_Z0, RACK_X1, ty + 0.008, RACK_Z1, "jjan_wood", LACQUER_BLACK);

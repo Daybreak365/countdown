@@ -38,8 +38,8 @@ import net.minecraft.world.phys.Vec3;
 /**
  * 돌림판 한 판의 진행 (서버 권위). 상태는 블록 엔티티 동기화(NBT)로 주변 클라이언트에 그대로 보낸다.
  *
- * 열림(OPEN) — 칩을 들고 휠 앞면을 누르면 누른 칸에 칩이 붙는다(일반 돌림판은 그 칸의 배수에, 복불복은 휠에 건다).
- * 칩을 건 사람이 틀 옆 레버를 당기면 → 스핀(SPINNING) — 서버가 결과 칸과 칸 안에서 멈출 자리를 정하고, 휠이 붙은 칩과 함께
+ * 열림(OPEN) — 칩을 들고 앞 테이블을 누르면 그 위에 칩이 쌓인다(일반 돌림판은 누른 배수 칸에, 복불복은 휠에 건다. 휠을 눌러도 된다).
+ * 칩을 건 사람이 틀 옆 레버를 당기면 → 스핀(SPINNING) — 서버가 결과 칸과 칸 안에서 멈출 자리를 정하고, 휠이
  * WheelSpin 의 궤적대로 돌다 바늘 아래 그 칸을 세운다. → 결과(RESULT) — 정산(당첨 칩은 바로 지급, 접속하지 않은 사람은 다음 접속 때)·기록 후
  * RESULT_TICKS 동안 보여 주고 다시 열림. 돌림판이 사라지면 정산 전 베팅은 모두 돌려준다. 게임 시각 기준이라 저장·재시작 뒤에도 이어진다.
  */
@@ -53,12 +53,14 @@ public class WheelBlockEntity extends BlockEntity {
     /** 한 사람이 한 판에 걸 수 있는 최대 금액. */
     public static final long MAX_STAKE = 10_000;
     public static final int HISTORY = 12;
+    /** 저장한 베팅 자리의 뜻: 2 부터 일반 돌림판의 자리는 배수 종류 (그전에는 휠 칸 번호). */
+    private static final int BET_VERSION = 2;
     private static final SecureRandom RNG = new SecureRandom();
 
     public static final class Bet {
         public final UUID player;
         public String name;
-        /** 일반 돌림판: 칩이 붙은 휠 칸 번호 (이 칸의 배수에 건 것). 복불복은 늘 0 (칩은 앞 테이블에 쌓인다). */
+        /** 일반 돌림판: 건 배수 종류 (WheelRules 0 ~ 5, 테이블의 그 배수 칸에 쌓인다). 복불복은 늘 0. */
         public final int spot;
         public final int[] chips = new int[CasinoChips.TIERS];
         /** 마지막으로 칩이 올라간 게임 시각 (떨어지는 연출). */
@@ -165,18 +167,29 @@ public class WheelBlockEntity extends BlockEntity {
 
     // ------------------------------------------------------------------ 상호작용 (서버)
 
-    /** 칩 교환소 자리: 받침대, 복불복은 테이블의 칩 받침도. */
-    private boolean onExchange(Vec3 l) {
-        return game().luck() && WheelStand.onRack(l.x, l.y, l.z) || !WheelStand.onTable(l.x, l.y, l.z) && WheelStand.onBase(l.x, l.y, l.z);
+    /** 칩 교환소 자리: 테이블의 칩 받침과 받침대. */
+    private static boolean onExchange(Vec3 l) {
+        return WheelStand.onRack(l.x, l.y, l.z) || !WheelStand.onTable(l.x, l.y, l.z) && WheelStand.onBase(l.x, l.y, l.z);
     }
 
     /**
-     * 칩을 들고 우클릭: 일반 돌림판은 휠 앞면의 누른 칸에 칩을 붙이고, 복불복은 테이블이나 휠 어디를 눌러도 테이블의 내 칩 더미에 얹는다.
-     * 레버·칩 교환소는 그 동작.
+     * 누른 자리가 거는 자리 (spot). 복불복은 테이블이나 휠 어디든 0. 일반 돌림판은 테이블의 배수 칸, 또는 휠 칸의 배수.
+     * 걸 수 없는 자리면 -1, 일반 돌림판의 가운데 원판이면 -2.
+     */
+    private int spotAt(Vec3 l) {
+        WheelGame game = game();
+        if (WheelStand.onTable(l.x, l.y, l.z)) return game.luck() ? 0 : WheelStand.boxAt(l.x, l.y, l.z);
+        int seg = WheelStand.faceSegment(game, l.x, l.y, l.z, restingAngle());
+        if (seg < 0) return seg;
+        return game.luck() ? 0 : WheelRules.kindAt(seg);
+    }
+
+    /**
+     * 칩을 들고 우클릭: 일반 돌림판은 테이블의 누른 배수 칸(휠의 칸을 누르면 그 칸의 배수 칸)에, 복불복은 테이블이나 휠 어디를 눌러도
+     * 테이블의 내 칩 더미에 얹는다. 레버·칩 교환소는 그 동작.
      */
     public void useChip(ServerPlayer p, ItemStack stack, Vec3 hit) {
         Vec3 l = local(hit);
-        WheelGame game = game();
         if (WheelStand.onLever(l.x, l.y, l.z)) {
             pull(p);
             return;
@@ -185,16 +198,12 @@ public class WheelBlockEntity extends BlockEntity {
             ChipExchangeMenu.open(p, getBlockPos());
             return;
         }
-        if (game.luck() && WheelStand.onTable(l.x, l.y, l.z)) {
-            placeBet(p, stack, 0, hit);
+        int spot = spotAt(l);
+        if (spot < 0) {
+            p.sendOverlayMessage(Component.translatable(spot == -2 ? "casino.newyearcountdown.wheel.hint.hub" : game().key("hint.face")));
             return;
         }
-        int seg = WheelStand.faceSegment(game, l.x, l.y, l.z, restingAngle());
-        if (seg < 0) {
-            p.sendOverlayMessage(Component.translatable(seg == -2 ? "casino.newyearcountdown.wheel.hint.hub" : game.key("hint.face")));
-            return;
-        }
-        placeBet(p, stack, game.luck() ? 0 : seg, hit);
+        placeBet(p, stack, spot, hit);
     }
 
     /** 칩 없이(또는 다른 물건을 들고) 우클릭. 웅크리면 회수. */
@@ -213,19 +222,18 @@ public class WheelBlockEntity extends BlockEntity {
             withdraw(p, hit);
             return;
         }
-        boolean bettable = game.luck() ? WheelStand.onTable(l.x, l.y, l.z) || WheelStand.faceSegment(game, l.x, l.y, l.z, restingAngle()) >= 0
-                : WheelStand.faceSegment(game, l.x, l.y, l.z, restingAngle()) != -1;
-        p.sendOverlayMessage(Component.translatable(bettable ? game.key("hint.need_chip") : game.key("hint.face")));
+        int spot = spotAt(l);
+        p.sendOverlayMessage(Component.translatable(spot >= 0 || spot == -2 ? game.key("hint.need_chip") : game.key("hint.face")));
     }
 
-    /** 웅크리고 우클릭: 일반 돌림판은 누른 칸의 내 칩(없으면 이번 판 내 칩 전부), 복불복은 내 칩 전부를 돌려받는다. */
+    /** 웅크리고 우클릭: 일반 돌림판은 누른 배수 칸의 내 칩(없으면 이번 판 내 칩 전부), 복불복은 내 칩 전부를 돌려받는다. */
     public void withdraw(ServerPlayer p, Vec3 hit) {
         Vec3 l = local(hit);
         if (phase != OPEN) {
             p.sendOverlayMessage(Component.translatable("casino.newyearcountdown.closed"));
             return;
         }
-        int seg = WheelStand.faceSegment(game(), l.x, l.y, l.z, restingAngle());
+        int seg = spotAt(l);
         boolean all = game().luck() || seg < 0 || betOf(p.getUUID(), seg) == null;
         long back = 0;
         for (int i = bets.size() - 1; i >= 0; i--) {
@@ -370,7 +378,7 @@ public class WheelBlockEntity extends BlockEntity {
                 for (ServerPlayer q : nearby(sl, 32)) q.sendSystemMessage(msg);
             }
         }
-        // 잔치 칸(일반 ×40 / 위험 높음 ×12): 건 사람이 없어도 잔치
+        // 잔치 칸(일반 ×40 / 위험 높음 ×30): 건 사람이 없어도 잔치
         if (game.jackpot(result)) {
             sl.playSound(null, top.x, top.y, top.z, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.BLOCKS, 0.9f, 1.0f);
             Vec3 c = wheelCenter(0);
@@ -456,6 +464,7 @@ public class WheelBlockEntity extends BlockEntity {
         out.putDouble("from", from);
         out.putLong("phaseEnd", phaseEnd);
         out.putIntArray("history", history.stream().mapToInt(Integer::intValue).toArray());
+        out.putInt("bv", BET_VERSION);
         ValueOutput.ValueOutputList list = out.childrenList("bets");
         for (Bet b : bets) {
             ValueOutput c = list.addChild();
@@ -482,15 +491,19 @@ public class WheelBlockEntity extends BlockEntity {
         WheelGame game = game();
         for (int n : in.getIntArray("history").orElse(new int[0])) if (n >= 0 && n < game.segments) history.add(n);
         bets.clear();
+        // 1.2.53 까지 일반 돌림판의 자리는 칩이 붙은 휠 칸 번호였다: 그 칸의 배수로 바꾸고 같은 사람·배수 더미는 합친다
+        boolean oldFortune = !game.luck() && in.getIntOr("bv", 1) < BET_VERSION;
         for (ValueInput c : in.childrenListOrEmpty("bets")) {
             UUID id = c.read("p", UUIDUtil.CODEC).orElse(null);
             int spot = c.getIntOr("k", -1);
+            if (oldFortune && spot >= 0 && spot < WheelRules.SEGMENTS) spot = WheelRules.kindAt(spot);
             if (id == null || !game.validSpot(spot)) continue;
-            Bet b = new Bet(id, c.getStringOr("n", ""), spot);
+            Bet b = betOf(id, spot);
+            if (b == null) b = new Bet(id, c.getStringOr("n", ""), spot);
             int[] chips = c.getIntArray("c").orElse(new int[0]);
-            for (int t = 0; t < CasinoChips.TIERS && t < chips.length; t++) b.chips[t] = Math.max(0, chips[t]);
-            b.at = c.getLongOr("a", 0);
-            if (b.count() > 0) bets.add(b);
+            for (int t = 0; t < CasinoChips.TIERS && t < chips.length; t++) b.chips[t] += Math.max(0, chips[t]);
+            b.at = Math.max(b.at, c.getLongOr("a", 0));
+            if (b.count() > 0 && !bets.contains(b)) bets.add(b);
         }
         if (result >= game.segments) result = -1;
         if (Math.abs(offset) > WheelSpin.MAX_OFFSET) offset = 0;

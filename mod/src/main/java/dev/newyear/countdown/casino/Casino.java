@@ -21,10 +21,10 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 
 /**
- * 카지노(온라인 도박장): 가상의 칩과 게임 테이블. 겨울 룰렛 테이블과 바닥에 세우는 돌림판 두 가지(복주머니·복불복)가 있다.
+ * 카지노(온라인 도박장): 가상의 칩과 게임 테이블. 겨울 룰렛 테이블, 바닥에 세우는 돌림판(일반·복불복 셋), 눈사람 딜러의 블랙잭 테이블이 있다.
  * 칩은 아이템이지만 조합법이 없는 가상의 돈이다. 테이블의 칩 받침을 누르면 칩 교환소(ChipExchangeMenu)가 열려
  * 처음 한 번 무료 칩을 받거나 원목·철·금·다이아몬드·네더라이트를 칩으로 바꾼다.
- * 게임 진행·정산은 모두 서버(RouletteBlockEntity·WheelBlockEntity)가 확정하고, 클라이언트는 동기화된 상태로 휠·칩을 그린다.
+ * 게임 진행·정산은 모두 서버(RouletteBlockEntity·WheelBlockEntity·BlackjackBlockEntity)가 확정하고, 클라이언트는 동기화된 상태로 휠·카드·칩을 그린다.
  */
 public final class Casino {
     private static BlockBehaviour.Properties tableSettings() {
@@ -60,6 +60,12 @@ public final class Casino {
     public static final Item LUCK_WHEEL_HIGH_ITEM = ModReg.blockItem("luck_wheel_high", p -> new WheelItem(LUCK_WHEEL_HIGH, p), new Item.Properties().stacksTo(1));
     public static final Item[] WHEEL_ITEMS = {WHEEL_ITEM, LUCK_WHEEL_LOW_ITEM, LUCK_WHEEL_MID_ITEM, LUCK_WHEEL_HIGH_ITEM};
 
+    /** 블랙잭 테이블 (5 자리, 눈사람 딜러). 규칙은 테이블마다 관리자가 규칙 화면에서 정한다. */
+    public static final Block BLACKJACK = ModReg.block("blackjack_table", BlackjackBlock::new, tableSettings().mapColor(MapColor.COLOR_GREEN));
+    public static final Block BLACKJACK_PART = ModReg.block("blackjack_table_part", BlackjackPartBlock::new, tableSettings().mapColor(MapColor.COLOR_GREEN));
+    public static final BlockEntityType<BlackjackBlockEntity> BLACKJACK_BE = ModReg.blockEntity("blackjack_table", BlackjackBlockEntity::new, BLACKJACK);
+    public static final Item BLACKJACK_ITEM = ModReg.blockItem("blackjack_table", p -> new BlackjackTableItem(BLACKJACK, p), new Item.Properties().stacksTo(1));
+
     private static final Item[] CHIPS = new Item[CasinoChips.TIERS];
 
     static {
@@ -72,6 +78,8 @@ public final class Casino {
 
     public static final MenuType<ChipExchangeMenu> EXCHANGE_MENU = Registry.register(BuiltInRegistries.MENU, ModReg.id("chip_exchange"),
             new MenuType<>(ChipExchangeMenu::new, FeatureFlags.VANILLA_SET));
+    public static final MenuType<BlackjackRulesMenu> BLACKJACK_MENU = Registry.register(BuiltInRegistries.MENU, ModReg.id("blackjack_rules"),
+            new MenuType<>(BlackjackRulesMenu::new, FeatureFlags.VANILLA_SET));
 
     public static final SoundEvent CHIP = sound("casino_chip");
     public static final SoundEvent SPIN = sound("roulette_spin");
@@ -80,6 +88,10 @@ public final class Casino {
     public static final SoundEvent WHEEL_TICK = sound("fortune_wheel_tick");
     /** 돌림판 레버를 당기는 소리 (톱니 드르륵 + 덜컥 + 용수철). */
     public static final SoundEvent WHEEL_LEVER = sound("wheel_lever");
+    /** 블랙잭: 슈에서 카드를 뽑아 펠트에 미끄러뜨리는 소리, 카드를 뒤집는 소리, 카드를 섞는 소리. */
+    public static final SoundEvent CARD_DEAL = sound("card_deal");
+    public static final SoundEvent CARD_FLIP = sound("card_flip");
+    public static final SoundEvent CARD_SHUFFLE = sound("card_shuffle");
 
     private Casino() {}
 

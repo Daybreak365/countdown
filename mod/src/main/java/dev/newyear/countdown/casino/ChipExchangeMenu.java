@@ -22,7 +22,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 /**
- * 칩 교환소: 룰렛 테이블의 칩 받침을 우클릭하면 열린다.
+ * 칩 교환소: 룰렛 테이블의 칩 받침(돌림판의 칩 받침, 블랙잭 테이블의 딜러 칩 받침)을 우클릭하면 열린다.
  * 위쪽 재료 칸 5개(원목·철 주괴·금 주괴·다이아몬드·네더라이트 주괴)에 재료를 넣고 교환 버튼을 누르면
  * CasinoChips.EXCHANGE_COST 개마다 같은 단계의 칩 한 개가 가방으로 들어온다. 모자란 나머지는 칸에 남는다.
  * 무료 칩 버튼은 처음 한 번만 누를 수 있다(받을 수 있는지는 DataSlot 으로 화면에 동기화).
@@ -168,7 +168,7 @@ public final class ChipExchangeMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        if (stillValid(access, player, Casino.ROULETTE)) return true;
+        if (stillValid(access, player, Casino.ROULETTE) || stillValid(access, player, Casino.BLACKJACK)) return true;
         for (var wheel : Casino.WHEELS) if (stillValid(access, player, wheel)) return true;
         return false;
     }

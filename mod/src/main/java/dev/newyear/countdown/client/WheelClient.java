@@ -36,7 +36,10 @@ import net.minecraft.world.phys.Vec3;
 public final class WheelClient {
     public static final int NONE = 0, FACE = 1, LEVER = 2, BASE = 3, FRAME = 4, TABLE = 5, RACK = 6;
 
-    /** 조준점이 가리키는 돌림판과 그 위의 자리 (zone 이 FACE 면 seg 는 휠 칸 번호, 일반 돌림판 가운데 원판이면 -2). BASE·RACK 은 칩 교환소. */
+    /**
+     * 조준점이 가리키는 돌림판과 그 위의 자리. FACE 면 seg 는 휠 칸 번호(일반 돌림판 가운데 원판이면 -2),
+     * TABLE 이면 일반 돌림판의 배수 칸(칸 밖이면 -1, 복불복은 늘 -1). BASE·RACK 은 칩 교환소.
+     */
     public record Hover(BlockPos pos, int zone, int seg) {}
 
     private static BlockPos nearPos;
@@ -70,8 +73,8 @@ public final class WheelClient {
         Vec3 l = be.local(hit.getLocation());
         if (WheelStand.onLever(l.x, l.y, l.z)) return new Hover(be.getBlockPos(), LEVER, -1);
         if (WheelStand.onTable(l.x, l.y, l.z)) {
-            if (!be.game().luck()) return null;
-            return new Hover(be.getBlockPos(), WheelStand.onRack(l.x, l.y, l.z) ? RACK : TABLE, -1);
+            if (WheelStand.onRack(l.x, l.y, l.z)) return new Hover(be.getBlockPos(), RACK, -1);
+            return new Hover(be.getBlockPos(), TABLE, be.game().luck() ? -1 : WheelStand.boxAt(l.x, l.y, l.z));
         }
         if (WheelStand.onBase(l.x, l.y, l.z)) return new Hover(be.getBlockPos(), BASE, -1);
         int seg = WheelStand.faceSegment(be.game(), l.x, l.y, l.z, be.angle(mc.level.getGameTime()));
@@ -223,6 +226,9 @@ public final class WheelClient {
         switch (h.zone()) {
             case FACE, TABLE -> {
                 if (h.seg() == -2) hint = Component.translatable("casino.newyearcountdown.wheel.hint.hub");
+                else if (!game.luck() && h.zone() == TABLE && h.seg() < 0) {
+                    if (open) hint = Component.translatable(game.key("hint.face"));
+                }
                 else if (!open) {
                     hint = Component.translatable("casino.newyearcountdown.hud.locked");
                     color = MUTED;

@@ -469,5 +469,52 @@
         "stream": true
       }
     ]
+  },
+  "card_deal": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:card_deal_1",
+        "stream": false,
+        "attenuation_distance": 16
+      },
+      {
+        "name": "newyearcountdown:card_deal_2",
+        "stream": false,
+        "attenuation_distance": 16
+      },
+      {
+        "name": "newyearcountdown:card_deal_3",
+        "stream": false,
+        "attenuation_distance": 16
+      },
+      {
+        "name": "newyearcountdown:card_deal_4",
+        "stream": false,
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "card_flip": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:card_flip_1",
+        "stream": false,
+        "attenuation_distance": 16
+      },
+      {
+        "name": "newyearcountdown:card_flip_2",
+        "stream": false,
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "card_shuffle": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:card_shuffle",
+        "stream": false,
+        "attenuation_distance": 16
+      }
+    ]
   }
 }

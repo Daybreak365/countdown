@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * 스핀 사이에 끊기지 않는다.
  */
 class WheelSpinTest {
-    private static final int[] SIZES = {WheelGame.FORTUNE.segments, WheelGame.LUCK_LOW.segments};
+    private static final int[] SIZES = {WheelGame.FORTUNE.segments, WheelGame.LUCK_LOW.segments, WheelGame.LUCK_HIGH.segments};
 
     @Test
     void wheelStopsWithTheResultUnderThePointer() {
