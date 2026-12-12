@@ -41,13 +41,13 @@ Minecraft Java Edition을 플레이할 수 있는 계정이 필요합니다. 배
 
 ## 포함된 모드
 
-`app/server-mods`에 있는 카운트다운 배포 JAR를 그대로 포함합니다. 최상위 폴더의 `test.bat` 또는 `build-launcher.bat`이 `mod/build/libs`의 최신 배포 JAR로 교체하고 `app/assets/submitted-file.json`의 버전·파일 정보·해시도 갱신합니다. 실제 Fabric 모드이며 Java 25와 Minecraft 26.3을 요구합니다. Minecraft 26 계열은 난독화되지 않아 이름 변환 과정이 없습니다.
+`app/server-mods`에 있는 카운트다운 배포 JAR를 그대로 포함합니다. 최상위 폴더의 `test.bat` 또는 `build-launcher.bat`이 먼저 모드를 빌드(`mod/gradlew.bat build`, 테스트 포함)하고, `mod/gradle.properties`의 버전에 맞는 `mod/build/libs`의 JAR로 교체하며 `app/assets/submitted-file.json`의 버전·파일 정보·해시도 갱신합니다. 실제 Fabric 모드이며 Java 25와 Minecraft 26.3을 요구합니다. Minecraft 26 계열은 난독화되지 않아 이름 변환 과정이 없습니다.
 
 별도 JAR를 기존 게임에 설치할 때는 Minecraft 26.3, Java 25, Fabric Loader 0.19.5 이상과 Fabric API가 필요합니다. Mod Menu는 선택 사항입니다.
 
 ## 빌드
 
-최상위 폴더의 `build-launcher.bat`을 실행하면 최신 모드 반영, 필요한 의존성 설치, 테스트, Portable EXE 빌드를 순서대로 수행합니다. `test.bat`은 두 모드 폴더를 갱신한 뒤 기존 `server/run.bat`으로 서버를 시작하고 개발용 런처를 엽니다. 자세한 사용법은 최상위 `원클릭-사용방법.txt`를 참고하세요.
+최상위 폴더의 `build-launcher.bat`을 실행하면 모드 빌드와 반영, 필요한 의존성 설치, 테스트, Portable EXE 빌드를 순서대로 수행합니다. `test.bat`은 모드를 빌드해 두 모드 폴더를 갱신한 뒤 기존 `server/run.bat`으로 서버를 시작하고 개발용 런처를 엽니다. 자세한 사용법은 최상위 `원클릭-사용방법.txt`를 참고하세요.
 
 Node.js 24와 npm을 사용합니다.
 

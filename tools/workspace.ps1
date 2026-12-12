@@ -37,16 +37,37 @@ function Read-Jar([string]$path) {
     } finally { $zip.Dispose() }
 }
 
-function Latest-Mod {
-    $files = @(Get-ChildItem -LiteralPath (Local-Path 'mod/build/libs') -File -Filter 'newyear-countdown-*.jar' |
-        Where-Object { $_.Name -notmatch '-(sources|javadoc|dev|test|tests)\.jar$' } |
-        Sort-Object @{Expression = 'LastWriteTimeUtc'; Descending = $true}, @{Expression = 'Name'; Descending = $true})
-    if (!$files.Count) { throw 'No release JAR in mod/build/libs. Build the mod first.' }
-    $file = $files[0]
-    $null = Local-Path ('mod/build/libs/' + $file.Name)
+function Mod-Release {
+    $values = @{}
+    foreach ($line in Get-Content -LiteralPath (Local-Path 'mod/gradle.properties')) {
+        if ($line -match '^\s*(mod_version|archives_base_name)\s*=\s*(.*?)\s*$') { $values[$Matches[1]] = $Matches[2] }
+    }
+    foreach ($key in @('mod_version', 'archives_base_name')) {
+        if (!$values[$key] -or $values[$key] -notmatch '^[A-Za-z0-9._+-]+$') { throw "Missing or invalid $key in mod/gradle.properties." }
+    }
+    return [PSCustomObject]@{ Version = $values['mod_version']; Name = $values['archives_base_name'] + '-' + $values['mod_version'] + '.jar' }
+}
+
+function Build-Mod {
+    if (!(Test-Path -LiteralPath (Local-Path 'mod/gradlew.bat') -PathType Leaf)) { throw 'Missing mod/gradlew.bat.' }
+    Write-Host 'Building the mod with mod/gradlew.bat build (tests included)...'
+    # A relative path from mod/ keeps the workspace path out of cmd parsing; .\ works even when
+    # NoDefaultCurrentDirectoryInExePath stops cmd from searching the current folder.
+    $info = [Diagnostics.ProcessStartInfo]::new('cmd.exe', '/d /c .\gradlew.bat build')
+    $info.WorkingDirectory = Local-Path 'mod'
+    $info.UseShellExecute = $false
+    $process = [Diagnostics.Process]::Start($info)
+    try { $process.WaitForExit(); $code = $process.ExitCode } finally { $process.Dispose() }
+    if ($code -ne 0) { throw "Mod build failed (exit $code). Nothing was replaced. Fix the error above and run again." }
+}
+
+function Built-Mod($release) {
+    $path = Local-Path ('mod/build/libs/' + $release.Name)
+    if (!(Test-Path -LiteralPath $path -PathType Leaf)) { throw "The build did not produce mod/build/libs/$($release.Name)." }
+    $file = Get-Item -LiteralPath $path
     $jar = Read-Jar $file.FullName
-    if (!$jar -or $jar.Meta.id -ne 'newyearcountdown' -or $jar.Classes -eq 0 -or $jar.Meta.version -match '\$\{') {
-        throw "Latest JAR is not a valid built countdown mod: $($file.Name)"
+    if (!$jar -or $jar.Meta.id -ne 'newyearcountdown' -or $jar.Classes -eq 0 -or $jar.Meta.version -ne $release.Version) {
+        throw "Built JAR is not a valid countdown mod $($release.Version): $($file.Name)"
     }
     return [PSCustomObject]@{ File = $file; Jar = $jar; Hash = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant() }
 }
@@ -203,17 +224,15 @@ try {
         }
         exit $LASTEXITCODE
     }
-    $latest = Latest-Mod
+    $release = Mod-Release
     $targets = if ($Action -eq 'Build') { @('launcher/app/server-mods') } else { @('launcher/app/server-mods', 'server/mods') }
-    Write-Host "Latest release: $($latest.File.Name) ($($latest.Jar.Meta.version))"
-    Write-Host "Build time:     $($latest.File.LastWriteTime)"
-    Write-Host "SHA256:         $($latest.Hash)"
+    Write-Host "Mod to build:   $($release.Name) ($($release.Version), from mod/gradle.properties)"
     foreach ($target in $targets) {
         $dir = Local-Path $target
         $old = @(Existing-Mods $dir)
         Write-Host "Target: $target; replace: $(($old | ForEach-Object { $_.Name }) -join ', ')"
     }
-    if ($DryRun) { Write-Host "Dry run: no files changed, no programs started. Action: $Action"; exit 0 }
+    if ($DryRun) { Write-Host "Dry run: mod not built, no files changed, no programs started. Action: $Action"; exit 0 }
     $stateDir = Local-Path '.automation'
     $null = New-Item -ItemType Directory -Path $stateDir -Force
     try { $lock = [IO.File]::Open((Local-Path '.automation/workflow.lock'), 'OpenOrCreate', 'ReadWrite', 'None') }
@@ -231,8 +250,12 @@ try {
             }
             if (!(Test-Path -LiteralPath (Local-Path 'server/run.bat')) -or !(Test-Path -LiteralPath (Local-Path 'server/fabric-server.jar'))) { throw 'Missing server/run.bat or server/fabric-server.jar.' }
         }
-        Ensure-Dependencies
     }
+    Build-Mod
+    $latest = Built-Mod $release
+    Write-Host "Built:          $($latest.File.Name) ($($latest.Jar.Meta.version)) at $($latest.File.LastWriteTime)"
+    Write-Host "SHA256:         $($latest.Hash)"
+    if ($Action -ne 'Sync') { Ensure-Dependencies }
     Sync-Mod $latest $targets
     if ($Action -eq 'Sync') { Write-Host 'Mod synchronization complete.'; exit 0 }
     if ($Action -eq 'Build') {
