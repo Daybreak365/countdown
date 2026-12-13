@@ -24,13 +24,14 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * 윷판 (바닥에 까는 얇은 블록). 판 앞쪽 붉은 천(던지는 자리)을 우클릭하면 윷가락 4개를 던지고,
- * 말판의 점(원)을 우클릭해 말을 놓거나 집어서 다른 점으로 옮긴다. 규칙/이동은 사람이 직접 한다.
+ * 윷판 (바닥에 까는 얇은 블록). 판을 우클릭하면 그 자리에 맞는 일을 한다 (YutRules.pick):
+ * 던질 차례면 윷 던지기, 아니면 내 말·대기 자리 고르기, 빛나는 칸으로 옮기기. 길·업기·잡기·골인은 규칙대로 저절로.
  */
 public class YutBoardBlock extends BaseEntityBlock {
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
@@ -140,16 +141,21 @@ public class YutBoardBlock extends BaseEntityBlock {
         if (hit.getDirection() != Direction.UP) return InteractionResult.SUCCESS;
         BlockPos center = centerOf(pos, state);
         if (world.getBlockEntity(center) instanceof YutBoardBlockEntity be && player instanceof ServerPlayer sp) {
-            // 월드 좌표의 클릭 지점을 판 기준(앞쪽이 +z, 3x3 전체를 0~1)으로 되돌린다
-            double dx = hit.getLocation().x - center.getX() - 0.5;
-            double dz = hit.getLocation().z - center.getZ() - 0.5;
-            for (int i = 0; i < turns(state.getValue(FACING)); i++) {
-                double nx = dz, nz = -dx;
-                dx = nx;
-                dz = nz;
-            }
-            be.interact(sp, dx / 3.0 + 0.5, dz / 3.0 + 0.5);
+            double[] l = toBoard(center, state.getValue(FACING), hit.getLocation());
+            be.interact(sp, l[0], l[1]);
         }
         return InteractionResult.SUCCESS;
+    }
+
+    /** 월드 좌표의 점을 판 기준(앞쪽이 +z, 3x3 전체를 0~1)으로 되돌린다. 서버의 클릭과 클라이언트의 조준 안내가 같이 쓴다. */
+    public static double[] toBoard(BlockPos center, Direction facing, Vec3 at) {
+        double dx = at.x - center.getX() - 0.5;
+        double dz = at.z - center.getZ() - 0.5;
+        for (int i = 0; i < turns(facing); i++) {
+            double nx = dz, nz = -dx;
+            dx = nx;
+            dz = nz;
+        }
+        return new double[]{dx / 3.0 + 0.5, dz / 3.0 + 0.5};
     }
 }

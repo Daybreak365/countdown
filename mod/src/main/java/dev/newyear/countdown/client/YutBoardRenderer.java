@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.newyear.countdown.gacha.YutBoardBlock;
 import dev.newyear.countdown.gacha.YutBoardBlockEntity;
+import dev.newyear.countdown.gacha.YutRules;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
@@ -20,7 +21,9 @@ import net.minecraft.world.level.Level;
 
 /**
  * 윷판 위의 말과 윷가락. 말판은 블록 모델(yut_board)이 그리고, 여기서는 움직이는 것들만 그린다.
- * 던지기: 던지는 자리 위로 가락 4개가 포물선으로 날며 회전하다가 앞/뒷면(평평한 밝은 면/둥근 어두운 면)이 정해져 내려앉는다.
+ * 던지기: 던지는 자리 위로 가락 4개가 포물선으로 날며 회전하다가 앞/뒷면(평평한 밝은 면/둥근 어두운 면)이 정해져 내려앉고, 결과를 크게 띄운다.
+ * 안내: 차례인 편의 대기 자리를 은은하게 밝히고, 조준점이 가리키는 곳(YutClient.hover)을 고리로 강조한다.
+ * 말을 가리키면 그 말이 갈 칸을 옅게 미리 보여 주고, 고른 말의 갈 칸에는 이름과 잡기·업기·골인을 띄운다.
  */
 public class YutBoardRenderer implements BlockEntityRenderer<YutBoardBlockEntity, BeState<YutBoardBlockEntity>> {
     private static final Identifier T_FLAT = mc("birch_planks");
@@ -74,19 +77,34 @@ public class YutBoardRenderer implements BlockEntityRenderer<YutBoardBlockEntity
         Level world = be.getLevel();
         if (world == null) return;
         float time = world.getGameTime() + tickDelta;
+        long now = world.getGameTime();
 
         m.pushPose();
         m.translate(0.5, 0, 0.5);
         m.rotate(Axis.YP.rotationDegrees(-be.getBlockState().getValue(YutBoardBlock.FACING).toYRot()));
         BellModel.Painter p = new BellModel.Painter(providers, m, light, 0);
+        float pulse = 0.5f + 0.5f * Mth.sin(time * 0.3f);
 
-        // 판은 3x3 블록: 판 기준 좌표(0~1)를 블록 단위로 바꾼다
-        final float B = 3f;
+        // 조준점이 이 판을 가리키면 그곳을 누를 때 일어날 일 (YutClient)
+        YutClient.Hover hov = YutClient.hover();
+        YutRules.Pick hp = hov != null && hov.pos().equals(be.getBlockPos()) ? hov.pick() : null;
+
+        // ---- 차례인 편의 대기 자리 아래 은은한 판 ----
+        if (be.winner < 0) {
+            float sx = (YutRules.sideX(be.turn) - 0.5f) * B;
+            int a = (int) (55 + 45 * pulse);
+            p.lightOverride = FULL;
+            p.setTranslucent(true);
+            p.use(T_WHITE, (a << 24) | (be.turn == 0 ? 0xFF4A3A : 0x4A8AFF));
+            p.box(sx - 0.17f, TOP + 0.002f, (0.03f - 0.5f) * B, sx + 0.17f, TOP + 0.006f, (0.47f - 0.5f) * B);
+            p.setTranslucent(false);
+            p.lightOverride = -1;
+        }
 
         // ---- 말 ----
-        int selPos = be.selected == YutBoardBlockEntity.SEL_NONE ? Integer.MIN_VALUE : be.selectionPos(be.selected);
-        int selTeam = be.selected == YutBoardBlockEntity.SEL_HOME ? be.turn : (be.selected >= 0 && be.selected < 8 ? be.selected / 4 : -1);
-        int[] stack = new int[YutBoardBlockEntity.POINTS.length];
+        int selPos = be.selected == YutRules.SEL_NONE ? Integer.MIN_VALUE : be.selectionPos(be.selected);
+        int selTeam = be.selected == YutRules.SEL_HOME ? be.turn : (be.selected >= 0 && be.selected < 8 ? be.selected / 4 : -1);
+        int[] stack = new int[YutRules.POINTS.length];
         int[] homeN = new int[2], doneN = new int[2];
         boolean homeLit = false;
         for (int i = 0; i < be.pieces.length; i++) {
@@ -95,23 +113,23 @@ public class YutBoardRenderer implements BlockEntityRenderer<YutBoardBlockEntity
             float px, pz, y;
             boolean picked;
             float size = 1f;
-            if (idx == YutBoardBlockEntity.HOME) {
+            if (idx == YutRules.HOME) {
                 // 판 옆 대기 자리 (빨강 왼쪽, 파랑 오른쪽)
-                px = ((team == 0 ? 0.085f : 0.915f) - 0.5f) * B;
-                pz = (0.10f + homeN[team]++ * 0.115f - 0.5f) * B;
+                px = (YutRules.sideX(team) - 0.5f) * B;
+                pz = (YutRules.HOME_Z + homeN[team]++ * YutRules.HOME_GAP - 0.5f) * B;
                 y = TOP;
-                picked = !homeLit && be.selected == YutBoardBlockEntity.SEL_HOME && team == be.turn;
+                picked = !homeLit && be.selected == YutRules.SEL_HOME && team == be.turn;
                 if (picked) homeLit = true;
-            } else if (idx == YutBoardBlockEntity.DONE) {
+            } else if (idx == YutRules.DONE) {
                 // 골인한 말: 대기 자리 아래쪽에 작게 (금빛 머리)
-                px = ((team == 0 ? 0.085f : 0.915f) - 0.5f) * B;
-                pz = (0.54f + doneN[team]++ * 0.05f - 0.5f) * B;
+                px = (YutRules.sideX(team) - 0.5f) * B;
+                pz = (YutRules.DONE_Z + doneN[team]++ * 0.05f - 0.5f) * B;
                 y = TOP;
                 picked = false;
                 size = 0.7f;
             } else if (idx >= 0 && idx < stack.length) {
-                px = (YutBoardBlockEntity.POINTS[idx][0] - 0.5f) * B;
-                pz = (YutBoardBlockEntity.POINTS[idx][1] - 0.5f) * B;
+                px = (YutRules.POINTS[idx][0] - 0.5f) * B;
+                pz = (YutRules.POINTS[idx][1] - 0.5f) * B;
                 int k = stack[idx]++;
                 picked = idx == selPos && team == selTeam;
                 y = TOP + k * 0.15f;
@@ -125,44 +143,43 @@ public class YutBoardRenderer implements BlockEntityRenderer<YutBoardBlockEntity
             p.use(tex, WHITE);
             p.box(px - r1, y, pz - r1, px + r1, y + 0.09f * size, pz + r1);
             p.box(px - r2, y + 0.09f * size, pz - r2, px + r2, y + 0.16f * size, pz + r2);
-            boolean done = idx == YutBoardBlockEntity.DONE;
+            boolean done = idx == YutRules.DONE;
             p.use(picked ? T_WHITE : (done ? T_GOLD : tex), picked ? 0xFFFFF0A0 : (done ? WHITE : 0xFFDDDDDD));
             p.box(px - r3, y + 0.16f * size, pz - r3, px + r3, y + 0.19f * size, pz + r3);
             p.lightOverride = -1;
         }
 
-        // ---- 고른 말이 갈 수 있는 칸 (남은 이동마다 하나) ----
-        if (be.selected != YutBoardBlockEntity.SEL_NONE && be.winner < 0) {
-            int from = be.selectionPos(be.selected);
-            float pulse = 0.5f + 0.5f * Mth.sin(time * 0.3f);
-            for (int steps : be.distinctMoves()) {
-                int to = YutBoardBlockEntity.destination(from, steps);
-                float mx, mz;
-                if (to == YutBoardBlockEntity.FIN) {
-                    mx = ((be.turn == 0 ? 0.085f : 0.915f) - 0.5f) * B;
-                    mz = (0.62f - 0.5f) * B;
-                } else {
-                    mx = (YutBoardBlockEntity.POINTS[to][0] - 0.5f) * B;
-                    mz = (YutBoardBlockEntity.POINTS[to][1] - 0.5f) * B;
+        if (be.winner < 0 && !be.busy(now)) {
+            // ---- 고른 말이 갈 수 있는 칸 (남은 이동마다 하나, 잡기·업기·골인 표시) ----
+            if (be.selected != YutRules.SEL_NONE) {
+                int from = be.selectionPos(be.selected);
+                for (int[] t : YutRules.targets(from, be.pending)) {
+                    boolean aimed = hp != null && hp.kind() == YutRules.MOVE && hp.value() == t[0];
+                    target(p, providers, m, camera, be, t[0], t[1], ((int) (110 + 100 * pulse) << 24) | 0xFFE066, aimed ? 0.026f : 0.022f, 0xFFFFE066);
                 }
+            }
+            // ---- 미리 보기: 고르지 않은 말·대기 자리를 가리키면 그 말이 갈 칸을 옅게 ----
+            if (hp != null && (hp.kind() == YutRules.PIECE || hp.kind() == YutRules.HOME_PICK)) {
+                int from = hp.kind() == YutRules.HOME_PICK ? YutRules.HOME : be.pieces[hp.value()];
+                for (int[] t : YutRules.targets(from, be.pending)) {
+                    target(p, providers, m, camera, be, t[0], t[1], 0x70FFFFFF, 0.017f, 0xE0FFFFFF);
+                    if (hp.steps() > 0) path(p, from, t[1], 0x90FFFFFF);
+                }
+            }
+            // ---- 가리킨 갈 칸까지 지나는 길 ----
+            if (hp != null && hp.kind() == YutRules.MOVE) path(p, be.selectionPos(be.selected), hp.steps(), 0xB0FFE066);
+            // ---- 가리킨 자리 강조 ----
+            if (hp != null && hp.hasSpot()) {
                 p.lightOverride = FULL;
                 p.setTranslucent(true);
-                p.use(T_WHITE, ((int) (110 + 100 * pulse) << 24) | 0xFFE066);
-                float rr = 0.16f, w = 0.03f, yy = TOP + 0.005f;
-                p.box(mx - rr, yy, mz - rr, mx + rr, yy + 0.02f, mz - rr + w);
-                p.box(mx - rr, yy, mz + rr - w, mx + rr, yy + 0.02f, mz + rr);
-                p.box(mx - rr, yy, mz - rr + w, mx - rr + w, yy + 0.02f, mz + rr - w);
-                p.box(mx + rr - w, yy, mz - rr + w, mx + rr, yy + 0.02f, mz + rr - w);
+                ring(p, (hp.x() - 0.5f) * B, (hp.z() - 0.5f) * B, 0.21f + 0.015f * pulse, 0.025f, TOP + 0.012f, 0xE0FFFFFF);
                 p.setTranslucent(false);
                 p.lightOverride = -1;
-                label(providers, m, camera, mx, TOP + 0.55f, mz,
-                        Component.translatable("yut.newyearcountdown.name." + KEYS[Math.min(steps, 5)]).withStyle(ChatFormatting.BOLD),
-                        0xFFFFE066, 0.022f);
             }
         }
 
         // ---- 차례·남은 이동 안내 (판 가운데 위) ----
-        label(providers, m, camera, 0f, 1.05f, -0.1f, status(be), 0xFFFFFFFF, 0.016f);
+        label(providers, m, camera, 0f, 1.05f, -0.1f, status(be, now), 0xFFFFFFFF, 0.016f);
 
         // ---- 윷가락 ----
         if (be.lastResult >= 1) {
@@ -200,33 +217,88 @@ public class YutBoardRenderer implements BlockEntityRenderer<YutBoardBlockEntity
                 p.box(-0.40f, 0f, -0.05f, 0.40f, 0.03f, 0.05f);
                 m.popPose();
             }
+            // ---- 내려앉으면 결과를 크게 (도! · 윷! 한 번 더) ----
+            float shown = age - YutBoardBlockEntity.THROW_TICKS;
+            if (shown >= 0 && shown < 50) {
+                boolean again = be.lastResult >= 4;
+                MutableComponent big = Component.translatable("yut.newyearcountdown.big", Component.translatable(YutRules.nameKey(be.lastResult)));
+                if (again) big.append(Component.translatable("yut.newyearcountdown.again"));
+                float pop = 1f + 0.35f * Math.max(0f, 1f - shown / 6f);
+                label(providers, m, camera, 0f, TOP + 0.8f, (THROW_Z0 + 0.08f - 0.5f) * B, big.withStyle(ChatFormatting.BOLD),
+                        again ? 0xFFFFD54F : 0xFFFFFFFF, 0.03f * pop);
+            }
         }
         m.popPose();
     }
 
-    private static final String[] KEYS = {"", "do", "gae", "geol", "yut", "mo"};
+    /** 판 기준 3x3 블록 크기. */
+    private static final float B = 3f;
 
-    /** 지금 상태 한 줄: 누구 차례인지, 남은 이동, 던질 수 있는지. */
-    private static Component status(YutBoardBlockEntity be) {
-        if (be.winner >= 0) {
-            return Component.translatable("yut.newyearcountdown.status.win", team(be.winner)).withStyle(ChatFormatting.GOLD);
+    /** 갈 칸 하나: 고리와 이름 (잡기·업기·골인이면 덧붙인다). */
+    private void target(BellModel.Painter p, GeoBuffers out, PoseStack m, CameraRenderState camera, YutBoardBlockEntity be,
+                        int to, int steps, int ringArgb, float textScale, int textColor) {
+        float mx, mz;
+        if (to == YutRules.FIN) {
+            mx = (YutRules.sideX(be.turn) - 0.5f) * B;
+            mz = (YutRules.FIN_Z - 0.5f) * B;
+        } else {
+            mx = (YutRules.POINTS[to][0] - 0.5f) * B;
+            mz = (YutRules.POINTS[to][1] - 0.5f) * B;
         }
-        MutableComponent c = Component.translatable("yut.newyearcountdown.status.turn", team(be.turn));
+        p.lightOverride = FULL;
+        p.setTranslucent(true);
+        ring(p, mx, mz, 0.16f, 0.03f, TOP + 0.005f, ringArgb);
+        p.setTranslucent(false);
+        p.lightOverride = -1;
+        Component name = Component.translatable(YutRules.nameKey(steps));
+        String key = to == YutRules.FIN ? "label.finish"
+                : be.count(1 - be.turn, to) > 0 ? "label.capture"
+                : be.count(be.turn, to) > 0 ? "label.join" : null;
+        Component text = key == null ? name : Component.translatable("yut.newyearcountdown." + key, name);
+        label(out, m, camera, mx, TOP + 0.55f, mz, text.copy().withStyle(ChatFormatting.BOLD), textColor, textScale);
+    }
+
+    /** from 에서 steps 칸 가는 길의 중간 점들(도착 칸 제외)에 작은 점. */
+    private void path(BellModel.Painter p, int from, int steps, int argb) {
+        java.util.List<Integer> path = YutRules.pathFrom(from);
+        p.lightOverride = FULL;
+        p.setTranslucent(true);
+        p.use(T_WHITE, argb);
+        for (int i = 0; i < steps - 1 && i < path.size(); i++) {
+            int pt = path.get(i);
+            float x = (YutRules.POINTS[pt][0] - 0.5f) * B, z = (YutRules.POINTS[pt][1] - 0.5f) * B, r = 0.045f;
+            p.box(x - r, TOP + 0.004f, z - r, x + r, TOP + 0.02f, z + r);
+        }
+        p.setTranslucent(false);
+        p.lightOverride = -1;
+    }
+
+    /** 바닥에 납작한 네모 고리 (반지름 rr, 두께 w). */
+    private static void ring(BellModel.Painter p, float x, float z, float rr, float w, float y, int argb) {
+        p.use(T_WHITE, argb);
+        p.box(x - rr, y, z - rr, x + rr, y + 0.02f, z - rr + w);
+        p.box(x - rr, y, z + rr - w, x + rr, y + 0.02f, z + rr);
+        p.box(x - rr, y, z - rr + w, x - rr + w, y + 0.02f, z + rr - w);
+        p.box(x + rr - w, y, z - rr + w, x + rr, y + 0.02f, z + rr - w);
+    }
+
+    /** 지금 상태 한 줄: 누구 차례인지, 남은 이동, 지금 할 일. */
+    private static Component status(YutBoardBlockEntity be, long now) {
+        if (be.winner >= 0) {
+            return Component.translatable("yut.newyearcountdown.status.win", YutClient.team(be.winner)).withStyle(ChatFormatting.GOLD);
+        }
+        MutableComponent c = Component.translatable("yut.newyearcountdown.status.turn", YutClient.team(be.turn));
+        if (be.busy(now)) return c.append("  ").append(Component.translatable("yut.newyearcountdown.busy").withStyle(ChatFormatting.GRAY));
         if (!be.pending.isEmpty()) {
             MutableComponent moves = Component.empty();
             for (int i = 0; i < be.pending.size(); i++) {
                 if (i > 0) moves.append(" ");
-                moves.append(Component.translatable("yut.newyearcountdown.name." + KEYS[Math.min(be.pending.get(i), 5)]));
+                moves.append(Component.translatable(YutRules.nameKey(be.pending.get(i))));
             }
             c.append("  ").append(Component.translatable("yut.newyearcountdown.status.moves", moves.withStyle(ChatFormatting.YELLOW)));
         }
-        if (be.canThrow) c.append("  ").append(Component.translatable("yut.newyearcountdown.status.throw").withStyle(ChatFormatting.GREEN));
-        return c;
-    }
-
-    private static Component team(int t) {
-        return Component.translatable(t == 0 ? "yut.newyearcountdown.team.red" : "yut.newyearcountdown.team.blue")
-                .withStyle(t == 0 ? ChatFormatting.RED : ChatFormatting.AQUA);
+        String next = be.canThrow ? (be.pending.isEmpty() ? "status.throw" : "status.again") : "status.move";
+        return c.append("  ").append(Component.translatable("yut.newyearcountdown." + next).withStyle(ChatFormatting.GREEN));
     }
 
     /** 카메라를 향한 글자 (판 좌표계 기준 위치). */

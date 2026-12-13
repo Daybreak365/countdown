@@ -110,6 +110,7 @@ public class NewYearCountdownClient implements ClientModInitializer {
         BlockEntityRenderers.register(OmikujiBlocks.OMIKUJI_BE, OmikujiRenderer::new);
         BlockEntityRenderers.register(dev.newyear.countdown.gacha.GachaBlocks.GACHA_BE, GachaRenderer::new);
         BlockEntityRenderers.register(dev.newyear.countdown.gacha.Souvenirs.YUT_BE, YutBoardRenderer::new);
+        YutClient.init();        // 윷판: 조준점 아래 조작 안내, 판 위 강조
         // 새해 네컷 포토부스: 렌더러, 촬영 세션, 촬영 중 입구 커튼 잠금
         BlockEntityRenderers.register(dev.newyear.countdown.photo.PhotoBooth.BOOTH_BE, PhotoBoothRenderer::new);
         dev.newyear.countdown.photo.PhotoBooth.LOCKED = entity -> entity == Minecraft.getInstance().player && PhotoBoothSession.isActive();
@@ -160,9 +161,6 @@ public class NewYearCountdownClient implements ClientModInitializer {
                 (payload, context) -> context.client().gui.setScreen(new OmikujiAdminScreen()));
         ClientPlayNetworking.registerGlobalReceiver(dev.newyear.countdown.omikuji.OmikujiAdmin.ListS2C.ID,
                 (payload, context) -> OmikujiAdminScreen.onList(payload));
-        // 컬링
-        EntityRendererRegistry.register(dev.newyear.countdown.curling.Curling.STONE, CurlingStoneRenderer::new);
-        BlockEntityRenderers.register(dev.newyear.countdown.curling.Curling.HOUSE_BE, CurlingHouseRenderer::new);
         // 소원 연등
         EntityRendererRegistry.register(WishEntities.LANTERN, WishLanternRenderer::new);
         ClientPlayNetworking.registerGlobalReceiver(WishPackets.OpenS2C.ID, (payload, context) -> context.client().gui.setScreen(new WishScreen()));
@@ -185,7 +183,6 @@ public class NewYearCountdownClient implements ClientModInitializer {
             if (bell != null) bell.onRingClient(payload.strength());
         });
         LevelRenderEvents.COLLECT_SUBMITS.register(BellPreview::render);
-        LevelRenderEvents.COLLECT_SUBMITS.register(CurlingPreview::render);
         LevelRenderEvents.COLLECT_SUBMITS.register(dev.newyear.countdown.client.ai.BlockPreview::render);
         dev.newyear.countdown.client.ai.DynamicTextures.register();
         dev.newyear.countdown.client.ai.BuildHologram.register();

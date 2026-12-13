@@ -1,5 +1,5 @@
 """윷판 (3x3 블록): 48x48 바닐라풍 픽셀아트 텍스처(16px = 1블록), 칸마다 한 조각씩 쓰는 얇은 판 블록 모델 9개와 blockstate.
-점 좌표 공식은 YutBoardBlockEntity.java 와 같아야 한다 (48px 기준 정수 좌표)."""
+점 좌표 공식은 YutRules.java 와 같아야 한다 (48px 기준 정수 좌표)."""
 import json
 import os
 import numpy as np

@@ -1,7 +1,8 @@
-"""카지노 조작 안내 아이콘 글리프: 마우스(왼쪽/오른쪽 버튼 눌림)와 키보드 SHIFT 키.
+"""게임 조작 안내 아이콘 글리프: 마우스(왼쪽/오른쪽 버튼 눌림, 휠), 키보드 키(SHIFT·WASD·SPACE), 카지노 칩.
 
 기본 글꼴(minecraft:default)에 사용자 영역 문자로 더해, 말(lang) 문자열 안에 그대로 쓴다:
-    \\ue9a0 왼쪽 클릭   \\ue9a1 오른쪽 클릭   \\ue9a2 SHIFT 키
+    \\ue9a0 왼쪽 클릭   \\ue9a1 오른쪽 클릭   \\ue9a2 SHIFT 키   \\ue9a3 칩 (들고 있기)
+    \\ue9a4 마우스 휠   \\ue9a5 WASD 키   \\ue9a6 SPACE 키
 글리프 색은 글자색과 곱해지므로 안내 글자는 흰색으로 그린다.
 
     python tools/casino/key_glyphs.py [preview.png]   # assets/newyearcountdown/textures/font/keys_*.png 와 assets/minecraft/font/default.json
@@ -34,12 +35,53 @@ MOUSE = [
     "..OOOOO..",
 ]
 
+# 휠 굴리기: 두 버튼 사이 홈에 주황 휠
+WHEEL_MOUSE = [
+    "..OOOOO..",
+    ".OwOHOwO.",
+    "OwwOAOwwO",
+    "OwwOAOwwO",
+    "OOOOOOOOO",
+    "OwwwwwwwO",
+    "OwwwwwwwO",
+    "OssssssSO",
+    ".OsssssO.",
+    "..OOOOO..",
+]
+
+# 금 칩 윗면: 테두리 무늬 8점, 안쪽 고리, 가운데 상감 (색은 CasinoChips 금 칩)
+CHIP = [
+    "...OOOO...",
+    ".OObPPbOO.",
+    ".OPRRRRPO.",
+    "ObRiiiiRbO",
+    "OPRiiiiRPO",
+    "ObRiiiiRdO",
+    ".OPRRRRPO.",
+    ".OOdPPdOO.",
+    "...OOOO...",
+]
+CHIP_COL = {
+    'O': O,
+    'b': (0xF4, 0xCB, 0x3C, 255),   # 몸통
+    'P': (0xFF, 0xF8, 0xD2, 255),   # 테두리 무늬
+    'R': (0xE0, 0xB0, 0x2E, 255),   # 안쪽 고리
+    'i': (0xC9, 0x97, 0x1E, 255),   # 상감
+    'd': (0xB0, 0x84, 0x1C, 255),   # 오른쪽 아래 그늘
+}
+
 LETTERS = {
     'S': ["###", "#..", "###", "..#", "###"],
     'H': ["#.#", "#.#", "###", "#.#", "#.#"],
     'I': ["###", ".#.", ".#.", ".#.", "###"],
     'F': ["###", "#..", "##.", "#..", "#.."],
     'T': ["###", ".#.", ".#.", ".#.", ".#."],
+    'A': [".#.", "#.#", "###", "#.#", "#.#"],
+    'D': ["##.", "#.#", "#.#", "#.#", "##."],
+    'P': ["##.", "#.#", "##.", "#..", "#.."],
+    'C': [".##", "#..", "#..", "#..", ".##"],
+    'E': ["###", "#..", "##.", "#..", "###"],
+    'W': ["#...#", "#...#", "#.#.#", "#.#.#", ".#.#."],
 }
 
 
@@ -65,9 +107,23 @@ def mouse(active):
     return img
 
 
+def wheel_mouse():
+    img = Image.new('RGBA', (9, 10), _)
+    col = {'O': O, 'w': W, 's': S, 'S': S, 'A': A, 'H': H}
+    for y, row in enumerate(WHEEL_MOUSE):
+        for x, ch in enumerate(row):
+            if ch != '.':
+                img.putpixel((x, y), col[ch])
+    return img
+
+
 def shift_key():
-    word = "SHIFT"
-    tw = len(word) * 4 - 1
+    return keycap("SHIFT")
+
+
+def keycap(word):
+    """글자를 새긴 키보드 키 (높이 10, 아래 한 줄은 옆면)."""
+    tw = sum(len(LETTERS[ch][0]) + 1 for ch in word) - 1
     w = tw + 6
     img = Image.new('RGBA', (w, 10), _)
     for x in range(w):
@@ -83,11 +139,21 @@ def shift_key():
             else:
                 img.putpixel((x, y), W)
     x0 = 3
-    for i, ch in enumerate(word):
+    for ch in word:
         for yy, row in enumerate(LETTERS[ch]):
             for xx, p in enumerate(row):
                 if p == '#':
-                    img.putpixel((x0 + i * 4 + xx, 2 + yy), O)
+                    img.putpixel((x0 + xx, 2 + yy), O)
+        x0 += len(LETTERS[ch][0]) + 1
+    return img
+
+
+def chip():
+    img = Image.new('RGBA', (10, 10), _)
+    for y, row in enumerate(CHIP):
+        for x, ch in enumerate(row):
+            if ch != '.':
+                img.putpixel((x, y + 1), CHIP_COL[ch])   # 9줄짜리라 한 칸 내려 마우스 아이콘과 아래를 맞춘다
     return img
 
 
@@ -99,9 +165,20 @@ def main():
     m.save(os.path.join(TEX, 'keys_mouse.png'))
     s = shift_key()
     s.save(os.path.join(TEX, 'keys_shift.png'))
+    c = chip()
+    c.save(os.path.join(TEX, 'keys_chip.png'))
+    wheel_mouse().save(os.path.join(TEX, 'keys_wheel.png'))
+    wasd = keycap("WASD")
+    wasd.save(os.path.join(TEX, 'keys_wasd.png'))
+    space = keycap("SPACE")
+    space.save(os.path.join(TEX, 'keys_space.png'))
     font = {"providers": [
-        {"type": "bitmap", "file": "newyearcountdown:font/keys_mouse.png", "ascent": 8, "height": 10, "chars": [""]},
-        {"type": "bitmap", "file": "newyearcountdown:font/keys_shift.png", "ascent": 8, "height": 10, "chars": [""]},
+        {"type": "bitmap", "file": "newyearcountdown:font/keys_mouse.png", "ascent": 8, "height": 10, "chars": ["\ue9a0\ue9a1"]},
+        {"type": "bitmap", "file": "newyearcountdown:font/keys_shift.png", "ascent": 8, "height": 10, "chars": ["\ue9a2"]},
+        {"type": "bitmap", "file": "newyearcountdown:font/keys_chip.png", "ascent": 8, "height": 10, "chars": ["\ue9a3"]},
+        {"type": "bitmap", "file": "newyearcountdown:font/keys_wheel.png", "ascent": 8, "height": 10, "chars": ["\ue9a4"]},
+        {"type": "bitmap", "file": "newyearcountdown:font/keys_wasd.png", "ascent": 8, "height": 10, "chars": ["\ue9a5"]},
+        {"type": "bitmap", "file": "newyearcountdown:font/keys_space.png", "ascent": 8, "height": 10, "chars": ["\ue9a6"]},
     ]}
     fdir = os.path.join(RES, 'minecraft', 'font')
     os.makedirs(fdir, exist_ok=True)
@@ -111,10 +188,12 @@ def main():
         print('ok', s.size)
         return
     # 미리보기 (8배)
-    prev = Image.new('RGBA', (60, 14), (60, 64, 72, 255))
-    prev.alpha_composite(mouse('right'), (2, 2))
-    prev.alpha_composite(s, (14, 2))
-    prev.alpha_composite(mouse('left'), (14 + s.width + 3, 2))
+    row = [mouse('left'), mouse('right'), wheel_mouse(), s, c, wasd, space]
+    prev = Image.new('RGBA', (sum(g.width + 4 for g in row) + 2, 14), (60, 64, 72, 255))
+    x = 3
+    for g in row:
+        prev.alpha_composite(g, (x, 2))
+        x += g.width + 4
     prev.resize((prev.width * 8, prev.height * 8), Image.NEAREST).save(sys.argv[1])
     print('ok', s.size)
 

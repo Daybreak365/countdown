@@ -17,6 +17,42 @@
       "chars": [
         "\ue9a2"
       ]
+    },
+    {
+      "type": "bitmap",
+      "file": "newyearcountdown:font/keys_chip.png",
+      "ascent": 8,
+      "height": 10,
+      "chars": [
+        "\ue9a3"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "newyearcountdown:font/keys_wheel.png",
+      "ascent": 8,
+      "height": 10,
+      "chars": [
+        "\ue9a4"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "newyearcountdown:font/keys_wasd.png",
+      "ascent": 8,
+      "height": 10,
+      "chars": [
+        "\ue9a5"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "newyearcountdown:font/keys_space.png",
+      "ascent": 8,
+      "height": 10,
+      "chars": [
+        "\ue9a6"
+      ]
     }
   ]
 }

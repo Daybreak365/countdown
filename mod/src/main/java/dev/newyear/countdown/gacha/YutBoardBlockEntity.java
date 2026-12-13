@@ -28,119 +28,57 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * 윷판 상태와 규칙. 말 8개(빨강 0~3, 파랑 4~7)의 위치, 차례, 남은 이동(던진 결과), 마지막으로 던진 윷가락 4개.
- * 규칙은 자동: 이동 경로·지름길(모서리·방에서 꺾기)·업기·잡기(한 번 더)·윷/모(한 번 더)·참먹이를 지나면 골인.
+ * 윷판 상태. 말 8개(빨강 0~3, 파랑 4~7)의 위치, 차례, 남은 이동(던진 결과), 마지막으로 던진 윷가락 4개.
+ * 규칙과 "누르면 무엇을 하나" 판정은 YutRules (클라이언트 안내와 같은 판정). 여기서는 그 결과를 실행하고 소리·말·동기화를 맡는다.
+ * 할 일이 정해진 이동(고를 말이 하나, 갈 칸도 하나)은 결과가 나온 뒤 잠깐 있다가 저절로 옮긴다.
  * 던지기 연출은 클라이언트(YutBoardRenderer)가 animStart 부터 시간으로 그린다.
- *
- * 점 번호: 0~19 바깥 둘레(0 = 출발/도착 모서리, 5·10·15 모서리), 20·21 = 0번에서 방 쪽, 22·23 = 5번에서 방 쪽,
- * 24·25 = 10번에서 방 쪽, 26·27 = 15번에서 방 쪽, 28 = 방(가운데).
  */
 public class YutBoardBlockEntity extends BlockEntity {
     public static final int THROW_TICKS = 20;
-    /** 판(3x3 전체를 0~1) 기준 좌표에서 이 값보다 앞(+z)이면 던지는 자리(붉은 양털). */
-    public static final double THROW_Z = 34.0 / 48.0;
-    /** 판 양옆의 대기 자리: 왼쪽 빨강, 오른쪽 파랑. */
-    public static final double SIDE_L = 8.0 / 48.0, SIDE_R = 40.0 / 48.0;
-    public static final int HOME = -1, DONE = -2, FIN = -2;
-    /** 선택: 말 번호 0~7, 또는 SEL_HOME(대기 중인 새 말). */
-    public static final int SEL_NONE = -1, SEL_HOME = 8;
+    /** 결과가 나온 뒤 윷가락을 보여 주는 동안은 판을 누를 수 없다. */
+    public static final int SETTLE_TICKS = 10;
+    /** 할 일이 정해진 이동을 저절로 하기까지 (결과가 나온 뒤 틱). */
+    private static final int AUTO_DELAY = 16;
 
-    /** 29점의 좌표 {lx, lz} (3x3 전체를 0~1). tools/modelgen/yut_board.py 의 points() 와 같은 공식. */
-    public static final float[][] POINTS = buildPoints();
-
-    public final int[] pieces = {HOME, HOME, HOME, HOME, HOME, HOME, HOME, HOME};   // 점 번호, HOME 대기, DONE 골인
+    public final int[] pieces = {YutRules.HOME, YutRules.HOME, YutRules.HOME, YutRules.HOME,
+            YutRules.HOME, YutRules.HOME, YutRules.HOME, YutRules.HOME};   // 점 번호, HOME 대기, DONE 골인
     public int sticks;                // 비트 i = 1 이면 i번째 가락의 평평한 면이 위
     public int lastResult = -1;       // 1 도, 2 개, 3 걸, 4 윷, 5 모
     public int turn;                  // 0 빨강, 1 파랑
     public boolean canThrow = true;   // 지금 던질 수 있는지 (아니면 남은 이동을 써야 함)
     public final List<Integer> pending = new ArrayList<>();   // 남은 이동(칸 수)
-    public int selected = SEL_NONE;
+    public int selected = YutRules.SEL_NONE;
     public int winner = -1;
     public long animStart = Long.MIN_VALUE / 2;
 
-    private long busyUntil;
     private long announceAt = -1;
     private long resetArmedUntil;
+    private long autoAt = -1;
+    private int autoSel, autoSteps;
     private UUID thrower;
 
     public YutBoardBlockEntity(BlockPos pos, BlockState state) {
         super(Souvenirs.YUT_BE, pos, state);
     }
 
-    private static float[][] buildPoints() {
-        float x0 = 9f / 48, x1 = 39f / 48, z0 = 3f / 48, z1 = 33f / 48;
-        float[][] corners = {{x1, z1}, {x1, z0}, {x0, z0}, {x0, z1}};
-        List<float[]> l = new ArrayList<>();
-        for (int i = 0; i < 4; i++) {
-            float[] a = corners[i], b = corners[(i + 1) % 4];
-            for (int k = 0; k < 5; k++) {
-                float t = k / 5f;
-                l.add(new float[]{a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t});
-            }
-        }
-        float cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
-        for (float[] c : corners) {
-            for (float f : new float[]{1f / 3f, 2f / 3f}) l.add(new float[]{c[0] + (cx - c[0]) * f, c[1] + (cz - c[1]) * f});
-        }
-        l.add(new float[]{cx, cz});
-        return l.toArray(new float[0][]);
+    // ------------------------------------------------------------------ 읽기 (서버·클라이언트 공용)
+
+    /** 윷가락이 날거나 막 내려앉은 동안. */
+    public boolean busy(long now) {
+        return now < animStart + THROW_TICKS + SETTLE_TICKS;
     }
 
-    // ------------------------------------------------------------------ 규칙 (서버·클라이언트 공용)
-
-    private static final int[] ROUTE_A = {5, 22, 23, 28, 27, 26, 15, 16, 17, 18, 19, 0};   // 첫 모서리에서 꺾기
-    private static final int[] ROUTE_B = {10, 24, 25, 28, 21, 20, 0};                      // 둘째 모서리에서 꺾기
-    private static final int[] ROUTE_C = {28, 21, 20, 0};                                  // 방에서 멈췄을 때
-
-    /** pos 에서 출발할 때 지나는 점들 (pos 제외, 마지막 다음은 골인). */
-    public static List<Integer> pathFrom(int pos) {
-        List<Integer> out = new ArrayList<>();
-        int[] route = null;
-        int at = -1;
-        if (pos == 28) { route = ROUTE_C; at = 0; }
-        else if (pos == 5 || pos == 22 || pos == 23 || pos == 27 || pos == 26) { route = ROUTE_A; at = indexOf(ROUTE_A, pos); }
-        else if (pos == 10 || pos == 24 || pos == 25 || pos == 21 || pos == 20) { route = ROUTE_B; at = indexOf(ROUTE_B, pos); }
-        if (route != null) {
-            for (int i = at + 1; i < route.length; i++) out.add(route[i]);
-        } else if (pos == HOME) {
-            for (int i = 1; i <= 19; i++) out.add(i);
-            out.add(0);
-        } else if (pos >= 1 && pos <= 19) {
-            for (int i = pos + 1; i <= 19; i++) out.add(i);
-            out.add(0);
-        }
-        // pos == 0 (한 바퀴 돌아 참먹이에 선 말): 다음 이동이면 바로 골인
-        return out;
+    /** 판 기준 (lx, lz) 를 지금 누르면 일어날 일. */
+    public YutRules.Pick pick(double lx, double lz, boolean shift, long now) {
+        return YutRules.pick(pieces, pending, selected, turn, canThrow, winner, busy(now), shift, lx, lz);
     }
 
-    private static int indexOf(int[] a, int v) {
-        for (int i = 0; i < a.length; i++) if (a[i] == v) return i;
-        return -1;
-    }
-
-    /** pos 에서 steps 칸 갔을 때의 점 (FIN = 골인). */
-    public static int destination(int pos, int steps) {
-        List<Integer> path = pathFrom(pos);
-        return steps <= path.size() ? path.get(steps - 1) : FIN;
-    }
-
-    /** 선택(말 번호 또는 SEL_HOME)의 현재 위치. */
     public int selectionPos(int sel) {
-        return sel == SEL_HOME ? HOME : (sel >= 0 && sel < 8 ? pieces[sel] : DONE);
-    }
-
-    /** 남은 이동 중 서로 다른 칸 수 (작은 것부터). */
-    public List<Integer> distinctMoves() {
-        List<Integer> d = new ArrayList<>();
-        for (int v : pending) if (!d.contains(v)) d.add(v);
-        d.sort(Integer::compare);
-        return d;
+        return YutRules.selectionPos(pieces, sel);
     }
 
     public int count(int team, int where) {
-        int n = 0;
-        for (int i = team * 4; i < team * 4 + 4; i++) if (pieces[i] == where) n++;
-        return n;
+        return YutRules.count(pieces, team, where);
     }
 
     // ------------------------------------------------------------------ 저장 / 동기화
@@ -162,14 +100,14 @@ public class YutBoardBlockEntity extends BlockEntity {
     protected void loadAdditional(ValueInput nbt) {
         super.loadAdditional(nbt);
         int[] p = nbt.getIntArray("pieces").orElse(new int[0]);
-        for (int i = 0; i < pieces.length; i++) pieces[i] = i < p.length ? p[i] : HOME;
+        for (int i = 0; i < pieces.length; i++) pieces[i] = i < p.length ? p[i] : YutRules.HOME;
         sticks = nbt.getIntOr("sticks", 0);
         lastResult = nbt.getIntOr("result", -1);
         turn = nbt.getIntOr("turn", 0);
         canThrow = nbt.getBooleanOr("canThrow", true);
         pending.clear();
         for (int v : nbt.getIntArray("pending").orElse(new int[0])) pending.add(v);
-        selected = nbt.getIntOr("selected", SEL_NONE);
+        selected = nbt.getIntOr("selected", YutRules.SEL_NONE);
         winner = nbt.getIntOr("winner", -1);
     }
 
@@ -203,139 +141,74 @@ public class YutBoardBlockEntity extends BlockEntity {
     /** lx, lz: 판 기준 클릭 지점(0~1, 앞쪽이 +z). */
     public void interact(ServerPlayer p, double lx, double lz) {
         if (!(level instanceof ServerLevel sw)) return;
-        if (lz > THROW_Z) {
-            if (p.isShiftKeyDown()) requestReset(sw, p);
-            else throwSticks(sw, p);
-            return;
+        YutRules.Pick k = pick(lx, lz, p.isShiftKeyDown(), sw.getGameTime());
+        switch (k.kind()) {
+            case YutRules.THROW -> throwSticks(sw, p);
+            case YutRules.NEW_GAME -> resetGame(sw);
+            case YutRules.RESET -> requestReset(sw, p);
+            case YutRules.PIECE -> choose(sw, p, k.value());
+            case YutRules.HOME_PICK -> choose(sw, p, YutRules.SEL_HOME);
+            case YutRules.MOVE -> move(sw, selected, k.steps());
+            case YutRules.CANCEL -> clearSelection(p);
+            case YutRules.OTHER_SIDE -> say(p, Component.translatable("yut.newyearcountdown.not_turn", teamName(turn)), ChatFormatting.GRAY);
+            case YutRules.BUSY -> say(p, Component.translatable("yut.newyearcountdown.busy"), ChatFormatting.GRAY);
+            case YutRules.MOVE_FIRST -> say(p, Component.translatable("yut.newyearcountdown.move_first", teamName(turn)), ChatFormatting.GRAY);
+            case YutRules.OVER -> say(p, Component.translatable("yut.newyearcountdown.over"), ChatFormatting.GRAY);
+            default -> say(p, Component.translatable(pending.isEmpty() ? "yut.newyearcountdown.hint" : "yut.newyearcountdown.pick_piece", teamName(turn)),
+                    ChatFormatting.GRAY);
         }
-        if (winner >= 0) {
-            p.sendOverlayMessage(Component.translatable("yut.newyearcountdown.over").withStyle(ChatFormatting.GRAY));
-            return;
-        }
-        if (p.isShiftKeyDown()) {                    // 웅크리고 누르면 선택 취소
-            clearSelection(p);
-            return;
-        }
-        if (lx < SIDE_L || lx > SIDE_R) {            // 판 옆 대기 자리
-            int side = lx < SIDE_L ? 0 : 1;
-            if (side != turn) {
-                p.sendOverlayMessage(Component.translatable("yut.newyearcountdown.not_turn", teamName(turn)).withStyle(ChatFormatting.GRAY));
-                return;
-            }
-            // 이미 고른 말이 골인할 수 있으면 대기 자리를 눌러 골인
-            if (selected != SEL_NONE && selected != SEL_HOME && tryMoveTo(sw, p, FIN)) return;
-            if (count(turn, HOME) == 0) {
-                p.sendOverlayMessage(Component.translatable("yut.newyearcountdown.no_home").withStyle(ChatFormatting.GRAY));
-                return;
-            }
-            choose(sw, p, SEL_HOME);
-            return;
-        }
-        int best = -1;
-        double bestD = Double.MAX_VALUE;
-        for (int i = 0; i < POINTS.length; i++) {
-            double dx = POINTS[i][0] - lx, dz = POINTS[i][1] - lz;
-            double d = dx * dx + dz * dz;
-            if (d < bestD) {
-                bestD = d;
-                best = i;
-            }
-        }
-        if (best < 0 || bestD > 0.06 * 0.06) {
-            clearSelection(p);
-            return;
-        }
-        // 고른 말의 도착 후보를 누르면 그 칸으로 간다
-        if (selected != SEL_NONE && tryMoveTo(sw, p, best)) return;
-        int mine = topPieceAt(best, turn);
-        if (mine >= 0) {
-            choose(sw, p, mine);
-            return;
-        }
-        p.sendOverlayMessage(Component.translatable(pending.isEmpty() ? "yut.newyearcountdown.throw_first" : "yut.newyearcountdown.pick_piece",
-                teamName(turn)).withStyle(ChatFormatting.GRAY));
     }
 
-    private int topPieceAt(int point, int team) {
-        for (int i = team * 4 + 3; i >= team * 4; i--) if (pieces[i] == point) return i;
-        return -1;
+    private static void say(ServerPlayer p, Component msg, ChatFormatting color) {
+        p.sendOverlayMessage(msg.copy().withStyle(color));
     }
 
     private void clearSelection(ServerPlayer p) {
-        if (selected != SEL_NONE) {
-            selected = SEL_NONE;
+        if (selected != YutRules.SEL_NONE) {
+            selected = YutRules.SEL_NONE;
             sync();
         }
-        p.sendOverlayMessage(Component.translatable("yut.newyearcountdown.hint").withStyle(ChatFormatting.GRAY));
+        say(p, Component.translatable("yut.newyearcountdown.hint"), ChatFormatting.GRAY);
     }
 
     /** 말(또는 새 말)을 고른다. 갈 수 있는 칸이 하나뿐이면 바로 옮긴다. */
     private void choose(ServerLevel sw, ServerPlayer p, int sel) {
         if (pending.isEmpty()) {
-            p.sendOverlayMessage(Component.translatable("yut.newyearcountdown.throw_first", teamName(turn)).withStyle(ChatFormatting.GRAY));
+            say(p, Component.translatable("yut.newyearcountdown.throw_first", teamName(turn)), ChatFormatting.GRAY);
             return;
         }
-        List<Integer> moves = distinctMoves();
-        if (moves.size() == 1) {
-            move(sw, p, sel, moves.get(0));
+        List<int[]> targets = YutRules.targets(selectionPos(sel), pending);
+        if (targets.size() == 1) {
+            move(sw, sel, targets.get(0)[1]);
             return;
         }
         selected = sel;
         sw.playSound(null, worldPosition, SoundEvents.WOOD_HIT, SoundSource.BLOCKS, 0.7f, 1.6f);
         sync();
-        p.sendOverlayMessage(Component.translatable("yut.newyearcountdown.choose_dest").withStyle(ChatFormatting.YELLOW));
+        say(p, Component.translatable("yut.newyearcountdown.choose_dest"), ChatFormatting.YELLOW);
     }
 
-    /** 고른 말을 target 으로 보내는 남은 이동이 있으면 쓴다. */
-    private boolean tryMoveTo(ServerLevel sw, ServerPlayer p, int target) {
-        int from = selectionPos(selected);
-        for (int steps : distinctMoves()) {
-            if (destination(from, steps) == target) {
-                move(sw, p, selected, steps);
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private void move(ServerLevel sw, ServerPlayer p, int sel, int steps) {
-        int from = selectionPos(sel);
-        int to = destination(from, steps);
+    private void move(ServerLevel sw, int sel, int steps) {
+        if (sel == YutRules.SEL_NONE || !pending.contains(steps)) return;
+        YutRules.Moved mv = YutRules.applyMove(pieces, turn, sel, steps);
         pending.remove(Integer.valueOf(steps));
-        selected = SEL_NONE;
-        // 함께 움직이는 말: 새 말이면 하나, 판 위의 말이면 같은 점의 우리 말 전부(업기)
-        List<Integer> group = new ArrayList<>();
-        if (sel == SEL_HOME) {
-            for (int i = turn * 4; i < turn * 4 + 4; i++) if (pieces[i] == HOME) { group.add(i); break; }
-        } else {
-            for (int i = turn * 4; i < turn * 4 + 4; i++) if (pieces[i] == from) group.add(i);
-        }
-        boolean captured = false;
-        if (to != FIN) {
-            int other = 1 - turn;
-            for (int i = other * 4; i < other * 4 + 4; i++) {
-                if (pieces[i] == to) {
-                    pieces[i] = HOME;
-                    captured = true;
-                }
-            }
-        }
-        for (int i : group) pieces[i] = to;
-        double[] at = to == FIN ? worldXZ(turn == 0 ? 0.08 : 0.92, 0.4) : worldXZ(POINTS[to][0], POINTS[to][1]);
+        selected = YutRules.SEL_NONE;
+        autoAt = -1;
+        double[] at = mv.to() == YutRules.FIN ? worldXZ(YutRules.sideX(turn), YutRules.FIN_Z) : worldXZ(YutRules.POINTS[mv.to()][0], YutRules.POINTS[mv.to()][1]);
         sw.playSound(null, worldPosition, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 0.8f, 1.2f);
         sw.sendParticles(ParticleTypes.CRIT, at[0], worldPosition.getY() + 0.25, at[1], 5, 0.05, 0.03, 0.05, 0.02);
-        Component name = Component.translatable("yut.newyearcountdown.name." + KEYS[Math.min(steps, 5)]);
-        if (captured) {
+        Component name = Component.translatable(YutRules.nameKey(steps));
+        if (mv.captured()) {
             canThrow = true;                     // 잡으면 한 번 더
             sw.playSound(null, worldPosition, SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.BLOCKS, 0.8f, 1.3f);
             broadcast(sw, Component.translatable("yut.newyearcountdown.captured", teamName(turn)).withStyle(ChatFormatting.GOLD));
-        } else if (to == FIN) {
+        } else if (mv.to() == YutRules.FIN) {
             sw.playSound(null, worldPosition, SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.BLOCKS, 0.9f, 1.4f);
-            p.sendOverlayMessage(Component.translatable("yut.newyearcountdown.finished", teamName(turn), group.size()).withStyle(ChatFormatting.GREEN));
+            nearby(sw, Component.translatable("yut.newyearcountdown.finished", teamName(turn), mv.count()).withStyle(ChatFormatting.GREEN));
         } else {
-            p.sendOverlayMessage(Component.translatable("yut.newyearcountdown.moved", teamName(turn), name, group.size()).withStyle(ChatFormatting.GREEN));
+            nearby(sw, Component.translatable("yut.newyearcountdown.moved", teamName(turn), name, mv.count()).withStyle(ChatFormatting.GREEN));
         }
-        if (count(turn, DONE) == 4) {
+        if (count(turn, YutRules.DONE) == 4) {
             winner = turn;
             pending.clear();
             canThrow = false;
@@ -344,6 +217,7 @@ public class YutBoardBlockEntity extends BlockEntity {
             sw.playSound(null, worldPosition, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.BLOCKS, 1.0f, 1.0f);
         } else {
             endTurnIfDone(sw);
+            planAuto(sw);
         }
         sync();
     }
@@ -357,6 +231,22 @@ public class YutBoardBlockEntity extends BlockEntity {
         }
     }
 
+    /**
+     * 고를 것이 하나뿐이면: 갈 칸도 하나면 잠깐 뒤 저절로 옮기고, 여럿이면 그 말을 미리 골라 갈 칸을 보여 준다.
+     * 처음 던져 대기 말만 있을 때, 남은 말이 하나일 때 같은 뻔한 수를 매번 누르지 않아도 된다.
+     */
+    private void planAuto(ServerLevel sw) {
+        int[] f = YutRules.forced(pieces, pending, turn, canThrow, winner);
+        if (f == null) return;
+        if (f[1] > 0) {
+            autoAt = sw.getGameTime() + AUTO_DELAY;
+            autoSel = f[0];
+            autoSteps = f[1];
+        } else if (selected == YutRules.SEL_NONE) {
+            selected = f[0];
+        }
+    }
+
     private double[] worldXZ(double lx, double lz) {
         float yaw = getBlockState().getValue(YutBoardBlock.FACING).toYRot() * Mth.DEG_TO_RAD;
         double x = (lx - 0.5) * 3, z = (lz - 0.5) * 3;
@@ -364,10 +254,17 @@ public class YutBoardBlockEntity extends BlockEntity {
         return new double[]{worldPosition.getX() + 0.5 + x * c - z * s, worldPosition.getZ() + 0.5 + x * s + z * c};
     }
 
+    private List<ServerPlayer> around(ServerLevel sw, double r) {
+        return sw.getPlayers(pl -> pl.distanceToSqr(worldPosition.getX() + 0.5, worldPosition.getY(), worldPosition.getZ() + 0.5) <= r * r);
+    }
+
     private void broadcast(ServerLevel sw, Component msg) {
-        for (ServerPlayer o : sw.getPlayers(pl -> pl.distanceToSqr(worldPosition.getX() + 0.5, worldPosition.getY(), worldPosition.getZ() + 0.5) <= 24 * 24)) {
-            o.sendSystemMessage(msg);
-        }
+        for (ServerPlayer o : around(sw, 24)) o.sendSystemMessage(msg);
+    }
+
+    /** 판 둘레 사람들의 화면 아래 한 줄 (누가 무엇을 했는지 다 같이 본다). */
+    private void nearby(ServerLevel sw, Component msg) {
+        for (ServerPlayer o : around(sw, 12)) o.sendOverlayMessage(msg);
     }
 
     private static Component teamName(int team) {
@@ -379,15 +276,20 @@ public class YutBoardBlockEntity extends BlockEntity {
     private void requestReset(ServerLevel sw, ServerPlayer p) {
         if (sw.getGameTime() > resetArmedUntil) {
             resetArmedUntil = sw.getGameTime() + 60;
-            p.sendOverlayMessage(Component.translatable("yut.newyearcountdown.reset_confirm").withStyle(ChatFormatting.YELLOW));
+            say(p, Component.translatable("yut.newyearcountdown.reset_confirm"), ChatFormatting.YELLOW);
             return;
         }
+        resetGame(sw);
+    }
+
+    private void resetGame(ServerLevel sw) {
         resetArmedUntil = 0;
-        Arrays.fill(pieces, HOME);
+        autoAt = -1;
+        Arrays.fill(pieces, YutRules.HOME);
         pending.clear();
         turn = 0;
         canThrow = true;
-        selected = SEL_NONE;
+        selected = YutRules.SEL_NONE;
         winner = -1;
         lastResult = -1;
         sw.playSound(null, worldPosition, SoundEvents.WOOD_BREAK, SoundSource.BLOCKS, 0.8f, 1.2f);
@@ -396,29 +298,17 @@ public class YutBoardBlockEntity extends BlockEntity {
     }
 
     private void throwSticks(ServerLevel sw, ServerPlayer p) {
-        if (winner >= 0) {                       // 끝난 판은 던지면 새 판
-            resetArmedUntil = sw.getGameTime() + 60;
-            requestReset(sw, p);
-            return;
-        }
-        if (sw.getGameTime() < busyUntil) {
-            p.sendOverlayMessage(Component.translatable("yut.newyearcountdown.busy").withStyle(ChatFormatting.GRAY));
-            return;
-        }
-        if (!canThrow) {
-            p.sendOverlayMessage(Component.translatable("yut.newyearcountdown.move_first", teamName(turn)).withStyle(ChatFormatting.GRAY));
-            return;
-        }
+        if (busy(sw.getGameTime()) || !canThrow || winner >= 0) return;
         int mask = 0;
         for (int i = 0; i < 4; i++) if (sw.getRandom().nextBoolean()) mask |= 1 << i;
         int flat = Integer.bitCount(mask);
         sticks = mask;
         lastResult = flat == 0 ? 5 : flat;    // 평평한 면이 1개 도 / 2개 개 / 3개 걸 / 4개 윷 / 0개 모
         canThrow = false;                     // 결과가 나오면(윷·모) 다시 열린다
-        selected = SEL_NONE;
+        selected = YutRules.SEL_NONE;
+        autoAt = -1;
         thrower = p.getUUID();
         animStart = sw.getGameTime();
-        busyUntil = sw.getGameTime() + THROW_TICKS + 10;
         announceAt = sw.getGameTime() + THROW_TICKS;
         sw.blockEvent(worldPosition, getBlockState().getBlock(), 1, 0);
         sw.playSound(null, worldPosition, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.8f, 0.7f);
@@ -427,24 +317,30 @@ public class YutBoardBlockEntity extends BlockEntity {
     }
 
     public static void tick(Level world, BlockPos pos, BlockState state, YutBoardBlockEntity be) {
-        if (!(world instanceof ServerLevel sw) || be.announceAt < 0) return;
+        if (!(world instanceof ServerLevel sw)) return;
         long now = sw.getGameTime();
-        if (now == be.announceAt - 12) sw.playSound(null, pos, SoundEvents.WOOD_HIT, SoundSource.BLOCKS, 0.9f, 0.9f);
-        if (now == be.announceAt - 6) sw.playSound(null, pos, SoundEvents.WOOD_HIT, SoundSource.BLOCKS, 0.7f, 1.2f);
-        if (now >= be.announceAt) {
-            be.announceAt = -1;
-            be.announce(sw);
+        if (be.announceAt >= 0) {
+            if (now == be.announceAt - 12) sw.playSound(null, pos, SoundEvents.WOOD_HIT, SoundSource.BLOCKS, 0.9f, 0.9f);
+            if (now == be.announceAt - 6) sw.playSound(null, pos, SoundEvents.WOOD_HIT, SoundSource.BLOCKS, 0.7f, 1.2f);
+            if (now >= be.announceAt) {
+                be.announceAt = -1;
+                be.announce(sw);
+            }
+        }
+        if (be.autoAt >= 0 && now >= be.autoAt) {
+            be.autoAt = -1;
+            // 그 사이 상태가 바뀌었으면(누가 먼저 옮겼으면) 하지 않는다
+            int[] f = YutRules.forced(be.pieces, be.pending, be.turn, be.canThrow, be.winner);
+            if (f != null && f[0] == be.autoSel && f[1] == be.autoSteps) be.move(sw, f[0], f[1]);
         }
     }
-
-    private static final String[] KEYS = {"", "do", "gae", "geol", "yut", "mo"};
 
     private void announce(ServerLevel sw) {
         int r = lastResult;
         boolean again = r >= 4;
         pending.add(r);
         if (again) canThrow = true;
-        Component name = Component.translatable("yut.newyearcountdown.name." + KEYS[r]);
+        Component name = Component.translatable(YutRules.nameKey(r));
         ServerPlayer t = thrower == null ? null : sw.getServer().getPlayerList().getPlayer(thrower);
         Component who = t == null ? teamName(turn) : t.getDisplayName();
         broadcast(sw, Component.translatable("yut.newyearcountdown.result", who, name, r)
@@ -453,6 +349,7 @@ public class YutBoardBlockEntity extends BlockEntity {
         double cx = worldPosition.getX() + 0.5, cy = worldPosition.getY() + 0.25, cz = worldPosition.getZ() + 0.5;
         sw.sendParticles(again ? ParticleTypes.TOTEM_OF_UNDYING : ParticleTypes.HAPPY_VILLAGER, cx, cy + 0.2, cz, again ? 16 : 6, 0.3, 0.1, 0.3, again ? 0.2 : 0.0);
         sw.playSound(null, worldPosition, again ? SoundEvents.PLAYER_LEVELUP : SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.9f, again ? 1.5f : 1.3f);
+        planAuto(sw);
         sync();
     }
 }

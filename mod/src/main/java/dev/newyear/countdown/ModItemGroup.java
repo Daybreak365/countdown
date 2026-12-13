@@ -3,7 +3,6 @@ package dev.newyear.countdown;
 import dev.newyear.countdown.bell.ModBlocks;
 import dev.newyear.countdown.casino.Casino;
 import dev.newyear.countdown.casino.CasinoChips;
-import dev.newyear.countdown.curling.Curling;
 import dev.newyear.countdown.gacha.CapsuleItem;
 import dev.newyear.countdown.gacha.GachaBlocks;
 import dev.newyear.countdown.gacha.Souvenirs;
@@ -52,11 +51,8 @@ public final class ModItemGroup {
             for (int i = 0; i < CapsuleItem.RGB.length; i++) out.accept(CapsuleItem.of(i));
             for (Souvenirs.Entry s : Souvenirs.ALL) out.accept(s.item());
         });
-        tab("play", () -> new ItemStack(Curling.STONE_RED), out -> {
-            out.accept(Curling.HOUSE_ITEM);
-            out.accept(Curling.STONE_RED);
-            out.accept(Curling.STONE_YELLOW);
-            out.accept(Curling.BROOM);
+        tab("play", () -> new ItemStack(Souvenirs.YUT_SET), out -> {
+            out.accept(Souvenirs.YUT_SET);
         });
     }
 
