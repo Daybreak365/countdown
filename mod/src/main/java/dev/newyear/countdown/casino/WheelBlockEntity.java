@@ -372,10 +372,10 @@ public class WheelBlockEntity extends BlockEntity {
                 p.sendSystemMessage(line.withStyle(net > 0 ? ChatFormatting.GOLD : back > 0 ? ChatFormatting.YELLOW : ChatFormatting.GRAY));
                 if (net > 0) notify(p, Casino.WIN, jackpot ? 1.0f : 0.8f, jackpot ? 1.15f : 1.0f);
             }
-            // 큰 당첨은 주변에 알린다
+            // 큰 당첨은 주변에 알린다 (딴 사람은 위의 결과 줄로 이미 안다)
             if (net >= 1000 || jackpot) {
                 Component msg = Component.translatable("casino.newyearcountdown.result.big", e.getValue(), text, CasinoChips.format(net)).withStyle(ChatFormatting.AQUA);
-                for (ServerPlayer q : nearby(sl, 32)) q.sendSystemMessage(msg);
+                for (ServerPlayer q : nearby(sl, 32)) if (q != p) q.sendSystemMessage(msg);
             }
         }
         // 잔치 칸(일반 ×40 / 위험 높음 ×30): 건 사람이 없어도 잔치

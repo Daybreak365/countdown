@@ -18,7 +18,7 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>바닐라는 유저 채팅·디스코드·시스템 메시지에 모두 같은 회색 막대를 붙인다. 여기서는 막대를 시스템 메시지만의 표시로 쓴다:
  * 종류({@link Kind})마다 막대 색과 앞에 붙는 아이콘이 다르고, 유저 채팅과 디스코드에는 막대가 없다. 접속·명령 결과·도전 과제 같은 기본 알림은
- * 글자도 옅게 한다. 한꺼번에 이어서 나온 같은 종류의 줄(복권 안내 등)은 첫 줄에만 아이콘을 붙인다.
+ * 글자도 옅게 한다. 빈칸으로 들여 쓴 줄은 윗줄에 딸린 설명(복권 등수 등)이라 아이콘 없이 막대만 잇는다.
  */
 public final class SystemChat {
     /** 메시지 종류: 막대 색, 아이콘 글리프(tools/casino/key_glyphs.py), 막대에 마우스를 올리면 보일 이름. */
@@ -39,8 +39,6 @@ public final class SystemChat {
 
     /** 기본 알림의 옅은 글자색. */
     private static final TextColor DIM = TextColor.fromRgb(0xA9B2BD);
-    /** 이 틱 수 안에 이어 나온 같은 종류의 줄은 한 묶음으로 본다. */
-    private static final int BURST_TICKS = 1;
 
     private static boolean discord;
 
@@ -56,8 +54,8 @@ public final class SystemChat {
         }
     }
 
-    /** 채팅창에 들어갈 한 줄을 꾸민다. previous 는 바로 앞에 들어온 줄 (없으면 null). */
-    public static GuiMessage restyle(GuiMessage m, @Nullable GuiMessage previous) {
+    /** 채팅창에 들어갈 한 줄을 꾸민다. */
+    public static GuiMessage restyle(GuiMessage m) {
         if (m.source() == GuiMessageSource.PLAYER) {
             return m.tag() == GuiMessageTag.chatNotSecure() ? with(m, m.content(), null) : m;
         }
@@ -65,8 +63,7 @@ public final class SystemChat {
         if (discord || fromDiscord(m.content())) return with(m, m.content(), null);
         Kind kind = kind(m.content());
         Component text = kind == Kind.NOTICE ? dim(m.content()) : m.content();
-        boolean burst = previous != null && previous.tag() == kind.tag && m.addedTime() - previous.addedTime() <= BURST_TICKS;
-        if (!burst) text = Component.empty().append(Component.literal(kind.icon + " ").withStyle(ChatFormatting.WHITE)).append(text);
+        if (!m.content().getString().startsWith(" ")) text = Component.empty().append(Component.literal(kind.icon + " ").withStyle(ChatFormatting.WHITE)).append(text);
         return with(m, text, kind.tag);
     }
 

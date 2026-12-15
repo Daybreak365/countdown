@@ -125,7 +125,8 @@ public class SlotRenderer implements BlockEntityRenderer<SlotBlockEntity, BeStat
 
     /**
      * 릴 셋: 릴마다 지금 자리(칸 단위 소수)를 중심으로 위아래 두 칸씩, 원통 둘레의 면 다섯 장에 무늬를 붙인다.
-     * 면은 앞에서 멀어질수록 어둡게 칠해 둥글게 보이고, 위아래 끝은 창틀이 가린다.
+     * 면은 앞에서 멀어질수록 조금 어둡게 칠해 둥글게 보이고, 위아래 끝은 창틀이 가린다.
+     * 법선은 모두 위로 둔다: 면 방향대로 두면 위에서 오는 기본 조명 때문에 아랫줄만 껌껌해진다 (세 줄이 다 당첨 줄이라 똑같이 잘 보여야 한다).
      */
     private static void drawReels(GeoBuffers buffers, PoseStack m, SlotBlockEntity be, double time) {
         VertexConsumer vc = buffers.getBuffer(RenderTypes.entityCutout(SYMBOLS));
@@ -144,15 +145,14 @@ public class SlotRenderer implements BlockEntityRenderer<SlotBlockEntity, BeStat
                 double a0 = theta - step / 2, a1 = theta + step / 2;
                 float yb = (float) (SlotCabinet.AXIS_Y + r * Math.sin(a0)), zb = (float) (SlotCabinet.AXIS_Z + r * Math.cos(a0));
                 float yt = (float) (SlotCabinet.AXIS_Y + r * Math.sin(a1)), zt = (float) (SlotCabinet.AXIS_Z + r * Math.cos(a1));
-                double shade = 0.35 + 0.65 * Math.pow(Math.max(0, Math.cos(theta)), 1.4);
+                double shade = 0.72 + 0.28 * Math.pow(Math.max(0, Math.cos(theta)), 1.4);
                 int c = (int) (255 * shade);
                 int argb = 0xFF000000 | c << 16 | c << 8 | c;
                 float v0 = sym * vCell, v1 = v0 + vCell;
-                float ny = (float) Math.sin(theta), nz = (float) Math.cos(theta);
-                vc.addVertex(e, x0, yb, zb).setColor(argb).setUv(0, v1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(e, 0, ny, nz);
-                vc.addVertex(e, x1, yb, zb).setColor(argb).setUv(1, v1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(e, 0, ny, nz);
-                vc.addVertex(e, x1, yt, zt).setColor(argb).setUv(1, v0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(e, 0, ny, nz);
-                vc.addVertex(e, x0, yt, zt).setColor(argb).setUv(0, v0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(e, 0, ny, nz);
+                vc.addVertex(e, x0, yb, zb).setColor(argb).setUv(0, v1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(e, 0, 1, 0);
+                vc.addVertex(e, x1, yb, zb).setColor(argb).setUv(1, v1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(e, 0, 1, 0);
+                vc.addVertex(e, x1, yt, zt).setColor(argb).setUv(1, v0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(e, 0, 1, 0);
+                vc.addVertex(e, x0, yt, zt).setColor(argb).setUv(0, v0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(e, 0, 1, 0);
             }
         }
     }

@@ -788,7 +788,7 @@ public class PokerBlockEntity extends BlockEntity {
             if (net >= 1000 && server != null) {
                 Component msg = Component.translatable("casino.newyearcountdown.result.big", s.name,
                         Component.translatable("block.newyearcountdown.poker_table"), CasinoChips.format(net)).withStyle(ChatFormatting.AQUA);
-                for (ServerPlayer q : nearby(32)) q.sendSystemMessage(msg);
+                for (ServerPlayer q : nearby(32)) if (q != p) q.sendSystemMessage(msg);
             }
         }
         if (rakeTaken > 0) for (ServerPlayer q : nearby(16)) q.sendSystemMessage(Component.translatable("casino.newyearcountdown.poker.raked",
@@ -903,7 +903,7 @@ public class PokerBlockEntity extends BlockEntity {
         if (net >= 1000 && server != null) {
             Component msg = Component.translatable("casino.newyearcountdown.result.big", seat.name,
                     Component.translatable("block.newyearcountdown.poker_table"), CasinoChips.format(net)).withStyle(ChatFormatting.AQUA);
-            for (ServerPlayer q : nearby(32)) q.sendSystemMessage(msg);
+            for (ServerPlayer q : nearby(32)) if (q != p) q.sendSystemMessage(msg);
         }
         celebrate(out == PokerRules.C_WIN || out == PokerRules.C_NO_QUALIFY ? PokerRules.antePays(ps) >= 3 : false);
         sync();

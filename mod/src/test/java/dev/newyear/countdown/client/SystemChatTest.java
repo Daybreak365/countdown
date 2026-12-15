@@ -33,42 +33,44 @@ class SystemChatTest {
     }
 
     @Test void systemLineGetsBarAndIcon() {
-        GuiMessage out = SystemChat.restyle(server(10, Component.translatable("casino.newyearcountdown.x")), null);
+        GuiMessage out = SystemChat.restyle(server(10, Component.translatable("casino.newyearcountdown.x")));
         assertSame(SystemChat.Kind.CASINO.tag, out.tag());
         assertTrue(out.content().getString().startsWith("\ue9a3 "));
     }
 
-    @Test void onlyFirstLineOfABurstHasTheIcon() {
-        Component c = Component.translatable("casino.newyearcountdown.x");
-        GuiMessage first = SystemChat.restyle(server(10, c), null);
-        GuiMessage second = SystemChat.restyle(server(10, c), first);
-        assertSame(c, second.content());
-        assertSame(first.tag(), second.tag());
-        assertTrue(SystemChat.restyle(server(40, c), second).content().getString().startsWith("\ue9a3 "));
+    /** 내 결과 줄과 같은 틱에 나온 "○○ 님이 … 땄습니다!" 도 아이콘이 있어야 유저 채팅과 헷갈리지 않는다. */
+    @Test void everyMessageHasTheIconExceptIndentedLines() {
+        for (String key : new String[]{"casino.newyearcountdown.result.win", "casino.newyearcountdown.result.big"}) {
+            assertTrue(SystemChat.restyle(server(10, Component.translatable(key))).content().getString().startsWith("\ue9a3 "));
+        }
+        Component detail = Component.translatableWithFallback("casino.newyearcountdown.x", "  1등 500칩");
+        GuiMessage out = SystemChat.restyle(server(10, detail));
+        assertSame(detail, out.content());
+        assertSame(SystemChat.Kind.CASINO.tag, out.tag());
     }
 
     @Test void playerAndDiscordChatHaveNoBarAndKeepTheirText() {
         Component hi = Component.literal("안녕");
-        GuiMessage player = SystemChat.restyle(new GuiMessage(1, hi, null, GuiMessageSource.PLAYER, GuiMessageTag.chatNotSecure()), null);
+        GuiMessage player = SystemChat.restyle(new GuiMessage(1, hi, null, GuiMessageSource.PLAYER, GuiMessageTag.chatNotSecure()));
         assertNull(player.tag());
         assertSame(hi, player.content());
 
         Component plain = Component.empty().append(DiscordChat.discordIcon()).append(" ").append("친구");
-        GuiMessage fallback = SystemChat.restyle(server(1, plain), null);
+        GuiMessage fallback = SystemChat.restyle(server(1, plain));
         assertNull(fallback.tag());
         assertSame(plain, fallback.content());
 
         GuiMessage[] rich = new GuiMessage[1];
-        SystemChat.addDiscord(() -> rich[0] = SystemChat.restyle(server(1, hi), null));
+        SystemChat.addDiscord(() -> rich[0] = SystemChat.restyle(server(1, hi)));
         assertNull(rich[0].tag());
         assertSame(hi, rich[0].content());
-        assertNotNull(SystemChat.restyle(server(1, hi), null).tag());
+        assertNotNull(SystemChat.restyle(server(1, hi)).tag());
     }
 
     @Test void errorsKeepTheirColour() {
         Component red = Component.translatable("commands.x").withStyle(ChatFormatting.RED);
-        assertEquals(red, SystemChat.restyle(server(1, red), null).content().getSiblings().getLast());
+        assertEquals(red, SystemChat.restyle(server(1, red)).content().getSiblings().getLast());
         Component join = Component.translatable("multiplayer.player.joined", "친구").withStyle(ChatFormatting.YELLOW);
-        assertNotEquals(join, SystemChat.restyle(server(1, join), null).content().getSiblings().getLast());
+        assertNotEquals(join, SystemChat.restyle(server(1, join)).content().getSiblings().getLast());
     }
 }
