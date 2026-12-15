@@ -33,16 +33,53 @@ class YutRulesTest {
 
     @Test
     void pathsFollowTheBoardAndTakeShortcutsFromCorners() {
-        assertEquals(20, pathFrom(HOME).size());
-        assertEquals(5, destination(HOME, 5));
-        assertEquals(22, destination(5, 1));      // 첫 모서리에서 방 쪽으로
-        assertEquals(28, destination(5, 3));
-        assertEquals(28, destination(10, 3));
-        assertEquals(21, destination(28, 1));     // 방에서는 참먹이 쪽 지름길
-        assertEquals(0, destination(19, 1));
-        assertEquals(FIN, destination(19, 2));
-        assertEquals(FIN, destination(0, 1));     // 참먹이에 선 말은 다음 이동에 골인
-        assertEquals(15, destination(27, 2));
+        assertEquals(20, pathFrom(HOME, WAY_SHORT).size());
+        assertEquals(5, destination(HOME, 5, WAY_SHORT));
+        assertEquals(22, destination(5, 1, WAY_SHORT));      // 첫 모서리에서 방 쪽으로
+        assertEquals(28, destination(5, 3, WAY_SHORT));
+        assertEquals(28, destination(10, 3, WAY_SHORT));
+        assertEquals(21, destination(28, 1, WAY_SHORT));     // 방에서는 참먹이 쪽 지름길
+        assertEquals(0, destination(19, 1, WAY_SHORT));
+        assertEquals(FIN, destination(19, 2, WAY_SHORT));
+        assertEquals(FIN, destination(0, 1, WAY_SHORT));     // 참먹이에 선 말은 다음 이동에 골인
+        assertEquals(15, destination(27, 2, WAY_SHORT));
+    }
+
+    @Test
+    void yellowSpotsLetYouTakeTheShortcutOrGoAround() {
+        assertEquals(6, destination(5, 1, WAY_LONG));        // 첫 모서리에서 바깥 둘레로
+        assertEquals(10, destination(5, 5, WAY_LONG));
+        assertEquals(13, destination(10, 3, WAY_LONG));
+        assertEquals(27, destination(28, 1, WAY_LONG));      // 방에서 마지막 모서리 쪽으로
+        assertEquals(15, destination(28, 3, WAY_LONG));
+        assertEquals(16, destination(15, 1, WAY_LONG));      // 마지막 모서리는 길이 하나
+        assertEquals(1, targets(15, moves(2)).size());
+        // 도착 점만 보고 길을 알 수 있어야 한다: 갈림길마다 도착 점이 서로 다르다
+        for (int from : new int[]{5, 10, 28}) {
+            List<int[]> t = targets(from, moves(1, 2, 3, 4, 5));
+            assertEquals(t.size(), t.stream().map(x -> x[0]).distinct().count());
+            for (int[] x : t) assertEquals(x[0], destination(from, x[1], x[2]));
+        }
+
+        int[] p = home();
+        p[0] = 5;
+        p[1] = p[2] = p[3] = DONE;
+        // 말이 하나뿐이어도 저절로 가지 않고, 골라 둔 채 두 길을 보여 준다
+        assertArrayEquals(new int[]{0, 0}, forced(p, moves(2), RED, false, -1));
+        assertEquals(0, atPoint(p, moves(2), SEL_NONE, RED, false, 5, 0).steps());
+        Pick in = atPoint(p, moves(2), 0, RED, false, 23, 0), out = atPoint(p, moves(2), 0, RED, false, 7, 0);
+        assertEquals(MOVE, in.kind());
+        assertEquals(WAY_SHORT, in.way());
+        assertEquals(MOVE, out.kind());
+        assertEquals(WAY_LONG, out.way());
+        assertEquals(7, applyMove(p, RED, 0, out.steps(), out.way()).to());
+        assertEquals(7, p[0]);
+
+        // 방에서 윷: 지름길은 골인, 돌아가면 16
+        List<int[]> c = targets(28, moves(4));
+        assertEquals(2, c.size());
+        assertEquals(FIN, c.get(0)[0]);
+        assertEquals(16, c.get(1)[0]);
     }
 
     @Test
@@ -162,21 +199,21 @@ class YutRulesTest {
     void movesCaptureAndCarryStacks() {
         int[] p = home();
         p[0] = 3;                                            // 빨강
-        Moved mv = applyMove(p, BLUE, SEL_HOME, 3);
+        Moved mv = applyMove(p, BLUE, SEL_HOME, 3, WAY_SHORT);
         assertTrue(mv.captured());
         assertEquals(HOME, p[0]);
         assertEquals(3, p[4]);
 
         int[] q = home();
         q[0] = q[1] = 5;
-        Moved st = applyMove(q, RED, 1, 3);
+        Moved st = applyMove(q, RED, 1, 3, WAY_SHORT);
         assertEquals(2, st.count());
         assertEquals(28, q[0]);
         assertEquals(28, q[1]);
 
         int[] r = home();
         r[2] = 0;
-        assertEquals(FIN, applyMove(r, RED, 2, 1).to());
+        assertEquals(FIN, applyMove(r, RED, 2, 1, WAY_SHORT).to());
         assertEquals(DONE, r[2]);
     }
 }

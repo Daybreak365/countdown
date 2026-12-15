@@ -42,6 +42,9 @@ public final class ModItemGroup {
         });
         tab("casino", () -> new ItemStack(Casino.chip(2)), out -> {
             out.accept(Casino.BLACKJACK_ITEM);
+            out.accept(Casino.POKER_ITEM);
+            out.accept(Casino.SLOT_ITEM);
+            out.accept(Casino.LOTTERY_ITEM);
             out.accept(Casino.ROULETTE_ITEM);
             for (Item wheel : Casino.WHEEL_ITEMS) out.accept(wheel);
             for (int t = 0; t < CasinoChips.TIERS; t++) out.accept(Casino.chip(t));

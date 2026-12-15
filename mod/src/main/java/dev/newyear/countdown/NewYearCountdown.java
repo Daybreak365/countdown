@@ -121,7 +121,7 @@ public class NewYearCountdown implements ModInitializer {
             notify(p, SoundEvents.FIREWORK_ROCKET_LARGE_BLAST);
         }
         if (!cfg.chatMessage.isEmpty()) {
-            server.getPlayerList().broadcastSystemMessage(Component.literal(cfg.chatMessage), false);
+            server.getPlayerList().broadcastSystemMessage(Component.translatableWithFallback("bell.newyearcountdown.midnight", cfg.chatMessage), false);   // 키는 채팅 표시(SystemChat)용
         }
         dev.newyear.countdown.discord.DiscordBot.announceCountdown(cfg.chatMessage);
         // 설치된 모든 보신각이 33번 타종

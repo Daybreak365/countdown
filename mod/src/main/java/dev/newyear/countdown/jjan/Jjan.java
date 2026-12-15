@@ -40,7 +40,7 @@ public final class Jjan {
     private static BlockBehaviour.Properties settings() {
         return BlockBehaviour.Properties.of()
                 .mapColor(MapColor.WOOD)
-                .strength(1.5f, 6.0f)
+                .strength(-1.0f, 3600000.0f)            // 크리에이티브 모드에서만 부술 수 있다 (서바이벌·폭발로는 안 부서짐)
                 .sound(SoundType.WOOD)
                 .noOcclusion()
                 .noLootTable()

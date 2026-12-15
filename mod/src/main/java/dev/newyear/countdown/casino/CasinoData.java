@@ -32,6 +32,8 @@ public class CasinoData extends SavedData {
             CompoundTag.CODEC.xmap(CasinoData::fromNbt, CasinoData::toNbt), null);
 
     private final Map<UUID, Account> accounts = new HashMap<>();
+    /** 슬롯머신 잭팟 (서버 전체 공용, 1/100 칩 단위). */
+    public long slotJackpotCents = SlotRules.JACKPOT_SEED * 100;
 
     public static CasinoData get(MinecraftServer server) {
         return server.getDataStorage().computeIfAbsent(TYPE);
@@ -66,6 +68,7 @@ public class CasinoData extends SavedData {
             list.add(c);
         }
         nbt.put("Accounts", list);
+        nbt.putLong("SlotJackpot", slotJackpotCents);
         return nbt;
     }
 
@@ -86,6 +89,7 @@ public class CasinoData extends SavedData {
             a.rounds = c.getIntOr("Rounds", 0);
             data.accounts.put(id, a);
         }
+        data.slotJackpotCents = Math.max(SlotRules.JACKPOT_SEED * 100, nbt.getLongOr("SlotJackpot", SlotRules.JACKPOT_SEED * 100));
         return data;
     }
 }

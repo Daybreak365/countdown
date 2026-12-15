@@ -92,7 +92,7 @@ public class BlackjackRenderer implements BlockEntityRenderer<BlackjackBlockEnti
         int light = LightCoordsUtil.getLightCoords(world, be.getBlockPos().above());
         float yaw = be.facing().toYRot();
         double dist = camera.pos.distanceTo(Vec3.atCenterOf(be.getBlockPos()));
-        BlackjackClient.seen(be.getBlockPos(), dist);
+        CasinoHud.seen(be.getBlockPos(), dist);
         Vec3 camLocal = be.local(camera.pos);
 
         m.pushPose();
@@ -148,7 +148,7 @@ public class BlackjackRenderer implements BlockEntityRenderer<BlackjackBlockEnti
         }
     }
 
-    private static void box(VertexConsumer vc, PoseStack m, double x0, double y0, double z0, double x1, double y1, double z1, int argb, int light) {
+    static void box(VertexConsumer vc, PoseStack m, double x0, double y0, double z0, double x1, double y1, double z1, int argb, int light) {
         JjanGlassMesh.box(vc, m.last(), (float) x0, (float) y0, (float) z0, (float) x1, (float) y1, (float) z1, argb, light);
     }
 
@@ -250,12 +250,12 @@ public class BlackjackRenderer implements BlockEntityRenderer<BlackjackBlockEnti
         }
     }
 
-    private static double[] dir(double x0, double y0, double z0, double x1, double y1, double z1) {
+    static double[] dir(double x0, double y0, double z0, double x1, double y1, double z1) {
         double dx = x1 - x0, dy = y1 - y0, dz = z1 - z0, len = Math.sqrt(dx * dx + dy * dy + dz * dz);
         return len < 1e-6 ? new double[]{0, -1, 0} : new double[]{dx / len, dy / len, dz / len};
     }
 
-    private static double[] lerp3(double[] a, double[] b, double t) {
+    static double[] lerp3(double[] a, double[] b, double t) {
         t = Mth.clamp(t, 0, 1);
         double[] r = {a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t};
         double len = Math.sqrt(r[0] * r[0] + r[1] * r[1] + r[2] * r[2]);
@@ -263,7 +263,7 @@ public class BlackjackRenderer implements BlockEntityRenderer<BlackjackBlockEnti
     }
 
     /** 나뭇가지 팔: 어깨에서 d 방향으로, 끝에 잔가지 손가락 둘. */
-    private static void arm(VertexConsumer vc, PoseStack m, double x, double y, double z, double[] d, int light) {
+    static void arm(VertexConsumer vc, PoseStack m, double x, double y, double z, double[] d, int light) {
         double h = Math.hypot(d[0], d[2]);
         float yaw = (float) Math.atan2(-d[2], d[0]), pitch = (float) Math.atan2(d[1], h);
         double len = BlackjackTable.ARM_LEN, t = 0.018;
@@ -317,7 +317,7 @@ public class BlackjackRenderer implements BlockEntityRenderer<BlackjackBlockEnti
         return new double[]{(k - 0.5) * BlackjackTable.DEALER_STEP, BlackjackTable.DEALER_Z};
     }
 
-    private static double ease(double u) {
+    static double ease(double u) {
         u = Mth.clamp(u, 0, 1);
         return 1 - (1 - u) * (1 - u) * (1 - u);
     }
@@ -477,7 +477,7 @@ public class BlackjackRenderer implements BlockEntityRenderer<BlackjackBlockEnti
     }
 
     /** 칩 더미 하나 (바닥 밑에 주인 색 받침). */
-    private static void stack(VertexConsumer vc, PoseStack m, double x, double z, int[] order, double[] lift, int owner, int light, int alpha) {
+    static void stack(VertexConsumer vc, PoseStack m, double x, double z, int[] order, double[] lift, int owner, int light, int alpha) {
         m.pushPose();
         m.translate(x, BlackjackTable.TOP + 0.001, z);
         m.scale(CHIP_SCALE, CHIP_SCALE, CHIP_SCALE);
@@ -491,7 +491,7 @@ public class BlackjackRenderer implements BlockEntityRenderer<BlackjackBlockEnti
     }
 
     /** 칩 더미 바닥의 주인 색 고리 (16 조각, 두께 0.01). */
-    private static void ownerRing(VertexConsumer vc, PoseStack m, double r, int argb, int light) {
+    static void ownerRing(VertexConsumer vc, PoseStack m, double r, int argb, int light) {
         PoseStack.Pose e = m.last();
         int n = 16;
         float y = 0.0015f;
@@ -563,7 +563,7 @@ public class BlackjackRenderer implements BlockEntityRenderer<BlackjackBlockEnti
         }
     }
 
-    private static int mix(int a, int b, double t) {
+    static int mix(int a, int b, double t) {
         int r = (int) Math.round((a >> 16 & 255) * (1 - t) + (b >> 16 & 255) * t);
         int g = (int) Math.round((a >> 8 & 255) * (1 - t) + (b >> 8 & 255) * t);
         int bl = (int) Math.round((a & 255) * (1 - t) + (b & 255) * t);
@@ -602,7 +602,7 @@ public class BlackjackRenderer implements BlockEntityRenderer<BlackjackBlockEnti
     }
 
     /** 펠트 위 고리 빛 (반지름 r, 24 조각). */
-    private static void ringGlow(VertexConsumer vc, PoseStack m, double cx, double cz, double r, int argb) {
+    static void ringGlow(VertexConsumer vc, PoseStack m, double cx, double cz, double r, int argb) {
         int n = 24;
         double y = BlackjackTable.TOP + 0.0015;
         PoseStack.Pose e = m.last();

@@ -37,8 +37,8 @@ import javax.imageio.ImageIO;
 public class Assets {
     static final Path ASSETS = Path.of("src/main/resources/assets/newyearcountdown");
 
-    // 베팅판 색 (겨울 밤 펠트, 눈빛 선, 성탄 빨강, 깊은 검정, 전나무 초록, 금빛 테두리)
-    static final int FELT = 0x1D4F73, FELT_DARK = 0x184563, FELT_LIGHT = 0x2A6A94, LINE = 0xEAF4FF, RED = 0xC62F3A, BLACK = 0x1B1E28,
+    // 베팅판 색 (겨울 밤 펠트, 금 선 — 겨울 카지노 공통 CasinoStyle, 성탄 빨강, 깊은 검정, 전나무 초록, 금빛 테두리)
+    static final int FELT = 0x1D4F73, FELT_DARK = 0x184563, FELT_LIGHT = 0x2A6A94, LINE = 0xD9B860, RED = 0xC62F3A, BLACK = 0x1B1E28,
             GREEN = 0x2E8B57, GOLD = 0xE8C46A, TEXT = 0xF3F7FC;
 
     public static void main(String[] args) throws Exception {
@@ -177,7 +177,7 @@ public class Assets {
         }
         // 휠 둘레의 네 귀퉁이 눈송이
         double wx = 31.5, wz = 36;
-        for (double[] c : new double[][]{{8, 8}, {8, 64}, {55, 8}, {55, 64}}) flake(img, (int) c[0], (int) c[1], LINE);
+        for (double[] c : new double[][]{{8, 8}, {8, 64}, {55, 8}, {55, 64}}) flake(img, (int) c[0], (int) c[1], FELT_LIGHT);
         // 베팅판
         int ox = RouletteTable.LAYOUT_PX, oy = RouletteTable.LAYOUT_PZ;
         int gu0 = ox + RouletteRules.GRID_U0, gu1 = ox + RouletteRules.GRID_U1, gv1 = oy + RouletteRules.GRID_V1;
@@ -412,10 +412,10 @@ public class Assets {
         boxes.add(new Box(new double[]{RouletteTable.FX0, RouletteTable.TOP - 0.02, RouletteTable.FZ0, RouletteTable.FX1, RouletteTable.TOP, RouletteTable.FZ1}, RouletteTable.FELT & 0xFFFFFF, "felt"));
         double r = RouletteTable.R_ROTOR;
         boxes.add(new Box(new double[]{RouletteTable.WX - r, RouletteTable.Y_ROTOR - 0.01, -r, RouletteTable.WX + r, RouletteTable.Y_ROTOR, r}, 0x5A3A26, "rotor"));
-        boxes.add(new Box(new double[]{RouletteTable.WX - 0.12, RouletteTable.Y_ROTOR, -0.12, RouletteTable.WX + 0.12, RouletteTable.Y_ROTOR + 0.1, 0.12}, 0xC5D9E7, null));
-        boxes.add(new Box(new double[]{RouletteTable.WX - 0.025, RouletteTable.Y_ROTOR + 0.1, -0.025, RouletteTable.WX + 0.025, RouletteTable.Y_ROTOR + 0.26, 0.025}, 0xC9D3DD, null));
-        boxes.add(new Box(new double[]{RouletteTable.WX - 0.15, RouletteTable.Y_ROTOR + 0.2, -0.012, RouletteTable.WX + 0.15, RouletteTable.Y_ROTOR + 0.224, 0.012}, 0xC9D3DD, null));
-        boxes.add(new Box(new double[]{RouletteTable.WX - 0.012, RouletteTable.Y_ROTOR + 0.2, -0.15, RouletteTable.WX + 0.012, RouletteTable.Y_ROTOR + 0.224, 0.15}, 0xC9D3DD, null));
+        boxes.add(new Box(new double[]{RouletteTable.WX - 0.12, RouletteTable.Y_ROTOR, -0.12, RouletteTable.WX + 0.12, RouletteTable.Y_ROTOR + 0.1, 0.12}, 0x6A4528, null));
+        boxes.add(new Box(new double[]{RouletteTable.WX - 0.025, RouletteTable.Y_ROTOR + 0.1, -0.025, RouletteTable.WX + 0.025, RouletteTable.Y_ROTOR + 0.26, 0.025}, 0xC9A04A, null));
+        boxes.add(new Box(new double[]{RouletteTable.WX - 0.15, RouletteTable.Y_ROTOR + 0.2, -0.012, RouletteTable.WX + 0.15, RouletteTable.Y_ROTOR + 0.224, 0.012}, 0xC9A04A, null));
+        boxes.add(new Box(new double[]{RouletteTable.WX - 0.012, RouletteTable.Y_ROTOR + 0.2, -0.15, RouletteTable.WX + 0.012, RouletteTable.Y_ROTOR + 0.224, 0.15}, 0xC9A04A, null));
 
         double minX = 1e9, maxX = -1e9, minZ = 1e9, maxZ = -1e9, maxY = 0;
         for (Box b : boxes) {

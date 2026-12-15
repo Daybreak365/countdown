@@ -90,7 +90,7 @@ public class WheelRenderer implements BlockEntityRenderer<WheelBlockEntity, BeSt
         int light = LightCoordsUtil.getLightCoords(world, be.getBlockPos().above());
         float yaw = be.facing().toYRot();
         double dist = camera.pos.distanceTo(Vec3.atCenterOf(be.getBlockPos()));
-        WheelClient.seen(be.getBlockPos(), dist);
+        CasinoHud.seen(be.getBlockPos(), dist);
         WheelClient.tick(be, time, dist);
 
         m.pushPose();

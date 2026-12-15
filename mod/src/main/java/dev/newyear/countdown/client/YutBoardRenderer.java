@@ -155,7 +155,7 @@ public class YutBoardRenderer implements BlockEntityRenderer<YutBoardBlockEntity
                 int from = be.selectionPos(be.selected);
                 for (int[] t : YutRules.targets(from, be.pending)) {
                     boolean aimed = hp != null && hp.kind() == YutRules.MOVE && hp.value() == t[0];
-                    target(p, providers, m, camera, be, t[0], t[1], ((int) (110 + 100 * pulse) << 24) | 0xFFE066, aimed ? 0.026f : 0.022f, 0xFFFFE066);
+                    target(p, providers, m, camera, be, t[0], t[1], ((int) (110 + 100 * pulse) << 24) | wayColor(t[2]), aimed ? 0.026f : 0.022f, 0xFF000000 | wayColor(t[2]));
                 }
             }
             // ---- 미리 보기: 고르지 않은 말·대기 자리를 가리키면 그 말이 갈 칸을 옅게 ----
@@ -163,11 +163,11 @@ public class YutBoardRenderer implements BlockEntityRenderer<YutBoardBlockEntity
                 int from = hp.kind() == YutRules.HOME_PICK ? YutRules.HOME : be.pieces[hp.value()];
                 for (int[] t : YutRules.targets(from, be.pending)) {
                     target(p, providers, m, camera, be, t[0], t[1], 0x70FFFFFF, 0.017f, 0xE0FFFFFF);
-                    if (hp.steps() > 0) path(p, from, t[1], 0x90FFFFFF);
+                    if (hp.steps() > 0) path(p, from, t[1], t[2], 0x90FFFFFF);
                 }
             }
             // ---- 가리킨 갈 칸까지 지나는 길 ----
-            if (hp != null && hp.kind() == YutRules.MOVE) path(p, be.selectionPos(be.selected), hp.steps(), 0xB0FFE066);
+            if (hp != null && hp.kind() == YutRules.MOVE) path(p, be.selectionPos(be.selected), hp.steps(), hp.way(), 0xB0000000 | wayColor(hp.way()));
             // ---- 가리킨 자리 강조 ----
             if (hp != null && hp.hasSpot()) {
                 p.lightOverride = FULL;
@@ -258,9 +258,14 @@ public class YutBoardRenderer implements BlockEntityRenderer<YutBoardBlockEntity
         label(out, m, camera, mx, TOP + 0.55f, mz, text.copy().withStyle(ChatFormatting.BOLD), textColor, textScale);
     }
 
-    /** from 에서 steps 칸 가는 길의 중간 점들(도착 칸 제외)에 작은 점. */
-    private void path(BellModel.Painter p, int from, int steps, int argb) {
-        java.util.List<Integer> path = YutRules.pathFrom(from);
+    /** 갈 칸의 색: 금빛, 갈림길에서 돌아가는 길은 하늘빛. */
+    private static int wayColor(int way) {
+        return way == YutRules.WAY_LONG ? 0x7FD8FF : 0xFFE066;
+    }
+
+    /** from 에서 way 길로 steps 칸 가는 길의 중간 점들(도착 칸 제외)에 작은 점. */
+    private void path(BellModel.Painter p, int from, int steps, int way, int argb) {
+        java.util.List<Integer> path = YutRules.pathFrom(from, way);
         p.lightOverride = FULL;
         p.setTranslucent(true);
         p.use(T_WHITE, argb);

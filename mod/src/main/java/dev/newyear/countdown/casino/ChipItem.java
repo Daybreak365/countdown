@@ -71,6 +71,12 @@ public class ChipItem extends Item {
     public InteractionResult useOn(UseOnContext ctx) {
         // 웅크린 채 베팅판(룰렛)이나 배수 칸(돌림판)을 누르면 블록의 상호작용을 건너뛰고 여기로 온다: 그 자리의 내 칩 회수
         Level world = ctx.getLevel();
+        LotteryBlockEntity booth = LotteryLayout.boothAt(world, ctx.getClickedPos());
+        if (booth != null) {
+            // 복권 판매대: 칩을 든 채 웅크리고 눌러도 판매대가 받는다 (복권 다섯 장 묶음)
+            if (!world.isClientSide() && ctx.getPlayer() instanceof ServerPlayer sp) booth.use(sp, ctx.getClickLocation(), sp.isSecondaryUseActive());
+            return InteractionResult.SUCCESS;
+        }
         RouletteBlockEntity be = RouletteLayout.tableAt(world, ctx.getClickedPos());
         WheelBlockEntity wheel = be == null ? WheelLayout.wheelAt(world, ctx.getClickedPos()) : null;
         if (be == null && wheel == null) return InteractionResult.PASS;

@@ -72,7 +72,9 @@ public final class YutClient {
             case YutRules.MOVE -> {
                 String key = k.value() == YutRules.FIN ? "finish"
                         : be.count(1 - be.turn, k.value()) > 0 ? "capture"
-                        : be.count(be.turn, k.value()) > 0 ? "join" : "move";
+                        : be.count(be.turn, k.value()) > 0 ? "join"
+                        : !YutRules.branches(be.selectionPos(be.selected)) ? "move"
+                        : k.way() == YutRules.WAY_LONG ? "move_long" : "move_short";
                 hint = Component.translatable("yut.newyearcountdown.hud." + key, name);
             }
             case YutRules.CANCEL -> hint = Component.translatable(mc.player.isShiftKeyDown() ? "yut.newyearcountdown.hud.cancel" : "yut.newyearcountdown.hud.cancel_click");

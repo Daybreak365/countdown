@@ -237,13 +237,16 @@ public final class WheelStand {
 
     // ------------------------------------------------------------------ 겉모습 (움직이지 않는 부분)
 
-    // 옻칠·금·눈 팔레트: 일반 돌림판은 붉은 옻칠, 복불복은 위험에 따라 남색·소나무 초록·검붉은 옻칠
-    public static final int LACQUER = 0xFF7A2420, LACQUER_DARK = 0xFF4E1715, LACQUER_BLACK = 0xFF221C1E;
+    // 겨울 카지노 공통 팔레트 (CasinoStyle): 받침대·테이블은 호두나무, 난간은 버건디 가죽, 장식은 금, 위에는 눈.
+    // 휠 틀과 기둥의 옻칠 색만 돌림판마다 다르다: 일반은 붉은 옻칠, 복불복은 위험에 따라 남색·소나무 초록·검붉은 옻칠
+    public static final int WALNUT = CasinoStyle.WALNUT, WALNUT_DARK = CasinoStyle.WALNUT_DARK, WALNUT_EDGE = CasinoStyle.WALNUT_EDGE;
+    public static final int LEATHER = CasinoStyle.LEATHER, LEATHER_HI = CasinoStyle.LEATHER_HI, SCREEN = CasinoStyle.SCREEN;
+    public static final int LACQUER = 0xFF7A2420, LACQUER_DARK = 0xFF4E1715;
     public static final int NAVY = 0xFF22336A, NAVY_DARK = 0xFF151F45;
     public static final int PINE = 0xFF1E4A38, PINE_DARK = 0xFF12301F;
     public static final int WINE = 0xFF3E101A, WINE_DARK = 0xFF24090F;
-    public static final int GOLD = 0xFFE8C46A, BRASS = 0xFFC9A04A, SNOW = 0xFFF3F7FC, SNOW_SHADE = 0xFFDCE7F2;
-    public static final int RIM_WOOD = 0xFF3A2418, BULB_OFF = 0xFF8A7A5A;
+    public static final int GOLD = CasinoStyle.GOLD, BRASS = CasinoStyle.BRASS, SNOW = CasinoStyle.SNOW, SNOW_SHADE = CasinoStyle.SNOW_SHADE;
+    public static final int RIM_WOOD = CasinoStyle.WALNUT, BULB_OFF = 0xFF8A7A5A;
 
     public static int lacquer(WheelGame g) {
         return switch (g) {
@@ -282,8 +285,8 @@ public final class WheelStand {
     private static List<RouletteTable.Part> buildParts(WheelGame g) {
         List<RouletteTable.Part> l = new ArrayList<>();
         int lacquer = lacquer(g), lacquerDark = lacquerDark(g);
-        // ---- 받침대: 검은 옻칠 판, 금테, 옻칠 받침, 양옆 기둥(금 머리), 휠 뒤 축 기둥
-        p(l, -PLINTH_X, 0, PLINTH_Z0, PLINTH_X, PLINTH_Y - 0.03, PLINTH_Z1, "jjan_wood", LACQUER_BLACK);
+        // ---- 받침대: 짙은 호두나무 판, 금테, 옻칠 받침, 양옆 기둥(금 머리), 휠 뒤 축 기둥
+        p(l, -PLINTH_X, 0, PLINTH_Z0, PLINTH_X, PLINTH_Y - 0.03, PLINTH_Z1, "jjan_wood", WALNUT_DARK);
         p(l, -PLINTH_X - 0.01, PLINTH_Y - 0.03, PLINTH_Z0 - 0.01, PLINTH_X + 0.01, PLINTH_Y, PLINTH_Z1 + 0.01, "jjan_metal", GOLD);
         p(l, -PLINTH_X + 0.03, 0.012, PLINTH_Z1, PLINTH_X - 0.03, PLINTH_Y - 0.042, PLINTH_Z1 + 0.004, "jjan_plank", lacquerDark);
         p(l, -0.34, PLINTH_Y, -0.32, 0.34, 0.5, 0.12, "jjan_plank", lacquer);
@@ -296,10 +299,10 @@ public final class WheelStand {
         }
         p(l, -0.09, 0.55, AXLE_Z0, 0.09, WY + 0.12, AXLE_Z1, "jjan_plank", lacquerDark);
         p(l, -0.07, WY - 0.07, AXLE_Z1 - 0.005, 0.07, WY + 0.07, AXLE_Z1 + 0.01, "jjan_metal", BRASS);
-        // 이름판 (받침대 앞면 가운데, 글자는 렌더러가 쓴다): 금 테 안에 검은 옻칠
+        // 이름판 (받침대 앞면 가운데, 글자는 렌더러가 쓴다): 금 테 안에 검푸른 판
         double pz = PLINTH_Z1 + 0.004;
         p(l, -PLATE_X - 0.015, PLATE_Y0 - 0.012, pz, PLATE_X + 0.015, PLATE_Y1 + 0.012, pz + 0.004, "jjan_metal", GOLD);
-        p(l, -PLATE_X, PLATE_Y0, pz + 0.004, PLATE_X, PLATE_Y1, pz + 0.007, "jjan_wood", LACQUER_BLACK);
+        p(l, -PLATE_X, PLATE_Y0, pz + 0.004, PLATE_X, PLATE_Y1, pz + 0.007, "jjan_white", SCREEN);
         // ---- 전구 틀: 옻칠 고리, 안팎 금테
         ringXY(l, R_FRAME_IN + 0.015, R_FRAME_OUT - 0.015, FRAME_Z0, FRAME_Z1 - 0.004, "jjan_plank", lacquer);
         ringXY(l, R_FRAME_IN, R_FRAME_IN + 0.02, FRAME_Z0 + 0.01, FRAME_Z1, "jjan_metal", GOLD);
@@ -327,10 +330,10 @@ public final class WheelStand {
             if (Math.abs(k) <= 1) continue;   // 꼭대기 가운데는 바늘 받침 위라 비워 둔다
             p(l, x - len / 2, y - 0.02, FRAME_Z0 + 0.01, x + len / 2, y + 0.025 - Math.abs(k) * 0.003, FRAME_Z1 - 0.01, "jjan_fabric", SNOW);
         }
-        // ---- 칩 받침: 받침대 윗면에 파인 검은 옻칠 통, 금 테, 칩 줄 (칩 종류마다 두 줄)
+        // ---- 칩 받침: 받침대 윗면에 파인 호두나무 통, 금 테, 칩 줄 (칩 종류마다 두 줄)
         double ty = PLINTH_Y;
         p(l, TRAY_X0 - 0.02, ty, TRAY_Z0 - 0.02, TRAY_X1 + 0.02, ty + 0.006, TRAY_Z1 + 0.02, "jjan_metal", GOLD);
-        p(l, TRAY_X0, ty + 0.006, TRAY_Z0, TRAY_X1, ty + 0.008, TRAY_Z1, "jjan_wood", LACQUER_BLACK);
+        p(l, TRAY_X0, ty + 0.006, TRAY_Z0, TRAY_X1, ty + 0.008, TRAY_Z1, "jjan_wood", WALNUT_DARK);
         double w = (TRAY_X1 - TRAY_X0 - 0.02) / 10.0;
         for (int k = 0; k < 10; k++) {
             int t = k / 2;
@@ -343,9 +346,9 @@ public final class WheelStand {
                 p(l, x0, ty + 0.008, z0, x1, ty + 0.008 + (x1 - x0), z0 + len, "jjan_white", col);
             }
         }
-        // ---- 최근 결과 칸 자리: 금 테 두른 검은 옻칠 판 (칸 색은 렌더러가 칠한다)
+        // ---- 최근 결과 칸 자리: 금 테 두른 검푸른 판 (칸 색은 렌더러가 칠한다)
         p(l, HIST_X0 - 0.02, ty, HIST_Z0 - 0.02, HIST_X1 + 0.02, ty + 0.006, HIST_Z1 + 0.02, "jjan_metal", GOLD);
-        p(l, HIST_X0, ty + 0.006, HIST_Z0, HIST_X1, ty + 0.008, HIST_Z1, "jjan_wood", LACQUER_BLACK);
+        p(l, HIST_X0, ty + 0.006, HIST_Z0, HIST_X1, ty + 0.008, HIST_Z1, "jjan_white", SCREEN);
         table(l, g);
         // ---- 받침대 뒤 모서리에 쌓인 눈
         for (double s : new double[]{-1, 1}) {
@@ -358,27 +361,27 @@ public final class WheelStand {
     }
 
     /**
-     * 베팅 테이블: 금 테 두른 옻칠 받침과 기둥, 검은 옻칠 난간 안의 휠 색 펠트, 왼쪽에 칩 받침, 뒤 난간 위에 눈 조금.
+     * 베팅 테이블: 금 고리 두른 호두나무 받침과 기둥, 버건디 가죽 난간 안의 휠 색 펠트, 왼쪽에 칩 받침, 뒤 난간 위에 눈과 호랑가시.
      * 펠트에는 복불복이면 금줄 베팅 자리 하나, 일반 돌림판이면 배수 색 칸 여섯. 글자(휠 이름·배수)는 렌더러가 쓴다.
      */
     private static void table(List<RouletteTable.Part> l, WheelGame g) {
         int lacquer = lacquer(g), lacquerDark = lacquerDark(g);
         double cz = (TABLE_Z0 + TABLE_Z1) / 2, ty = TABLE_Y, rail = TABLE_RAIL;
-        // 받침: 넓은 발판, 금 테, 기둥과 금 고리
-        p(l, -0.24, 0, cz - 0.24, 0.24, 0.04, cz + 0.24, "jjan_plank", lacquerDark);
+        // 받침: 넓은 발판, 금 테, 호두나무 기둥과 금 고리
+        p(l, -0.24, 0, cz - 0.24, 0.24, 0.04, cz + 0.24, "jjan_wood", WALNUT_DARK);
         p(l, -0.25, 0.03, cz - 0.25, 0.25, 0.05, cz + 0.25, "jjan_metal", GOLD);
-        p(l, -0.16, 0.05, cz - 0.16, 0.16, 0.08, cz + 0.16, "jjan_plank", lacquer);
-        p(l, -0.06, 0.08, cz - 0.06, 0.06, 0.76, cz + 0.06, "jjan_plank", lacquer);
+        p(l, -0.16, 0.05, cz - 0.16, 0.16, 0.08, cz + 0.16, "jjan_plank", WALNUT);
+        p(l, -0.06, 0.08, cz - 0.06, 0.06, 0.76, cz + 0.06, "jjan_plank", WALNUT);
         for (double y : new double[]{0.28, 0.70}) p(l, -0.07, y, cz - 0.07, 0.07, y + 0.03, cz + 0.07, "jjan_metal", GOLD);
-        p(l, -0.20, 0.74, cz - 0.20, 0.20, 0.78, cz + 0.20, "jjan_plank", lacquerDark);
-        // 상판: 검은 옻칠 판과 금 띠, 그 위 난간 네 쪽
-        p(l, -TABLE_X, 0.78, TABLE_Z0, TABLE_X, ty - 0.012, TABLE_Z1, "jjan_wood", LACQUER_BLACK);
+        p(l, -0.20, 0.74, cz - 0.20, 0.20, 0.78, cz + 0.20, "jjan_plank", WALNUT_DARK);
+        // 상판: 호두나무 판과 금 띠, 그 위 버건디 가죽 난간 네 쪽
+        p(l, -TABLE_X, 0.78, TABLE_Z0, TABLE_X, ty - 0.012, TABLE_Z1, "jjan_wood", WALNUT);
         p(l, -TABLE_X - 0.006, 0.80, TABLE_Z0 - 0.006, TABLE_X + 0.006, 0.815, TABLE_Z1 + 0.006, "jjan_metal", GOLD);
         double top = ty + 0.016;
-        p(l, -TABLE_X, ty - 0.012, TABLE_Z0, TABLE_X, top, TABLE_Z0 + rail, "jjan_wood", LACQUER_BLACK);
-        p(l, -TABLE_X, ty - 0.012, TABLE_Z1 - rail, TABLE_X, top, TABLE_Z1, "jjan_wood", LACQUER_BLACK);
-        p(l, -TABLE_X, ty - 0.012, TABLE_Z0 + rail, -TABLE_X + rail, top, TABLE_Z1 - rail, "jjan_wood", LACQUER_BLACK);
-        p(l, TABLE_X - rail, ty - 0.012, TABLE_Z0 + rail, TABLE_X, top, TABLE_Z1 - rail, "jjan_wood", LACQUER_BLACK);
+        p(l, -TABLE_X, ty - 0.012, TABLE_Z0, TABLE_X, top, TABLE_Z0 + rail, "jjan_fabric", LEATHER);
+        p(l, -TABLE_X, ty - 0.012, TABLE_Z1 - rail, TABLE_X, top, TABLE_Z1, "jjan_fabric", LEATHER);
+        p(l, -TABLE_X, ty - 0.012, TABLE_Z0 + rail, -TABLE_X + rail, top, TABLE_Z1 - rail, "jjan_fabric", LEATHER);
+        p(l, TABLE_X - rail, ty - 0.012, TABLE_Z0 + rail, TABLE_X, top, TABLE_Z1 - rail, "jjan_fabric", LEATHER);
         // 난간 안쪽 금줄
         double gi = TABLE_X - rail, g0 = TABLE_Z0 + rail, g1 = TABLE_Z1 - rail;
         p(l, -gi, top, g0 - 0.008, gi, top + 0.004, g0, "jjan_metal", GOLD);
@@ -421,9 +424,9 @@ public final class WheelStand {
                 p(l, GRID_X0 - w / 2, ty, z - w / 2, GRID_X1 + w / 2, fy, z + w / 2, "jjan_metal", GOLD);
             }
         }
-        // 칩 받침: 금 테, 검은 통, 칩 줄 (칩 종류마다 두 줄)
+        // 칩 받침: 금 테, 호두나무 통, 칩 줄 (칩 종류마다 두 줄)
         p(l, RACK_X0 - 0.012, ty, RACK_Z0 - 0.012, RACK_X1 + 0.012, ty + 0.006, RACK_Z1 + 0.012, "jjan_metal", GOLD);
-        p(l, RACK_X0, ty + 0.006, RACK_Z0, RACK_X1, ty + 0.008, RACK_Z1, "jjan_wood", LACQUER_BLACK);
+        p(l, RACK_X0, ty + 0.006, RACK_Z0, RACK_X1, ty + 0.008, RACK_Z1, "jjan_wood", WALNUT_DARK);
         double rowLen = (RACK_Z1 - RACK_Z0 - 0.02) / 10.0;
         for (int k = 0; k < 10; k++) {
             int t = k / 2;
@@ -436,9 +439,10 @@ public final class WheelStand {
                 p(l, x0, ty + 0.008, z0, x0 + len, ty + 0.008 + (z1 - z0), z1, "jjan_white", col);
             }
         }
-        // 뒤 난간 모서리에 눈
+        // 뒤 난간 모서리에 눈, 뒤 난간 가운데에 호랑가시
         p(l, TABLE_X - 0.16, top, TABLE_Z0 - 0.004, TABLE_X + 0.004, top + 0.018, TABLE_Z0 + 0.035, "jjan_fabric", SNOW);
         p(l, -TABLE_X - 0.004, top, TABLE_Z0 - 0.004, -TABLE_X + 0.1, top + 0.014, TABLE_Z0 + 0.03, "jjan_fabric", SNOW_SHADE);
+        CasinoStyle.holly(l, 0.1, top, TABLE_Z0 + rail / 2, 1);
     }
 
     /** 휠 중심을 둘러싼 고리를 1/32 블록 픽셀 원으로 쌓는다 (앞을 보는 XY 면, 행마다 한두 개의 상자). */

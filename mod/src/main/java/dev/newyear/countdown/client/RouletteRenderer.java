@@ -32,7 +32,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * 겨울 룰렛 테이블 렌더러: 테이블(RouletteTable.PARTS), 베팅판 펠트(텍스처 한 장), 휠(돌아가는 로터·프렛·원뿔·눈꽃 손잡이),
+ * 룰렛 테이블 렌더러: 테이블(RouletteTable.PARTS), 베팅판 펠트(텍스처 한 장), 휠(돌아가는 로터·프렛·원뿔·눈꽃 손잡이),
  * 눈뭉치 공, 자리마다 쌓인 칩, 내가 가리키는 베팅 자리 강조, 결과 칸의 꼬마 눈사람 표시, 휠 위 상태 글자, 결과 전광판.
  * 휠과 공은 서버가 보낸 (스핀 시작 시각, 출발 칸, 결과) 로 RouletteSpin 이 계산한 자리에 그린다.
  */
@@ -92,7 +92,7 @@ public class RouletteRenderer implements BlockEntityRenderer<RouletteBlockEntity
         int light = LightCoordsUtil.getLightCoords(world, be.getBlockPos().above());
         float yaw = be.facing().toYRot();
         double dist = camera.pos.distanceTo(Vec3.atCenterOf(be.getBlockPos()));
-        RouletteClient.seen(be.getBlockPos(), dist);
+        CasinoHud.seen(be.getBlockPos(), dist);
 
         m.pushPose();
         m.translate(0.5, 0, 0.5);
@@ -182,24 +182,24 @@ public class RouletteRenderer implements BlockEntityRenderer<RouletteBlockEntity
         float r = (float) RouletteTable.R_ROTOR;
         quadUp(buffers.getBuffer(RenderTypes.entityCutout(ROTOR)), m.last(), -r, -r, r, r, (float) RouletteTable.Y_ROTOR, 0, 0, 1, 1, 0xFFFFFFFF, light);
         VertexConsumer vc = buffers.getBuffer(RenderTypes.entityCutout(WHITE));
-        // 칸 사이 은빛 프렛
+        // 칸 사이 놋쇠 프렛
         float y = (float) RouletteTable.Y_ROTOR;
         for (int i = 0; i < RouletteRules.POCKETS; i++) {
             m.pushPose();
             m.rotate(Axis.YP.rotation((float) (RouletteSpin.pocketAngle(i) + Math.PI / RouletteRules.POCKETS)));
-            box(vc, m, RouletteTable.R_POCKET_IN, y, -0.006, RouletteTable.R_NUM_IN + 0.004, y + 0.024, 0.006, RouletteTable.SILVER, light);
+            box(vc, m, RouletteTable.R_POCKET_IN, y, -0.006, RouletteTable.R_NUM_IN + 0.004, y + 0.024, 0.006, RouletteTable.BRASS, light);
             m.popPose();
         }
-        // 칸 바깥 테두리 고리 (은빛, 16조각)
+        // 칸 바깥 테두리 고리 (놋쇠, 16조각)
         for (int i = 0; i < 16; i++) {
             m.pushPose();
             m.rotate(Axis.YP.rotation((float) (i * Math.PI / 8)));
             float a = (float) (RouletteTable.R_NUM_IN * Math.tan(Math.PI / 16)) + 0.004f;
-            box(vc, m, RouletteTable.R_NUM_IN - 0.006, y, -a, RouletteTable.R_NUM_IN + 0.006, y + 0.012, a, RouletteTable.SILVER, light);
+            box(vc, m, RouletteTable.R_NUM_IN - 0.006, y, -a, RouletteTable.R_NUM_IN + 0.006, y + 0.012, a, RouletteTable.BRASS, light);
             m.popPose();
         }
-        // 서리 낀 원뿔 (픽셀 원판을 층층이) 과 눈꽃 손잡이
-        int[] coneColor = {0xFF9DB8CC, 0xFFB1CADB, 0xFFC5D9E7, 0xFFD8E6F0, 0xFFEAF2F8};
+        // 호두나무 원뿔 (픽셀 원판을 층층이, 위로 갈수록 밝게) 과 놋쇠 눈꽃 손잡이
+        int[] coneColor = {RouletteTable.WALNUT_DARK, RouletteTable.WALNUT, RouletteTable.WALNUT_EDGE, 0xFF6A4528, RouletteTable.GOLD_DARK};
         float base = y;
         for (int k = 0; k < CONE.length; k++) {
             float y1 = y + CONE[k][1];
@@ -207,16 +207,16 @@ public class RouletteRenderer implements BlockEntityRenderer<RouletteBlockEntity
             base = y1;
         }
         float top = base;
-        box(vc, m, -0.025, top, -0.025, 0.025, top + 0.13, 0.025, RouletteTable.SILVER, light);
+        box(vc, m, -0.025, top, -0.025, 0.025, top + 0.13, 0.025, RouletteTable.BRASS, light);
         float arm = top + 0.10f;
         for (int k = 0; k < 2; k++) {
             m.pushPose();
             m.rotate(Axis.YP.rotation((float) (k * Math.PI / 2)));
-            box(vc, m, -0.15, arm, -0.012, 0.15, arm + 0.024, 0.012, RouletteTable.SILVER, light);
+            box(vc, m, -0.15, arm, -0.012, 0.15, arm + 0.024, 0.012, RouletteTable.BRASS, light);
             for (float s : new float[]{-1, 1}) {
                 box(vc, m, s * 0.15 - 0.022, arm - 0.008, -0.022, s * 0.15 + 0.022, arm + 0.032, 0.022, RouletteTable.GOLD, light);
                 // 눈꽃 가지
-                box(vc, m, s * 0.09 - 0.008, arm + 0.004, -0.04, s * 0.09 + 0.008, arm + 0.02, 0.04, RouletteTable.SILVER, light);
+                box(vc, m, s * 0.09 - 0.008, arm + 0.004, -0.04, s * 0.09 + 0.008, arm + 0.02, 0.04, RouletteTable.BRASS, light);
             }
             m.popPose();
         }

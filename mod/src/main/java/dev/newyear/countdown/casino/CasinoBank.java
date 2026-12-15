@@ -131,6 +131,16 @@ public final class CasinoBank {
         return true;
     }
 
+    /** 판 수를 늘리지 않고 받은 칩만 더한다 (복권: 살 때 베팅을, 정산 때 받은 칩을 따로 적는다). net 은 최고 당첨 비교용 순이익. */
+    public static void recordReturn(MinecraftServer server, UUID id, String name, long returned, long net) {
+        CasinoData data = CasinoData.get(server);
+        CasinoData.Account a = data.account(id);
+        if (!name.isEmpty()) a.name = name;
+        a.returned += returned;
+        a.biggest = Math.max(a.biggest, net);
+        data.touch();
+    }
+
     /** 이번 판 정산 기록. */
     public static void record(MinecraftServer server, UUID id, String name, long wagered, long returned) {
         CasinoData data = CasinoData.get(server);

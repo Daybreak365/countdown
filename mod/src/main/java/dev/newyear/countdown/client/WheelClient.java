@@ -3,11 +3,9 @@ package dev.newyear.countdown.client;
 import dev.newyear.countdown.ModReg;
 import dev.newyear.countdown.casino.Casino;
 import dev.newyear.countdown.casino.CasinoChips;
-import dev.newyear.countdown.casino.LuckRules;
 import dev.newyear.countdown.casino.WheelBlockEntity;
 import dev.newyear.countdown.casino.WheelGame;
 import dev.newyear.countdown.casino.WheelLayout;
-import dev.newyear.countdown.casino.WheelRules;
 import dev.newyear.countdown.casino.WheelSpin;
 import dev.newyear.countdown.casino.WheelStand;
 import java.util.HashMap;
@@ -42,9 +40,6 @@ public final class WheelClient {
      */
     public record Hover(BlockPos pos, int zone, int seg) {}
 
-    private static BlockPos nearPos;
-    private static double nearDist;
-    private static long nearNanos;
 
     /** 돌림판마다 마지막으로 소리를 낸 못 번호·스핀 시작 시각·시각 (바늘 딸깍). */
     private static final class Ticker {
@@ -98,15 +93,6 @@ public final class WheelClient {
         return null;
     }
 
-    /** 렌더러가 매 프레임 알려 주는 가까운 돌림판. */
-    static void seen(BlockPos pos, double dist) {
-        long now = System.nanoTime();
-        if (nearPos == null || now - nearNanos > 150_000_000L || dist < nearDist || pos.equals(nearPos)) {
-            nearPos = pos;
-            nearDist = dist;
-            nearNanos = now;
-        }
-    }
 
     /**
      * 렌더러가 매 프레임 부른다: 지난 프레임 뒤로 바늘 앞을 못이 지났으면 딸깍. 너무 촘촘하면(빠를 때) 한 번으로 묶고,
@@ -147,38 +133,17 @@ public final class WheelClient {
         return v;
     }
 
-    /** 복불복 배수의 화면 글자색. */
-    static int luckColor(int ring, int tenths) {
-        if (tenths == 0) return 0xFF7A808C;
-        if (tenths == LuckRules.TOP) return 0xFFFFD54F;
-        if (tenths < LuckRules.UNIT) return 0xFFB8C2D0;
-        if (tenths == LuckRules.UNIT) return 0xFFFFFFFF;
-        return ring == LuckRules.LOW ? 0xFF6FA0F0 : ring == LuckRules.MID ? 0xFFF0C23A : 0xFFFF5A5F;
-    }
-
-    /** 화면 글자색: 배수 칸 색을 어두운 바탕에서 읽히게. */
-    static int hudColor(int kind) {
-        return switch (kind) {
-            case 0 -> 0xFFF3EBDA;
-            case 1 -> 0xFF6FA0F0;
-            case 2 -> 0xFFF0C23A;
-            case 3 -> 0xFFFF5A5F;
-            case 4 -> 0xFFB8C2D0;
-            default -> 0xFFFFD54F;
-        };
-    }
-
     private static void renderHud(GuiGraphicsExtractor ctx, DeltaTracker tick) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null || mc.gui.hud.isHidden() || mc.gui.screen() != null) return;
         Hover h = hover();
-        BlockPos pos = h != null ? h.pos() : (nearPos != null && System.nanoTime() - nearNanos < 300_000_000L && nearDist < 9 ? nearPos : null);
+        BlockPos pos = CasinoHud.target();
         if (pos == null || !(mc.level.getBlockEntity(pos) instanceof WheelBlockEntity be)) return;
         Font font = mc.font;
         int w = ctx.guiWidth(), hgt = ctx.guiHeight();
         WheelGame game = be.game();
 
-        // 오른쪽 위: 진행·내 칩·최근 결과
+        // 오른쪽 위: 진행·내 칩
         Component phase = switch (be.phase) {
             case WheelBlockEntity.SPINNING -> Component.translatable("casino.newyearcountdown.hud.spinning");
             case WheelBlockEntity.RESULT -> Component.translatable("casino.newyearcountdown.hud.result", game.resultText(be.result));
@@ -191,30 +156,6 @@ public final class WheelClient {
         long mine = be.stakeOf(mc.player.getUUID());
         Component money = Component.translatable("casino.newyearcountdown.hud.money", CasinoChips.format(chipValue(mc.player.getInventory())), CasinoChips.format(mine));
         ctx.text(font, money, w - 8 - font.width(money), y, 0xFFFFE9A8, true);
-        y += 11;
-        if (!be.history.isEmpty()) {
-            int x = w - 8;
-            int shown = Math.min(8, be.history.size());
-            for (int i = shown - 1; i >= 0; i--) {
-                int seg = be.history.get(i);
-                String t;
-                int c;
-                if (game.luck()) {
-                    int f = LuckRules.tenths(game.ring, seg);
-                    t = f == 0 ? Component.translatable("casino.newyearcountdown.luck.zero").getString() : "×" + LuckRules.number(f);
-                    c = luckColor(game.ring, f);
-                } else {
-                    int kind = WheelRules.kindAt(seg);
-                    t = "×" + WheelRules.MULT[kind];
-                    c = hudColor(kind);
-                }
-                x -= font.width(t);
-                ctx.text(font, t, x, y, i == 0 ? c : (c & 0x00FFFFFF) | 0xB0000000, true);
-                x -= 4;
-            }
-            Component last = Component.translatable("casino.newyearcountdown.hud.history");
-            ctx.text(font, last, x - font.width(last), y, 0xFF9AA7B8, true);
-        }
 
         // 조준점 아래: 조작 안내 한 줄
         if (h == null) return;

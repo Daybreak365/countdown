@@ -21,16 +21,17 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 
 /**
- * 카지노(온라인 도박장): 가상의 칩과 게임 테이블. 겨울 룰렛 테이블, 바닥에 세우는 돌림판(일반·복불복 셋), 눈사람 딜러의 블랙잭 테이블이 있다.
+ * 카지노(온라인 도박장): 가상의 칩과 게임 테이블. 룰렛 테이블, 바닥에 세우는 돌림판(일반·복불복 셋), 눈사람 딜러의 블랙잭·포커 테이블, 슬롯머신,
+ * 긁는 복권 판매대가 있다.
  * 칩은 아이템이지만 조합법이 없는 가상의 돈이다. 테이블의 칩 받침을 누르면 칩 교환소(ChipExchangeMenu)가 열려
  * 처음 한 번 무료 칩을 받거나 원목·철·금·다이아몬드·네더라이트를 칩으로 바꾼다.
- * 게임 진행·정산은 모두 서버(RouletteBlockEntity·WheelBlockEntity·BlackjackBlockEntity)가 확정하고, 클라이언트는 동기화된 상태로 휠·카드·칩을 그린다.
+ * 게임 진행·정산은 모두 서버(RouletteBlockEntity·WheelBlockEntity·BlackjackBlockEntity·PokerBlockEntity·SlotBlockEntity)가 확정하고, 클라이언트는 동기화된 상태로 휠·카드·칩을 그린다.
  */
 public final class Casino {
     private static BlockBehaviour.Properties tableSettings() {
         return BlockBehaviour.Properties.of()
                 .mapColor(MapColor.COLOR_BLUE)
-                .strength(2.0f, 6.0f)
+                .strength(-1.0f, 3600000.0f)            // 크리에이티브 모드에서만 부술 수 있다 (서바이벌·폭발로는 안 부서짐)
                 .sound(SoundType.WOOD)
                 .noOcclusion()
                 .noLootTable()
@@ -66,6 +67,34 @@ public final class Casino {
     public static final BlockEntityType<BlackjackBlockEntity> BLACKJACK_BE = ModReg.blockEntity("blackjack_table", BlackjackBlockEntity::new, BLACKJACK);
     public static final Item BLACKJACK_ITEM = ModReg.blockItem("blackjack_table", p -> new BlackjackTableItem(BLACKJACK, p), new Item.Properties().stacksTo(1));
 
+    /** 포커 테이블 (6 자리, 눈사람 딜러): 둘 이상이면 텍사스 홀덤, 혼자면 딜러와 카지노 홀덤. 규칙은 관리자가 규칙판에서 정한다. */
+    public static final Block POKER = ModReg.block("poker_table", PokerBlock::new, tableSettings().mapColor(MapColor.COLOR_CYAN));
+    public static final Block POKER_PART = ModReg.block("poker_table_part", PokerPartBlock::new, tableSettings().mapColor(MapColor.COLOR_CYAN));
+    public static final BlockEntityType<PokerBlockEntity> POKER_BE = ModReg.blockEntity("poker_table", PokerBlockEntity::new, POKER);
+    public static final Item POKER_ITEM = ModReg.blockItem("poker_table", p -> new PokerTableItem(POKER, p), new Item.Properties().stacksTo(1));
+
+    /** 슬롯머신 (1칸 폭·높이 3): 릴 셋·당첨 줄 다섯, 서버 전체가 함께 쌓는 잭팟. 한 번에 한 사람이 돌린다. */
+    public static final Block SLOT = ModReg.block("slot_machine", SlotBlock::new, tableSettings().mapColor(MapColor.COLOR_RED));
+    public static final Block SLOT_PART = ModReg.block("slot_machine_part", SlotPartBlock::new, tableSettings().mapColor(MapColor.COLOR_RED));
+    public static final BlockEntityType<SlotBlockEntity> SLOT_BE = ModReg.blockEntity("slot_machine", SlotBlockEntity::new, SLOT);
+    public static final Item SLOT_ITEM = ModReg.blockItem("slot_machine", p -> new SlotMachineItem(SLOT, p), new Item.Properties().stacksTo(1));
+
+    /** 복권 판매대 (2×2, 높이 3, 눈사람 점원): 긁는 복권 세 가지를 회차로 팔고, 당첨금을 준다. */
+    public static final Block LOTTERY = ModReg.block("lottery_booth", LotteryBlock::new, tableSettings().mapColor(MapColor.COLOR_RED));
+    public static final Block LOTTERY_PART = ModReg.block("lottery_booth_part", LotteryPartBlock::new, tableSettings().mapColor(MapColor.COLOR_RED));
+    public static final BlockEntityType<LotteryBlockEntity> LOTTERY_BE = ModReg.blockEntity("lottery_booth", LotteryBlockEntity::new, LOTTERY);
+    public static final Item LOTTERY_ITEM = ModReg.blockItem("lottery_booth", p -> new LotteryBoothItem(LOTTERY, p), new Item.Properties().stacksTo(1));
+    /** 긁는 복권 (종류 순서는 LotteryRules: 눈꽃 맞추기 · 붉은 양 · 제야의 종 빙고). 한 장마다 번호가 달라 쌓이지 않는다. */
+    public static final Item[] LOTTERY_TICKETS = new Item[LotteryRules.TYPES];
+
+    static {
+        Rarity[] r = {Rarity.COMMON, Rarity.UNCOMMON, Rarity.RARE};
+        for (int t = 0; t < LotteryRules.TYPES; t++) {
+            int type = t;
+            LOTTERY_TICKETS[t] = ModReg.item("lottery_" + LotteryRules.IDS[t], p -> new LotteryTicketItem(p, type), new Item.Properties().stacksTo(1).rarity(r[t]));
+        }
+    }
+
     private static final Item[] CHIPS = new Item[CasinoChips.TIERS];
 
     static {
@@ -80,6 +109,8 @@ public final class Casino {
             new MenuType<>(ChipExchangeMenu::new, FeatureFlags.VANILLA_SET));
     public static final MenuType<BlackjackRulesMenu> BLACKJACK_MENU = Registry.register(BuiltInRegistries.MENU, ModReg.id("blackjack_rules"),
             new MenuType<>(BlackjackRulesMenu::new, FeatureFlags.VANILLA_SET));
+    public static final MenuType<PokerRulesMenu> POKER_MENU = Registry.register(BuiltInRegistries.MENU, ModReg.id("poker_rules"),
+            new MenuType<>(PokerRulesMenu::new, FeatureFlags.VANILLA_SET));
 
     public static final SoundEvent CHIP = sound("casino_chip");
     public static final SoundEvent SPIN = sound("roulette_spin");
@@ -92,6 +123,19 @@ public final class Casino {
     public static final SoundEvent CARD_DEAL = sound("card_deal");
     public static final SoundEvent CARD_FLIP = sound("card_flip");
     public static final SoundEvent CARD_SHUFFLE = sound("card_shuffle");
+    /** 슬롯머신: 릴 셋이 도는 소리 (멈출 때마다 한 릴씩 끊긴다), 릴 하나가 멈추는 철컥. */
+    public static final SoundEvent SLOT_SPIN = sound("slot_spin");
+    public static final SoundEvent SLOT_STOP = sound("slot_stop");
+    /** 복권: 은박 긁는 사각사각 (짧은 낱소리, 긁는 빠르기로 높이를 바꿔 이어 튼다), 칸이 드러나는 딸랑, 하나만 더! 두근, 당첨 작은·큰 팡파르,
+     *  계산대 탁상 종, 복권을 뜯어 건네는 소리, 빙고 도장. */
+    public static final SoundEvent LOTTERY_SCRATCH = sound("lottery_scratch");
+    public static final SoundEvent LOTTERY_REVEAL = sound("lottery_reveal");
+    public static final SoundEvent LOTTERY_HEART = sound("lottery_heart");
+    public static final SoundEvent LOTTERY_WIN = sound("lottery_win");
+    public static final SoundEvent LOTTERY_BIG = sound("lottery_big");
+    public static final SoundEvent LOTTERY_BELL = sound("lottery_bell");
+    public static final SoundEvent LOTTERY_TEAR = sound("lottery_tear");
+    public static final SoundEvent LOTTERY_STAMP = sound("lottery_stamp");
 
     private Casino() {}
 
@@ -116,5 +160,7 @@ public final class Casino {
     public static void init() {
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> CasinoBank.deliverPending(handler.player));
         CasinoCommands.register();
+        PokerPackets.register();
+        Lottery.init();
     }
 }

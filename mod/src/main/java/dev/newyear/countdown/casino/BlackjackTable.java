@@ -290,26 +290,26 @@ public final class BlackjackTable {
 
     // ------------------------------------------------------------------ 겉모습 (움직이지 않는 부분)
 
-    // 겨울 저택 팔레트: 짙은 호두나무, 버건디 가죽 쿠션, 금 장식, 상록 펠트, 눈
-    public static final int WALNUT = 0xFF3B2618, WALNUT_DARK = 0xFF2A1A10, WALNUT_EDGE = 0xFF54361F;
-    public static final int LEATHER = 0xFF5C1D24, LEATHER_HI = 0xFF73292F, LEATHER_DARK = 0xFF461519;
-    public static final int GOLD = 0xFFE8C46A, GOLD_DARK = 0xFFB8913A, FELT = 0xFF1E5A3F, FELT_DARK = 0xFF16452F;
-    public static final int SNOW = 0xFFF4F8FC, SNOW_SHADE = 0xFFDDE7F1, COAL = 0xFF1E1E22, CARROT = 0xFFE8771E, HAT = 0xFF1A1A1F,
-            HAT_BAND = 0xFFB0222C, STICK = 0xFF5B3A22, BOW = 0xFFC2202E, HOLLY = 0xFF2F7A3A, BERRY = 0xFFD7263A;
+    // 겨울 카지노 공통 팔레트 (CasinoStyle): 짙은 호두나무, 버건디 가죽 쿠션, 금 장식, 눈. 펠트는 상록
+    public static final int WALNUT = CasinoStyle.WALNUT, WALNUT_DARK = CasinoStyle.WALNUT_DARK, WALNUT_EDGE = CasinoStyle.WALNUT_EDGE;
+    public static final int LEATHER = CasinoStyle.LEATHER, LEATHER_HI = CasinoStyle.LEATHER_HI, LEATHER_DARK = CasinoStyle.LEATHER_DARK;
+    public static final int GOLD = CasinoStyle.GOLD, GOLD_DARK = CasinoStyle.GOLD_DARK, FELT = CasinoStyle.FELT_BLACKJACK, FELT_DARK = 0xFF16452F;
+    public static final int SNOW = CasinoStyle.SNOW, SNOW_SHADE = CasinoStyle.SNOW_SHADE, COAL = 0xFF1E1E22, CARROT = 0xFFE8771E, HAT = 0xFF1A1A1F,
+            HAT_BAND = 0xFFB0222C, STICK = 0xFF5B3A22, BOW = 0xFFC2202E, HOLLY = CasinoStyle.HOLLY, BERRY = CasinoStyle.BERRY;
     public static final int SHOE_RED = 0xFF6B1820, CARD_BACK = 0xFF1C2E5C, CARD_EDGE = 0xFFF4EFE3;
 
     /** 그릴 조각 (RouletteTable.Part 와 같은 꼴). */
     public static final List<RouletteTable.Part> PARTS = buildParts();
     /** 눈사람 머리 (모자·얼굴 포함): 렌더러가 목을 축으로 돌려 그린다. */
-    public static final List<RouletteTable.Part> HEAD = buildHead();
+    public static final List<RouletteTable.Part> HEAD = snowmanHead(SNOW_X, SNOW_Z);
 
-    private static void p(List<RouletteTable.Part> l, double xa, double ya, double za, double xb, double yb, double zb, String tex, int color) {
+    static void p(List<RouletteTable.Part> l, double xa, double ya, double za, double xb, double yb, double zb, String tex, int color) {
         l.add(new RouletteTable.Part((float) Math.min(xa, xb), (float) Math.min(ya, yb), (float) Math.min(za, zb),
                 (float) Math.max(xa, xb), (float) Math.max(ya, yb), (float) Math.max(za, zb), tex, color, false));
     }
 
     /** 복셀 공: step 두께 판마다 팔각형 (세 상자). 아래쪽일수록 눈 그늘. */
-    private static void ball(List<RouletteTable.Part> l, double cx, double cy, double cz, double r, double step, double yMin) {
+    static void ball(List<RouletteTable.Part> l, double cx, double cy, double cz, double r, double step, double yMin) {
         int n = (int) Math.round(2 * r / step);
         for (int i = 0; i < n; i++) {
             double y0 = cy - r + i * step, y1 = y0 + step;
@@ -407,7 +407,7 @@ public final class BlackjackTable {
         // 테이블 규칙 안내판: 금 받침 위에 선 검은 판 (글은 렌더러가 쓴다)
         p(l, SIGN_X0, TOP - 0.004, SIGN_Z0, SIGN_X1, SIGN_Y0, SIGN_Z1, "jjan_metal", GOLD_DARK);
         p(l, SIGN_X0 + 0.008, SIGN_Y0, SIGN_FACE_Z - 0.016, SIGN_X1 - 0.008, SIGN_Y1, SIGN_FACE_Z, "jjan_metal", GOLD);
-        p(l, SIGN_X0 + 0.016, SIGN_Y0 + 0.008, SIGN_FACE_Z - 0.004, SIGN_X1 - 0.016, SIGN_Y1 - 0.008, SIGN_FACE_Z + 0.001, "jjan_white", 0xFF141A22);
+        p(l, SIGN_X0 + 0.016, SIGN_Y0 + 0.008, SIGN_FACE_Z - 0.004, SIGN_X1 - 0.016, SIGN_Y1 - 0.008, SIGN_FACE_Z + 0.001, "jjan_white", CasinoStyle.SCREEN);
 
         // 딜러 쪽 두 구석의 호랑가시 장식
         for (double sx : new double[]{-1, 1}) {
@@ -421,46 +421,55 @@ public final class BlackjackTable {
             p(l, cx + 0.004, TOP + 0.022, cz - 0.008, cx + 0.02, TOP + 0.036, cz + 0.008, "jjan_white", BERRY);
         }
 
-        // 눈사람 몸: 아래 공(테이블 뒤로 거의 가린다), 몸통, 석탄 단추, 붉은 나비넥타이
-        ball(l, SNOW_X, BALL1_Y, SNOW_Z, BALL1_R, 1.0 / 20, 0);
-        ball(l, SNOW_X, BALL2_Y, SNOW_Z, BALL2_R, 1.0 / 24, BALL1_Y + BALL1_R - 0.06);
-        for (double y : new double[]{1.12, 0.99, 0.86}) {
-            double dy = y - BALL2_Y, zf = SNOW_Z + Math.sqrt(BALL2_R * BALL2_R - dy * dy) - 0.01;
-            p(l, SNOW_X - 0.024, y - 0.024, zf, SNOW_X + 0.024, y + 0.024, zf + 0.026, "jjan_white", COAL);
-        }
-        double bz = SNOW_Z + 0.17;
-        p(l, SNOW_X - 0.022, NECK_Y - 0.03, bz, SNOW_X + 0.022, NECK_Y + 0.012, bz + 0.05, "jjan_white", 0xFF8E1520);
-        p(l, SNOW_X - 0.085, NECK_Y - 0.045, bz + 0.01, SNOW_X - 0.022, NECK_Y + 0.028, bz + 0.042, "jjan_white", BOW);
-        p(l, SNOW_X + 0.022, NECK_Y - 0.045, bz + 0.01, SNOW_X + 0.085, NECK_Y + 0.028, bz + 0.042, "jjan_white", BOW);
-        // 금 이름표 (딜러)
-        double tz = SNOW_Z + Math.sqrt(BALL2_R * BALL2_R - 0.01) - 0.004;
-        p(l, SNOW_X + 0.1, 1.04, tz - 0.06, SNOW_X + 0.19, 1.085, tz - 0.035, "jjan_metal", GOLD);
+        // 딜러 쪽 두 끝 난간 위에 쌓인 눈 (다른 카지노 블록과 같은 겨울 표시)
+        for (double sx : new double[]{-1, 1}) CasinoStyle.snow(l, sx * 2.19, RAIL_TOP - 0.004, ZB + 0.04, sx * 2.37, ZB + 0.24, 0.026);
+
+        snowmanBody(l, SNOW_X, SNOW_Z);
         return l;
     }
 
-    private static List<RouletteTable.Part> buildHead() {
+    /** 눈사람 몸 (아래 공·몸통·석탄 단추·나비넥타이·금 이름표). 포커 테이블 딜러도 같은 눈사람이다. */
+    static void snowmanBody(List<RouletteTable.Part> l, double sx, double sz) {
+        // 눈사람 몸: 아래 공(테이블 뒤로 거의 가린다), 몸통, 석탄 단추, 붉은 나비넥타이
+        ball(l, sx, BALL1_Y, sz, BALL1_R, 1.0 / 20, 0);
+        ball(l, sx, BALL2_Y, sz, BALL2_R, 1.0 / 24, BALL1_Y + BALL1_R - 0.06);
+        for (double y : new double[]{1.12, 0.99, 0.86}) {
+            double dy = y - BALL2_Y, zf = sz + Math.sqrt(BALL2_R * BALL2_R - dy * dy) - 0.01;
+            p(l, sx - 0.024, y - 0.024, zf, sx + 0.024, y + 0.024, zf + 0.026, "jjan_white", COAL);
+        }
+        double bz = sz + 0.17;
+        p(l, sx - 0.022, NECK_Y - 0.03, bz, sx + 0.022, NECK_Y + 0.012, bz + 0.05, "jjan_white", 0xFF8E1520);
+        p(l, sx - 0.085, NECK_Y - 0.045, bz + 0.01, sx - 0.022, NECK_Y + 0.028, bz + 0.042, "jjan_white", BOW);
+        p(l, sx + 0.022, NECK_Y - 0.045, bz + 0.01, sx + 0.085, NECK_Y + 0.028, bz + 0.042, "jjan_white", BOW);
+        // 금 이름표 (딜러)
+        double tz = sz + Math.sqrt(BALL2_R * BALL2_R - 0.01) - 0.004;
+        p(l, sx + 0.1, 1.04, tz - 0.06, sx + 0.19, 1.085, tz - 0.035, "jjan_metal", GOLD);
+    }
+
+    /** 눈사람 머리 (모자·얼굴 포함, 목 높이 NECK_Y 를 축으로 돈다). 포커 테이블 딜러도 같은 눈사람이다. */
+    static List<RouletteTable.Part> snowmanHead(double sx, double sz) {
         List<RouletteTable.Part> l = new ArrayList<>();
-        ball(l, SNOW_X, HEAD_Y, SNOW_Z, HEAD_R, 1.0 / 28, NECK_Y - 0.02);
-        double fz = SNOW_Z + HEAD_R;
+        ball(l, sx, HEAD_Y, sz, HEAD_R, 1.0 / 28, NECK_Y - 0.02);
+        double fz = sz + HEAD_R;
         // 석탄 눈과 웃는 입
-        for (double sx : new double[]{-1, 1}) p(l, SNOW_X + sx * 0.068 - 0.022, HEAD_Y + 0.045, fz - 0.03, SNOW_X + sx * 0.068 + 0.022, HEAD_Y + 0.09, fz + 0.012, "jjan_white", COAL);
+        for (double side : new double[]{-1, 1}) p(l, sx + side * 0.068 - 0.022, HEAD_Y + 0.045, fz - 0.03, sx + side * 0.068 + 0.022, HEAD_Y + 0.09, fz + 0.012, "jjan_white", COAL);
         double[][] smile = {{-0.09, -0.045}, {-0.05, -0.075}, {0, -0.088}, {0.05, -0.075}, {0.09, -0.045}};
         for (double[] s : smile) {
-            double zf = SNOW_Z + Math.sqrt(Math.max(0, HEAD_R * HEAD_R - s[0] * s[0] - s[1] * s[1])) - 0.012;
-            p(l, SNOW_X + s[0] - 0.014, HEAD_Y + s[1] - 0.014, zf, SNOW_X + s[0] + 0.014, HEAD_Y + s[1] + 0.014, zf + 0.022, "jjan_white", COAL);
+            double zf = sz + Math.sqrt(Math.max(0, HEAD_R * HEAD_R - s[0] * s[0] - s[1] * s[1])) - 0.012;
+            p(l, sx + s[0] - 0.014, HEAD_Y + s[1] - 0.014, zf, sx + s[0] + 0.014, HEAD_Y + s[1] + 0.014, zf + 0.022, "jjan_white", COAL);
         }
         // 당근 코: 앞으로 갈수록 가늘게
         double ny = HEAD_Y + 0.0;
-        p(l, SNOW_X - 0.03, ny - 0.03, fz - 0.03, SNOW_X + 0.03, ny + 0.03, fz + 0.04, "jjan_white", CARROT);
-        p(l, SNOW_X - 0.021, ny - 0.021, fz + 0.04, SNOW_X + 0.021, ny + 0.021, fz + 0.1, "jjan_white", 0xFFF08A2E);
-        p(l, SNOW_X - 0.012, ny - 0.012, fz + 0.1, SNOW_X + 0.012, ny + 0.012, fz + 0.15, "jjan_white", 0xFFF59A3E);
+        p(l, sx - 0.03, ny - 0.03, fz - 0.03, sx + 0.03, ny + 0.03, fz + 0.04, "jjan_white", CARROT);
+        p(l, sx - 0.021, ny - 0.021, fz + 0.04, sx + 0.021, ny + 0.021, fz + 0.1, "jjan_white", 0xFFF08A2E);
+        p(l, sx - 0.012, ny - 0.012, fz + 0.1, sx + 0.012, ny + 0.012, fz + 0.15, "jjan_white", 0xFFF59A3E);
         // 검은 실크해트: 챙, 몸통, 붉은 띠, 호랑가시 한 가지
         double hy = HEAD_Y + HEAD_R - 0.035;
-        p(l, SNOW_X - 0.215, hy, SNOW_Z - 0.215, SNOW_X + 0.215, hy + 0.028, SNOW_Z + 0.215, "jjan_white", HAT);
-        p(l, SNOW_X - 0.135, hy + 0.028, SNOW_Z - 0.135, SNOW_X + 0.135, HAT_TOP, SNOW_Z + 0.135, "jjan_white", HAT);
-        p(l, SNOW_X - 0.139, hy + 0.034, SNOW_Z - 0.139, SNOW_X + 0.139, hy + 0.078, SNOW_Z + 0.139, "jjan_white", HAT_BAND);
-        p(l, SNOW_X + 0.06, hy + 0.05, SNOW_Z + 0.139, SNOW_X + 0.13, hy + 0.072, SNOW_Z + 0.147, "jjan_white", HOLLY);
-        p(l, SNOW_X + 0.045, hy + 0.06, SNOW_Z + 0.141, SNOW_X + 0.065, hy + 0.08, SNOW_Z + 0.152, "jjan_white", BERRY);
+        p(l, sx - 0.215, hy, sz - 0.215, sx + 0.215, hy + 0.028, sz + 0.215, "jjan_white", HAT);
+        p(l, sx - 0.135, hy + 0.028, sz - 0.135, sx + 0.135, HAT_TOP, sz + 0.135, "jjan_white", HAT);
+        p(l, sx - 0.139, hy + 0.034, sz - 0.139, sx + 0.139, hy + 0.078, sz + 0.139, "jjan_white", HAT_BAND);
+        p(l, sx + 0.06, hy + 0.05, sz + 0.139, sx + 0.13, hy + 0.072, sz + 0.147, "jjan_white", HOLLY);
+        p(l, sx + 0.045, hy + 0.06, sz + 0.141, sx + 0.065, hy + 0.08, sz + 0.152, "jjan_white", BERRY);
         return l;
     }
 }

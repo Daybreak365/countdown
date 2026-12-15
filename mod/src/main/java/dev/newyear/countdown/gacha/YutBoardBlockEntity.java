@@ -7,7 +7,6 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.UUID;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
@@ -55,7 +54,6 @@ public class YutBoardBlockEntity extends BlockEntity {
     private long resetArmedUntil;
     private long autoAt = -1;
     private int autoSel, autoSteps;
-    private UUID thrower;
 
     public YutBoardBlockEntity(BlockPos pos, BlockState state) {
         super(Souvenirs.YUT_BE, pos, state);
@@ -143,12 +141,12 @@ public class YutBoardBlockEntity extends BlockEntity {
         if (!(level instanceof ServerLevel sw)) return;
         YutRules.Pick k = pick(lx, lz, p.isShiftKeyDown(), sw.getGameTime());
         switch (k.kind()) {
-            case YutRules.THROW -> throwSticks(sw, p);
+            case YutRules.THROW -> throwSticks(sw);
             case YutRules.NEW_GAME -> resetGame(sw);
             case YutRules.RESET -> requestReset(sw, p);
             case YutRules.PIECE -> choose(sw, p, k.value());
             case YutRules.HOME_PICK -> choose(sw, p, YutRules.SEL_HOME);
-            case YutRules.MOVE -> move(sw, selected, k.steps());
+            case YutRules.MOVE -> move(sw, selected, k.steps(), k.way());
             case YutRules.CANCEL -> clearSelection(p);
             case YutRules.OTHER_SIDE -> say(p, Component.translatable("yut.newyearcountdown.not_turn", teamName(turn)), ChatFormatting.GRAY);
             case YutRules.BUSY -> say(p, Component.translatable("yut.newyearcountdown.busy"), ChatFormatting.GRAY);
@@ -179,7 +177,7 @@ public class YutBoardBlockEntity extends BlockEntity {
         }
         List<int[]> targets = YutRules.targets(selectionPos(sel), pending);
         if (targets.size() == 1) {
-            move(sw, sel, targets.get(0)[1]);
+            move(sw, sel, targets.get(0)[1], targets.get(0)[2]);
             return;
         }
         selected = sel;
@@ -188,9 +186,9 @@ public class YutBoardBlockEntity extends BlockEntity {
         say(p, Component.translatable("yut.newyearcountdown.choose_dest"), ChatFormatting.YELLOW);
     }
 
-    private void move(ServerLevel sw, int sel, int steps) {
+    private void move(ServerLevel sw, int sel, int steps, int way) {
         if (sel == YutRules.SEL_NONE || !pending.contains(steps)) return;
-        YutRules.Moved mv = YutRules.applyMove(pieces, turn, sel, steps);
+        YutRules.Moved mv = YutRules.applyMove(pieces, turn, sel, steps, way);
         pending.remove(Integer.valueOf(steps));
         selected = YutRules.SEL_NONE;
         autoAt = -1;
@@ -216,18 +214,17 @@ public class YutBoardBlockEntity extends BlockEntity {
             sw.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, worldPosition.getX() + 0.5, worldPosition.getY() + 0.6, worldPosition.getZ() + 0.5, 60, 0.8, 0.4, 0.8, 0.3);
             sw.playSound(null, worldPosition, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.BLOCKS, 1.0f, 1.0f);
         } else {
-            endTurnIfDone(sw);
+            endTurnIfDone();
             planAuto(sw);
         }
         sync();
     }
 
-    /** 남은 이동도 없고 더 던질 수도 없으면 상대 차례. */
-    private void endTurnIfDone(ServerLevel sw) {
+    /** 남은 이동도 없고 더 던질 수도 없으면 상대 차례 (차례는 판 위 글자로 보이므로 채팅에는 쓰지 않는다). */
+    private void endTurnIfDone() {
         if (pending.isEmpty() && !canThrow) {
             turn = 1 - turn;
             canThrow = true;
-            broadcast(sw, Component.translatable("yut.newyearcountdown.turn", teamName(turn)).withStyle(turn == 0 ? ChatFormatting.RED : ChatFormatting.BLUE));
         }
     }
 
@@ -258,6 +255,7 @@ public class YutBoardBlockEntity extends BlockEntity {
         return sw.getPlayers(pl -> pl.distanceToSqr(worldPosition.getX() + 0.5, worldPosition.getY(), worldPosition.getZ() + 0.5) <= r * r);
     }
 
+    /** 채팅: 잡기·승리·새 판처럼 중요한 일만. */
     private void broadcast(ServerLevel sw, Component msg) {
         for (ServerPlayer o : around(sw, 24)) o.sendSystemMessage(msg);
     }
@@ -297,7 +295,7 @@ public class YutBoardBlockEntity extends BlockEntity {
         sync();
     }
 
-    private void throwSticks(ServerLevel sw, ServerPlayer p) {
+    private void throwSticks(ServerLevel sw) {
         if (busy(sw.getGameTime()) || !canThrow || winner >= 0) return;
         int mask = 0;
         for (int i = 0; i < 4; i++) if (sw.getRandom().nextBoolean()) mask |= 1 << i;
@@ -307,7 +305,6 @@ public class YutBoardBlockEntity extends BlockEntity {
         canThrow = false;                     // 결과가 나오면(윷·모) 다시 열린다
         selected = YutRules.SEL_NONE;
         autoAt = -1;
-        thrower = p.getUUID();
         animStart = sw.getGameTime();
         announceAt = sw.getGameTime() + THROW_TICKS;
         sw.blockEvent(worldPosition, getBlockState().getBlock(), 1, 0);
@@ -331,21 +328,16 @@ public class YutBoardBlockEntity extends BlockEntity {
             be.autoAt = -1;
             // 그 사이 상태가 바뀌었으면(누가 먼저 옮겼으면) 하지 않는다
             int[] f = YutRules.forced(be.pieces, be.pending, be.turn, be.canThrow, be.winner);
-            if (f != null && f[0] == be.autoSel && f[1] == be.autoSteps) be.move(sw, f[0], f[1]);
+            if (f != null && f[0] == be.autoSel && f[1] == be.autoSteps) be.move(sw, f[0], f[1], YutRules.WAY_SHORT);
         }
     }
 
+    /** 윷가락이 내려앉았다: 결과를 남은 이동에 더한다 (결과는 렌더러가 판 위에 크게 띄운다). */
     private void announce(ServerLevel sw) {
         int r = lastResult;
         boolean again = r >= 4;
         pending.add(r);
         if (again) canThrow = true;
-        Component name = Component.translatable(YutRules.nameKey(r));
-        ServerPlayer t = thrower == null ? null : sw.getServer().getPlayerList().getPlayer(thrower);
-        Component who = t == null ? teamName(turn) : t.getDisplayName();
-        broadcast(sw, Component.translatable("yut.newyearcountdown.result", who, name, r)
-                .append(again ? Component.translatable("yut.newyearcountdown.again") : Component.empty())
-                .withStyle(again ? ChatFormatting.GOLD : ChatFormatting.YELLOW));
         double cx = worldPosition.getX() + 0.5, cy = worldPosition.getY() + 0.25, cz = worldPosition.getZ() + 0.5;
         sw.sendParticles(again ? ParticleTypes.TOTEM_OF_UNDYING : ParticleTypes.HAPPY_VILLAGER, cx, cy + 0.2, cz, again ? 16 : 6, 0.3, 0.1, 0.3, again ? 0.2 : 0.0);
         sw.playSound(null, worldPosition, again ? SoundEvents.PLAYER_LEVELUP : SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.9f, again ? 1.5f : 1.3f);

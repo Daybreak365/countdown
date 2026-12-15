@@ -53,6 +53,15 @@
       "chars": [
         "\ue9a6"
       ]
+    },
+    {
+      "type": "bitmap",
+      "file": "newyearcountdown:font/keys_notes.png",
+      "ascent": 8,
+      "height": 10,
+      "chars": [
+        "\ue9a7\ue9a8\ue9a9"
+      ]
     }
   ]
 }

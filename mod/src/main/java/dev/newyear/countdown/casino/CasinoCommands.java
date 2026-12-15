@@ -17,6 +17,7 @@ import net.minecraft.server.level.ServerPlayer;
 
 /**
  * /casino 명령어: 내 칩·기록 보기, 순위표, 처음 한 번 무료 칩 받기(칩 교환소의 무료 칩 버튼과 같다).
+ * /casino lottery: 복권 회차·상금표 보기.
  * 관리자: /casino give <플레이어> <금액> (가상의 칩을 준다).
  */
 public final class CasinoCommands {
@@ -32,6 +33,13 @@ public final class CasinoCommands {
                     return 1;
                 }))
                 .then(Commands.literal("top").executes(CasinoCommands::top))
+                .then(Commands.literal("lottery")
+                        .executes(c -> {
+                            ServerPlayer p = c.getSource().getPlayer();
+                            if (p == null) return 0;
+                            Lottery.info(p);
+                            return 1;
+                        }))
                 .then(Commands.literal("give").requires(Commands.hasPermission(Commands.LEVEL_ADMINS))
                         .then(Commands.argument("targets", EntityArgument.players())
                                 .then(Commands.argument("amount", IntegerArgumentType.integer(1, 1_000_000))

@@ -1,8 +1,9 @@
-"""게임 조작 안내 아이콘 글리프: 마우스(왼쪽/오른쪽 버튼 눌림, 휠), 키보드 키(SHIFT·WASD·SPACE), 카지노 칩.
+"""게임 조작 안내 아이콘 글리프: 마우스(왼쪽/오른쪽 버튼 눌림, 휠), 키보드 키(SHIFT·WASD·SPACE), 카지노 칩, 채팅의 시스템 메시지 아이콘.
 
 기본 글꼴(minecraft:default)에 사용자 영역 문자로 더해, 말(lang) 문자열 안에 그대로 쓴다:
     \\ue9a0 왼쪽 클릭   \\ue9a1 오른쪽 클릭   \\ue9a2 SHIFT 키   \\ue9a3 칩 (들고 있기)
     \\ue9a4 마우스 휠   \\ue9a5 WASD 키   \\ue9a6 SPACE 키
+    \\ue9a7 윷가락 (놀이)   \\ue9a8 불꽃 (행사)   \\ue9a9 느낌표 (기본 알림)      … 채팅 시스템 메시지 앞 (SystemChat)
 글리프 색은 글자색과 곱해지므로 안내 글자는 흰색으로 그린다.
 
     python tools/casino/key_glyphs.py [preview.png]   # assets/newyearcountdown/textures/font/keys_*.png 와 assets/minecraft/font/default.json
@@ -68,6 +69,56 @@ CHIP_COL = {
     'R': (0xE0, 0xB0, 0x2E, 255),   # 안쪽 고리
     'i': (0xC9, 0x97, 0x1E, 255),   # 상감
     'd': (0xB0, 0x84, 0x1C, 255),   # 오른쪽 아래 그늘
+}
+
+# 채팅 시스템 메시지 아이콘 (10x10)
+NOTE_ICONS = {
+    # 윷가락 둘: 밝은 배 하나, 어두운 등 하나
+    'yut': [
+        "..........",
+        ".OOO..OOO.",
+        ".OyO..OnO.",
+        ".OyO..OxO.",
+        ".OzO..OnO.",
+        ".OyO..OxO.",
+        ".OzO..OnO.",
+        ".OyO..OxO.",
+        ".OyO..OnO.",
+        ".OOO..OOO.",
+    ],
+    # 터지는 불꽃
+    'burst': [
+        "....r.....",
+        ".g..r..g..",
+        "..g...g...",
+        "....W.....",
+        "rr.WhW.rr.",
+        "....W.....",
+        "..g...g...",
+        ".g..r..g..",
+        "....r.....",
+        "..........",
+    ],
+    # 회색 동그라미 속 느낌표
+    'info': [
+        "..........",
+        "..mmmmm...",
+        ".mmmWmmm..",
+        "mmmmWmmmm.",
+        "mmmmWmmmm.",
+        "mmmmWmmmm.",
+        "mmmmmmmmm.",
+        ".mmmWmmm..",
+        "..mmmmm...",
+        "..........",
+    ],
+}
+NOTE_COL = {
+    'O': O, 'W': W, 'h': H,
+    'y': (0xF1, 0xD9, 0xA4, 255), 'z': (0xD8, 0xB8, 0x78, 255),
+    'n': (0x8A, 0x5A, 0x32, 255), 'x': (0x5E, 0x3A, 0x1E, 255),
+    'r': (0xFF, 0x6F, 0x7D, 255), 'g': (0xFF, 0xD2, 0x4A, 255),
+    'm': (0x7C, 0x87, 0x96, 255),
 }
 
 LETTERS = {
@@ -157,6 +208,15 @@ def chip():
     return img
 
 
+def note_icon(name):
+    img = Image.new('RGBA', (10, 10), _)
+    for y, row in enumerate(NOTE_ICONS[name]):
+        for x, ch in enumerate(row):
+            if ch != '.':
+                img.putpixel((x, y), NOTE_COL[ch])
+    return img
+
+
 def main():
     os.makedirs(TEX, exist_ok=True)
     m = Image.new('RGBA', (18, 10), _)
@@ -172,6 +232,11 @@ def main():
     wasd.save(os.path.join(TEX, 'keys_wasd.png'))
     space = keycap("SPACE")
     space.save(os.path.join(TEX, 'keys_space.png'))
+    notes = [note_icon(n) for n in NOTE_ICONS]
+    n = Image.new('RGBA', (30, 10), _)
+    for i, g in enumerate(notes):
+        n.paste(g, (i * 10, 0))
+    n.save(os.path.join(TEX, 'keys_notes.png'))
     font = {"providers": [
         {"type": "bitmap", "file": "newyearcountdown:font/keys_mouse.png", "ascent": 8, "height": 10, "chars": ["\ue9a0\ue9a1"]},
         {"type": "bitmap", "file": "newyearcountdown:font/keys_shift.png", "ascent": 8, "height": 10, "chars": ["\ue9a2"]},
@@ -179,6 +244,7 @@ def main():
         {"type": "bitmap", "file": "newyearcountdown:font/keys_wheel.png", "ascent": 8, "height": 10, "chars": ["\ue9a4"]},
         {"type": "bitmap", "file": "newyearcountdown:font/keys_wasd.png", "ascent": 8, "height": 10, "chars": ["\ue9a5"]},
         {"type": "bitmap", "file": "newyearcountdown:font/keys_space.png", "ascent": 8, "height": 10, "chars": ["\ue9a6"]},
+        {"type": "bitmap", "file": "newyearcountdown:font/keys_notes.png", "ascent": 8, "height": 10, "chars": ["\ue9a7\ue9a8\ue9a9"]},
     ]}
     fdir = os.path.join(RES, 'minecraft', 'font')
     os.makedirs(fdir, exist_ok=True)
@@ -188,7 +254,7 @@ def main():
         print('ok', s.size)
         return
     # 미리보기 (8배)
-    row = [mouse('left'), mouse('right'), wheel_mouse(), s, c, wasd, space]
+    row = [mouse('left'), mouse('right'), wheel_mouse(), s, c, wasd, space] + notes
     prev = Image.new('RGBA', (sum(g.width + 4 for g in row) + 2, 14), (60, 64, 72, 255))
     x = 3
     for g in row:

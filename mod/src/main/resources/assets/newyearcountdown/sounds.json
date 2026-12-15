@@ -516,5 +516,110 @@
         "attenuation_distance": 16
       }
     ]
+  },
+  "slot_spin": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:slot_spin",
+        "stream": false,
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "slot_stop": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:slot_stop",
+        "stream": false,
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "lottery_scratch": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:lottery_scratch_1",
+        "stream": false,
+        "attenuation_distance": 8
+      },
+      {
+        "name": "newyearcountdown:lottery_scratch_2",
+        "stream": false,
+        "attenuation_distance": 8
+      },
+      {
+        "name": "newyearcountdown:lottery_scratch_3",
+        "stream": false,
+        "attenuation_distance": 8
+      },
+      {
+        "name": "newyearcountdown:lottery_scratch_4",
+        "stream": false,
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "lottery_reveal": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:lottery_reveal",
+        "stream": false,
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "lottery_heart": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:lottery_heart",
+        "stream": false,
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "lottery_win": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:lottery_win",
+        "stream": false,
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "lottery_big": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:lottery_big",
+        "stream": false,
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "lottery_bell": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:lottery_bell",
+        "stream": false,
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "lottery_tear": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:lottery_tear",
+        "stream": false,
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "lottery_stamp": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:lottery_stamp",
+        "stream": false,
+        "attenuation_distance": 8
+      }
+    ]
   }
 }

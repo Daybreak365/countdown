@@ -33,9 +33,6 @@ public final class BlackjackClient {
     /** 조준점이 가리키는 테이블과 자리. SEAT 면 seat 가 자리 번호, BUTTON 이면 seat 와 action. */
     public record Hover(BlockPos pos, int zone, int seat, int action) {}
 
-    private static BlockPos nearPos;
-    private static double nearDist;
-    private static long nearNanos;
 
     private BlackjackClient() {}
 
@@ -77,28 +74,19 @@ public final class BlackjackClient {
         return n;
     }
 
-    /** 렌더러가 매 프레임 알려 주는 가까운 테이블. */
-    static void seen(BlockPos pos, double dist) {
-        long now = System.nanoTime();
-        if (nearPos == null || now - nearNanos > 150_000_000L || dist < nearDist || pos.equals(nearPos)) {
-            nearPos = pos;
-            nearDist = dist;
-            nearNanos = now;
-        }
-    }
 
     private static void renderHud(GuiGraphicsExtractor ctx, DeltaTracker tick) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null || mc.gui.hud.isHidden() || mc.gui.screen() != null) return;
         Hover h = hover();
-        BlockPos pos = h != null ? h.pos() : (nearPos != null && System.nanoTime() - nearNanos < 300_000_000L && nearDist < 9 ? nearPos : null);
+        BlockPos pos = CasinoHud.target();
         if (pos == null || !(mc.level.getBlockEntity(pos) instanceof BlackjackBlockEntity be)) return;
         Font font = mc.font;
         int w = ctx.guiWidth(), hgt = ctx.guiHeight();
         long now = mc.level.getGameTime();
         UUID me = mc.player.getUUID();
 
-        // 오른쪽 위: 진행 · 내 칩 · 최근 딜러 결과
+        // 오른쪽 위: 진행 · 내 칩
         Component phase = switch (be.phase) {
             case BlackjackBlockEntity.SHUFFLE -> Component.translatable("casino.newyearcountdown.blackjack.status.shuffle");
             case BlackjackBlockEntity.DEALING -> Component.translatable("casino.newyearcountdown.blackjack.status.dealing");
@@ -119,22 +107,6 @@ public final class BlackjackClient {
         y += 11;
         Component money = Component.translatable("casino.newyearcountdown.hud.money", CasinoChips.format(CasinoBank.chipValue(mc.player)), CasinoChips.format(be.stakeOf(me)));
         ctx.text(font, money, w - 8 - font.width(money), y, 0xFFFFE9A8, true);
-        y += 11;
-        if (!be.history.isEmpty()) {
-            int x = w - 8;
-            int shown = Math.min(8, be.history.size());
-            for (int i = shown - 1; i >= 0; i--) {
-                int code = be.history.get(i);
-                String t = code == BlackjackBlockEntity.DEALER_BJ ? "BJ" : code >= BlackjackBlockEntity.DEALER_BUST
-                        ? Component.translatable("casino.newyearcountdown.blackjack.hud.bust").getString() : String.valueOf(code);
-                int c = code == BlackjackBlockEntity.DEALER_BJ ? 0xFFFFD54F : code >= BlackjackBlockEntity.DEALER_BUST ? 0xFF7BE08A : 0xFFFF9A8A;
-                x -= font.width(t);
-                ctx.text(font, t, x, y, i == 0 ? c : (c & 0x00FFFFFF) | 0xB0000000, true);
-                x -= 4;
-            }
-            Component last = Component.translatable("casino.newyearcountdown.blackjack.hud.history");
-            ctx.text(font, last, x - font.width(last), y, 0xFF9AA7B8, true);
-        }
 
         // 조준점 아래: 조작 안내 한 줄
         if (h == null) {

@@ -636,7 +636,7 @@ public class WheelAssets {
 
     static String itemModel(WheelGame game, String name, String particle) throws Exception {
         List<Box> boxes = new ArrayList<>();
-        int lacquer = WheelStand.lacquer(game), dark = WheelStand.lacquerDark(game), black = WheelStand.LACQUER_BLACK, gold = WheelStand.GOLD;
+        int lacquer = WheelStand.lacquer(game), dark = WheelStand.lacquerDark(game), black = WheelStand.WALNUT_DARK, gold = WheelStand.GOLD;
         // 받침대·기둥·축
         add(boxes, -WheelStand.PLINTH_X, 0, WheelStand.PLINTH_Z0, WheelStand.PLINTH_X, WheelStand.PLINTH_Y - 0.03, WheelStand.PLINTH_Z1, black);
         add(boxes, -WheelStand.PLINTH_X, WheelStand.PLINTH_Y - 0.03, WheelStand.PLINTH_Z0, WheelStand.PLINTH_X, WheelStand.PLINTH_Y, WheelStand.PLINTH_Z1, gold);
@@ -669,13 +669,13 @@ public class WheelAssets {
         add(boxes, lx - kn, ly + len - kn, lz - kn, lx + kn, ly + len + kn, lz + kn, 0xC8323C);
         // 받침대 앞쪽: 칩 받침과 최근 결과 판
         add(boxes, WheelStand.TRAY_X0, WheelStand.PLINTH_Y, WheelStand.TRAY_Z0, WheelStand.TRAY_X1, WheelStand.PLINTH_Y + 0.02, WheelStand.TRAY_Z1, 0x2A6E4A);
-        add(boxes, WheelStand.HIST_X0, WheelStand.PLINTH_Y, WheelStand.HIST_Z0, WheelStand.HIST_X1, WheelStand.PLINTH_Y + 0.01, WheelStand.HIST_Z1, WheelStand.LACQUER_BLACK);
+        add(boxes, WheelStand.HIST_X0, WheelStand.PLINTH_Y, WheelStand.HIST_Z0, WheelStand.HIST_X1, WheelStand.PLINTH_Y + 0.01, WheelStand.HIST_Z1, WheelStand.SCREEN);
         // 앞의 작은 베팅 테이블 (발판, 기둥, 검은 상판, 휠 색 펠트, 칩 받침)
         {
             double cz = (WheelStand.TABLE_Z0 + WheelStand.TABLE_Z1) / 2, tx = WheelStand.TABLE_X, ty = WheelStand.TABLE_Y;
-            add(boxes, -0.24, 0, cz - 0.24, 0.24, 0.05, cz + 0.24, dark);
-            add(boxes, -0.06, 0.05, cz - 0.06, 0.06, 0.78, cz + 0.06, lacquer);
-            add(boxes, -tx, 0.78, WheelStand.TABLE_Z0, tx, ty + 0.016, WheelStand.TABLE_Z1, black);
+            add(boxes, -0.24, 0, cz - 0.24, 0.24, 0.05, cz + 0.24, black);
+            add(boxes, -0.06, 0.05, cz - 0.06, 0.06, 0.78, cz + 0.06, WheelStand.WALNUT);
+            add(boxes, -tx, 0.78, WheelStand.TABLE_Z0, tx, ty + 0.016, WheelStand.TABLE_Z1, WheelStand.LEATHER);
             add(boxes, -tx + 0.03, ty + 0.016, WheelStand.TABLE_Z0 + 0.03, tx - 0.03, ty + 0.02, WheelStand.TABLE_Z1 - 0.03, lacquer);
             add(boxes, WheelStand.RACK_X0, ty + 0.02, WheelStand.RACK_Z0, WheelStand.RACK_X1, ty + 0.05, WheelStand.RACK_Z1, gold);
         }

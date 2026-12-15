@@ -35,9 +35,6 @@ public final class RouletteClient {
     /** 조준점이 가리키는 테이블과 그 위의 자리 (zone 이 SPOT 이면 spot 은 베팅 자리 번호). */
     public record Hover(BlockPos pos, int zone, int spot) {}
 
-    private static BlockPos nearPos;
-    private static double nearDist;
-    private static long nearNanos;
 
     private RouletteClient() {}
 
@@ -73,15 +70,6 @@ public final class RouletteClient {
         return -1;
     }
 
-    /** 렌더러가 매 프레임 알려 주는 가까운 테이블. */
-    static void seen(BlockPos pos, double dist) {
-        long now = System.nanoTime();
-        if (nearPos == null || now - nearNanos > 150_000_000L || dist < nearDist || pos.equals(nearPos)) {
-            nearPos = pos;
-            nearDist = dist;
-            nearNanos = now;
-        }
-    }
 
     private static long chipValue(Inventory inv) {
         long v = 0;
@@ -93,25 +81,17 @@ public final class RouletteClient {
         return v;
     }
 
-    private static int numberColor(int n) {
-        return switch (RouletteRules.color(n)) {
-            case RouletteRules.RED_COLOR -> 0xFFFF5A5F;
-            case RouletteRules.BLACK_COLOR -> 0xFFB8C2D0;
-            default -> 0xFF5DD39E;
-        };
-    }
-
     private static void renderHud(GuiGraphicsExtractor ctx, DeltaTracker tick) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null || mc.gui.hud.isHidden() || mc.gui.screen() != null) return;
         Hover h = hover();
-        BlockPos pos = h != null ? h.pos() : (nearPos != null && System.nanoTime() - nearNanos < 300_000_000L && nearDist < 9 ? nearPos : null);
+        BlockPos pos = CasinoHud.target();
         if (pos == null || !(mc.level.getBlockEntity(pos) instanceof RouletteBlockEntity be)) return;
         Font font = mc.font;
         int w = ctx.guiWidth(), hgt = ctx.guiHeight();
         double time = mc.level.getGameTime();
 
-        // 오른쪽 위: 진행·내 칩·최근 결과
+        // 오른쪽 위: 진행·내 칩
         Component phase = switch (be.phase) {
             case RouletteBlockEntity.SPINNING -> Component.translatable("casino.newyearcountdown.hud.spinning");
             case RouletteBlockEntity.RESULT -> Component.translatable("casino.newyearcountdown.hud.result", RouletteBlockEntity.numberText(be.result));
@@ -124,19 +104,6 @@ public final class RouletteClient {
         long mine = be.stakeOf(mc.player.getUUID());
         Component money = Component.translatable("casino.newyearcountdown.hud.money", CasinoChips.format(chipValue(mc.player.getInventory())), CasinoChips.format(mine));
         ctx.text(font, money, w - 8 - font.width(money), y, 0xFFFFE9A8, true);
-        y += 11;
-        if (!be.history.isEmpty()) {
-            int x = w - 8;
-            int shown = Math.min(8, be.history.size());
-            for (int i = shown - 1; i >= 0; i--) {
-                String t = Integer.toString(be.history.get(i));
-                x -= font.width(t);
-                ctx.text(font, t, x, y, i == 0 ? numberColor(be.history.get(i)) : (numberColor(be.history.get(i)) & 0x00FFFFFF) | 0xB0000000, true);
-                x -= 4;
-            }
-            Component last = Component.translatable("casino.newyearcountdown.hud.history");
-            ctx.text(font, last, x - font.width(last), y, 0xFF9AA7B8, true);
-        }
 
         // 조준점 아래: 가리키는 자리
         if (h == null) return;

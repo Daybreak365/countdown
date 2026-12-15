@@ -9,7 +9,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * 겨울 룰렛 테이블의 모양 (서버·클라이언트·에셋 생성기 공용). 좌표는 테이블 로컬 블록 단위로,
+ * 룰렛 테이블의 모양 (서버·클라이언트·에셋 생성기 공용). 좌표는 테이블 로컬 블록 단위로,
  * 원점은 기준(마스터) 칸의 바닥 중심, 정면(플레이어 쪽)이 +Z, 긴 축이 X 다. 휠은 −X 끝, 베팅판은 +X 쪽.
  * 바닥 7 x 3 칸, 휠 가운데 칸과 왼쪽 뒤 구석의 결과 전광판만 위로 한두 칸 더 올라간다.
  *
@@ -162,10 +162,15 @@ public final class RouletteTable {
     /** 그릴 조각. texture 는 textures/block 아래 이름 (jjan_ 결 텍스처 또는 바닐라), color 는 곱할 ARGB. */
     public record Part(float x0, float y0, float z0, float x1, float y1, float z1, String texture, int color, boolean translucent) {}
 
-    // 겨울 팔레트
-    public static final int SPRUCE = 0xFF4A3121, SPRUCE_DARK = 0xFF33221A, SPRUCE_EDGE = 0xFF5E3F2A;
-    public static final int SNOW = 0xFFF3F7FC, SNOW_SHADE = 0xFFDCE7F2, ICE = 0xB8BFE6FF, SILVER = 0xFFC9D3DD, GOLD = 0xFFE8C46A;
-    public static final int FELT = 0xFF1D4F73, BOARD_SCREEN = 0xFF141B2A;
+    // 겨울 카지노 공통 팔레트 (CasinoStyle): 호두나무 몸체, 버건디 가죽 난간, 금·놋쇠 장식, 눈과 고드름. 펠트는 겨울밤 파랑
+    public static final int WALNUT = CasinoStyle.WALNUT, WALNUT_DARK = CasinoStyle.WALNUT_DARK, WALNUT_EDGE = CasinoStyle.WALNUT_EDGE;
+    public static final int LEATHER = CasinoStyle.LEATHER, LEATHER_HI = CasinoStyle.LEATHER_HI, LEATHER_DARK = CasinoStyle.LEATHER_DARK;
+    public static final int SNOW = CasinoStyle.SNOW, SNOW_SHADE = CasinoStyle.SNOW_SHADE, ICE = CasinoStyle.ICE;
+    public static final int GOLD = CasinoStyle.GOLD, GOLD_DARK = CasinoStyle.GOLD_DARK, BRASS = CasinoStyle.BRASS;
+    public static final int FELT = CasinoStyle.FELT_ROULETTE, BOARD_SCREEN = CasinoStyle.SCREEN;
+
+    /** 뒤 난간 위 호랑가시 장식의 x (±). */
+    static final double HOLLY_X = 2.35;
 
     public static final List<Part> PARTS = buildParts();
 
@@ -185,38 +190,41 @@ public final class RouletteTable {
 
     private static List<Part> buildParts() {
         List<Part> l = new ArrayList<>();
-        // 다리: 가문비나무 기둥 + 짙은 받침 + 금빛 띠
+        // 다리: 호두나무 기둥 + 짙은 받침 + 금 띠
         for (double[] g : LEGS) {
-            p(l, g[0] - LEG - 0.02, 0, g[1] - LEG - 0.02, g[0] + LEG + 0.02, 0.07, g[1] + LEG + 0.02, "jjan_wood", SPRUCE_DARK);
-            p(l, g[0] - LEG, 0.07, g[1] - LEG, g[0] + LEG, APRON_Y, g[1] + LEG, "jjan_plank", SPRUCE);
+            p(l, g[0] - LEG - 0.02, 0, g[1] - LEG - 0.02, g[0] + LEG + 0.02, 0.07, g[1] + LEG + 0.02, "jjan_wood", WALNUT_DARK);
+            p(l, g[0] - LEG, 0.07, g[1] - LEG, g[0] + LEG, APRON_Y, g[1] + LEG, "jjan_plank", WALNUT);
             p(l, g[0] - LEG - 0.005, 0.40, g[1] - LEG - 0.005, g[0] + LEG + 0.005, 0.43, g[1] + LEG + 0.005, "jjan_metal", GOLD);
         }
-        // 다리를 잇는 가로대와 발 받침(은빛)
-        for (double z : new double[]{-1.05, 1.05}) p(l, -3.05, 0.12, z - 0.04, 3.05, 0.2, z + 0.04, "jjan_plank", SPRUCE_DARK);
-        for (double x : new double[]{-3.15, 0, 3.15}) p(l, x - 0.04, 0.12, -0.95, x + 0.04, 0.2, 0.95, "jjan_plank", SPRUCE_DARK);
+        // 다리를 잇는 가로대와 발 받침(놋쇠)
+        for (double z : new double[]{-1.05, 1.05}) p(l, -3.05, 0.12, z - 0.04, 3.05, 0.2, z + 0.04, "jjan_plank", WALNUT_DARK);
+        for (double x : new double[]{-3.15, 0, 3.15}) p(l, x - 0.04, 0.12, -0.95, x + 0.04, 0.2, 0.95, "jjan_plank", WALNUT_DARK);
         for (double s : new double[]{-1, 1}) {
             double z = s * 1.27;
-            p(l, -3.3, 0.22, z - 0.03, 3.3, 0.27, z + 0.03, "jjan_metal", SILVER);
-            for (double x : new double[]{-3.15, 0, 3.15}) p(l, x - 0.025, 0.22, Math.min(z, s * 1.16), x + 0.025, 0.27, Math.max(z, s * 1.16), "jjan_metal", SILVER);
+            p(l, -3.3, 0.22, z - 0.03, 3.3, 0.27, z + 0.03, "jjan_metal", BRASS);
+            for (double x : new double[]{-3.15, 0, 3.15}) p(l, x - 0.025, 0.22, Math.min(z, s * 1.16), x + 0.025, 0.27, Math.max(z, s * 1.16), "jjan_metal", BRASS);
         }
         // 앞치마(상판 아래 판)와 금빛 몰딩
         double ax = OX - 0.07, az = OZ - 0.07;
-        p(l, -ax, APRON_Y, -az, ax, 0.70, az, "jjan_plank", SPRUCE);
+        p(l, -ax, APRON_Y, -az, ax, 0.70, az, "jjan_plank", WALNUT_DARK);
         p(l, -ax - 0.01, 0.675, -az - 0.01, ax + 0.01, 0.70, az + 0.01, "jjan_metal", GOLD);
-        // 상판 테두리 (나무) 와 쿠션 난간 (눈처럼 흰 가죽)
+        // 상판 테두리 (나무) 와 버건디 가죽 쿠션 난간: 안쪽 턱은 밝게, 가운데가 가장 높고, 바깥은 조금 낮게
         // 나무 상판은 펠트(TOP) 보다 살짝 아래에서 끝나야 펠트 그림과 겹쳐 깜빡이지 않는다
         double under = TOP - 0.004;
-        p(l, -OX, 0.70, -OZ, OX, under, OZ, "jjan_wood", SPRUCE_EDGE);
-        p(l, -OX, under, -OZ, TRAY_X0, RAIL_TOP, FZ0, "jjan_fabric", SNOW);
-        p(l, TRAY_X1, under, -OZ, OX, RAIL_TOP, FZ0, "jjan_fabric", SNOW);
-        p(l, -OX, under, FZ1, OX, RAIL_TOP, OZ, "jjan_fabric", SNOW);
-        p(l, -OX, under, FZ0, FX0, RAIL_TOP, FZ1, "jjan_fabric", SNOW);
-        p(l, FX1, under, FZ0, OX, RAIL_TOP, FZ1, "jjan_fabric", SNOW);
-        // 난간 안쪽 가장자리의 은빛 선
-        p(l, FX0, TOP, FZ1 - 0.012, FX1, TOP + 0.02, FZ1, "jjan_metal", SILVER);
-        p(l, FX0, TOP, FZ0, FX1, TOP + 0.02, FZ0 + 0.012, "jjan_metal", SILVER);
+        p(l, -OX, 0.70, -OZ, OX, under, OZ, "jjan_wood", WALNUT);
+        double[][] bands = {{0, 0.2, RAIL_TOP - 0.022}, {0.2, 0.82, RAIL_TOP}, {0.82, 1, RAIL_TOP - 0.018}};
+        int[] leather = {LEATHER_HI, LEATHER, LEATHER_DARK};
+        for (int b = 0; b < 3; b++) {
+            double i0 = RAIL * bands[b][0], i1 = RAIL * bands[b][1];
+            railRing(l, FX1 + i0, FZ1 + i0, FX1 + i1, FZ1 + i1, under, bands[b][2], leather[b]);
+        }
+        // 난간 바깥 끝 금 줄
+        railRing(l, OX - 0.012, OZ - 0.012, OX + 0.004, OZ + 0.004, TOP - 0.045, TOP - 0.03, GOLD);
+        // 펠트와 난간이 만나는 금 선
+        p(l, FX0, TOP, FZ1 - 0.012, FX1, TOP + 0.02, FZ1, "jjan_metal", GOLD_DARK);
+        p(l, FX0, TOP, FZ0, FX1, TOP + 0.02, FZ0 + 0.012, "jjan_metal", GOLD_DARK);
         // 칩 받침: 난간에 박힌 짙은 나무 통
-        p(l, TRAY_X0, under, TRAY_Z0, TRAY_X1, TRAY_Y, TRAY_Z1, "jjan_wood", SPRUCE_DARK);
+        p(l, TRAY_X0, under, TRAY_Z0, TRAY_X1, TRAY_Y, TRAY_Z1, "jjan_wood", WALNUT_DARK);
         p(l, TRAY_X0 - 0.03, TRAY_Y - 0.01, TRAY_Z0, TRAY_X0, RAIL_TOP + 0.01, TRAY_Z1, "jjan_metal", GOLD);
         p(l, TRAY_X1, TRAY_Y - 0.01, TRAY_Z0, TRAY_X1 + 0.03, RAIL_TOP + 0.01, TRAY_Z1, "jjan_metal", GOLD);
         // 칩 받침의 칩 줄: 종류마다 두 줄씩, 칩 한 장 한 장이 보이게 무늬 색을 번갈아
@@ -243,6 +251,7 @@ public final class RouletteTable {
             double x = -2.6 + i * 1.05 + hash(i, 7) * 0.3;
             double z = (i % 2 == 0 ? 1 : -1) * (OZ - RAIL / 2);
             if (z < 0 && x > TRAY_X0 - 0.2 && x < TRAY_X1 + 0.2) continue;
+            if (z < 0 && Math.abs(Math.abs(x) - HOLLY_X) < 0.32) continue;   // 호랑가시 자리
             double len = 0.12 + hash(i, 9) * 0.16;
             p(l, x - len / 2, RAIL_TOP, z - 0.07, x + len / 2, RAIL_TOP + 0.025 + hash(i, 3) * 0.02, z + 0.07, "jjan_fabric", SNOW);
         }
@@ -254,25 +263,34 @@ public final class RouletteTable {
         for (double z = -OZ + 0.25; z < OZ - 0.1; z += 0.4) {
             for (double s : new double[]{-1, 1}) icicle(l, s * (OX - 0.025), z + hash(n, 1) * 0.1, n++);
         }
-        // 앞뒤 앞치마의 눈송이 무늬 (픽셀 상감)
+        // 딜러 쪽(뒤) 난간 위 호랑가시 장식 두 가지
+        for (double sx : new double[]{-1, 1}) CasinoStyle.holly(l, sx * HOLLY_X, RAIL_TOP, -OZ + RAIL / 2, sx);
+        // 앞뒤 앞치마의 금 상감 눈송이 무늬
         for (double s : new double[]{-1, 1}) {
             for (double x : new double[]{-2.4, -0.8, 0.8, 2.4}) snowflake(l, x, 0.59, s * az, s);
         }
         // 휠 그릇 (움직이지 않는 부분): 픽셀 원으로 쌓은 바닥·나무 벽, 서리 낀 공 트랙, 아래 경사면
-        ring(l, 0, R_ROTOR + 0.01, TOP, TOP + 0.02, "jjan_wood", 0xFF2A1A12);
-        ring(l, R_WALL_IN, R_BOWL, TOP, RAIL_TOP, "jjan_wood", 0xFF3A2418);
-        ring(l, R_WALL_IN, R_WALL_IN + 0.035, RAIL_TOP, RAIL_TOP + 0.012, "jjan_metal", SILVER);
+        ring(l, 0, R_ROTOR + 0.01, TOP, TOP + 0.02, "jjan_wood", WALNUT_DARK);
+        ring(l, R_WALL_IN, R_BOWL, TOP, RAIL_TOP, "jjan_wood", WALNUT);
+        ring(l, R_WALL_IN, R_WALL_IN + 0.035, RAIL_TOP, RAIL_TOP + 0.012, "jjan_metal", GOLD);
         ring(l, R_TRACK_IN, R_WALL_IN, TOP, Y_TRACK, "jjan_plain", 0xFFE4EEF7);
-        ring(l, R_ROTOR + 0.01, R_TRACK_IN, TOP, Y_APRON, "jjan_wood", 0xFF5A3A26);
-        // 공을 튕기는 은빛 마름모(디플렉터) 8개
+        ring(l, R_ROTOR + 0.01, R_TRACK_IN, TOP, Y_APRON, "jjan_wood", WALNUT_EDGE);
+        // 공을 튕기는 놋쇠 마름모(디플렉터) 8개
         for (int i = 0; i < 8; i++) {
             double a = i * Math.PI / 4 + Math.PI / 8, r = (R_ROTOR + R_TRACK_IN) / 2 + 0.01;
             double cx = WX + Math.cos(a) * r, cz = WZ - Math.sin(a) * r;
-            p(l, cx - 0.022, Y_APRON, cz - 0.022, cx + 0.022, Y_APRON + 0.025, cz + 0.022, "jjan_metal", SILVER);
+            p(l, cx - 0.022, Y_APRON, cz - 0.022, cx + 0.022, Y_APRON + 0.025, cz + 0.022, "jjan_metal", BRASS);
         }
-        // 결과 전광판: 은빛 기둥, 짙은 나무 틀, 어두운 화면, 눈 덮인 지붕과 작은 금별
-        p(l, -3.16, RAIL_TOP, -1.24, -3.08, BOARD_Y0, -1.16, "jjan_metal", SILVER);
-        p(l, BOARD_X0, BOARD_Y0, BOARD_Z - 0.08, BOARD_X1, BOARD_Y1, BOARD_Z, "jjan_wood", SPRUCE_DARK);
+        // 결과 전광판: 놋쇠 기둥, 짙은 호두나무 틀과 금 테, 어두운 화면, 눈 덮인 지붕과 작은 금별
+        p(l, -3.16, RAIL_TOP, -1.24, -3.08, BOARD_Y0, -1.16, "jjan_metal", BRASS);
+        p(l, BOARD_X0, BOARD_Y0, BOARD_Z - 0.08, BOARD_X1, BOARD_Y1, BOARD_Z, "jjan_wood", WALNUT_DARK);
+        // 화면 둘레 금 테 (화면과 겹치지 않는 네 줄)
+        double gx0 = BOARD_X0 + 0.025, gx1 = BOARD_X1 - 0.025, gy0 = BOARD_Y0 + 0.025, gy1 = BOARD_Y1 - 0.075;
+        double sx0 = BOARD_X0 + 0.04, sx1 = BOARD_X1 - 0.04, sy0 = BOARD_Y0 + 0.04, sy1 = BOARD_Y1 - 0.1;
+        p(l, gx0, gy0, BOARD_Z - 0.002, gx1, sy0, BOARD_Z + 0.002, "jjan_metal", GOLD);
+        p(l, gx0, sy1, BOARD_Z - 0.002, gx1, gy1, BOARD_Z + 0.002, "jjan_metal", GOLD);
+        p(l, gx0, sy0, BOARD_Z - 0.002, sx0, sy1, BOARD_Z + 0.002, "jjan_metal", GOLD);
+        p(l, sx1, sy0, BOARD_Z - 0.002, gx1, sy1, BOARD_Z + 0.002, "jjan_metal", GOLD);
         p(l, BOARD_X0 + 0.04, BOARD_Y0 + 0.04, BOARD_Z - 0.002, BOARD_X1 - 0.04, BOARD_Y1 - 0.1, BOARD_Z + 0.002, "jjan_white", BOARD_SCREEN);
         p(l, BOARD_X0 - 0.03, BOARD_Y1, BOARD_Z - 0.1, BOARD_X1 + 0.03, BOARD_Y1 + 0.05, BOARD_Z + 0.02, "jjan_fabric", SNOW);
         p(l, BOARD_X0 + 0.06, BOARD_Y1 - 0.025, BOARD_Z + 0.002, BOARD_X0 + 0.2, BOARD_Y1, BOARD_Z + 0.03, "jjan_fabric", SNOW_SHADE);
@@ -281,6 +299,20 @@ public final class RouletteTable {
         p(l, sx - 0.015, sy - 0.05, BOARD_Z - 0.05, sx + 0.015, sy + 0.05, BOARD_Z - 0.03, "jjan_metal", GOLD);
         p(l, sx - 0.006, BOARD_Y1 + 0.05, BOARD_Z - 0.046, sx + 0.006, sy - 0.015, BOARD_Z - 0.034, "jjan_metal", GOLD);
         return List.copyOf(l);
+    }
+
+    /** 난간 띠 하나: 안쪽 (±xi, ±zi) 와 바깥 (±xo, ±zo) 사이의 네모 고리, 뒤쪽은 칩 받침 자리를 비운다. */
+    private static void railRing(List<Part> l, double xi, double zi, double xo, double zo, double y0, double y1, int color) {
+        String tex = color == GOLD ? "jjan_metal" : "jjan_fabric";
+        p(l, -xo, y0, zi, xo, y1, zo, tex, color);
+        if (y1 <= TOP - 0.004) {
+            p(l, -xo, y0, -zo, xo, y1, -zi, tex, color);   // 칩 받침보다 낮은 띠는 끊기지 않는다
+        } else {
+            p(l, -xo, y0, -zo, TRAY_X0, y1, -zi, tex, color);
+            p(l, TRAY_X1, y0, -zo, xo, y1, -zi, tex, color);
+        }
+        p(l, -xo, y0, -zi, -xi, y1, zi, tex, color);
+        p(l, xi, y0, -zi, xo, y1, zi, tex, color);
     }
 
     private static void icicle(List<Part> l, double x, double z, int n) {
@@ -298,7 +330,7 @@ public final class RouletteTable {
             for (int c = 0; c < 7; c++) {
                 if (pat[r].charAt(c) != '#') continue;
                 double x0 = cx + (c - 3.5) * k, y0 = cy + (3.5 - r - 1) * k;
-                p(l, x0, y0, z - s * 0.001, x0 + k, y0 + k, z + s * 0.005, "jjan_white", r == 3 && c == 3 ? 0xFFBFE6FF : SNOW);
+                p(l, x0, y0, z - s * 0.001, x0 + k, y0 + k, z + s * 0.005, "jjan_metal", r == 3 && c == 3 ? GOLD_DARK : GOLD);
             }
         }
     }

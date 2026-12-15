@@ -17,6 +17,7 @@
     "CachedFontProviderMixin",
     "PlayerTabOverlayMixin",
     "ChatComponentAccessor",
+    "ChatComponentMixin",
     "ChatSpoilerMixin",
     "MinecraftMixin",
     "DrunkNauseaMixin",

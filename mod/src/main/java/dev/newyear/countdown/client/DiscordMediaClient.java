@@ -37,7 +37,7 @@ public final class DiscordMediaClient {
         Stored next = new Stored(packet.id(), packet.prefix(), body); next.rendered = component(next);
         MESSAGES.put(packet.id(), next);
         while (MESSAGES.size() > 100) MESSAGES.remove(MESSAGES.keySet().iterator().next());
-        Minecraft.getInstance().gui.hud.getChat().addServerSystemMessage(next.rendered);
+        SystemChat.addDiscord(() -> Minecraft.getInstance().gui.hud.getChat().addServerSystemMessage(next.rendered));
     }
     public static boolean handleSpoilerClick(ClickEvent event) {
         return DiscordSpoilers.click(event, target -> {

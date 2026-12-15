@@ -64,16 +64,27 @@ public final class YutRules {
 
     // ------------------------------------------------------------------ 길
 
+    /** 갈림길(첫·둘째 모서리와 방)에 멈춘 말이 고르는 길: 지름길로 꺾기, 또는 돌아가기. 다른 점에서는 길이 하나라 늘 WAY_SHORT. */
+    public static final int WAY_SHORT = 0, WAY_LONG = 1;
+
     private static final int[] ROUTE_A = {5, 22, 23, 28, 27, 26, 15, 16, 17, 18, 19, 0};   // 첫 모서리에서 꺾기
     private static final int[] ROUTE_B = {10, 24, 25, 28, 21, 20, 0};                      // 둘째 모서리에서 꺾기
     private static final int[] ROUTE_C = {28, 21, 20, 0};                                  // 방에서 멈췄을 때
 
-    /** pos 에서 출발할 때 지나는 점들 (pos 제외, 마지막 다음은 골인). */
-    public static List<Integer> pathFrom(int pos) {
+    /** 멈춘 말이 다음 길을 고를 수 있는 점인지 (마지막 모서리 15 는 길이 하나). */
+    public static boolean branches(int pos) {
+        return pos == 5 || pos == 10 || pos == 28;
+    }
+
+    /** pos 에서 way 길로 출발할 때 지나는 점들 (pos 제외, 마지막 다음은 골인). 모서리에서 돌아가면 바깥 둘레, 방에서 돌아가면 15번 모서리 쪽. */
+    public static List<Integer> pathFrom(int pos, int way) {
         List<Integer> out = new ArrayList<>();
         int[] route = null;
         int at = -1;
-        if (pos == 28) { route = ROUTE_C; at = 0; }
+        boolean around = way == WAY_LONG && branches(pos);
+        if (around && pos == 28) { route = ROUTE_A; at = indexOf(ROUTE_A, 28); }
+        else if (around) { /* 바깥 둘레: 아래의 1~19 */ }
+        else if (pos == 28) { route = ROUTE_C; at = 0; }
         else if (pos == 5 || pos == 22 || pos == 23 || pos == 27 || pos == 26) { route = ROUTE_A; at = indexOf(ROUTE_A, pos); }
         else if (pos == 10 || pos == 24 || pos == 25 || pos == 21 || pos == 20) { route = ROUTE_B; at = indexOf(ROUTE_B, pos); }
         if (route != null) {
@@ -94,9 +105,9 @@ public final class YutRules {
         return -1;
     }
 
-    /** pos 에서 steps 칸 갔을 때의 점 (FIN = 골인). */
-    public static int destination(int pos, int steps) {
-        List<Integer> path = pathFrom(pos);
+    /** pos 에서 way 길로 steps 칸 갔을 때의 점 (FIN = 골인). */
+    public static int destination(int pos, int steps, int way) {
+        List<Integer> path = pathFrom(pos, way);
         return steps <= path.size() ? path.get(steps - 1) : FIN;
     }
 
@@ -139,26 +150,30 @@ public final class YutRules {
     }
 
     /**
-     * from 에서 남은 이동으로 갈 수 있는 칸 {도착 점, 칸 수}. 골인은 하나로 모으고 가장 작은 칸 수를 쓴다
-     * (큰 끗은 다른 말에 남겨 두는 편이 낫다).
+     * from 에서 남은 이동으로 갈 수 있는 칸 {도착 점, 칸 수, 길}. 갈림길에 선 말은 지름길과 돌아가는 길의 칸이 모두 나온다
+     * (두 길의 도착 점은 겹치지 않는다). 골인은 하나로 모으고 가장 작은 칸 수를 쓴다 (큰 끗은 다른 말에 남겨 두는 편이 낫다).
      */
     public static List<int[]> targets(int from, List<Integer> pending) {
         List<int[]> out = new ArrayList<>();
         boolean fin = false;
+        int ways = branches(from) ? 2 : 1;
         for (int s : distinctMoves(pending)) {
-            int to = destination(from, s);
-            if (to == FIN) {
-                if (fin) continue;
-                fin = true;
+            for (int way = 0; way < ways; way++) {
+                int to = destination(from, s, way);
+                if (to == FIN) {
+                    if (fin) continue;
+                    fin = true;
+                }
+                out.add(new int[]{to, s, way});
             }
-            out.add(new int[]{to, s});
         }
         return out;
     }
 
     /**
      * 남은 이동을 써야 하고(더 던질 수 없고) 고를 것이 하나뿐이면 {선택, 칸 수}. 칸 수도 하나뿐이 아니면 칸 수는 0
-     * (그 말을 미리 골라 갈 칸만 보여 준다). 할 일이 정해져 있지 않으면 null.
+     * (그 말을 미리 골라 갈 칸만 보여 준다). 갈림길에 선 말은 갈 칸이 늘 둘 이상이라 저절로 옮기지 않는다.
+     * 할 일이 정해져 있지 않으면 null.
      */
     public static int[] forced(int[] pieces, List<Integer> pending, int turn, boolean canThrow, int winner) {
         if (winner >= 0 || canThrow || pending.isEmpty()) return null;
@@ -173,10 +188,10 @@ public final class YutRules {
     /** 옮긴 결과: 출발 점, 도착 점(FIN 골인), 함께 간 말 수, 상대 말을 잡았는지. */
     public record Moved(int from, int to, int count, boolean captured) {}
 
-    /** sel 의 말(새 말이면 하나, 판 위면 같은 점의 우리 말 전부 = 업은 말)을 steps 만큼 옮긴다. 잡힌 상대 말은 대기로. */
-    public static Moved applyMove(int[] pieces, int turn, int sel, int steps) {
+    /** sel 의 말(새 말이면 하나, 판 위면 같은 점의 우리 말 전부 = 업은 말)을 way 길로 steps 만큼 옮긴다. 잡힌 상대 말은 대기로. */
+    public static Moved applyMove(int[] pieces, int turn, int sel, int steps, int way) {
         int from = selectionPos(pieces, sel);
-        int to = destination(from, steps);
+        int to = destination(from, steps, way);
         List<Integer> group = new ArrayList<>();
         if (sel == SEL_HOME) {
             for (int i = turn * 4; i < turn * 4 + 4; i++) if (pieces[i] == HOME) { group.add(i); break; }
@@ -205,9 +220,14 @@ public final class YutRules {
     /**
      * 누른 결과. value: PIECE·CANCEL 이면 말 번호(대기 자리면 -1), MOVE 면 도착 점(FIN 골인).
      * steps: MOVE 의 칸 수, PIECE·HOME_PICK 은 누르면 바로 옮겨지는 칸 수(갈 칸이 여럿이면 0).
+     * way: MOVE 의 길(갈림길에서 WAY_SHORT·WAY_LONG, 그 밖에는 WAY_SHORT).
      * x, z: 강조할 자리(판 좌표, 없으면 NaN).
      */
-    public record Pick(int kind, int value, int steps, float x, float z) {
+    public record Pick(int kind, int value, int steps, int way, float x, float z) {
+        Pick(int kind, int value, int steps, float x, float z) {
+            this(kind, value, steps, WAY_SHORT, x, z);
+        }
+
         static Pick of(int kind) {
             return new Pick(kind, -1, 0, Float.NaN, Float.NaN);
         }
@@ -264,7 +284,7 @@ public final class YutRules {
             double d = dist2(t[0], lx, lz);
             if (d <= bestD) {
                 bestD = d;
-                best = new Pick(MOVE, t[0], t[1], POINTS[t[0]][0], POINTS[t[0]][1]);
+                best = new Pick(MOVE, t[0], t[1], t[2], POINTS[t[0]][0], POINTS[t[0]][1]);
             }
         }
         for (int pt = 0; pt < POINTS.length; pt++) {
