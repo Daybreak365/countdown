@@ -37,7 +37,7 @@ class AccountAuth {
         validatedAccount(data.database, data.selected);
         this.data = data;
       }
-    } catch { /* A different Windows user or invalid cache requires a new login. */ }
+    } catch { /* A different computer user, keychain or an invalid cache requires a new login. */ }
   }
 
   account() {
@@ -47,7 +47,7 @@ class AccountAuth {
   }
 
   save() {
-    if (!this.storage.isEncryptionAvailable()) throw new Error('Windows 계정 암호화를 사용할 수 없습니다.');
+    if (!this.storage.isEncryptionAvailable()) throw new Error('이 컴퓨터의 로그인 정보 암호화를 사용할 수 없습니다.');
     fs.mkdirSync(path.dirname(this.file), {recursive: true});
     const temp = this.file + '.tmp';
     try {
@@ -65,7 +65,7 @@ class AccountAuth {
 
   async login(signal, {interactive = false} = {}) {
     if (this.active) throw new Error('이미 로그인 중입니다.');
-    if (!this.storage.isEncryptionAvailable()) throw new Error('Windows 계정 암호화를 사용할 수 없습니다.');
+    if (!this.storage.isEncryptionAvailable()) throw new Error('이 컴퓨터의 로그인 정보 암호화를 사용할 수 없습니다.');
     signal.throwIfAborted();
     this.active = true;
     try {

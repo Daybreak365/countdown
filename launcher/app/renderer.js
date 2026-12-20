@@ -1,9 +1,11 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const preview={settings:{memoryMb:4096},account:null,busy:false,running:false,authPending:false,configured:false};
-const previewError=async()=>({ok:false,error:'Windows 실행 파일에서 사용할 수 있습니다.'});
+const previewError=async()=>({ok:false,error:'런처 앱에서 사용할 수 있습니다.'});
 const api=window.launcher||{getState:async()=>({ok:true,value:preview}),saveSettings:async s=>({ok:true,value:{...preview,settings:s}}),run:previewError,logout:previewError,cancel:previewError,avatar:previewError,copyLoginCode:previewError,window:previewError,onProgress:()=>{},onState:()=>{},onAuth:()=>{}};
 let state,avatarId,dirty=false,dialogAction,dialogReturnFocus,toastTimer,starting=false;
+// macOS shows its own window buttons in the title bar (see main.cjs).
+document.documentElement.classList.toggle('mac',api.platform==='darwin');
 async function call(method,...args){const r=await api[method](...args);if(!r.ok)throw new Error(r.error);return r.value;}
 function toast(message){$('toast').textContent=message;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),3600);}
 function showDialog(title,body,action='',fn,returnFocus=document.activeElement){$('dialogTitle').textContent=title;$('dialogBody').textContent=body;$('dialogAction').textContent=action;$('dialogAction').hidden=!action;dialogAction=fn;dialogReturnFocus=returnFocus;if(!$('infoDialog').open)$('infoDialog').showModal();}

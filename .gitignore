@@ -8,6 +8,8 @@ __pycache__/
 # Launcher packages, downloaded runtimes, and local previews
 /launcher/build/
 /launcher/portable-build/
+/launcher/mac-build/
+/launcher/ci-mod/
 /launcher/tools/electron-cache/
 /launcher/.preview-profile/
 /launcher/.ui-review/

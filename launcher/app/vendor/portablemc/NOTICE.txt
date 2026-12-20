@@ -1,5 +1,5 @@
 PortableMC 5.0.5
-Official unmodified Windows x64 CLI: https://github.com/theorzr/portablemc/releases/tag/v5.0.5
+Official unmodified CLI builds (Windows x64, macOS arm64, macOS x86_64): https://github.com/theorzr/portablemc/releases/tag/v5.0.5
 Apache License 2.0. See LICENSE.txt in this directory.
 
 Microsoft Visual C++ Runtime 14.51.36247.0

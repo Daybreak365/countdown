@@ -2,7 +2,9 @@ import { packager } from '@electron/packager';
 import * as ResEdit from 'resedit';
 import fs from 'node:fs';
 import path from 'node:path';
-import './fetch-portablemc.mjs';
+import {ensurePortableMC} from './fetch-portablemc.mjs';
+
+await ensurePortableMC('windows-x64');
 
 // Reuse the release ZIP already in this workspace, including caches copied from
 // another machine whose download-URL cache key differs from the current one.
@@ -16,6 +18,7 @@ const electronZipDir=cacheDirs.find(dir=>fs.existsSync(path.join(dir,zipName)));
 
 const [output] = await packager({ dir:'app', out:'build', name:'2027-Launcher', platform:'win32', arch:'x64',
   electronVersion, electronZipDir, overwrite:true, asar:{unpackDir:'vendor/portablemc/windows-x64'}, prune:true,
+  ignore:[/^\/vendor\/portablemc\/macos-/,/^\/assets\/launcher-icon\.icns$/],
   download:{ cacheRoot }
 });
 const file=path.join(output,'2027-Launcher.exe');

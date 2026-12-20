@@ -1,5 +1,5 @@
 'use strict';
-const {app, BrowserWindow, WebContentsView, ipcMain, nativeImage, safeStorage, session, clipboard, screen} = require('electron');
+const {app, BrowserWindow, WebContentsView, Menu, ipcMain, nativeImage, safeStorage, session, clipboard, screen} = require('electron');
 const path = require('node:path'), fs = require('node:fs');
 const {Engine} = require('./backend/engine.cjs');
 const {resolveLocations} = require('./backend/paths.cjs');
@@ -7,6 +7,7 @@ const {isLoginUrl} = require('./backend/auth.cjs');
 const {fetchFace} = require('./backend/skin.cjs');
 
 app.setName('2027 Countdown');
+const mac = process.platform === 'darwin';
 const locations = resolveLocations({executable: process.execPath, portableDir: process.env.PORTABLE_EXECUTABLE_DIR, packaged: app.isPackaged, appRoot: __dirname, defaultDataRoot: app.getPath('userData')});
 if (locations.portable) {
   const browserData = path.join(locations.dataRoot, 'browser-data');
@@ -91,14 +92,18 @@ function initialSize(area) {
 }
 
 app.whenReady().then(() => {
-  engine = new Engine({dataRoot: locations.dataRoot, distributionRoot: locations.distributionRoot, appRoot: __dirname, secureStorage: safeStorage, showLogin});
+  // Packaged launchers follow the newest GitHub release of the mod; the development launcher (test.bat) keeps the locally built JAR.
+  engine = new Engine({dataRoot: locations.dataRoot, distributionRoot: locations.distributionRoot, appRoot: __dirname, secureStorage: safeStorage, showLogin, releaseUpdates: app.isPackaged});
   const size = initialSize(screen?.getPrimaryDisplay?.().workAreaSize || {width: 1707, height: 960});
   win = new BrowserWindow({...size, minWidth: Math.min(MIN_SIZE.width, size.width), minHeight: Math.min(MIN_SIZE.height, size.height), center: true,
-    title: '2027 카운트다운', frame: false, backgroundColor: '#10162a', show: false,
+    // macOS keeps its native traffic lights at the top of the sidebar; Windows draws its own buttons.
+    title: '2027 카운트다운', ...(mac ? {titleBarStyle: 'hidden', trafficLightPosition: {x: 20, y: 19}} : {frame: false}), backgroundColor: '#10162a', show: false,
     autoHideMenuBar: true, icon: nativeImage.createFromPath(path.join(__dirname, 'assets', 'launcher-icon.png')),
     webPreferences: {preload: path.join(__dirname, 'preload.cjs'), sandbox: true, contextIsolation: true, nodeIntegration: false, webSecurity: true}
   });
   win.setMenu(null);
+  // The macOS menu bar carries Quit and the edit shortcuts (copy and paste in the Microsoft sign-in page).
+  if (mac) Menu.setApplicationMenu(Menu.buildFromTemplate([{role: 'appMenu'}, {role: 'editMenu'}, {role: 'windowMenu'}]));
   win.webContents.setWindowOpenHandler(() => ({action: 'deny'}));
   win.webContents.on('will-navigate', event => event.preventDefault());
   win.webContents.session.setPermissionRequestHandler((_wc, _permission, callback) => callback(false));

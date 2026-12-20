@@ -131,10 +131,24 @@ test('a corrupt CLI cache cannot expose token text through an error', async () =
 
 test('the bundled Windows CLI and its local runtime are x64 and match pinned hashes', () => {
   const appRoot = path.join(__dirname, '../app');
-  const binary = bundledBinary(appRoot);
-  assert.equal(new PortableMC({appRoot}).verify(), binary.path);
+  const binary = bundledBinary(appRoot, 'win32', 'x64');
+  assert.equal(new PortableMC({appRoot, binary}).verify(), binary.path);
   for (const file of [binary.path, binary.runtime.path]) {
     const b = fs.readFileSync(file); assert.equal(b.subarray(0, 2).toString(), 'MZ');
     assert.equal(b.readUInt16LE(b.readUInt32LE(60) + 4), 0x8664);
   }
+});
+
+test('the bundled macOS CLIs are 64-bit Mach-O builds for their own CPU and match pinned hashes', () => {
+  const appRoot = path.join(__dirname, '../app');
+  for (const [arch, cpu] of [['arm64', 0x0100000c], ['x64', 0x01000007]]) {
+    const binary = bundledBinary(appRoot, 'darwin', arch);
+    assert.equal(binary.runtime, undefined); assert.equal(path.basename(binary.path), 'portablemc');
+    assert(binary.path.includes(`macos-${arch}`));
+    assert.equal(new PortableMC({appRoot, binary}).verify(), binary.path);
+    const b = fs.readFileSync(binary.path);
+    assert.equal(b.readUInt32LE(0), 0xfeedfacf); assert.equal(b.readUInt32LE(4), cpu);
+  }
+  assert.throws(() => bundledBinary(appRoot, 'linux', 'x64'), /운영체제/);
+  assert.throws(() => bundledBinary(appRoot, 'win32', 'ia32'), /운영체제/);
 });

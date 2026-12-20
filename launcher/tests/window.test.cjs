@@ -5,10 +5,10 @@ const {EventEmitter} = require('node:events');
 const {isLoginUrl} = require('../app/backend/portablemc.cjs');
 const {resolveLocations} = require('../app/backend/paths.cjs');
 
-async function host() {
+async function host({platform = process.platform} = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'countdown-window-test-'));
   const windows = [], views = [], ipc = new Map();
-  let engine, copied;
+  let engine, copied, menu;
   const app = new EventEmitter();
   Object.assign(app, {isPackaged: false, setName() {}, getPath: () => root, setPath() {}, requestSingleInstanceLock: () => true, whenReady: () => Promise.resolve(), exit() {assert.fail('unexpected exit');}, quit() {}});
   class Contents extends EventEmitter {
@@ -35,8 +35,8 @@ async function host() {
     state() {return {busy: this.busy};}
     cancel() {this.cancelled = true; queueMicrotask(() => {this.busy = false; this.emit('state', this.state());});}
   }
-  const electron = {app, BrowserWindow: Window, WebContentsView: View, ipcMain: {handle: (key, fn) => ipc.set(key, fn)}, nativeImage: {createFromPath: () => null}, safeStorage: {}, session: {fromPartition: () => ({clearStorageData: async () => {}})}, clipboard: {writeText: s => {copied = s;}}};
-  const context = vm.createContext({URL, process, console, __dirname: path.join(__dirname, '../app'), require: name => {
+  const electron = {app, BrowserWindow: Window, WebContentsView: View, Menu: {buildFromTemplate: template => ({template}), setApplicationMenu: m => {menu = m;}}, ipcMain: {handle: (key, fn) => ipc.set(key, fn)}, nativeImage: {createFromPath: () => null}, safeStorage: {}, session: {fromPartition: () => ({clearStorageData: async () => {}})}, clipboard: {writeText: s => {copied = s;}}};
+  const context = vm.createContext({URL, process: Object.create(process, {platform: {value: platform}}), console, __dirname: path.join(__dirname, '../app'), require: name => {
     if (name === 'electron') return electron;
     if (name === './backend/engine.cjs') return {Engine};
     if (name === './backend/auth.cjs') return {isLoginUrl};
@@ -46,7 +46,7 @@ async function host() {
   }});
   vm.runInContext(fs.readFileSync(path.join(__dirname, '../app/main.cjs'), 'utf8'), context);
   await new Promise(resolve => setImmediate(resolve));
-  return {context, windows, views, ipc, engine, copied: () => copied, cleanup: () => fs.rmSync(root, {recursive: true, force: true})};
+  return {context, windows, views, ipc, engine, copied: () => copied, menu: () => menu, cleanup: () => fs.rmSync(root, {recursive: true, force: true})};
 }
 
 test('Microsoft login and popups use one existing window with a protected clipboard action', async () => {
@@ -103,4 +103,14 @@ test('closing during authentication waits for cancellation before quitting the w
     h.windows[0].close(); assert(h.engine.cancelled); assert(!h.windows[0].destroyed); assert.equal(h.windows[0].children.size, 0);
     await new Promise(resolve => setImmediate(resolve)); assert(h.windows[0].destroyed);
   } finally {h.cleanup();}
+});
+
+test('macOS keeps its native window buttons and an Edit menu for the sign-in page', async () => {
+  const mac = await host({platform: 'darwin'}), win = await host({platform: 'win32'});
+  try {
+    const options = mac.windows[0].options;
+    assert.equal(options.titleBarStyle, 'hidden'); assert.equal(options.frame, undefined); assert.equal(options.trafficLightPosition.x, 20);
+    assert.deepEqual(Array.from(mac.menu().template, item => item.role), ['appMenu', 'editMenu', 'windowMenu']);
+    assert.equal(win.windows[0].options.frame, false); assert.equal(win.windows[0].options.titleBarStyle, undefined); assert.equal(win.menu(), undefined);
+  } finally {mac.cleanup(); win.cleanup();}
 });

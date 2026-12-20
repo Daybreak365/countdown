@@ -1,0 +1,7 @@
+{
+  "version": "5.0.5",
+  "source": "https://github.com/theorzr/portablemc/releases/download/v5.0.5/portablemc-5.0.5-macos-x86_64.tar.gz",
+  "archiveSha256": "6fcd13eb64a05e3af31bd6ca6cda95c7ebf55ad760297d7d710ff713ad46ac4b",
+  "binary": "portablemc",
+  "binarySha256": "065c01dc7b5a3166febbe9dc9a4893a0db981a2cc0aabfdf2da665c5d55101a2"
+}

@@ -54,16 +54,33 @@ function authError(event) {
   return e;
 }
 
-function bundledBinary(appRoot) {
-  const sub = path.join('vendor', 'portablemc', 'windows-x64');
+// Each package carries only its own official PortableMC build (see tools/fetch-portablemc.mjs).
+const BINARIES = {
+  'win32-x64': {dir: 'windows-x64', binary: 'portablemc.exe', runtime: 'vcruntime140.dll'},
+  'darwin-arm64': {dir: 'macos-arm64', binary: 'portablemc'},
+  'darwin-x64': {dir: 'macos-x64', binary: 'portablemc'}
+};
+
+function binaryTarget(platform = process.platform, arch = process.arch) {
+  const target = BINARIES[`${platform}-${arch}`];
+  if (!target) throw new Error('이 운영체제에서는 로그인 실행 파일을 사용할 수 없습니다.');
+  return target;
+}
+
+function bundledBinary(appRoot, platform = process.platform, arch = process.arch) {
+  const target = binaryTarget(platform, arch);
+  const sub = path.join('vendor', 'portablemc', target.dir);
   const diskRoot = appRoot.endsWith('.asar') ? appRoot + '.unpacked' : appRoot;
   let meta;
   try { meta = JSON.parse(fs.readFileSync(path.join(appRoot, sub, 'metadata.json'), 'utf8')); }
   catch { throw new Error('배포본에 인증 실행 파일 정보가 없습니다.'); }
-  if (meta.version !== '5.0.5' || !/^[a-f0-9]{64}$/.test(meta.binarySha256 || '')) throw new Error('인증 실행 파일 정보가 올바르지 않습니다.');
-  if (meta.runtime?.name !== 'vcruntime140.dll' || !/^[a-f0-9]{64}$/.test(meta.runtime.sha256 || '')) throw new Error('인증 런타임 정보가 올바르지 않습니다.');
-  return {path: path.join(diskRoot, sub, 'portablemc.exe'), sha256: meta.binarySha256,
-    runtime: {path: path.join(diskRoot, sub, meta.runtime.name), sha256: meta.runtime.sha256}};
+  if (meta.version !== '5.0.5' || (meta.binary || 'portablemc.exe') !== target.binary || !/^[a-f0-9]{64}$/.test(meta.binarySha256 || '')) throw new Error('인증 실행 파일 정보가 올바르지 않습니다.');
+  const binary = {path: path.join(diskRoot, sub, target.binary), sha256: meta.binarySha256};
+  if (target.runtime) {
+    if (meta.runtime?.name !== target.runtime || !/^[a-f0-9]{64}$/.test(meta.runtime.sha256 || '')) throw new Error('인증 런타임 정보가 올바르지 않습니다.');
+    binary.runtime = {path: path.join(diskRoot, sub, meta.runtime.name), sha256: meta.runtime.sha256};
+  }
+  return binary;
 }
 
 class PortableMC {
@@ -159,4 +176,4 @@ class PortableMC {
   }
 }
 
-module.exports = {PortableMC, isLoginUrl, parseMachineLine, authError, bundledBinary};
+module.exports = {PortableMC, isLoginUrl, parseMachineLine, authError, bundledBinary, binaryTarget};

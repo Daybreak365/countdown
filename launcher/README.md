@@ -1,10 +1,10 @@
 # 2027 카운트다운 런처 1.2.0
 
-Windows 10/11 x64용 단일 portable EXE입니다. 크리스마스 블록 마을, 큰 2027과 한국 시간 카운트다운 화면을 유지합니다. 플레이어 설정은 메모리 할당 하나입니다.
+Windows 10/11 x64용 단일 portable EXE와 macOS용 앱(Apple 칩·Intel)입니다. 크리스마스 블록 마을, 큰 2027과 한국 시간 카운트다운 화면을 유지합니다. 플레이어 설정은 메모리 할당 하나입니다.
 
 ## 로그인과 실행
 
-공식 PortableMC 5.0.5 Windows CLI를 인증용 보조 프로그램으로 포함합니다. 원본 실행 파일을 변경하지 않고 `auth login --no-browser --output machine`으로 호출합니다. 다른 런처의 ID를 자체 인증 코드에 복사하지 않으며, 자체 Microsoft 앱 ID 입력은 필요하지 않습니다. PortableMC의 실제 Minecraft API 인증 성공 여부는 계정으로 최종 확인해야 합니다.
+공식 PortableMC 5.0.5 CLI(Windows, macOS)를 인증용 보조 프로그램으로 포함합니다. 원본 실행 파일을 변경하지 않고 `auth login --no-browser --output machine`으로 호출합니다. 다른 런처의 ID를 자체 인증 코드에 복사하지 않으며, 자체 Microsoft 앱 ID 입력은 필요하지 않습니다. PortableMC의 실제 Minecraft API 인증 성공 여부는 계정으로 최종 확인해야 합니다.
 
 Microsoft가 제공하는 로그인 페이지를 기존 런처 창의 WebContentsView에 표시합니다. 인증 코드는 같은 창 위쪽에서 복사할 수 있습니다. 로그인 중 팝업은 같은 웹뷰에 표시하고 별도 브라우저 창은 열지 않습니다. 런처는 Microsoft 비밀번호를 읽거나 저장하지 않습니다. 취소 시 인증 보조 프로세스와 웹뷰를 닫습니다.
 
@@ -45,6 +45,12 @@ Minecraft Java Edition을 플레이할 수 있는 계정이 필요합니다. 배
 
 별도 JAR를 기존 게임에 설치할 때는 Minecraft 26.3, Java 25, Fabric Loader 0.19.5 이상과 Fabric API가 필요합니다. Mod Menu는 선택 사항입니다.
 
+## 최신 모드 자동 설치 (GitHub 릴리스)
+
+`app/server-config.json`의 `modRelease`(`Daybreak365/countdown`)에 올라온 가장 최신 GitHub 릴리스에서 카운트다운 모드를 받아 설치합니다. 게임을 준비할 때 `releases/latest/download/countdown-mod.json`을 읽고, 거기 적힌 JAR를 같은 릴리스에서 받아 크기와 SHA-256을 확인합니다. 받은 JAR는 데이터 폴더의 `release-mod/`에 두고 다음 실행 때 해시가 같으면 다시 받지 않습니다. 릴리스는 같은 모드 ID여야 하고 게임·로더 버전 검사를 통과해야 쓰입니다. 인터넷이 안 되거나 릴리스가 없으면 지난번에 받은 모드를, 그것도 없으면 `app/server-mods`에 든 모드를 씁니다. `test.bat`이 여는 개발용 런처(패키징 전)는 방금 빌드한 로컬 모드를 시험해야 하므로 릴리스를 받지 않습니다.
+
+릴리스는 `.github/workflows/release.yml`이 `main` 브랜치에 push 할 때마다 만듭니다: 모드 빌드(테스트 포함) → 새 모드를 넣은 Windows 포터블 EXE와 macOS ZIP 빌드 → `build-<번호>` 태그의 릴리스(최신 표시)에 모드 JAR, `countdown-mod.json`, 런처 파일을 올립니다. 런처 빌드가 실패해도 모드만으로 릴리스합니다. 다른 브랜치의 push 는 릴리스를 만들지 않습니다.
+
 ## 빌드
 
 최상위 폴더의 `build-launcher.bat`을 실행하면 모드 빌드와 반영, 필요한 의존성 설치, 테스트, Portable EXE 빌드를 순서대로 수행합니다. `test.bat`은 모드를 빌드해 두 모드 폴더를 갱신한 뒤 기존 `server/run.bat`으로 서버를 시작하고 개발용 런처를 엽니다. 자세한 사용법은 최상위 `원클릭-사용방법.txt`를 참고하세요.
@@ -70,9 +76,30 @@ Electron 44.5.1 Windows x64를 NSIS portable로 압축합니다. 별도 설치 �
 
 Windows EXE 실기 실행, 실제 Microsoft 계정 로그인 완료와 서버 접속은 검증 전입니다. 별도 브라우저로 넘기는 대체 경로는 포함하지 않습니다.
 
+## Mac 버전
+
+최상위 폴더의 `Build-mac-launcher.bat`이 Windows 빌드와 같은 방식으로 모드를 빌드·반영하고 테스트한 뒤 Mac 앱을 만듭니다. `.app` 묶음에는 유닉스 실행 권한과 심볼릭 링크가 필요해 NTFS에서는 만들 수 없으므로, 패키징과 압축은 WSL(Ubuntu)에서 진행합니다. WSL 안에 Node.js 22.12 이상과 python3가 필요합니다. 직접 실행하려면 `npm run build:mac`을 사용합니다. macOS나 Linux에서는 같은 명령이 WSL 없이 바로 빌드합니다.
+
+결과:
+
+- `mac-build/2027-Launcher-mac-AppleSilicon.zip`: Apple M 시리즈
+- `mac-build/2027-Launcher-mac-Intel.zip`: Intel Mac
+
+ZIP 안에는 `2027 Countdown.app`과 `사용방법-Mac.txt`가 들어 있습니다. Electron 44는 macOS 13 Ventura 이상에서 동작합니다. 앱 아이콘은 `tools/make-mac-icon.py`로 `app/assets/launcher-icon.icns`를 만듭니다.
+
+Apple 개발자 서명과 공증이 없어 내려받은 앱을 그대로 열면 macOS가 손상된 앱으로 표시합니다. 처음 한 번 터미널에서 아래 명령으로 다운로드 표시를 지우고 그 Mac에서 임시(ad-hoc) 서명을 합니다. 런처를 새 버전으로 바꿀 때마다 다시 실행합니다.
+
+```sh
+xattr -cr "/Applications/2027 Countdown.app" && codesign --force --deep --sign - "/Applications/2027 Countdown.app"
+```
+
+Mac에서는 게임, 설정과 로그를 `~/Library/Application Support/2027 Countdown`에 저장하고, 로그인 캐시를 macOS 키체인으로 암호화합니다. 인증에는 공식 PortableMC 5.0.5 macOS 빌드(aarch64, x86_64)를, 게임에는 Mojang의 macOS용 Java 25(`jre.bundle`)를 사용합니다. 창은 macOS 기본 창 버튼을 쓰고, 메뉴 막대에 복사·붙여넣기와 종료가 있습니다.
+
+Mac 실기 실행, 로그인과 서버 접속은 검증 전입니다.
+
 ## 라이선스와 원본
 
 사용자 정의 런처 소스·아이콘·배경과 카운트다운 모드: MIT. PortableMC와 Fabric API: Apache-2.0. PortableMC 라이선스는 `app/vendor/portablemc/LICENSE.txt`에 포함합니다. Microsoft Visual C++ Runtime의 원본과 라이선스 안내는 같은 폴더의 NOTICE.txt에 있습니다. Electron, npm 의존 패키지와 Noto Sans KR의 라이선스는 원본을 유지합니다. Mojang 또는 Microsoft의 공식 제품이 아닙니다.
 
 - PortableMC: https://github.com/theorzr/portablemc
-- 공식 Windows 바이너리: https://github.com/theorzr/portablemc/releases/tag/v5.0.5
+- 공식 Windows·macOS 바이너리: https://github.com/theorzr/portablemc/releases/tag/v5.0.5

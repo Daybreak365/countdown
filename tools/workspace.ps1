@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('Test', 'Build', 'Sync', 'Server', 'Launcher')][string]$Action = 'Test',
+    [ValidateSet('Test', 'Build', 'BuildMac', 'Sync', 'Server', 'Launcher')][string]$Action = 'Test',
     [switch]$DryRun,
     [string]$WorkspaceRoot = (Split-Path -Parent $PSScriptRoot)
 )
@@ -225,7 +225,7 @@ try {
         exit $LASTEXITCODE
     }
     $release = Mod-Release
-    $targets = if ($Action -eq 'Build') { @('launcher/app/server-mods') } else { @('launcher/app/server-mods', 'server/mods') }
+    $targets = if ($Action -in @('Build', 'BuildMac')) { @('launcher/app/server-mods') } else { @('launcher/app/server-mods', 'server/mods') }
     Write-Host "Mod to build:   $($release.Name) ($($release.Version), from mod/gradle.properties)"
     foreach ($target in $targets) {
         $dir = Local-Path $target
@@ -264,6 +264,16 @@ try {
         $output = Local-Path 'launcher/portable-build/2027-Launcher-Portable.exe'
         if (!(Test-Path -LiteralPath $output)) { throw 'Build completed without the expected portable EXE.' }
         Write-Host "Build complete: $output"
+        exit 0
+    }
+    if ($Action -eq 'BuildMac') {
+        Invoke-Npm @('test') (Local-Path 'launcher')
+        Invoke-Npm @('run', 'build:mac') (Local-Path 'launcher')
+        foreach ($name in @('2027-Launcher-mac-AppleSilicon.zip', '2027-Launcher-mac-Intel.zip')) {
+            $output = Local-Path ('launcher/mac-build/' + $name)
+            if (!(Test-Path -LiteralPath $output)) { throw "Build completed without the expected $name." }
+            Write-Host "Build complete: $output"
+        }
         exit 0
     }
     $started = [DateTime]::UtcNow
