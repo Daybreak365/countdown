@@ -115,12 +115,17 @@ public final class FwArt {
             if (lines.size() == 4) break;
         }
         if (lines.isEmpty()) return null;
-        Font base = fontFor(String.join("", lines));
-        if (base == null) return null;
         FwDots out = null;
-        for (int cells : LINE_CELLS) {
-            out = rasterText(lines, base.deriveFont(Font.BOLD, cells * CELL_PX * 1.05f), cells);
-            if (out != null && out.n <= FwDots.MAX) break;
+        try {
+            Font base = fontFor(String.join("", lines));
+            if (base == null) return null;
+            for (int cells : LINE_CELLS) {
+                out = rasterText(lines, base.deriveFont(Font.BOLD, cells * CELL_PX * 1.05f), cells);
+                if (out != null && out.n <= FwDots.MAX) break;
+            }
+        } catch (Throwable t) {
+            // 글꼴 설정이 없는 서버(AWT 글꼴 오류): 그릴 수 없는 글자로 다룬다
+            return null;
         }
         if (out == null || out.n == 0 || out.n > FwDots.MAX) return null;
         TEXT_CACHE.put(key, out);

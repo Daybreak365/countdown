@@ -16,7 +16,9 @@ class RuntimeFireworksTest {
 
     @Test
     void showAndBurstValidateInDryRun() {
-        var r = check("let end = fireworks.show([{t:3, text:'새해 복', color:'gold'}, {t:2, type:'peony', x:-30, color:'red'}]);"
+        // 한글 글꼴이 없는 곳(리눅스 CI)에서는 점 글꼴로 그릴 수 있는 글자로
+        String text = dev.newyear.countdown.fireworks.FwArt.text("새해 복") != null ? "새해 복" : "HAPPY 2027";
+        var r = check("let end = fireworks.show([{t:3, text:'" + text + "', color:'gold'}, {t:2, type:'peony', x:-30, color:'red'}]);"
                 + "fireworks.burst(pos(10, 120, 10), {type:'ring', color:'pink'}); log(end);");
         assertTrue(r.ok, () -> String.join("\n", r.errors));
         assertTrue(r.effects.stream().anyMatch(e -> e.startsWith("fireworks show (2 shells")), r.effects::toString);
