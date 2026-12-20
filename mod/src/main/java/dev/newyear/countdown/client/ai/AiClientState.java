@@ -1,5 +1,6 @@
 package dev.newyear.countdown.client.ai;
 
+import dev.newyear.countdown.ai.image.WishPhoto;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -106,6 +107,12 @@ public final class AiClientState {
 
     public static String spiritName = "첫눈";
     public static boolean enabled = true;
+    /** 서버가 소원 대화에 사진 붙이기를 허용하는지 (sync 로 받는다. 옛 서버면 false). */
+    public static boolean imagesEnabled = false;
+    /** 소원 값(칩): 켜졌는지, 한 번에 맡기는 최대, 말을 걸 최소, 보통 드는 칩 (0 = 아직 모름). */
+    public static boolean chipsEnabled = false;
+    public static long chipHold, chipMinimum, chipTypical;
+    private static int photoUpload;
     public static boolean synced;
 
     // 대화
@@ -156,9 +163,24 @@ public final class AiClientState {
     // ---------------------------------------------------------------- 보내기
 
     public static boolean sendChat(String text) {
-        if (thinking || text.isBlank() || !ClientPlayNetworking.canSend(AiPackets.ChatC2S.ID)) return false;
+        return sendChat(text, null);
+    }
+
+    /** 사진(JPEG)이 있으면 조각으로 먼저 보내고 메시지를 보낸다. 서버는 바로 다음 메시지에 사진을 붙인다. */
+    public static boolean sendChat(String text, byte[] photoJpeg) {
+        boolean photo = photoJpeg != null && photoJpeg.length > 0 && imagesEnabled
+                && photoJpeg.length <= WishPhoto.CHUNK_BYTES * WishPhoto.MAX_CHUNKS && ClientPlayNetworking.canSend(AiPackets.ImageC2S.ID);
+        if (thinking || (text.isBlank() && !photo) || !ClientPlayNetworking.canSend(AiPackets.ChatC2S.ID)) return false;
         beginInput();
         quick.clear();
+        if (photo) {
+            int id = ++photoUpload, total = WishPhoto.chunks(photoJpeg.length);
+            for (int i = 0; i < total; i++) {
+                int from = i * WishPhoto.CHUNK_BYTES;
+                byte[] part = java.util.Arrays.copyOfRange(photoJpeg, from, Math.min(photoJpeg.length, from + WishPhoto.CHUNK_BYTES));
+                ClientPlayNetworking.send(new AiPackets.ImageC2S(id, i, total, part));
+            }
+        }
         ClientPlayNetworking.send(new AiPackets.ChatC2S(wishId == null ? "" : wishId, text, ++nonce));
         return true;
     }
@@ -205,11 +227,16 @@ public final class AiClientState {
         Minecraft mc = Minecraft.getInstance();
         switch (op) {
             case "runtime_ui" -> RuntimeHud.apply(o);
+            case "chips" -> {
+                if (o.has("chips")) applyChips(o.getAsJsonObject("chips"));
+            }
             case "cooldowns" -> CooldownHud.apply(o);
             case "sync" -> {
                 String spirit = Json.str(o, "spirit");
                 if (!spirit.isBlank()) spiritName = spirit;
                 enabled = Json.bool(o, "enabled");
+                imagesEnabled = Json.bool(o, "images");
+                if (o.has("chips")) applyChips(o.getAsJsonObject("chips"));
                 quests.clear();
                 for (JsonElement e : o.getAsJsonArray("quests")) putQuest(e.getAsJsonObject());
                 statuses.clear();
@@ -446,5 +473,12 @@ public final class AiClientState {
             return Long.compare(b.updatedAt, a.updatedAt);
         });
         return list;
+    }
+
+    private static void applyChips(JsonObject c) {
+        chipsEnabled = Json.bool(c, "on");
+        chipHold = Json.lng(c, "hold", 0);
+        chipMinimum = Json.lng(c, "min", 0);
+        chipTypical = Json.lng(c, "typical", 0);
     }
 }

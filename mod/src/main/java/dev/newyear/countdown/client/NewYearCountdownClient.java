@@ -80,7 +80,9 @@ public class NewYearCountdownClient implements ClientModInitializer {
             PhotoBoothSession.reset();
             PhotoPose.clear();
             JjanClient.clear();
-            dev.newyear.countdown.client.ai.AiClientState.clear();
+            // 소원 텍스처는 GPU 자원이라 렌더 스레드에서 닫는다 (DISCONNECT 는 네트워크 스레드에서 올 수 있다)
+            if (client.isSameThread()) dev.newyear.countdown.client.ai.AiClientState.clear();
+            else client.execute(dev.newyear.countdown.client.ai.AiClientState::clear);
         });
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
             DebugAccess.sendAuth();

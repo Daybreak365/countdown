@@ -74,6 +74,14 @@ public final class AiConfig {
     public double dailyBudgetUsd = 5.0;
     /** 플레이어 한 명이 하루에 시작할 수 있는 AI 턴 수. */
     public int perPlayerDailyTurns = 60;
+    /** 소원 값을 카지노 칩으로 낸다: 대답마다 칩을 맡기고, AI 가 실제로 쓴 비용만큼만 받고 나머지는 돌려준다. */
+    public boolean wishChipsEnabled = true;
+    /** 1달러 = 칩 몇 개. */
+    public int wishChipsPerUsd = 1000;
+    /** 대답 하나에 맡기는 칩의 최대. 대답은 이 안에서 끝나고, 넘지 않는다. */
+    public int wishChipHold = 600;
+    /** 칩이 이만큼은 있어야 말을 걸 수 있다. */
+    public int wishChipMinimum = 60;
     /** 같은 플레이어의 연속 요청 최소 간격 (초). */
     public int perPlayerCooldownSeconds = 4;
     /**
@@ -153,6 +161,8 @@ public final class AiConfig {
     public int maxDynamicTextures = 256;
     public int dynamicTextureMaxSize = 32;
     public boolean imageGenerationEnabled = true;
+    /** 소원 대화에 클립보드 사진 붙이기 (긴 변 512px, detail low: 사진 한 장에 입력 약 170~310 토큰). */
+    public boolean imageInputEnabled = true;
     public String imageModel = "gpt-image-2.5-flare";
     public String imageQuality = "medium";
     public int imageTimeoutSeconds = 240;
@@ -321,6 +331,9 @@ public final class AiConfig {
         requestTimeoutSeconds = clamp(requestTimeoutSeconds, 10, 600);
         scriptValidationAttempts = clamp(scriptValidationAttempts, 1, 10);
         wishCooldownSeconds = clamp(wishCooldownSeconds, 0, 86_400);
+        wishChipsPerUsd = clamp(wishChipsPerUsd, 1, 1_000_000);
+        wishChipHold = clamp(wishChipHold, 1, 10_000_000);
+        wishChipMinimum = clamp(wishChipMinimum, 0, wishChipHold);
         freeTemporaryMinutes = clamp(freeTemporaryMinutes, 1, 1440);
         if (worldEditMode == null || !List.of("natural", "empty_only", "any").contains(worldEditMode)) worldEditMode = "natural";
         globalBlocksPerTick = clamp(globalBlocksPerTick, 1, 4096);
@@ -376,6 +389,12 @@ public final class AiConfig {
         return worldEditMode == null ? "natural" : worldEditMode;
     }
 
+    /** OpenAI 표준 단가 [입력, 캐시 입력, 출력] (1M 토큰당 USD). 캐시 쓰기·긴 문맥 할증은 UsageTracker.cost 가 계산한다. */
+    static final Map<String, double[]> LIST_PRICES = Map.of(
+            "gpt-6.3-astra", new double[]{8.0, 0.40, 40.0},
+            "gpt-6.2-sol", new double[]{2.0, 0.10, 10.0},
+            "gpt-6.1-sol", new double[]{2.0, 0.10, 10.0});
+
     /** [입력, 캐시 입력, 출력] 1M 토큰당 가격. 응답의 실제 모델 이름을 가장 긴 접두어로 찾고, 없으면 기본 단가. */
     public double[] priceFor(String model) {
         if (model != null && !modelPrices.isEmpty()) {
@@ -390,9 +409,13 @@ public final class AiConfig {
             }
             if (best != null) return best;
         }
-        // Standard, short-context list rates; explicit administrator entries above take precedence.
-        if (model != null && (model.equals("gpt-6.1-sol") || model.startsWith("gpt-6.1-sol-")))
-            return new double[]{2.0, 0.10, 10.0};
+        // Standard, short-context list rates (developers.openai.com/api/docs/pricing, 2026-12-21);
+        // explicit administrator entries above take precedence. Dated snapshots share their model's rates.
+        if (model != null) {
+            for (Map.Entry<String, double[]> e : LIST_PRICES.entrySet()) {
+                if (model.equals(e.getKey()) || model.startsWith(e.getKey() + "-")) return e.getValue().clone();
+            }
+        }
         // Images API requests here have text input only; output tokens are image tokens.
         if (model != null && (model.startsWith("gpt-image-2.5-flare") || model.startsWith("gpt-image-2.5-sunburst")))
             return new double[]{5.0, 1.25, 30.0};

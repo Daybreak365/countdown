@@ -594,6 +594,8 @@
   "casino.newyearcountdown.withdrew": "칩 %s개를 되찾았습니다",
   "casino.newyearcountdown.withdrew_all": "이번 판에 건 칩 %s개를 모두 되찾았습니다",
   "casino.newyearcountdown.pending": "자리를 비운 사이 카지노 상금 %s칩이 도착했습니다",
+  "casino.newyearcountdown.wish.paid": "소원 값으로 칩 %s개를 냈어요 (맡긴 칩 중 %s개는 돌려받았어요)",
+  "casino.newyearcountdown.wish.paid_limit": "맡긴 칩을 거의 다 써서 첫눈이 여기서 마무리했어요: 칩 %s개 (돌려받은 칩 %s개)",
   "casino.newyearcountdown.given": "카지노 칩 %s개를 받았습니다",
   "casino.newyearcountdown.give.done": "%s 명에게 칩 %s 씩 주었습니다",
   "casino.newyearcountdown.hint.layout": "베팅판의 칸이나 선에 §f\ue9a3+\ue9a1§r 베팅",

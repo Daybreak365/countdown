@@ -63,6 +63,8 @@ public final class ClientConfig {
     public int replayFps = 60;
     public boolean replayLetterbox = true;
     public boolean replayHighlight = true;
+    /** 영상 장면을 나(기록한 사람) 위주로: 어깨 너머·얼굴·낮은 자리 장면과, 내가 화면에 들어오는 장면을 더 고른다. */
+    public boolean replayFocusMe = false;
 
     public static ClientConfig get() {
         return instance;

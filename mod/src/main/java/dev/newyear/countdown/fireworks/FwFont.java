@@ -68,6 +68,12 @@ public final class FwFont {
         return c == ' ' || GLYPHS.containsKey(Character.toUpperCase(c));
     }
 
+    /** 줄바꿈('|', '\n')을 빼고 모든 글자를 이 점 글꼴로 그릴 수 있는지. 아니면 서버가 글꼴로 구워 점(dots)으로 보낸다. */
+    public static boolean supportsAll(String text) {
+        for (char ch : text.toCharArray()) if (ch != '|' && ch != '\n' && !supports(ch)) return false;
+        return true;
+    }
+
     /**
      * 글자의 점들. x 는 글줄 가운데가 0, y 는 글자 가운데가 0, 한 칸 = 1.
      * 여러 줄은 '\n' 또는 '|' 로 나눈다.

@@ -636,6 +636,24 @@ public final class UiService {
 
     // ---------------------------------------------------------------- 동기화·틱
 
+    /** 소원 값(칩) 안내: 켜졌는지, 맡기는 최대·최소, 보통 드는 칩. */
+    public JsonObject chipInfo() {
+        AiConfig cfg = AiConfig.get();
+        JsonObject c = new JsonObject();
+        c.addProperty("on", cfg.wishChipsEnabled);
+        c.addProperty("hold", cfg.wishChipHold);
+        c.addProperty("min", cfg.wishChipMinimum);
+        c.addProperty("typical", dev.newyear.countdown.ai.WishChips.typical(eng.usage()));
+        return c;
+    }
+
+    /** 칩 안내만 다시 보낸다 (정산 뒤 '보통 드는 칩' 이 바뀌므로). */
+    public void sendChipInfo(ServerPlayer p) {
+        JsonObject o = op("chips");
+        o.add("chips", chipInfo());
+        send(p, o);
+    }
+
     /** 접속·재접속 시 필요한 UI 를 모두 복구한다. */
     public void syncPlayer(ServerPlayer p) {
         dev.newyear.countdown.ai.script.RuntimeControls.sync(p);
@@ -645,6 +663,8 @@ public final class UiService {
         JsonObject o = op("sync");
         o.addProperty("spirit", AiConfig.get().spiritName);
         o.addProperty("enabled", eng.aiAvailable());
+        o.addProperty("images", dev.newyear.countdown.ai.AiConfig.get().imageInputEnabled);
+        o.add("chips", chipInfo());
         JsonArray quests = new JsonArray();
         for (Quest q : eng.state().quests.values()) {
             if (q.preparing) continue;

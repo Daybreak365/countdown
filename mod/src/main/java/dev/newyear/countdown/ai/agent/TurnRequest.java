@@ -5,7 +5,16 @@ import dev.newyear.countdown.ai.wish.Wish;
 import java.util.UUID;
 
 /** AI 에게 맡길 한 번의 턴. */
-public record TurnRequest(String wishId, UUID player, Kind kind, String message, String trigger) {
+public record TurnRequest(String wishId, UUID player, Kind kind, String message, String trigger, String image) {
+    public TurnRequest(String wishId, UUID player, Kind kind, String message, String trigger) {
+        this(wishId, player, kind, message, trigger, null);
+    }
+
+    /** 플레이어가 붙인 사진(data URL)을 이번 턴에만 함께 보낸다. */
+    public TurnRequest withImage(String dataUrl) {
+        return new TurnRequest(wishId, player, kind, message, trigger, dataUrl);
+    }
+
     public enum Kind {
         /** 플레이어가 말함. */
         PLAYER,

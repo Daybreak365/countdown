@@ -118,6 +118,9 @@ class AiSettingsTest {
         config.modelPrices.put("gpt-6.1-sol", new double[]{4, .2, 20});
         assertArrayEquals(new double[]{4, .2, 20}, config.priceFor("gpt-6.1-sol"));
         assertArrayEquals(new double[]{2.5, .25, 15}, config.priceFor("custom"));
+        assertArrayEquals(new double[]{2, .1, 10}, config.priceFor("gpt-6.2-sol"));
+        assertArrayEquals(new double[]{8, .4, 40}, config.priceFor("gpt-6.3-astra-2026-12-11"));
+        assertArrayEquals(new double[]{2.5, .25, 15}, config.priceFor("gpt-6.3-astral"), "only the model or its dated snapshots");
     }
 
     @Test void legacyWorldPolicyAndRestartRequirementsAreExplicit() {

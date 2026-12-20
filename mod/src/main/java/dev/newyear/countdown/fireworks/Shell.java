@@ -437,7 +437,30 @@ public final class Shell {
     private void shape(FwRandom rng, Site site, double R, double L, float[] c1, float[] c2, float[] change, float head, double inten, int fl) {
         List<double[]> pts = new ArrayList<>();
         double scale;
-        if (cue.text != null) {
+        FwDots dots = cue.dots;
+        float[][] dotColor = null;
+        float[] dotBright = null;
+        if (dots != null) {
+            double[] f = dots.frame();
+            scale = 2 * R / f[2];
+            if (dots.rgb != null) {
+                dotColor = new float[dots.n][];
+                dotBright = new float[dots.n];
+            }
+            for (int i = 0; i < dots.n; i++) {
+                pts.add(new double[]{dots.x[i] - f[0], dots.y[i] - f[1]});
+                if (dotColor != null) {
+                    int c = dots.rgb[i];
+                    float r = ((c >> 16) & 255) / 255f, gg = ((c >> 8) & 255) / 255f, b = (c & 255) / 255f;
+                    float m = Math.max(r, Math.max(gg, b));
+                    // 색(빛깔)과 밝기를 나눈다: 엔진의 색은 가장 센 채널이 1
+                    dotColor[i] = m <= 0.001f ? new float[]{1, 1, 1} : new float[]{r / m, gg / m, b / m};
+                    dotBright[i] = 0.5f + 0.5f * m;
+                }
+            }
+            // 점이 촘촘하면 별 머리를 줄인다 (점끼리 뭉쳐 덩어리로 보이지 않게)
+            head = (float) (head * Math.max(0.55, Math.min(1.0, scale / 2.6)));
+        } else if (cue.text != null) {
             pts = FwFont.points(cue.text);
             scale = 2 * R / FwFont.width(cue.text);
         } else {
@@ -490,13 +513,16 @@ public final class Shell {
         double cr = Math.cos(roll), sr = Math.sin(roll);
         Group g = group(tBreak, ShellType.SHAPE.tau, 0.5, ShellType.SHAPE.fall, ShellType.SHAPE.trail, ShellType.SHAPE.trailIntensity, 0, 0f, head);
         double[] d = new double[3];
-        for (double[] p : pts) {
+        for (int i = 0; i < pts.size(); i++) {
+            double[] p = pts.get(i);
             double x = (p[0] * cr - p[1] * sr) * scale, y = (p[0] * sr + p[1] * cr) * scale;
             double depth = rng.gauss() * R * 0.015;
             site.dirToWorld(x, y, depth, d);
             double tau = g.tau;
-            star(g, bx, by, bz, d[0] / tau, d[1] / tau, d[2] / tau, L * rng.jitter(1, 0.05), pick(rng, c1, c2), change, 0.72f,
-                    (float) (head * rng.jitter(1, 0.06)), (float) inten, 0f, rng, fl);
+            float[] col = dotColor != null ? dotColor[i] : pick(rng, c1, c2);
+            float bright = (float) (dotBright != null ? inten * dotBright[i] : inten);
+            star(g, bx, by, bz, d[0] / tau, d[1] / tau, d[2] / tau, L * rng.jitter(1, 0.05), col, dotColor != null ? null : change, 0.72f,
+                    (float) (head * rng.jitter(1, 0.06)), bright, 0f, rng, fl);
         }
         close(g);
     }

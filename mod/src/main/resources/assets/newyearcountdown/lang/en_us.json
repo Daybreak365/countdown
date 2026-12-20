@@ -594,6 +594,8 @@
   "casino.newyearcountdown.withdrew": "Took back %s in chips",
   "casino.newyearcountdown.withdrew_all": "Took back all %s you bet this round",
   "casino.newyearcountdown.pending": "Casino winnings of %s arrived while you were away",
+  "casino.newyearcountdown.wish.paid": "Paid %s chips for this wish reply (%s held chips returned)",
+  "casino.newyearcountdown.wish.paid_limit": "The held chips ran out, so the spirit wrapped up here: %s chips paid (%s returned)",
   "casino.newyearcountdown.given": "You received %s in casino chips",
   "casino.newyearcountdown.give.done": "Gave %s players %s in chips each",
   "casino.newyearcountdown.hint.layout": "§f\ue9a3+\ue9a1§r a cell or line of the layout to bet",

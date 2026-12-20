@@ -11,7 +11,7 @@ import dev.newyear.countdown.ai.WishEngine;
 public final class ExtensionCommands {
     private ExtensionCommands() {}
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-        dispatcher.register(Commands.literal("wishai").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+        dispatcher.register(Commands.literal("wishai").requires(dev.newyear.countdown.ai.WishEngine::canAdmin)
             .then(Commands.literal("extension")
                 .executes(c -> run(c, manager -> WishEngine.get().state().extensions.values().stream()
                     .map(d -> d.id + " " + d.name + " " + d.status).collect(java.util.stream.Collectors.joining("\n"))))

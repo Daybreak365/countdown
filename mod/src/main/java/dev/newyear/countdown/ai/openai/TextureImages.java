@@ -61,6 +61,11 @@ public final class TextureImages {
     }
 
     static Textures.Def pixelate(BufferedImage image, String id, int size) throws IOException {
+        return pixelate(image, id, size, true);
+    }
+
+    /** requireTransparency=false: 배경까지 꽉 찬 그림(사진)도 받는다. */
+    public static Textures.Def pixelate(BufferedImage image, String id, int size, boolean requireTransparency) throws IOException {
         int[] pixels = new int[size * size];
         Map<Integer,Integer> histogram = new HashMap<>();
         int opaque = 0;
@@ -83,7 +88,7 @@ public final class TextureImages {
             pixels[y*size+x]=0xff000000|rgb; opaque++; histogram.merge(rgb,1,Integer::sum);
         }
         if (opaque < 2) throw new IOException("Generated sprite is empty or too small");
-        if (opaque == pixels.length) throw new IOException("Generated sprite has no transparent background; regenerate it with alpha transparency");
+        if (requireTransparency && opaque == pixels.length) throw new IOException("Generated sprite has no transparent background; regenerate it with alpha transparency");
         List<Integer> palette=histogram.entrySet().stream().sorted(Comparator.<Map.Entry<Integer,Integer>>comparingInt(Map.Entry::getValue).reversed()
                 .thenComparingInt(Map.Entry::getKey)).limit(24).map(Map.Entry::getKey).toList();
         Textures.Def def=new Textures.Def(); def.id=id; def.w=size; def.h=size;

@@ -128,8 +128,25 @@ public final class FireworksServer {
         return errors;
     }
 
+    /** 소원 AI 텍스처 이름 → 불꽃 점. 첫눈(WishAI)이 켜질 때 채운다. */
+    public static volatile java.util.function.Function<String, FwDots> pictures;
+
+    /** 그림 파일 폴더: config/newyearcountdown-fireworks/images/ */
+    public static Path imageDir() {
+        return FireworksConfig.scriptDir().resolve("images");
+    }
+
+    /** picture·image·한글 text 를 점으로 구운 대본 JSON. */
+    public static String bake(String json, List<String> notes) {
+        // 그림 파일을 쓰는 대본만 config 폴더를 찾는다
+        return FwArt.bake(json, pictures, json.contains("\"image\"") ? imageDir() : null, notes);
+    }
+
     private static void put(String name, String json, List<String> errors) {
         try {
+            List<String> notes = new ArrayList<>();
+            json = bake(json, notes);
+            for (String n : notes) errors.add(name + ".json: " + n);
             ShowScript s = ShowScript.parse(json);
             SCRIPTS.put(name, new Script(name, json, s));
         } catch (ShowScript.ScriptException e) {
@@ -159,10 +176,37 @@ public final class FireworksServer {
         return start(name, json, show, startMs, dim, site, tag, null);
     }
 
+    /**
+     * 소원(첫눈 스크립트)이 쏘는 불꽃. 하늘을 밤으로 돌리거나 날씨를 바꾸지 않는다. 대본은 이미 검사·구운 것이어야 한다.
+     */
+    public static Active startWish(String json, ShowScript show, long startMs, String dim, Site site) {
+        return start("wish", json, show, startMs, dim, site, "wish", null);
+    }
+
+    /** 지금 하늘에 떠 있는 소원 불꽃 수. */
+    public static int wishShows() {
+        int n = 0;
+        long now = System.currentTimeMillis();
+        for (Active a : ACTIVE) if ("wish".equals(a.tag) && a.endMs() > now) n++;
+        return n;
+    }
+
     static Active start(String name, String json, ShowScript show, long startMs, String dim, Site site, String tag, MusicLibrary.Track music) {
         // 곡은 한 번에 하나만: 곡이 붙은 쇼를 시작하면 앞서 틀던 곡의 쇼를 멈춘다
         if (music != null) {
             for (Active old : new ArrayList<>(ACTIVE)) if (old.music != null) stop(old.id);
+        }
+        // 읽을 때 아직 없던 그림(소원 텍스처)이 있으면 지금 다시 굽는다
+        if (json.contains("\"picture\"")) {
+            String baked = bake(json, null);
+            if (!baked.equals(json)) {
+                try {
+                    show = ShowScript.parse(baked);
+                    json = baked;
+                } catch (ShowScript.ScriptException e) {
+                    NewYearCountdown.LOGGER.warn("[불꽃] 그림을 다시 굽지 못했습니다: {}", e.getMessage());
+                }
+            }
         }
         long seed = FwRandom.mix(System.nanoTime() ^ ((long) nextId << 32));
         Active a = new Active(nextId++, name, json, show, startMs, dim, site, seed, tag, music);
@@ -170,7 +214,7 @@ public final class FireworksServer {
         if (server != null) {
             for (ServerPlayer p : server.getPlayerList().getPlayers()) a.sendTo(p);
         }
-        if (!"test".equals(tag)) prepareSky(startMs + (long) (show.firstLaunch() * 1000), a.endMs());
+        if (!"test".equals(tag) && !"wish".equals(tag)) prepareSky(startMs + (long) (show.firstLaunch() * 1000), a.endMs());
         return a;
     }
 
@@ -196,7 +240,7 @@ public final class FireworksServer {
     /** 가장 최근 쇼를 sec 초 지점으로 옮긴다. */
     static Active seek(double sec) {
         Active last = null;
-        for (Active a : ACTIVE) if (!"test".equals(a.tag)) last = a;
+        for (Active a : ACTIVE) if (!"test".equals(a.tag) && !"wish".equals(a.tag)) last = a;
         if (last == null) return null;
         stop(last.id);
         Active moved = start(last.name, last.json, last.show, System.currentTimeMillis() - (long) (sec * 1000), last.dim, last.site, last.tag, last.music);
@@ -323,6 +367,53 @@ public final class FireworksServer {
         };
         static final SuggestionProvider<CommandSourceStack> COLORS = (c, b) -> SharedSuggestionProvider.suggest(FwColor.names(), b);
         static final SuggestionProvider<CommandSourceStack> SCRIPTS_S = (c, b) -> SharedSuggestionProvider.suggest(scriptNames(), b);
+        static final SuggestionProvider<CommandSourceStack> IMAGES = (c, b) -> {
+            List<String> names = new ArrayList<>();
+            Path dir = imageDir();
+            if (dir == null || !Files.isDirectory(dir)) return SharedSuggestionProvider.suggest(names, b);
+            try (Stream<Path> files = Files.list(dir)) {
+                files.map(p -> p.getFileName().toString()).filter(n -> n.matches("(?i).+\\.(png|jpe?g|gif|bmp)")).sorted().forEach(names::add);
+            } catch (IOException ignored) {
+            }
+            return SharedSuggestionProvider.suggest(names, b);
+        };
+
+        /** /fireworks text 글자, /fireworks image 파일: 그림·글자 불꽃 한 발. */
+        private static int art(CommandContext<CommandSourceStack> c, String key, String value) {
+            String[] dim = new String[1];
+            Site site = siteOrInFront(c.getSource(), dim);
+            if (site == null) {
+                c.getSource().sendFailure(Component.literal("[불꽃] 발사장이 없습니다. /fireworks site set"));
+                return 0;
+            }
+            com.google.gson.JsonObject cue = new com.google.gson.JsonObject();
+            cue.addProperty("t", ShellType.liftTime(ShellType.SHAPE.height) + 0.6);
+            cue.addProperty("type", "shape");
+            cue.addProperty(key, value);
+            if ("text".equals(key)) cue.addProperty("color", "gold");
+            com.google.gson.JsonObject root = new com.google.gson.JsonObject();
+            root.addProperty("name", "test");
+            com.google.gson.JsonArray cues = new com.google.gson.JsonArray();
+            cues.add(cue);
+            root.add("cues", cues);
+            List<String> notes = new ArrayList<>();
+            String json = bake(root.toString(), notes);
+            if (!notes.isEmpty()) {
+                c.getSource().sendFailure(Component.literal("[불꽃] " + String.join(", ", notes)));
+                return 0;
+            }
+            ShowScript s;
+            try {
+                s = ShowScript.parse(json);
+            } catch (ShowScript.ScriptException e) {
+                c.getSource().sendFailure(Component.literal("[불꽃] " + e.getMessage()));
+                return 0;
+            }
+            int dots = s.cues.get(0).dots == null ? 0 : s.cues.get(0).dots.n;
+            start("test", json, s, System.currentTimeMillis(), dim[0], site, "test");
+            c.getSource().sendSuccess(() -> Component.literal("[불꽃] " + value + (dots > 0 ? " (점 " + dots + "개)" : "") + " 한 발!"), false);
+            return 1;
+        }
 
         static void register(com.mojang.brigadier.CommandDispatcher<CommandSourceStack> d) {
             var root = Commands.literal("fireworks").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
@@ -332,6 +423,11 @@ public final class FireworksServer {
                                     .executes(c -> test(c, null))
                                     .then(Commands.argument("color", StringArgumentType.word()).suggests(COLORS)
                                             .executes(c -> test(c, StringArgumentType.getString(c, "color"))))))
+                    .then(Commands.literal("text")
+                            .then(Commands.argument("text", StringArgumentType.greedyString()).executes(c -> art(c, "text", StringArgumentType.getString(c, "text")))))
+                    .then(Commands.literal("image")
+                            .then(Commands.argument("file", StringArgumentType.greedyString()).suggests(IMAGES)
+                                    .executes(c -> art(c, "image", StringArgumentType.getString(c, "file")))))
                     .then(Commands.literal("show")
                             .then(Commands.argument("name", StringArgumentType.word()).suggests(SCRIPTS_S)
                                     .executes(c -> show(c, 3))

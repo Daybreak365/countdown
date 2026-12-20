@@ -29,13 +29,18 @@ public final class Cue {
     public double intensity = 1.0;
     public long seed;
     public String text, shape;
+    /** 서버가 구운 그림·글자 점 (shape 일 때 text·shape 보다 먼저). */
+    public FwDots dots;
 
     public double height() {
         return Double.isNaN(h) ? type.height : h;
     }
 
     public double radius() {
-        return Double.isNaN(size) ? type.size : size;
+        if (!Double.isNaN(size)) return size;
+        // 그림은 칸이 많으므로 크기를 주지 않았으면 칸 수에 맞춰 키운다 (점 사이가 너무 붙지 않게)
+        if (dots != null) return Math.max(type.size, Math.min(90, dots.frame()[2] * 1.1));
+        return type.size;
     }
 
     public double liftSeconds() {
@@ -89,6 +94,7 @@ public final class Cue {
         c.seed = seed;
         c.text = text;
         c.shape = shape;
+        c.dots = dots;
         return c;
     }
 }

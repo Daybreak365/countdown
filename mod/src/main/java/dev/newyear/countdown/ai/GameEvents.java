@@ -102,6 +102,7 @@ public final class GameEvents {
             WishEngine e = WishEngine.get();
             if (e == null) return;
             e.onLeave(handler.player);
+            e.photos().forget(handler.player.getUUID());
             if (wants("player_leave")) scripts().emit("player_leave", new JsObject().put("player", PlayerRef.of(handler.player)), ScriptManager.Ctx.player(handler.player.getUUID()));
         });
 
@@ -197,6 +198,11 @@ public final class GameEvents {
             WishEngine e = WishEngine.get();
             if (e == null) return;
             e.wishes().playerMessage(ctx.player(), payload.wishId(), payload.text(), "chat");
+        });
+        ServerPlayNetworking.registerGlobalReceiver(AiPackets.ImageC2S.ID, (payload, ctx) -> {
+            WishEngine e = WishEngine.get();
+            if (e == null || !dev.newyear.countdown.ai.AiConfig.get().imageInputEnabled) return;
+            e.photos().chunk(ctx.player().getUUID(), payload.upload(), payload.index(), payload.total(), payload.data(), System.currentTimeMillis());
         });
         ServerPlayNetworking.registerGlobalReceiver(AiPackets.AdminC2S.ID, (payload, ctx) -> {
             WishEngine e = WishEngine.get();

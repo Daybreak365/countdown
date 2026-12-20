@@ -11,11 +11,24 @@ import java.util.List;
 public final class ApiResponse {
     public record FunctionCall(String callId, String name, String arguments) {}
 
-    public record Usage(long input, long cachedInput, long output, long reasoning) {
+    /**
+     * 토큰 사용량. input 은 전체 입력이고, 그 안에 cachedInput(캐시 읽기)과 cacheWrite30m/12h(캐시 쓰기)가 겹치지 않게 들어 있다
+     * (usage.input_tokens_details.cached_tokens / cache_write_tokens_details.ttl_30m_tokens · ttl_12h_tokens).
+     */
+    public record Usage(long input, long cachedInput, long output, long reasoning, long cacheWrite30m, long cacheWrite12h) {
         public static final Usage ZERO = new Usage(0, 0, 0, 0);
 
+        public Usage(long input, long cachedInput, long output, long reasoning) {
+            this(input, cachedInput, output, reasoning, 0, 0);
+        }
+
+        public long cacheWrites() {
+            return cacheWrite30m + cacheWrite12h;
+        }
+
         public Usage plus(Usage o) {
-            return new Usage(input + o.input, cachedInput + o.cachedInput, output + o.output, reasoning + o.reasoning);
+            return new Usage(input + o.input, cachedInput + o.cachedInput, output + o.output, reasoning + o.reasoning,
+                    cacheWrite30m + o.cacheWrite30m, cacheWrite12h + o.cacheWrite12h);
         }
     }
 
@@ -59,8 +72,11 @@ public final class ApiResponse {
         StringBuilder refusal = new StringBuilder();
         JsonArray output = root.has("output") && root.get("output").isJsonArray() ? root.getAsJsonArray("output") : new JsonArray();
         JsonObject u = obj(root, "usage");
-        Usage usage = new Usage(num(u, "input_tokens"), num(obj(u, "input_tokens_details"), "cached_tokens"),
-                num(u, "output_tokens"), num(obj(u, "output_tokens_details"), "reasoning_tokens"));
+        JsonObject in = obj(u, "input_tokens_details"), writes = obj(in, "cache_write_tokens_details");
+        long write12h = num(writes, "ttl_12h_tokens"), write30m = writes != null ? num(writes, "ttl_30m_tokens")
+                : num(in, "cache_write_tokens");   // 세부 항목이 없으면 기본 수명(30분)으로 본다
+        Usage usage = new Usage(num(u, "input_tokens"), num(in, "cached_tokens"),
+                num(u, "output_tokens"), num(obj(u, "output_tokens_details"), "reasoning_tokens"), write30m, write12h);
         List<FunctionCall> calls = new ArrayList<>();
         List<JsonObject> items = new ArrayList<>();
         for (JsonElement el : output) {

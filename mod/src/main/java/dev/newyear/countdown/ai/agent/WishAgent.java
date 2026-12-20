@@ -43,6 +43,38 @@ public final class WishAgent {
 
     private static final class InFlight {
         final OpenAiClient.CancelToken cancel = new OpenAiClient.CancelToken();
+        /** 이번 대답에 맡긴 칩 (0 = 칩을 받지 않는 대답). */
+        long chipHold;
+        UUID chipOwner;
+        String chipName;
+        /** 이번 대답에 실제로 쓴 비용 (작업 스레드가 더한다). */
+        private double spentUsd, lastUsd;
+        volatile boolean wrappedUp;
+        boolean settled;
+
+        synchronized void spend(double usd) {
+            spentUsd += Math.max(0, usd);
+            lastUsd = Math.max(0, usd);
+        }
+
+        /** 요청 말고 따로 든 비용 (그림 생성): 다음 요청 비용 추정에는 넣지 않는다. */
+        synchronized void spendExtra(double usd) {
+            spentUsd += Math.max(0, usd);
+        }
+
+        synchronized double spent() {
+            return spentUsd;
+        }
+
+        /** 맡긴 칩으로 다음 요청을 감당하기 어려운지. */
+        synchronized boolean nearlySpent() {
+            return chipHold > 0 && dev.newyear.countdown.ai.WishChips.nearlySpent(chipHold, spentUsd, lastUsd);
+        }
+
+        /** 맡긴 칩 가운데 아직 쓸 수 있는 비용 (칩을 받지 않는 대답이면 무한). */
+        synchronized double leftUsd() {
+            return chipHold <= 0 ? Double.POSITIVE_INFINITY : dev.newyear.countdown.ai.WishChips.usd(chipHold) - spentUsd;
+        }
     }
 
     /** 서버 스레드에서만 접근. */
@@ -131,6 +163,11 @@ public final class WishAgent {
 
     // ---------------------------------------------------------------- 제출 (서버 스레드)
 
+    /** 사진은 붙인 턴에만 보내고 대화 기록에는 표시만 남긴다 (다음 턴마다 다시 보내면 토큰이 쌓인다). */
+    static final String PHOTO_NOTE = "[The player attached the photo below. It is sent only with this message; later turns show just \""
+            + dev.newyear.countdown.ai.image.WishPhoto.MARK + "\", so keep in your reply or memories whatever you will need from it. "
+            + "To use the picture itself in the world (item look, display, fireworks picture), call save_photo_texture in this turn.]";
+
     public void submit(TurnRequest req) {
         Wish w = req.wishId() == null ? null : eng.state().wishes.get(req.wishId());
         ServerPlayer p = req.player() == null ? null : eng.player(req.player());
@@ -176,7 +213,11 @@ public final class WishAgent {
                     + "\nDecide whether something should happen in the world now, based on memories and the real state. "
                     + "It is fine to do nothing (say = \"\"). If you act, keep it small, delightful, fair, connected to past events; never grief.";
         };
-        input.add(AgentRunner.userMessage(msg));
+        if (req.image() != null && req.kind() == TurnRequest.Kind.PLAYER) {
+            input.add(AgentRunner.userMessageWithImage(msg + "\n" + PHOTO_NOTE, req.image()));
+        } else {
+            input.add(AgentRunner.userMessage(msg));
+        }
 
         boolean autonomous = req.kind() == TurnRequest.Kind.AUTONOMOUS;
         AgentRunner.Request areq = new AgentRunner.Request(cfg.model, autonomous ? cfg.autonomyReasoningEffort : cfg.reasoningEffort,
@@ -192,6 +233,17 @@ public final class WishAgent {
         }
         if (p != null) eng.ui().thinking(p, w == null ? null : w.id, true, "대답을 준비하는 중");
         if (req.player() != null && req.kind() == TurnRequest.Kind.PLAYER) lastRequest.put(req.player(), System.currentTimeMillis());
+        // 칩 맡기기: 끝나면 쓴 만큼만 받고 돌려준다
+        if (dev.newyear.countdown.ai.WishChips.applies(req) && p != null) {
+            f.chipHold = dev.newyear.countdown.ai.WishChips.hold(p);
+            f.chipOwner = p.getUUID();
+            f.chipName = p.getGameProfile().name();
+            if (f.chipHold <= 0) {
+                release(req, f);
+                if (req.kind() != TurnRequest.Kind.AUTONOMOUS) eng.ui().spiritLine(p, w == null ? null : w.id, "칩을 맡기지 못했구나. 칩을 가방에 넣고 다시 말해 보거라.", "sad");
+                return;
+            }
+        }
 
         Tools.Ctx ctx = new Tools.Ctx(eng, req, turnId, w);
         long started = System.currentTimeMillis();
@@ -199,6 +251,7 @@ public final class WishAgent {
             eng.usage().queued = pool.getQueue().size() + 1;
             pool.execute(() -> runTurn(req, areq, ctx, f, started, mq));
         } catch (RejectedExecutionException e) {
+            settleChips(f);
             release(req, f);
             if (p != null) {
                 eng.ui().thinking(p, w == null ? null : w.id, false, "");
@@ -221,7 +274,7 @@ public final class WishAgent {
             Long last = lastRequest.get(req.player());
             if (last != null && System.currentTimeMillis() - last < cfg.perPlayerCooldownSeconds * 1000L) return "숨 좀 고르고 말하거라.";
         }
-        return null;
+        return dev.newyear.countdown.ai.WishChips.refusal(req, p);
     }
 
     private static String safetyId(UUID player) {
@@ -257,12 +310,21 @@ public final class WishAgent {
                             return Tools.execute(ctx, name, args);
                         });
                     }, f.cancel,
-                    u -> eng.usage().recordRequest(who, u, eng.usage().cost(u, cfg.priceFor(areq.model())), areq.model()),
+                    u -> {
+                        double cost = eng.usage().cost(u, cfg.priceFor(areq.model()));
+                        eng.usage().recordRequest(who, u, cost, areq.model());
+                        f.spend(cost);
+                    },
                     toolName -> onServerAsync(() -> {
                         if (f.cancel.isCancelled() || !turns.current(req, f)) return;
                         ServerPlayer p = ctx.player();
                         if (p != null && req.kind() != TurnRequest.Kind.AUTONOMOUS) eng.ui().thinking(p, ctx.wish == null ? null : ctx.wish.id, true, statusLabel(toolName));
-                    }), () -> onServer(() -> f.cancel.isCancelled() || ctx.wish == null ? "" : eng.quests().preparationHint(ctx.wish.id)));
+                    }), () -> onServer(() -> f.cancel.isCancelled() || ctx.wish == null ? "" : eng.quests().preparationHint(ctx.wish.id)),
+                    () -> {
+                        if (!f.nearlySpent()) return false;
+                        f.wrappedUp = true;
+                        return true;
+                    });
         } catch (ApiException e) {
             error = e;
         } catch (RuntimeException e) {
@@ -276,7 +338,27 @@ public final class WishAgent {
         eng.usage().recordTurn(who, latency, error != null, error == null ? null : error.kind.name());
         AgentRunner.Result fr = result;
         ApiException fe = error;
-        onServerAsync(() -> finish(req, ctx, f, fr, fe));
+        onServerAsync(() -> {
+            try {
+                finish(req, ctx, f, fr, fe);
+            } finally {
+                settleChips(f);
+            }
+        });
+    }
+
+    /** 맡긴 칩 정산: 쓴 비용만큼 받고 나머지를 돌려준 뒤 채팅으로 알린다. 서버 스레드에서, 한 번만. */
+    private void settleChips(InFlight f) {
+        if (f.settled || f.chipHold <= 0 || f.chipOwner == null) return;
+        f.settled = true;
+        var s = dev.newyear.countdown.ai.WishChips.settle(eng.server(), f.chipOwner, f.chipName, f.chipHold, f.spent());
+        ServerPlayer p = eng.player(f.chipOwner);
+        if (p == null) return;
+        eng.ui().sendChipInfo(p);
+        String paid = dev.newyear.countdown.casino.CasinoChips.format(s.charged()), back = dev.newyear.countdown.casino.CasinoChips.format(s.refunded());
+        p.sendSystemMessage(net.minecraft.network.chat.Component.translatable(
+                f.wrappedUp ? "casino.newyearcountdown.wish.paid_limit" : "casino.newyearcountdown.wish.paid", paid, back)
+                .withStyle(net.minecraft.ChatFormatting.GOLD));
     }
 
     /**
@@ -318,6 +400,7 @@ public final class WishAgent {
             JsonObject spec=com.google.gson.JsonParser.parseString(prepared).getAsJsonObject();
             if (spec.has("error") || spec.has("ready")) return prepared;
             double reserve=spec.get("reserve").getAsDouble();
+            if (flight.leftUsd() < reserve) return Tools.err("The player's chip deposit for this turn cannot cover an image generation; reuse an existing texture or ask them to bring more chips next time");
             if (!eng.usage().reserveImage(reserve,spec.get("budget").getAsDouble())) return Tools.err("Daily budget has insufficient room for image generation");
             try {
                 String model=spec.get("model").getAsString();
@@ -328,7 +411,9 @@ public final class WishAgent {
                 long output=usage.has("output_tokens")?Math.max(0,usage.get("output_tokens").getAsLong()):0;
                 ApiResponse.Usage tokens=new ApiResponse.Usage(input,0,output,0);
                 boolean estimated=output==0;
-                eng.usage().recordImage(ctx.playerUuid(),tokens,estimated?reserve:eng.usage().cost(tokens,AiConfig.get().priceFor(model)),model,estimated);
+                double imageCost=estimated?reserve:eng.usage().cost(tokens,AiConfig.get().priceFor(model));
+                eng.usage().recordImage(ctx.playerUuid(),tokens,imageCost,model,estimated);
+                flight.spendExtra(imageCost);
                 if (flight.cancel.isCancelled()) return Tools.err("Turn cancelled; image was not applied");
                 if (!response.has("data") || !response.get("data").isJsonArray() || response.getAsJsonArray("data").isEmpty())
                     return Tools.err("Image API returned no image");

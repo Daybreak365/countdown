@@ -290,7 +290,8 @@ class FireworksEngineTest {
                 "{\"cues\":[{\"t\":1,\"type\":\"banana\"}]}",
                 "{\"cues\":[{\"t\":1,\"color\":\"notacolor\"}]}",
                 "{\"cues\":[{\"t\":1,\"count\":9999}]}",
-                "{\"cues\":[{\"t\":1,\"type\":\"shape\",\"text\":\"한글\"}]}",
+                // 한글 글자는 서버가 dots 로 구워 보내므로 오류가 아니다. 깨진 dots 는 오류
+                "{\"cues\":[{\"t\":1,\"type\":\"shape\",\"dots\":\"!!!\"}]}",
         };
         for (String b : bad) {
             ShowScript.ScriptException e = assertThrows(ShowScript.ScriptException.class, () -> ShowScript.parse(b), b);

@@ -32,6 +32,7 @@ public final class AiSettings {
 
         g = "아이템 외형";
         bool("imageGenerationEnabled", g, "이미지 모델 사용", "커스텀 아이템 외형을 이미지 API로 생성합니다");
+        bool("imageInputEnabled", g, "소원에 사진 붙이기", "플레이어가 클립보드 사진을 소원 대화에 붙입니다 (사진 한 장에 입력 약 170~310 토큰)");
         text("imageModel", g, "이미지 모델", "GPT-Image-2.5: gpt-image-2.5-flare / gpt-image-2.5-sunburst", 1, 160);
         choice("imageQuality", g, "이미지 생성 품질", "결과는 마인크래프트용 16/32픽셀·24색으로 변환됩니다", "low", "medium", "high", "xhigh", "max", "auto");
         integer("imageTimeoutSeconds", g, "이미지 대기 시간 (초)", "이미지 요청은 중복 과금을 피하기 위해 자동 재시도하지 않습니다", 30, 600);
@@ -41,6 +42,10 @@ public final class AiSettings {
         number("dailyBudgetUsd", g, "하루 예산 (USD)", "서버 전체 추정 비용 한도. 0 = 무제한", 0, 100000);
         integer("perPlayerDailyTurns", g, "하루 대화 횟수", "플레이어 한 명의 하루 AI 대화 한도", 1, 100000);
         integer("perPlayerCooldownSeconds", g, "대화 간격 (초)", "같은 플레이어의 연속 메시지 간격", 0, 86400);
+        bool("wishChipsEnabled", g, "소원 값을 칩으로", "대답마다 칩을 맡기고 AI가 실제로 쓴 비용만큼만 받습니다 (나머지는 돌려줌)");
+        integer("wishChipsPerUsd", g, "1달러당 칩", "실제 비용 1달러 = 칩 몇 개 (다이아몬드 1개 = 칩 100개)", 1, 1_000_000);
+        integer("wishChipHold", g, "한 번에 맡기는 칩", "대답 하나의 최대 값. 이만큼 쓰면 AI가 하던 일을 마무리하고 대답합니다", 1, 10_000_000);
+        integer("wishChipMinimum", g, "최소 칩", "칩이 이만큼은 있어야 말을 걸 수 있습니다", 0, 10_000_000);
         integer("wishCooldownSeconds", g, "새 소원 간격 기준 (초)", "소원 대가 제한 해제 시 0초", 0, 86400);
         text("spiritName", g, "AI 이름", "대화에서 사용할 이름", 1, 40);
         text("extraInstructions", g, "추가 성격·지시", "기본 지침에 덧붙이는 관리자 지시", 0, 4000);

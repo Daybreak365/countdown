@@ -13,7 +13,7 @@ import java.util.Map;
 public final class ApiDocs {
     private ApiDocs() {}
 
-    public static final String TOPICS = "overview, events, world, players, player, entities, entity, goals, model, textures, items, attributes, snapshots, content, controls, cooldowns, projectiles, extensions, native, runtime_examples, fx, ui, quests, quest, payments, construction, memory, misc, examples";
+    public static final String TOPICS = "overview, events, world, players, player, entities, entity, goals, model, textures, items, attributes, snapshots, content, controls, cooldowns, projectiles, fireworks, extensions, native, runtime_examples, fx, ui, quests, quest, payments, construction, memory, misc, examples";
 
     public static String topic(String t) {
         ScriptValidator.primeDocs();
@@ -82,14 +82,15 @@ public final class ApiDocs {
             Use gradual world.replace/clear for bounded demolition, not hundreds of direct writes in one delayed callback.
             world.setBlock(pos,'air') removes an allowed block; direct container replacement journals its contents instead of dropping them.
             Globals: owner, state, world, players, entities, fx, ui, quests, memory, wish, script, ai, textures,
-                     items, attributes, snapshots, content, controls, cooldowns, projectiles, extensions, payments, construction,
+                     items, attributes, snapshots, content, controls, cooldowns, projectiles, fireworks, extensions, payments, construction,
                      on/once/off/emit, after/every/cancel/timer/cancelTimer, region/removeRegion,
                      now, tick, random, randomInt, chance, pick, shuffle, pos, offset, distance, seconds, minutes, log,
                      plus Math, JSON, Object, Array, Number, String, parseInt, parseFloat, console.
             New looks and creatures without new registry types: generate_texture AI tool (GPT Image pixel sprites used as item looks, in-world
             pictures and HUD icons), entities.model (procedural 3D models from display entities), entity goals (real mob AI: guard,
             flee, attack, wander, patrol, and brain() for your own goal logic).
-            Topics for details: events, world, players, player, entities, entity, goals, model, textures, fx, ui, quests, quest, memory, misc, examples.
+            Real fireworks (peony, willow, kamuro, ring…, letters in any language, a texture as a picture burst): `fireworks` (fx.firework is only a vanilla rocket).
+            Topics for details: events, world, players, player, entities, entity, goals, model, textures, fireworks, fx, ui, quests, quest, memory, misc, examples.
             """;
 
     private static final String NATIVE = """

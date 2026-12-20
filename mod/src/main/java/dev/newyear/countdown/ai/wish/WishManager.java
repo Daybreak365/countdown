@@ -1,5 +1,6 @@
 package dev.newyear.countdown.ai.wish;
 
+import dev.newyear.countdown.ai.image.WishPhoto;
 import dev.newyear.countdown.ai.AiConfig;
 import dev.newyear.countdown.ai.Josa;
 import dev.newyear.countdown.ai.AiState;
@@ -53,7 +54,10 @@ public final class WishManager {
      */
     public void playerMessage(ServerPlayer p, String wishId, String raw, String origin) {
         AiConfig cfg = AiConfig.get();
+        // 대화 창에서 이 메시지 바로 전에 보낸 사진 (한 번만 쓰인다)
+        var photo = "chat".equals(origin) && cfg.imageInputEnabled ? eng.photos().take(p.getUUID(), System.currentTimeMillis()) : null;
         String text = sanitize(raw == null ? "" : raw, cfg.maxMessageLength);
+        if (photo != null) text = text.isEmpty() ? WishPhoto.MARK : WishPhoto.MARK + " " + text;
         if (text.isEmpty()) return;
         if (eng.agent().rejectWhileBusy(p)) return;
         String uuid = p.getUUID().toString();
@@ -122,7 +126,8 @@ public final class WishManager {
             eng.ui().cancelInteractionsOfWish(w.id);
             transition(w, Wish.State.NEGOTIATING, "player is negotiating");
         }
-        eng.agent().submit(TurnRequest.player(w.id, p.getUUID(), text));
+        TurnRequest turn = TurnRequest.player(w.id, p.getUUID(), text);
+        eng.agent().submit(photo == null ? turn : turn.withImage(photo.dataUrl()));
     }
 
     /** AI 가 만든 UI(선택지·입력·계약)의 응답을 다음 AI 턴으로 넘긴다. */

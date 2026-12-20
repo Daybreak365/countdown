@@ -52,6 +52,18 @@ public final class AgentRunner {
 
     public Result run(Request req, ToolExecutor tools, OpenAiClient.CancelToken cancel, Consumer<ApiResponse.Usage> onUsage,
                       Consumer<String> onStatus, Supplier<String> unfinishedWork) throws ApiException {
+        return run(req, tools, cancel, onUsage, onStatus, unfinishedWork, null);
+    }
+
+    /** 마무리 문장. 맡긴 칩(소원 값)을 거의 다 쓰면 도구를 끊고 바로 대답하게 한다. */
+    static final String WRAP_UP = "[system] The player's chip deposit for this reply is almost used up. Do not call tools. "
+            + "Reply now with the final JSON: say briefly what is done and what can continue next time.";
+
+    /**
+     * spendLimit: 요청 전에 true 를 돌려주면(맡긴 칩을 다 써 감) 그때부터 도구 없이 마무리 대답만 한다.
+     */
+    public Result run(Request req, ToolExecutor tools, OpenAiClient.CancelToken cancel, Consumer<ApiResponse.Usage> onUsage,
+                      Consumer<String> onStatus, Supplier<String> unfinishedWork, java.util.function.BooleanSupplier spendLimit) throws ApiException {
         Result result = new Result();
         List<JsonObject> context = new ArrayList<>(req.input());
         List<JsonObject> pending = new ArrayList<>(req.input());
@@ -61,8 +73,16 @@ public final class AgentRunner {
         int implementationRepairs = 0;
         boolean toolsAllowed = true;
 
+        boolean wrapped = false;
         while (true) {
             if (cancel != null && cancel.isCancelled()) throw new ApiException(ApiException.Kind.CANCELLED, "cancelled");
+            if (!wrapped && result.apiCalls > 0 && spendLimit != null && spendLimit.getAsBoolean()) {
+                wrapped = true;
+                toolsAllowed = false;
+                JsonObject nudge = userMessage(WRAP_UP);
+                context.add(nudge);
+                pending.add(nudge);
+            }
             JsonObject body = buildBody(req, req.store() && previousId != null ? pending : context, previousId, toolsAllowed);
             ApiResponse r = client.create(body, cancel);
             result.apiCalls++;
@@ -196,6 +216,24 @@ public final class AgentRunner {
         JsonObject m = new JsonObject();
         m.addProperty("role", "user");
         m.addProperty("content", text);
+        return m;
+    }
+
+    /** 글과 사진 한 장. detail "low": 512×512 안으로 줄여서 보므로 토큰이 가장 적다. */
+    public static JsonObject userMessageWithImage(String text, String imageDataUrl) {
+        JsonArray content = new JsonArray();
+        JsonObject t = new JsonObject();
+        t.addProperty("type", "input_text");
+        t.addProperty("text", text);
+        content.add(t);
+        JsonObject img = new JsonObject();
+        img.addProperty("type", "input_image");
+        img.addProperty("image_url", imageDataUrl);
+        img.addProperty("detail", "low");
+        content.add(img);
+        JsonObject m = new JsonObject();
+        m.addProperty("role", "user");
+        m.add("content", content);
         return m;
     }
 

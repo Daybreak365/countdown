@@ -274,6 +274,13 @@ final class ReplayScene {
         out[3] = w[6] != 0 ? w[6] : w[3];
     }
 
+    /** 기록한 나의 꼭두각시 (없으면 null). */
+    Puppet mePuppet() {
+        if (me == null) return null;
+        for (Puppet p : puppets) if (p.track == me) return p;
+        return null;
+    }
+
     /** 시각 sec 에 있는 플레이어 꼭두각시 (기록 순). */
     List<Puppet> playersAt(double sec) {
         double tk = rec.tickAt(sec);

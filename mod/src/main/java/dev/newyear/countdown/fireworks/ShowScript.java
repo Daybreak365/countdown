@@ -169,13 +169,20 @@ public final class ShowScript {
         q.seed = c.has("seed") ? c.get("seed").getAsLong() : 0;
         q.text = c.has("text") ? c.get("text").getAsString() : null;
         q.shape = c.has("shape") ? c.get("shape").getAsString().toLowerCase(Locale.ROOT) : null;
+        if (c.has("dots") && !c.get("dots").isJsonNull()) {
+            try {
+                q.dots = FwDots.decode(c.get("dots").getAsString());
+            } catch (IllegalArgumentException e) {
+                throw new ScriptException("dots 를 풀지 못했습니다: " + e.getMessage());
+            }
+        }
         if (q.type == ShellType.SHAPE) {
-            if (q.text == null && q.shape == null) q.shape = "heart";
-            if (q.text != null) {
+            if (q.text == null && q.shape == null && q.dots == null) q.shape = "heart";
+            if (q.dots != null) {
+                // 서버가 구운 점: 글자·모양보다 먼저
+            } else if (q.text != null) {
+                // 점 글꼴에 없는 글자(한글 등)는 서버가 dots 로 굽는다. 굽지 못한 글자는 그리지 않는다
                 if (q.text.isBlank()) throw new ScriptException("text 가 비어 있습니다");
-                for (char ch : q.text.toCharArray()) {
-                    if (ch != '|' && ch != '\n' && !FwFont.supports(ch)) throw new ScriptException("글자 불꽃에 쓸 수 없는 글자 '" + ch + "' (영문·숫자·!.-+*< 만)");
-                }
             } else if (!List.of("heart", "star", "smile", "ring", "circle").contains(q.shape)) {
                 throw new ScriptException("모르는 모양 \"" + q.shape + "\" (heart, star, smile, ring)");
             }

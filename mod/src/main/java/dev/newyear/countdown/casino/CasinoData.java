@@ -22,6 +22,10 @@ public class CasinoData extends SavedData {
         public long pending;
         public long wagered, returned, biggest;
         public int rounds;
+        /** 처리 중인 소원에 맡겨 둔 칩. 서버가 꺼지면 다음 시작 때 돌려준다(pending). */
+        public long wishHold;
+        /** 소원 값으로 낸 칩 누계. */
+        public long wishSpent;
 
         public long net() {
             return returned - wagered;
@@ -65,6 +69,8 @@ public class CasinoData extends SavedData {
             c.putLong("Returned", a.returned);
             c.putLong("Biggest", a.biggest);
             c.putInt("Rounds", a.rounds);
+            c.putLong("WishHold", a.wishHold);
+            c.putLong("WishSpent", a.wishSpent);
             list.add(c);
         }
         nbt.put("Accounts", list);
@@ -87,6 +93,9 @@ public class CasinoData extends SavedData {
             a.returned = c.getLongOr("Returned", 0);
             a.biggest = c.getLongOr("Biggest", 0);
             a.rounds = c.getIntOr("Rounds", 0);
+            // 처리 중이던 소원은 서버가 꺼질 때 사라졌으므로 맡긴 칩은 다음 접속 때 돌려준다
+            a.pending += Math.max(0, c.getLongOr("WishHold", 0));
+            a.wishSpent = Math.max(0, c.getLongOr("WishSpent", 0));
             data.accounts.put(id, a);
         }
         data.slotJackpotCents = Math.max(SlotRules.JACKPOT_SEED * 100, nbt.getLongOr("SlotJackpot", SlotRules.JACKPOT_SEED * 100));

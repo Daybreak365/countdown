@@ -15,7 +15,7 @@ import net.minecraft.network.chat.Component;
 public final class ReplayScreen extends Screen {
     private static final int[] LENGTHS = {30, 60, 120, 180};
     private boolean progress;
-    private Button lengthB, rangeB, fpsB, barB, recB;
+    private Button lengthB, rangeB, fpsB, barB, focusB, recB;
 
     public ReplayScreen() {
         super(Component.literal("새해 영상 만들기"));
@@ -30,7 +30,7 @@ public final class ReplayScreen extends Screen {
             return;
         }
         ClientConfig cfg = ClientConfig.get();
-        int cx = width / 2, y = height / 2 - 62;
+        int cx = width / 2, y = height / 2 - 74;
         lengthB = addRenderableWidget(Button.builder(Component.empty(), b -> {
             int i = 0;
             while (i < LENGTHS.length && LENGTHS[i] != cfg.replaySeconds) i++;
@@ -49,13 +49,17 @@ public final class ReplayScreen extends Screen {
             cfg.replayLetterbox = !cfg.replayLetterbox;
             save();
         }).bounds(cx + 2, y + 24, 150, 20).build());
+        focusB = addRenderableWidget(Button.builder(Component.empty(), b -> {
+            cfg.replayFocusMe = !cfg.replayFocusMe;
+            save();
+        }).bounds(cx - 152, y + 48, 304, 20).build());
         recB = addRenderableWidget(Button.builder(Component.empty(), b -> {
             cfg.replayRecord = !cfg.replayRecord;
             if (!cfg.replayRecord) ReplayRecorder.clear();
             save();
-        }).bounds(cx - 152, y + 48, 304, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("만들기"), b -> begin()).bounds(cx - 152, y + 128, 150, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("닫기"), b -> onClose()).bounds(cx + 2, y + 128, 150, 20).build());
+        }).bounds(cx - 152, y + 72, 304, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("만들기"), b -> begin()).bounds(cx - 152, y + 152, 150, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("닫기"), b -> onClose()).bounds(cx + 2, y + 152, 150, 20).build());
         labels();
     }
 
@@ -101,6 +105,7 @@ public final class ReplayScreen extends Screen {
         rangeB.setMessage(Component.literal(cfg.replayHighlight ? "구간: 가장 볼만한 곳" : "구간: 마지막 " + (s >= 60 ? s / 60 + "분" : s + "초")));
         fpsB.setMessage(Component.literal("부드럽기: " + cfg.replayFps + "fps"));
         barB.setMessage(Component.literal("시네마 띠: " + (cfg.replayLetterbox ? "켜기" : "끄기")));
+        focusB.setMessage(Component.literal("주인공: " + (cfg.replayFocusMe ? "나 (내 모습이 많이 나와요)" : "모두 (불꽃과 사람들 골고루)")));
         recB.setMessage(Component.literal("최근 3분 기록: " + (cfg.replayRecord ? "켜짐" : "꺼짐 (영상을 만들 수 없어요)")));
     }
 
@@ -108,7 +113,7 @@ public final class ReplayScreen extends Screen {
 
     private void begin() {
         ClientConfig cfg = ClientConfig.get();
-        err = ReplayExport.start(cfg.replaySeconds, cfg.replayFps, cfg.replayLetterbox, cfg.replayHighlight);
+        err = ReplayExport.start(cfg.replaySeconds, cfg.replayFps, cfg.replayLetterbox, cfg.replayHighlight, cfg.replayFocusMe);
         if (err == null) {
             progress = true;
             init();
@@ -167,17 +172,17 @@ public final class ReplayScreen extends Screen {
             return;
         }
         super.extractRenderState(ctx, mouseX, mouseY, delta);
-        int cx = width / 2, y = height / 2 - 62;
+        int cx = width / 2, y = height / 2 - 74;
         ctx.centeredText(font, title, cx, y - 30, 0xFFFFFFFF);
         double rec = ReplayRecorder.recordedSeconds();
         ctx.centeredText(font, "지금까지 기록: " + (int) rec / 60 + "분 " + (int) rec % 60 + "초 (최대 3분)", cx, y - 16, 0xFFB8C0D0);
         String ff = VideoSink.findFfmpeg(Minecraft.getInstance().gameDirectory) != null
                 ? "ffmpeg 이 있어 MP4 로 저장해요."
                 : "ffmpeg 이 없어 AVI(720p·30fps)로 저장해요. ffmpeg 을 깔면 MP4 로 저장돼요.";
-        int ly = y + 76;
+        int ly = y + 100;
         ctx.centeredText(font, "뒤에서 만드는 동안 계속 플레이할 수 있어요. 끝나면 replays 폴더에 저장돼요.", cx, ly, 0xFFCFCFCF);
         ctx.centeredText(font, ff, cx, ly + 12, 0xFFCFCFCF);
         ctx.centeredText(font, "영상 크기는 1920×1080 (창이 작으면 1280×720). 불꽃놀이를 본 곳 가까이에 있어 주세요.", cx, ly + 24, 0xFFCFCFCF);
-        if (err != null) ctx.centeredText(font, err, cx, y + 152, 0xFFFF8080);
+        if (err != null) ctx.centeredText(font, err, cx, y + 176, 0xFFFF8080);
     }
 }

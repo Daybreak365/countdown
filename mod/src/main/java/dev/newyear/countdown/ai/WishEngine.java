@@ -54,6 +54,7 @@ public final class WishEngine {
     });
     private long lastEmbedSync;
     private final UsageTracker usage = new UsageTracker(ZoneId.of("Asia/Seoul"));
+    private final dev.newyear.countdown.ai.image.PhotoUploads photos = new dev.newyear.countdown.ai.image.PhotoUploads();
     private final ScriptManager scripts;
     private final dev.newyear.countdown.ai.extension.NativeExtensions extensions;
     private final UiService ui;
@@ -104,6 +105,13 @@ public final class WishEngine {
         WishEngine e = new WishEngine(server);
         instance = e;
         e.extensions.restore();
+        // 불꽃 대본의 "picture" 는 첫눈 텍스처 이름
+        dev.newyear.countdown.fireworks.FireworksServer.pictures = name -> {
+            WishEngine cur = instance;
+            if (cur == null || name == null || !name.matches("[A-Za-z0-9_ -]{1,32}")) return null;
+            String id = name.trim().toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9_]", "_");
+            return dev.newyear.countdown.ai.script.RuntimeFireworks.textureDots(cur.state.textures.get(id));
+        };
         ScriptValidator.primeDocs();
         e.restore();
         if (dev.newyear.countdown.ai.extension.ExtensionIntegration.requested()) server.execute(() -> dev.newyear.countdown.ai.extension.ExtensionIntegration.run(e));
@@ -196,6 +204,10 @@ public final class WishEngine {
     public float[] embedQueryCached(String query) {
         if (!semanticAvailable()) return null;
         return semantic.cachedQuery(query, embedWorker, this::embed, this::recordEmbedding);
+    }
+
+    public dev.newyear.countdown.ai.image.PhotoUploads photos() {
+        return photos;
     }
 
     public UsageTracker usage() {
@@ -418,8 +430,22 @@ public final class WishEngine {
         }
     }
 
+    /**
+     * 첫눈 관리(관리 창 · /wishai · 관리 알림)를 쓸 수 있는 계정: _Daybreak_, _Zipp (둘 다 서버 주인).
+     * OP 라도 이 두 계정이 아니면 관리 창이 열리지 않는다.
+     */
+    public static final java.util.Set<UUID> OWNERS = java.util.Set.of(
+            UUID.fromString("107f4338-b6aa-4710-8774-8b7ef8170414"),   // _Daybreak_
+            UUID.fromString("0a072bc1-e264-42d8-b78f-3379f23878ee"));  // _Zipp
+
     public static boolean isAdmin(ServerPlayer p) {
-        return p.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER);
+        return OWNERS.contains(p.getUUID());
+    }
+
+    /** /wishai: 플레이어는 위 두 계정만, 플레이어가 아닌 실행자는 서버 콘솔(권한 4)만 (명령 블록은 막는다). */
+    public static boolean canAdmin(net.minecraft.commands.CommandSourceStack s) {
+        ServerPlayer p = s.getPlayer();
+        return p != null ? isAdmin(p) : s.permissions().hasPermission(Permissions.COMMANDS_OWNER);
     }
 
     /** 자가 진단용 가짜 플레이어 (플레이어 목록에는 없지만 조회는 되게). */

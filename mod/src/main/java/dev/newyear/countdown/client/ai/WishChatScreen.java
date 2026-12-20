@@ -1,15 +1,21 @@
 package dev.newyear.countdown.client.ai;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.platform.NativeImage;
+import dev.newyear.countdown.NewYearCountdown;
 import dev.newyear.countdown.ai.Josa;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 
+import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -18,13 +24,28 @@ import java.util.List;
 /**
  * 소원 정령과의 대화 화면. 대화 기록, 응답 대기 애니메이션, 빠른 답, AI 가 띄운 선택지·계약·입력 카드를
  * 한 화면에서 통일된 모양으로 보여 준다. 탭: 대화 / 과제 / 기록.
+ * 대화 탭: 말풍선 글을 드래그하면 골라서 복사한다(더블클릭은 말풍선 하나). Ctrl+V 나 [사진] 으로 클립보드 사진을 붙인다.
  */
 public class WishChatScreen extends Screen {
     private enum Tab { CHAT, QUESTS, HISTORY }
 
-    private static final int SEND_W = 50, BOTTOM_BUTTON_W = 70;
+    private static final int SEND_W = 50, BOTTOM_BUTTON_W = 70, PHOTO_W = 34, PHOTO_STRIP_H = 32;
     /** 적다가 창을 닫아도 남는 글 (보내면 비운다). */
     private static String draft = "";
+    /** 붙인 사진 (보내면 비운다). 글처럼 창을 닫아도 남는다. */
+    private static ClipboardImages.Picture photo;
+    private static int previewSeq;
+    private Identifier previewTex;
+    private ClipboardImages.Picture previewOf;
+    private boolean readingPhoto;
+    private String notice = "";
+    private long noticeUntil;
+    /** 지난 프레임에 그린 말풍선 줄 (마우스 위치 → 글자 위치). */
+    private record Row(int line, int start, String text, int x, int y) {}
+    private final List<Row> rows = new ArrayList<>();
+    private TextSelection.Caret anchor, focus;
+    private boolean selecting;
+    private int chatTop, chatBottom;
 
     private final Hits hits = new Hits();
     private final SimpleDateFormat historyTime = new SimpleDateFormat("MM.dd HH:mm");
@@ -86,24 +107,149 @@ public class WishChatScreen extends Screen {
         updateHint();
     }
 
+    private static boolean answering() {
+        AiClientState.Interaction it = AiClientState.firstInteraction();
+        return it != null && it.kind.equals("input");
+    }
+
+    private boolean photoUsable() {
+        return AiClientState.imagesEnabled && !AiClientState.thinking && !answering();
+    }
+
     private void submit() {
         if (AiClientState.thinking) return;
         String t = input.getValue().strip();
-        if (t.isEmpty()) return;
+        boolean withPhoto = photo != null && photoUsable();
+        if (t.isEmpty() && !withPhoto) return;
         AiClientState.Interaction it = AiClientState.firstInteraction();
         if (it != null && it.kind.equals("input")) {
             if (!AiClientState.answer(it, 0, t)) return;
         } else {
             if (WishUi.terminalState(AiClientState.wishState)) AiClientState.newWish();
-            if (!AiClientState.sendChat(t)) return;
+            if (!AiClientState.sendChat(t, withPhoto ? photo.jpeg() : null)) return;
+            if (withPhoto) photo = null;
         }
         input.setValue("");
         scroll = 0;
     }
 
+    private void showNotice(String text, long ms) {
+        notice = text;
+        noticeUntil = System.currentTimeMillis() + ms;
+    }
+
+    /** 클립보드 사진 읽기 (작업 스레드). 다 읽으면 게임 스레드에서 붙인다. */
+    private void pastePhoto() {
+        if (readingPhoto || !photoUsable()) return;
+        readingPhoto = true;
+        showNotice("클립보드 사진을 읽는 중…", 5000);
+        ClipboardImages.read().whenComplete((pic, err) -> Minecraft.getInstance().execute(() -> {
+            readingPhoto = false;
+            if (pic != null) {
+                photo = pic;
+                showNotice("사진을 붙였어요", 2000);
+            } else {
+                showNotice("클립보드에 사진이 없어요", 2500);
+            }
+        }));
+    }
+
+    private void releasePreview() {
+        if (previewTex != null) Minecraft.getInstance().getTextureManager().release(previewTex);
+        previewTex = null;
+        previewOf = null;
+    }
+
+    private void ensurePreview() {
+        if (photo == previewOf) return;
+        releasePreview();
+        if (photo == null) return;
+        previewOf = photo;
+        try {
+            NativeImage img = NativeImage.read(photo.previewPng());
+            Identifier id = Identifier.fromNamespaceAndPath(NewYearCountdown.MOD_ID, "wish_photo/" + (++previewSeq));
+            Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(() -> "wish photo preview", img));
+            previewTex = id;
+        } catch (IOException e) {
+            previewTex = null;
+        }
+    }
+
+    @Override
+    public void removed() {
+        releasePreview();
+        super.removed();
+    }
+
+    // ---------------------------------------------------------------- 글 고르기
+
+    private boolean hasSelection() {
+        return anchor != null && focus != null && !anchor.equals(focus);
+    }
+
+    private void clearSelection() {
+        anchor = focus = null;
+        selecting = false;
+    }
+
+    private static List<String> lineTexts() {
+        List<String> out = new ArrayList<>(AiClientState.lines.size());
+        for (AiClientState.Line l : AiClientState.lines) out.add(l.text);
+        return out;
+    }
+
+    private void copySelection() {
+        if (!hasSelection()) return;
+        String text = TextSelection.selected(lineTexts(), anchor, focus);
+        if (text.isEmpty()) return;
+        Minecraft.getInstance().keyboardHandler.setClipboard(text);
+        showNotice("복사했어요", 1500);
+    }
+
+    private boolean inChat(double mx, double my) {
+        return tab == Tab.CHAT && mx >= x0 + 4 && mx < x1 - 4 && my >= chatTop && my < chatBottom;
+    }
+
+    /** 마우스 위치에 가장 가까운 줄의 글자 위치 (글자 절반을 넘으면 다음 글자). */
+    private TextSelection.Caret caretAt(double mx, double my) {
+        Row best = null;
+        double bestD = Double.MAX_VALUE;
+        for (Row r : rows) {
+            double d = my < r.y() ? r.y() - my : my >= r.y() + 9 ? my - (r.y() + 8) : 0;
+            if (d < bestD) {
+                bestD = d;
+                best = r;
+            }
+        }
+        if (best == null) return null;
+        String text = best.text();
+        int rel = (int) Math.floor(mx - best.x()), n = 0;
+        if (rel > 0) {
+            String sub = font.plainSubstrByWidth(text, rel);
+            n = sub.length();
+            if (n < text.length()) {
+                int next = text.offsetByCodePoints(n, 1);
+                if (rel - font.width(sub) >= font.width(text.substring(n, next)) / 2) n = next;
+            }
+        }
+        return new TextSelection.Caret(best.line(), best.start() + n);
+    }
+
     @Override
     public boolean keyPressed(KeyEvent event) {
         int k = event.key();
+        if (tab == Tab.CHAT && event.isCopy() && hasSelection()) {
+            copySelection();
+            return true;
+        }
+        // 글이 없는 클립보드에서 붙여넣기 = 사진 붙이기 (글이 있으면 입력칸에 글을 붙인다)
+        if (tab == Tab.CHAT && event.isPaste() && photoUsable()) {
+            String clip = Minecraft.getInstance().keyboardHandler.getClipboard();
+            if (clip == null || clip.isEmpty()) {
+                pastePhoto();
+                return true;
+            }
+        }
         if ((k == InputConstants.KEY_RETURN || k == InputConstants.KEY_NUMPADENTER) && tab == Tab.CHAT) {
             submit();
             return true;
@@ -117,11 +263,51 @@ public class WishChatScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT && hits.click(event.x(), event.y())) {
+        boolean left = event.button() == InputConstants.MOUSE_BUTTON_LEFT;
+        if (left && hits.click(event.x(), event.y())) {
             WishUi.clickSound();
             return true;
         }
+        if (left && inChat(event.x(), event.y())) {
+            TextSelection.Caret c = caretAt(event.x(), event.y());
+            if (c != null && doubleClick) {
+                anchor = new TextSelection.Caret(c.line(), 0);
+                focus = new TextSelection.Caret(c.line(), AiClientState.lines.get(c.line()).text.length());
+                selecting = false;
+                copySelection();
+                return true;
+            }
+            if (c != null) {
+                anchor = focus = c;
+                selecting = true;
+                return true;
+            }
+        }
+        if (left) clearSelection();
         return super.mouseClicked(event, doubleClick);
+    }
+
+    @Override
+    public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
+        if (selecting) {
+            // 대화 칸 밖으로 끌면 그쪽으로 넘긴다
+            if (event.y() < chatTop) scroll += 4;
+            else if (event.y() >= chatBottom) scroll = Math.max(0, scroll - 4);
+            TextSelection.Caret c = caretAt(event.x(), Math.max(chatTop, Math.min(chatBottom - 1, event.y())));
+            if (c != null) focus = c;
+            return true;
+        }
+        return super.mouseDragged(event, dx, dy);
+    }
+
+    @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        if (selecting && event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
+            selecting = false;
+            copySelection();
+            return true;
+        }
+        return super.mouseReleased(event);
     }
 
     @Override
@@ -196,10 +382,12 @@ public class WishChatScreen extends Screen {
         AiClientState.Interaction it = AiClientState.firstInteraction();
         int cardH = it == null ? 0 : interactionHeight(it);
         int quickH = AiClientState.quick.isEmpty() || it != null ? 0 : 14;
-        int areaBottom = inputY - 6 - cardH - quickH;
+        int photoH = photo != null && AiClientState.imagesEnabled ? PHOTO_STRIP_H : 0;
+        int areaBottom = inputY - 6 - cardH - quickH - photoH;
 
         drawLines(g, top, areaBottom, open, t);
         if (quickH > 0 && !AiClientState.thinking) drawQuickReplies(g, mx, my, areaBottom + 2, open);
+        if (photoH > 0) drawPhoto(g, mx, my, inputY - 4 - cardH - photoH + 2, open);
         if (it != null) drawInteraction(g, it, mx, my, inputY - 4 - cardH, cardH, open);
         drawInputRow(g, mx, my, inputY, it != null && it.kind.equals("input"), open);
 
@@ -229,9 +417,13 @@ public class WishChatScreen extends Screen {
         }
         if (AiClientState.thinking) contentHeight += 22;
         if (lastLineCount != AiClientState.lines.size()) {
+            if (AiClientState.lines.size() < lastLineCount) clearSelection();   // 새 소원: 대화가 바뀌었다
             lastLineCount = AiClientState.lines.size();
-            scroll = 0;
+            if (!selecting) scroll = 0;
         }
+        rows.clear();
+        chatTop = top;
+        chatBottom = areaBottom;
         int viewH = areaBottom - top;
         scroll = Math.min(scroll, Math.max(0, contentHeight - viewH));
         int cx = (x0 + x1) / 2;
@@ -246,7 +438,7 @@ public class WishChatScreen extends Screen {
         for (int i = 0; i < AiClientState.lines.size(); i++) {
             List<FormattedCharSequence> ws = wrapped.get(i);
             int h = bubbleHeight(ws);
-            if (y + h > top - 20 && y < areaBottom + 20) drawBubble(g, AiClientState.lines.get(i), ws, y, h, open);
+            if (y + h > top - 20 && y < areaBottom + 20) drawBubble(g, i, AiClientState.lines.get(i), ws, y, h, open);
             y += h + 5;
         }
         if (AiClientState.thinking) {
@@ -268,7 +460,7 @@ public class WishChatScreen extends Screen {
     }
 
     /** 정령은 왼쪽(전나무색, 눈빛 띠), 플레이어는 오른쪽(붉은색, 등불빛 띠). 새 말풍선은 옆에서 미끄러져 들어온다. */
-    private void drawBubble(GuiGraphicsExtractor g, AiClientState.Line line, List<FormattedCharSequence> ws, int y, int h, float open) {
+    private void drawBubble(GuiGraphicsExtractor g, int index, AiClientState.Line line, List<FormattedCharSequence> ws, int y, int h, float open) {
         int w = 12;
         for (FormattedCharSequence s : ws) w = Math.max(w, font.width(s) + 12);
         float age = WishUi.easeOut((System.currentTimeMillis() - line.at) / 260f);
@@ -281,11 +473,48 @@ public class WishChatScreen extends Screen {
         g.fill(bx + w - 1, y + 1, bx + w, y + h - 1, WishUi.alpha(bg, a));
         int stripeX = spirit ? bx : bx + w - 2;
         g.fill(stripeX, y + 2, stripeX + 2, y + h - 2, WishUi.alpha(spirit ? WishUi.SNOW : WishUi.LANTERN, a * 0.85f));
+        List<String> plain = new ArrayList<>(ws.size());
+        for (FormattedCharSequence s : ws) plain.add(plain(s));
+        int[] starts = TextSelection.rowStarts(line.text, plain);
         int ly = y + 4;
-        for (FormattedCharSequence s : ws) {
-            g.text(font, s, bx + 6, ly, WishUi.textAlpha(spirit ? WishUi.TEXT : WishUi.PLAYER_TEXT, a), false);
+        for (int k = 0; k < ws.size(); k++) {
+            String row = plain.get(k);
+            rows.add(new Row(index, starts[k], row, bx + 6, ly));
+            int[] sel = hasSelection() ? TextSelection.rowRange(index, starts[k], row.length(), anchor, focus) : null;
+            if (sel != null) {
+                int sx = bx + 6 + font.width(row.substring(0, sel[0])), ex = bx + 6 + font.width(row.substring(0, sel[1]));
+                g.fill(sx, ly - 1, ex, ly + 9, WishUi.alpha(SELECTION, a));
+            }
+            g.text(font, ws.get(k), bx + 6, ly, WishUi.textAlpha(spirit ? WishUi.TEXT : WishUi.PLAYER_TEXT, a), false);
             ly += 10;
         }
+    }
+
+    private static final int SELECTION = 0x8C3E78C9;
+
+    private static String plain(FormattedCharSequence s) {
+        StringBuilder b = new StringBuilder();
+        s.accept((pos, style, cp) -> {
+            b.appendCodePoint(cp);
+            return true;
+        });
+        return b.toString();
+    }
+
+    /** 붙인 사진: 미리보기 · 크기 · 예상 토큰 · [빼기]. */
+    private void drawPhoto(GuiGraphicsExtractor g, int mx, int my, int y, float open) {
+        ensurePreview();
+        int th = PHOTO_STRIP_H - 6, tw = Math.max(8, Math.min(60, Math.round(th * photo.width() / (float) photo.height())));
+        int tx = x0 + 12;
+        WishUi.well(g, tx - 1, y - 1, tw + 2, th + 2, WishUi.FIELD_BG, WishUi.EDGE_GOLD_DIM, open);
+        if (previewTex != null) g.blit(previewTex, tx, y, tx + tw, y + th, 0f, 1f, 0f, 1f);
+        int lx = tx + tw + 7;
+        g.text(font, "사진 " + photo.width() + "×" + photo.height() + " · 약 " + photo.estimatedTokens() + " 토큰", lx, y + 3,
+                WishUi.textAlpha(WishUi.TEXT, open), false);
+        g.text(font, Josa.eunNeun(AiClientState.spiritName) + " 이번 대답에서만 사진을 봐요", lx, y + 14, WishUi.textAlpha(WishUi.TEXT_FAINT, open), false);
+        int bw = 40, bx = x1 - 12 - bw;
+        WishUi.button(g, font, "빼기", bx, y + 6, bw, 14, mx, my, true, WishUi.DANGER, open);
+        hits.add(bx, y + 6, bw, 14, () -> photo = null);
     }
 
     private void drawQuickReplies(GuiGraphicsExtractor g, int mx, int my, int qy, float open) {
@@ -305,16 +534,42 @@ public class WishChatScreen extends Screen {
     }
 
     private void drawInputRow(GuiGraphicsExtractor g, int mx, int my, int inputY, boolean answering, float open) {
-        int fieldW = (x1 - x0) - 24 - (SEND_W + 6);
+        boolean photos = AiClientState.imagesEnabled;
+        int fieldW = (x1 - x0) - 24 - (SEND_W + 6) - (photos ? PHOTO_W + 4 : 0);
         WishUi.well(g, x0 + 10, inputY - 3, fieldW + 4, 16, WishUi.FIELD_BG, input.isFocused() ? WishUi.EDGE_GOLD : WishUi.EDGE_GOLD_DIM, open);
         input.setX(x0 + 14);
         input.setY(inputY + 1);
         input.setWidth(fieldW - 4);
         int sendX = x1 - 12 - SEND_W;
         String label = AiClientState.thinking ? "준비 중" : answering ? "답하기" : "보내기";
-        WishUi.button(g, font, label, sendX, inputY - 3, SEND_W, 16, mx, my, !AiClientState.thinking && !input.getValue().isBlank(), WishUi.GOLD, open);
+        boolean canSend = !AiClientState.thinking && (!input.getValue().isBlank() || photo != null && photoUsable());
+        WishUi.button(g, font, label, sendX, inputY - 3, SEND_W, 16, mx, my, canSend, WishUi.GOLD, open);
         hits.add(sendX, inputY - 3, SEND_W, 16, this::submit);
-        g.text(font, input.getValue().length() + "/300", x0 + 12, inputY + 16, WishUi.textAlpha(WishUi.TEXT_FAINT, open), false);
+        if (photos) {
+            int px = sendX - 4 - PHOTO_W;
+            WishUi.button(g, font, "사진", px, inputY - 3, PHOTO_W, 16, mx, my, photoUsable() && !readingPhoto, WishUi.FROST, open);
+            hits.add(px, inputY - 3, PHOTO_W, 16, this::pastePhoto);
+        }
+        String count = input.getValue().length() + "/300" + (photos ? "  ·  Ctrl+V 로 클립보드 사진 붙이기" : "");
+        g.text(font, count, x0 + 12, inputY + 16, WishUi.textAlpha(WishUi.TEXT_FAINT, open), false);
+        if (System.currentTimeMillis() < noticeUntil) {
+            g.text(font, notice, x1 - 12 - font.width(notice), inputY + 16, WishUi.textAlpha(WishUi.GOLD, open), false);
+        } else if (AiClientState.chipsEnabled && minecraft != null && minecraft.player != null) {
+            drawChips(g, inputY + 16, open);
+        }
+    }
+
+    /** 소원 값(칩): 가진 칩과 한 번에 보통 드는 칩. 모자라면 붉게. */
+    private void drawChips(GuiGraphicsExtractor g, int y, float open) {
+        long have = dev.newyear.countdown.casino.CasinoBank.chipValue(minecraft.player);
+        boolean short_ = have < Math.max(1, AiClientState.chipMinimum);
+        String text = dev.newyear.countdown.casino.CasinoChips.format(have)
+                + (short_ ? "  ·  칩 " + dev.newyear.countdown.casino.CasinoChips.format(Math.max(1, AiClientState.chipMinimum)) + "개부터"
+                : AiClientState.chipTypical > 0 ? "  ·  한 번에 보통 " + dev.newyear.countdown.casino.CasinoChips.format(AiClientState.chipTypical) + "개" : "");
+        String icon = "\uE9A3 ";
+        int w = font.width(icon) + font.width(text), x = x1 - 12 - w;
+        g.text(font, icon, x, y, WishUi.textAlpha(0xFFFFFFFF, open), false);
+        g.text(font, text, x + font.width(icon), y, WishUi.textAlpha(short_ ? WishUi.WARNING : WishUi.TEXT_FAINT, open), false);
     }
 
     // ---------------------------------------------------------------- 선택지·계약·입력 카드

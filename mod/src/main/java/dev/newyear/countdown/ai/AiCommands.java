@@ -209,7 +209,7 @@ public final class AiCommands {
 
     private static void registerAdmin(CommandDispatcher<CommandSourceStack> d) {
         dev.newyear.countdown.ai.extension.ExtensionCommands.register(d);
-        d.register(Commands.literal("wishai").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+        d.register(Commands.literal("wishai").requires(dev.newyear.countdown.ai.WishEngine::canAdmin)
                 .then(Commands.literal("status").executes(AiCommands::status))
                 .then(Commands.literal("disable").executes(c -> {
                     WishEngine e = eng(c);

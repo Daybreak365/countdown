@@ -71,7 +71,7 @@ public final class ScriptApi {
             "cancelTimer", "emit", "region", "removeRegion", "now", "tick", "random", "randomInt", "chance", "pick", "shuffle",
             "pos", "offset", "distance", "seconds", "minutes", "log");
     public static final List<String> GLOBAL_OBJECTS = List.of("world", "players", "entities", "fx", "ui", "quests", "memory",
-            "wish", "script", "ai", "state", "owner", "textures", "items", "attributes", "snapshots", "content", "controls", "cooldowns", "projectiles", "extensions", "payments", "construction");
+            "wish", "script", "ai", "state", "owner", "textures", "items", "attributes", "snapshots", "content", "controls", "cooldowns", "projectiles", "fireworks", "extensions", "payments", "construction");
 
     public static java.util.Set<String> globalNames() {
         java.util.Set<String> s = new java.util.HashSet<>(GLOBAL_FUNCTIONS);
@@ -256,6 +256,7 @@ public final class ScriptApi {
         define(in, RuntimeControls.api(inst));
         define(in, RuntimeCooldowns.api(inst));
         define(in, RuntimeProjectiles.api(inst));
+        define(in, RuntimeFireworks.api(inst));
         define(in, dev.newyear.countdown.ai.extension.NativeExtensions.api(inst));
     }
 

@@ -506,6 +506,11 @@ public final class Tools {
                 "{\"type\":\"object\",\"properties\":{\"description\":{\"type\":\"string\",\"description\":\"Object silhouette and colors; maximum 1200 characters\"},\"pixels\":{\"type\":\"integer\",\"enum\":[16,32],\"default\":16}},\"required\":[\"description\"]}",
                 (ctx,a) -> { throw new ToolError("Image requests must run on the AI worker"); });
 
+        def("save_photo_texture", "Only in a turn whose player message carries a photo: turn that photo into a world texture (background removed when plain) "
+                        + "→ texture id usable as an item look, display, HUD icon or fireworks picture. The photo itself is not kept.",
+                "{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"},\"pixels\":{\"type\":\"integer\",\"enum\":[16,32,48,64],\"default\":32}},\"required\":[\"name\"]}",
+                (ctx, a) -> PhotoTexture.save(ctx, req(a, "name"), (int) num(a, "pixels", 32)));
+
         def("get_active_content", "REAL current state of wishes, scripts (with state), quests and HUD statuses — check this before claiming an old ability/creature still exists.",
                 "{\"type\":\"object\",\"properties\":{\"player\":{\"type\":\"string\",\"description\":\"player name, or 'all' for the whole world\"}}}",
                 (ctx, a) -> {

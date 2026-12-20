@@ -168,7 +168,7 @@ public final class ReplayExport {
     // ------------------------------------------------------------------ 시작
 
     /** 기록에서 구간을 골라 영상을 만들기 시작한다. 시작하지 못하면 그 까닭을 돌려준다. */
-    static String start(int seconds, int fps, boolean letterbox, boolean highlight) {
+    static String start(int seconds, int fps, boolean letterbox, boolean highlight, boolean focusMe) {
         Minecraft mc = Minecraft.getInstance();
         if (job != null) return "이미 만드는 중이에요";
         if (mc.level == null || mc.player == null) return "월드에 들어가 있어야 해요";
@@ -209,7 +209,7 @@ public final class ReplayExport {
             int reach = (mc.options.getEffectiveRenderDistance() - 2) * 16;
             if (away > reach - 16) return "영상 속 장소에서 너무 멀어요. 불꽃놀이를 본 곳 가까이에서 만들어 주세요";
             int maxDist = (int) Math.max(32, reach - 8 - away);
-            Director.Plan plan = Director.plan(scene, mc.level, t0, t1, System.nanoTime(), w / (double) h, letterbox, maxDist);
+            Director.Plan plan = Director.plan(scene, mc.level, t0, t1, System.nanoTime(), w / (double) h, letterbox, maxDist, focusMe);
             File dir = new File(mc.gameDirectory, "replays");
             Files.createDirectories(dir.toPath());
             String name = "새해영상_" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss")) + (ff != null ? ".mp4" : ".avi");

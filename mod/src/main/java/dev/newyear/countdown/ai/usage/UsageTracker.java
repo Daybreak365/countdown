@@ -84,9 +84,19 @@ public final class UsageTracker {
         return d;
     }
 
+    /** 한 요청의 입력이 이보다 많으면 그 요청 전체에 긴 문맥 요금(입력·캐시 2배, 출력 1.5배)이 붙는다. */
+    public static final long LONG_CONTEXT_TOKENS = 272_000;
+
+    /**
+     * OpenAI 표준 요금으로 한 요청의 비용. 입력 토큰은 일반 입력 · 캐시 읽기 · 캐시 쓰기 중 하나로만 청구되고,
+     * 캐시 쓰기는 일반 입력 단가의 1.25배(30분) 또는 2.5배(12시간)다.
+     */
     public synchronized double cost(ApiResponse.Usage u, double inPrice, double cachedPrice, double outPrice) {
-        long uncached = Math.max(0, u.input() - u.cachedInput());
-        return (uncached * inPrice + u.cachedInput() * cachedPrice + u.output() * outPrice) / 1_000_000.0;
+        long plain = Math.max(0, u.input() - u.cachedInput() - u.cacheWrites());
+        boolean longContext = u.input() > LONG_CONTEXT_TOKENS;
+        double inScale = longContext ? 2.0 : 1.0, outScale = longContext ? 1.5 : 1.0;
+        double input = plain * inPrice + u.cachedInput() * cachedPrice + (u.cacheWrite30m() * 1.25 + u.cacheWrite12h() * 2.5) * inPrice;
+        return (input * inScale + u.output() * outPrice * outScale) / 1_000_000.0;
     }
 
     /** [입력, 캐시 입력, 출력] 단가로 계산. */

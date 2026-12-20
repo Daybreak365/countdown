@@ -147,13 +147,16 @@ public final class ContextBuilder {
         }
         o.add("open_wishes", wishes);
         JsonArray scripts = new JsonArray();
-        for (ScriptRecord r : eng.state().scripts.values()) {
-            if (r.state.ended() && System.currentTimeMillis() - r.created > 86_400_000L * 3) continue;
-            if (playerUuid != null && !playerUuid.equals(r.owner) && !r.lasting) continue;
+        for (ScriptRecord r : listedScripts(eng.state().scripts.values(), playerUuid, System.currentTimeMillis())) {
             scripts.add(scriptSummary(eng, r));
-            if (scripts.size() >= 20) break;
         }
         o.add("scripts", scripts);
+        if (playerUuid != null) {
+            int live = 0;
+            for (ScriptRecord r : eng.state().scripts.values()) if (r.state.live() && playerUuid.equals(r.owner)) live++;
+            o.addProperty("active_script_slots", live + "/" + AiConfig.get().maxActiveScriptsPerPlayer
+                    + " (every ACTIVE script of this player above counts, lasting or temporary; stop_script frees a slot)");
+        }
         JsonArray quests = new JsonArray();
         for (Quest q : eng.state().quests.values()) {
             if (q.state != Quest.State.ACTIVE) continue;
@@ -190,6 +193,36 @@ public final class ContextBuilder {
         }
         o.add("hud_statuses", statuses);
         return o;
+    }
+
+    static final int SCRIPT_LIST_LIMIT = 20;
+    static final long RECENTLY_ENDED_MS = 86_400_000L * 3;
+
+    /**
+     * get_active_content 와 턴 문맥에 보여 줄 스크립트. 지금 살아 있는 것(실행 · 승인 대기 · 일시정지)을 새것부터 모두 넣고,
+     * 다른 플레이어의 실행 중인 영구 스크립트(세계 규칙 등), 최근 3일 안에 끝난 것과 초안이 남는 칸을 채운다.
+     * 예전에는 저장 순서(오래된 것부터)로 20개를 잘라, 끝난 스크립트가 많은 플레이어는 실행 중인 능력이 목록에서 빠졌다.
+     */
+    static List<ScriptRecord> listedScripts(java.util.Collection<ScriptRecord> all, String playerUuid, long now) {
+        List<ScriptRecord> current = new ArrayList<>(), shared = new ArrayList<>(), rest = new ArrayList<>();
+        for (ScriptRecord r : all) {
+            boolean mine = playerUuid == null || playerUuid.equals(r.owner);
+            boolean over = r.state.ended() || r.state == ScriptRecord.State.DRAFT;
+            if (!over) {
+                if (mine) current.add(r);
+                else if (r.lasting && r.state.live()) shared.add(r);
+            } else if (mine && now - r.created <= RECENTLY_ENDED_MS) {
+                rest.add(r);
+            }
+        }
+        java.util.Comparator<ScriptRecord> newest = java.util.Comparator.comparingLong((ScriptRecord r) -> r.created).reversed();
+        current.sort(newest);
+        shared.sort(newest);
+        rest.sort(newest);
+        List<ScriptRecord> out = new ArrayList<>(current);
+        for (ScriptRecord r : shared) if (out.size() < SCRIPT_LIST_LIMIT) out.add(r);
+        for (ScriptRecord r : rest) if (out.size() < SCRIPT_LIST_LIMIT) out.add(r);
+        return out;
     }
 
     public static JsonObject scriptSummary(WishEngine eng, ScriptRecord r) {

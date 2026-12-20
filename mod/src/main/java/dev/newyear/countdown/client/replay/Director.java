@@ -78,9 +78,12 @@ final class Director {
     private double sx, sy, sz;
     private final double maxDist;
     private final double[] me = new double[4], tmp = new double[6], tmp2 = new double[4];
+    /** 나 위주: 내 꼭두각시 (없으면 null 이고 보통 감독과 같다). */
+    private final ReplayScene.Puppet self;
 
-    private Director(ReplayScene scene, ClientLevel level, long seed, double aspect, boolean letterbox, double maxDist) {
+    private Director(ReplayScene scene, ClientLevel level, long seed, double aspect, boolean letterbox, double maxDist, boolean focusMe) {
         this.scene = scene;
+        this.self = focusMe ? scene.mePuppet() : null;
         this.level = level;
         this.rng = new Random(seed);
         this.aspect = aspect;
@@ -101,7 +104,11 @@ final class Director {
     }
 
     static Plan plan(ReplayScene scene, ClientLevel level, double t0, double t1, long seed, double aspect, boolean letterbox, double maxDist) {
-        return new Director(scene, level, seed, aspect, letterbox, maxDist).run(t0, t1);
+        return plan(scene, level, t0, t1, seed, aspect, letterbox, maxDist, false);
+    }
+
+    static Plan plan(ReplayScene scene, ClientLevel level, double t0, double t1, long seed, double aspect, boolean letterbox, double maxDist, boolean focusMe) {
+        return new Director(scene, level, seed, aspect, letterbox, maxDist, focusMe).run(t0, t1);
     }
 
     // ------------------------------------------------------------------ 장면 나누기
@@ -204,7 +211,8 @@ final class Director {
             n++;
             if (scene.holdsSparkler(p, ts + 0.5) && scene.holdsSparkler(p, te - 0.5)) x.sparklers.add(p);
         }
-        if (n == 0) {
+        if (n == 0 || self != null) {
+            // 나 위주면 관중 가운데 대신 내 자리를 중심으로 카메라를 둔다
             x.a[0] = me[0];
             x.a[1] = me[1];
             x.a[2] = me[2];
@@ -279,6 +287,18 @@ final class Director {
             };
             if (first) prior *= k == Shot.Kind.RISE ? 2.5 : k == Shot.Kind.WIDE ? 1.8 : 1.0;
             if (last) prior *= k == Shot.Kind.WIDE ? 1.5 : k == Shot.Kind.RISE || k == Shot.Kind.TOP ? 1.2 : 1.0;
+            if (self != null) {
+                // 나 위주: 나를 주인공으로 잡는 장면을 늘리고, 하늘만 보는 장면을 줄인다
+                prior *= switch (k) {
+                    case OTS -> 1.7;
+                    case PORTRAIT -> x.sparklers.contains(self) ? 1.4 : 3.2;
+                    case LOW -> 1.4;
+                    case WIDE, RISE -> 1.0;
+                    case SKY_ORBIT, TRACK -> 0.55;
+                    case TOP -> 0.7;
+                    case SITE -> 0.45;
+                };
+            }
             if (k == prev) prior *= 0.3;
             else if (recent.contains(k)) prior *= 0.7;
             for (int tries = 0; tries < 3; tries++) {
@@ -377,7 +397,8 @@ final class Director {
                 s.shake = 0.8;
             }
             case PORTRAIT -> {
-                ReplayScene.Puppet who = !x.sparklers.isEmpty() ? x.sparklers.get(rng.nextInt(x.sparklers.size())) : anyone(x);
+                ReplayScene.Puppet who = self != null && x.people.contains(self) && rng.nextDouble() < 0.85 ? self
+                        : !x.sparklers.isEmpty() ? x.sparklers.get(rng.nextInt(x.sparklers.size())) : anyone(x);
                 if (who == null) return null;
                 s.subject = who;
                 scene.where(who, x.ts, tmp2);
@@ -454,6 +475,18 @@ final class Director {
                 double center = 1 - 0.3 * (px * px + py * py);
                 sum += b.w * sz * center * Math.exp(-(t - b.t) / 1.5);
             }
+            if (self != null && s.subject != self) {
+                // 내가 화면에 (가리지 않고, 너무 작지 않게) 들어오면 더한다
+                scene.where(self, t, q);
+                double hx = q[0] - c[0], hy = q[1] + 1.2 - c[1], hz = q[2] - c[2];
+                double z = hx * fx + hy * fy + hz * fz;
+                if (z > 1.0 && z < 45) {
+                    double px = (hx * rx + hz * rz) / z / th, py = (hx * ux + hy * uy + hz * uz) / z / tv;
+                    if (Math.abs(px) < 0.9 && Math.abs(py) < frameY * 0.9 && (i % 2 == 1 || clear(c[0], c[1], c[2], q[0], q[1] + 1.2, q[2]))) {
+                        sum += 0.7 * Math.min(1, 12 / z);
+                    }
+                }
+            }
             if (s.subject != null) {
                 scene.where(s.subject, t, q);
                 double hx = q[0] - c[0], hy = q[1] + 1.3 - c[1], hz = q[2] - c[2];
@@ -464,6 +497,7 @@ final class Director {
                     if (Math.abs(px) > 0.85 || Math.abs(py) > frameY * 0.85) return -1;
                     if (!clear(c[0], c[1], c[2], q[0], q[1] + 1.3, q[2])) return -1;
                     sum += s.kind == Shot.Kind.PORTRAIT && x.sparklers.contains(s.subject) ? 1.6 : 0.6;
+                    if (self != null && s.subject == self) sum += 0.8;
                 }
             }
         }
@@ -504,6 +538,7 @@ final class Director {
 
     private ReplayScene.Puppet anyone(Ctx x) {
         if (x.people.isEmpty()) return null;
+        if (self != null && x.people.contains(self) && rng.nextDouble() < 0.85) return self;
         return x.people.get(rng.nextInt(x.people.size()));
     }
 

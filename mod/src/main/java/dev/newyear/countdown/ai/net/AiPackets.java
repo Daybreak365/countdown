@@ -43,6 +43,25 @@ public final class AiPackets {
         }
     }
 
+    /**
+     * 클라이언트 → 서버: 소원 대화에 붙인 사진 조각 (JPEG, 긴 변 512px 이하). 조각을 다 보낸 뒤 ChatC2S 를 보내면
+     * 서버가 그 메시지에 사진을 붙인다. 조각 하나는 클라이언트→서버 패킷 한도(32767바이트) 안에 든다.
+     */
+    public record ImageC2S(int upload, int index, int total, byte[] data) implements CustomPacketPayload {
+        public static final Type<ImageC2S> ID = new Type<>(ModReg.id("ai_image"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, ImageC2S> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, ImageC2S::upload,
+                ByteBufCodecs.VAR_INT, ImageC2S::index,
+                ByteBufCodecs.VAR_INT, ImageC2S::total,
+                ByteBufCodecs.byteArray(dev.newyear.countdown.ai.image.WishPhoto.CHUNK_BYTES), ImageC2S::data,
+                ImageC2S::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return ID;
+        }
+    }
+
     /** 클라이언트 → 서버: UI 상호작용 응답 (선택지 번호 또는 입력 텍스트). */
     public record InteractC2S(String interactionId, int index, String value, int nonce) implements CustomPacketPayload {
         public static final Type<InteractC2S> ID = new Type<>(ModReg.id("ai_interact"));
@@ -89,6 +108,7 @@ public final class AiPackets {
         PayloadTypeRegistry.clientboundPlay().register(UiS2C.ID, UiS2C.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(AdminC2S.ID, AdminC2S.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(ChatC2S.ID, ChatC2S.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(ImageC2S.ID, ImageC2S.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(InteractC2S.ID, InteractC2S.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(ActionC2S.ID, ActionC2S.CODEC);
     }

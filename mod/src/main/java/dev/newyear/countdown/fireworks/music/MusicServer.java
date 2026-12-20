@@ -192,7 +192,13 @@ public final class MusicServer {
 
     private static int music(CommandContext<CommandSourceStack> c, boolean remake) {
         CommandSourceStack src = c.getSource();
-        String link = StringArgumentType.getString(c, "link").trim();
+        // 링크 뒤에 붙인 말은 피날레에 터뜨릴 글자(또는 images 폴더의 그림 파일 이름)
+        String raw = StringArgumentType.getString(c, "link").trim();
+        int sp = raw.indexOf(' ');
+        String link = sp < 0 ? raw : raw.substring(0, sp);
+        String message = sp < 0 ? null : raw.substring(sp + 1).trim();
+        if (message != null && message.isEmpty()) message = null;
+        String fMessage = message;
         String id = YouTube.videoId(link);
         if (id == null) return fail(src, "유튜브·유튜브 뮤직의 곡 링크를 주세요 (재생목록이 아니라 곡 하나). 예: /fireworks music https://youtu.be/…");
         if (busy()) return fail(src, "이미 음악을 준비하는 중입니다. 멈추려면 /fireworks music cancel");
@@ -245,10 +251,72 @@ public final class MusicServer {
                     fail(src, "만든 대본을 읽지 못했습니다 (" + name + ".json, 서버 로그 참고)");
                     return;
                 }
+                if (fMessage != null) {
+                    FireworksServer.Script withMsg = withMessage(sc, fMessage);
+                    if (withMsg == null) say(src, "♪ 피날레 글자 '" + fMessage + "' 을 만들지 못해 빼고 시작합니다");
+                    else {
+                        sc = withMsg;
+                        say(src, "♪ 피날레에 '" + fMessage + "' 을 터뜨립니다");
+                    }
+                }
                 begin(src, sc, t, dim[0], site, 0);
             });
         }, src);
         return 1;
+    }
+
+    /** 피날레 글자·그림의 높이와 크기 (포메이션의 가장 높은 층 TOP 176 위). */
+    static final double MESSAGE_H = 200, MESSAGE_SIZE = 58;
+
+    /**
+     * 피날레(금빛 왕관이 터지는 순간)에 글자나 그림 한 발을 더한 대본. message 가 images 폴더의 그림 파일 이름이면 그림, 아니면 글자.
+     * 저장한 대본은 그대로 두고 이번 쇼에만 더한다. 만들지 못하면 null.
+     */
+    static FireworksServer.Script withMessage(FireworksServer.Script sc, String message) {
+        try {
+            com.google.gson.JsonObject root = com.google.gson.JsonParser.parseString(sc.json()).getAsJsonObject();
+            com.google.gson.JsonObject cue = new com.google.gson.JsonObject();
+            cue.addProperty("t", finaleTime(sc.show()));
+            cue.addProperty("type", "shape");
+            boolean file = message.matches("(?i)[^/\\\\]+\\.(png|jpe?g|gif|bmp)") && Files.isRegularFile(FireworksServer.imageDir().resolve(message));
+            cue.addProperty(file ? "image" : "text", message);
+            cue.addProperty("h", MESSAGE_H);
+            cue.addProperty("z", 6);
+            if (!file) {
+                cue.addProperty("size", MESSAGE_SIZE);
+                cue.addProperty("color", "gold");
+                cue.addProperty("color2", "white");
+            }
+            cue.addProperty("intensity", 1.35);
+            root.getAsJsonArray("cues").add(cue);
+            java.util.List<String> notes = new java.util.ArrayList<>();
+            String json = FireworksServer.bake(root.toString(), notes);
+            if (!notes.isEmpty()) return null;
+            return new FireworksServer.Script(sc.name(), json, ShowScript.parse(json));
+        } catch (ShowScript.ScriptException | RuntimeException e) {
+            NewYearCountdown.LOGGER.warn("[불꽃 음악] 피날레 글자를 넣지 못했습니다: {}", e.toString());
+            return null;
+        }
+    }
+
+    /** 피날레 시각: 꼬리 단 가무로(왕관)가 가장 많이 함께 터지는 때. 없으면 마지막 불꽃의 85% 지점. */
+    static double finaleTime(ShowScript show) {
+        Map<Double, Integer> crowns = new HashMap<>();
+        for (dev.newyear.countdown.fireworks.Cue c : show.cues) {
+            if (c.type == dev.newyear.countdown.fireworks.ShellType.KAMURO && c.tail) crowns.merge(Math.round(c.t * 100) / 100.0, 1, Integer::sum);
+        }
+        double best = -1;
+        int most = 2;
+        for (Map.Entry<Double, Integer> e : crowns.entrySet()) {
+            if (e.getValue() > most || (e.getValue() == most && e.getKey() > best && best >= 0)) {
+                most = e.getValue();
+                best = e.getKey();
+            }
+        }
+        if (best >= 0) return best;
+        double last = 0;
+        for (dev.newyear.countdown.fireworks.Cue c : show.cues) last = Math.max(last, c.t);
+        return Math.max(5, last * 0.85);
     }
 
     private static int status(CommandContext<CommandSourceStack> c) {
@@ -265,7 +333,7 @@ public final class MusicServer {
             say(src, String.format(Locale.ROOT, "♪ #%d '%s' — %s", a.id(), a.name(), a.music().title()));
         }
         if (!busy() && pending == null && shows == 0) {
-            say(src, "♪ /fireworks music <유튜브 링크>: 곡에 맞춰 불꽃을 쏩니다. 받은 곡은 config/newyearcountdown-fireworks/music/ 에 남습니다.");
+            say(src, "♪ /fireworks music <유튜브 링크> [피날레 글자]: 곡에 맞춰 불꽃을 쏩니다. 링크 뒤에 글자(한글 가능)나 images 폴더의 그림 파일 이름을 쓰면 피날레에 터뜨립니다. 받은 곡은 config/newyearcountdown-fireworks/music/ 에 남습니다.");
         }
         return 1;
     }
