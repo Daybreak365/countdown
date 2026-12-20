@@ -12,6 +12,8 @@ import net.minecraft.network.chat.Component;
 
 /** 소원 쓰기 화면. 적고 "연등 날리기"를 누르면 서버가 연등을 띄운다. */
 public class WishScreen extends Screen {
+    /** 적다가 창을 닫아도 남는 글 (연등을 날리면 비운다). */
+    private static String draft = "";
     private EditBox field;
     private Button send;
     private final long openNanos = System.nanoTime();
@@ -26,13 +28,17 @@ public class WishScreen extends Screen {
         field = new EditBox(font, cx - 110, cy - 6, 220, 20, Component.translatable("wish.newyearcountdown.ui.hint"));
         field.setMaxLength(WishPackets.MAX_LEN);
         field.setHint(Component.translatable("wish.newyearcountdown.ui.hint").withStyle(net.minecraft.ChatFormatting.GRAY));
-        field.setResponder(t -> { if (send != null) send.active = !t.trim().isEmpty(); });
+        field.setValue(draft);
+        field.setResponder(t -> {
+            draft = t;
+            if (send != null) send.active = !t.trim().isEmpty();
+        });
         addRenderableWidget(field);
         setInitialFocus(field);
 
         send = Button.builder(Component.translatable("wish.newyearcountdown.ui.send"), b -> submit())
                 .bounds(cx - 110, cy + 24, 106, 20).build();
-        send.active = false;
+        send.active = !draft.trim().isEmpty();
         addRenderableWidget(send);
         addRenderableWidget(Button.builder(Component.translatable("wish.newyearcountdown.ui.cancel"), b -> onClose())
                 .bounds(cx + 4, cy + 24, 106, 20).build());
@@ -43,6 +49,7 @@ public class WishScreen extends Screen {
         if (t.isEmpty()) return;
         if (ClientPlayNetworking.canSend(WishPackets.WishC2S.ID)) {
             ClientPlayNetworking.send(new WishPackets.WishC2S(t));
+            draft = "";
         }
         onClose();
     }

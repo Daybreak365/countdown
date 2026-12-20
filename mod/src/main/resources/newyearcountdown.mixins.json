@@ -3,6 +3,10 @@
   "minVersion": "0.8",
   "package": "dev.newyear.countdown.mixin",
   "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "TicketStorageMixin",
+    "PhantomSpawnerMixin"
+  ],
   "client": [
     "CameraMixin",
     "HandledScreenAccessor",
@@ -20,12 +24,15 @@
     "ChatComponentMixin",
     "ChatSpoilerMixin",
     "MinecraftMixin",
+    "BufferBuilderMixin",
     "DrunkNauseaMixin",
     "JjanBlockOutlineMixin",
     "LevelExtractorMixin",
     "LivingEntityRendererMixin",
     "FireworksLightmapMixin",
     "LevelRendererPhaseMixin",
+    "LevelRendererDrawListMixin",
+    "SectionRenderDispatcherMixin",
     "GameRendererMixin",
     "WalkAnimationAccessor",
     "FramerateLimitMixin",
@@ -34,7 +41,9 @@
     "ViewAreaAccessor",
     "SkyRendererReplayMixin",
     "SkyRendererAccessor",
-    "MusicManagerMixin"
+    "MusicManagerMixin",
+    "SoundEngineMixin",
+    "SoundOptionsScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1

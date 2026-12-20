@@ -1,5 +1,6 @@
 package dev.newyear.countdown.client;
 
+import com.google.common.base.Suppliers;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -13,6 +14,7 @@ import dev.newyear.countdown.casino.RouletteTable;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -49,6 +51,9 @@ public class BlackjackRenderer implements BlockEntityRenderer<BlackjackBlockEnti
     /** 버튼 색 (동작 순서). */
     private static final int[] BUTTON = {0xFF2F8A55, 0xFFB23A3A, 0xFFD2A33A, 0xFF3A6EB2, 0xFF6F7680, 0xFF7A58B0, 0xFF6F7680, 0xFF2F8A55};
     private static final int[] BUTTON_INK = {0xFFFFFFFF, 0xFFFFFFFF, 0xFF2A1A08, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF};
+
+    /** 움직이지 않는 부분 (처음 그릴 때 한 번 만든다). */
+    private static final Supplier<GeoBuffers.Mesh> STATIC = Suppliers.memoize(() -> GeoBuffers.Mesh.bake(BlackjackRenderer::drawStatic));
 
     private final Font font;
 
@@ -93,12 +98,13 @@ public class BlackjackRenderer implements BlockEntityRenderer<BlackjackBlockEnti
         float yaw = be.facing().toYRot();
         double dist = camera.pos.distanceTo(Vec3.atCenterOf(be.getBlockPos()));
         CasinoHud.seen(be.getBlockPos(), dist);
+        if (!GeoBuffers.inView(camera, be.getBlockPos())) return;
         Vec3 camLocal = be.local(camera.pos);
 
         m.pushPose();
         m.translate(0.5, 0, 0.5);
         m.rotate(Axis.YP.rotationDegrees(-yaw));
-        drawStatic(new BellModel.Painter(buffers, m, light, 0));
+        buffers.mesh(STATIC.get(), m, light);
         drawFelt(buffers, m, light);
         drawSnowman(buffers, m, light, be, time, camLocal);
         if (dist < 48) {
@@ -551,12 +557,12 @@ public class BlackjackRenderer implements BlockEntityRenderer<BlackjackBlockEnti
                 }
                 Component t = buttonText(be, s, b[k]);
                 float scale = 0.0048f;
-                float w = font.width(t) * scale;
+                float w = GeoBuffers.width(font, t) * scale;
                 if (w > BlackjackTable.BTN_W - 0.02) scale *= (float) ((BlackjackTable.BTN_W - 0.02) / w);
                 m.translate(0, 0.0035 + up, -4 * scale);
                 m.rotate(Axis.XP.rotationDegrees(90));
                 m.scale(scale, scale, scale);
-                buffers.text(m, t, -font.width(t) / 2f, 0, poor ? 0xFFB0B4B8 : BUTTON_INK[b[k]], false, 0, FULL_BRIGHT);
+                buffers.text(m, t, -GeoBuffers.width(font, t) / 2f, 0, poor ? 0xFFB0B4B8 : BUTTON_INK[b[k]], false, 0, FULL_BRIGHT);
                 m.popPose();
             }
             m.popPose();
@@ -644,7 +650,7 @@ public class BlackjackRenderer implements BlockEntityRenderer<BlackjackBlockEnti
         int[] cps = s.codePoints().toArray();
         double[] w = new double[cps.length];
         for (int i = 0; i < cps.length; i++) {
-            w[i] = font.width(Component.literal(new String(Character.toChars(cps[i]))).withStyle(style)) * scale;
+            w[i] = GeoBuffers.width(font, Component.literal(new String(Character.toChars(cps[i]))).withStyle(style)) * scale;
             total += w[i];
         }
         double start = len[n] / 2 - total / 2, at = start;
@@ -665,7 +671,7 @@ public class BlackjackRenderer implements BlockEntityRenderer<BlackjackBlockEnti
             m.rotate(Axis.XP.rotationDegrees(90));
             m.scale(scale, scale, scale);
             Component ch = Component.literal(new String(Character.toChars(cps[i]))).withStyle(style);
-            buffers.text(m, ch, -font.width(ch) / 2f, 0, color, false, 0, FULL_BRIGHT);
+            buffers.text(m, ch, -GeoBuffers.width(font, ch) / 2f, 0, color, false, 0, FULL_BRIGHT);
             m.popPose();
         }
     }
@@ -684,12 +690,12 @@ public class BlackjackRenderer implements BlockEntityRenderer<BlackjackBlockEnti
         double y = BlackjackTable.SIGN_Y1 - 0.024;
         for (int i = 0; i < lines.length; i++) {
             float scale = i == 0 ? 0.0034f : 0.0027f;
-            float w = font.width(lines[i]) * scale;
+            float w = GeoBuffers.width(font, lines[i]) * scale;
             if (w > room) scale *= (float) (room / w);
             m.pushPose();
             m.translate(cx, y, BlackjackTable.SIGN_FACE_Z + 0.0018);
             m.scale(scale, -scale, scale);
-            buffers.text(m, lines[i], -font.width(lines[i]) / 2f, 0, colors[i], false, 0, FULL_BRIGHT);
+            buffers.text(m, lines[i], -GeoBuffers.width(font, lines[i]) / 2f, 0, colors[i], false, 0, FULL_BRIGHT);
             m.popPose();
             y -= i == 0 ? 0.034 : 0.028;
         }
@@ -704,7 +710,7 @@ public class BlackjackRenderer implements BlockEntityRenderer<BlackjackBlockEnti
             int color = !seat.taken() ? 0x90D9C9A8 : s == be.activeSeat ? 0xFFFFD54F : 0xFF000000 | RouletteRenderer.ownerColor(seat.player);
             double[] p = BlackjackTable.seatPoint(s, 0, railOut(s));
             float scale = 0.0042f;
-            float w = font.width(t) * scale;
+            float w = GeoBuffers.width(font, t) * scale;
             if (w > 0.5) scale *= (float) (0.5 / w);
             m.pushPose();
             m.translate(p[0], BlackjackTable.RAIL_TOP + 0.0015, p[1]);
@@ -712,7 +718,7 @@ public class BlackjackRenderer implements BlockEntityRenderer<BlackjackBlockEnti
             m.translate(0, 0, -4 * scale);
             m.rotate(Axis.XP.rotationDegrees(90));
             m.scale(scale, scale, scale);
-            buffers.text(m, t, -font.width(t) / 2f, 0, color, false, 0, FULL_BRIGHT);
+            buffers.text(m, t, -GeoBuffers.width(font, t) / 2f, 0, color, false, 0, FULL_BRIGHT);
             m.popPose();
         }
     }
@@ -838,7 +844,7 @@ public class BlackjackRenderer implements BlockEntityRenderer<BlackjackBlockEnti
         m.rotate(Axis.YP.rotationDegrees(yaw));
         m.rotate(camera.orientation);
         m.scale(scale, -scale, scale);
-        buffers.text(m, text, -font.width(text) / 2f, 0f, color, false, background, FULL_BRIGHT);
+        buffers.text(m, text, -GeoBuffers.width(font, text) / 2f, 0f, color, false, background, FULL_BRIGHT);
         m.popPose();
     }
 }

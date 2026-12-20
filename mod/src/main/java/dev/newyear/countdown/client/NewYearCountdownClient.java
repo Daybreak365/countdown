@@ -214,6 +214,7 @@ public class NewYearCountdownClient implements ClientModInitializer {
         replay = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.newyearcountdown.replay", InputConstants.Type.KEYBOARD, InputConstants.KEY_F9,
                 CATEGORY));
+        PauseMenuButtons.register(replay, openSettings);   // ESC 메뉴: 하이라이트 영상 · 카운트다운 설정
         ClientPlayNetworking.registerGlobalReceiver(dev.newyear.countdown.sebae.Sebae.StateS2C.ID, (payload, context) -> {
             if (payload.bowing()) SebaePose.start(payload.player());
             else SebaePose.stop(payload.player());

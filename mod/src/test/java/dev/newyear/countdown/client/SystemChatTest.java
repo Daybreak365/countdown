@@ -28,7 +28,10 @@ class SystemChatTest {
         assertEquals(SystemChat.Kind.PLAY, SystemChat.kind(Component.translatable("yut.newyearcountdown.win")));
         assertEquals(SystemChat.Kind.EVENT, SystemChat.kind(Component.translatableWithFallback("bell.newyearcountdown.midnight", "§6[카운트다운] §f새해")));
         assertEquals(SystemChat.Kind.EVENT, SystemChat.kind(Component.literal("[불꽃] 쇼 1개를 멈췄습니다.")));
-        assertEquals(SystemChat.Kind.NOTICE, SystemChat.kind(Component.translatable("multiplayer.player.joined", "친구")));
+        assertEquals(SystemChat.Kind.JOIN, SystemChat.kind(Component.translatable("multiplayer.player.joined", "친구")));
+        assertEquals(SystemChat.Kind.JOIN, SystemChat.kind(Component.translatable("multiplayer.player.joined.renamed", "친구", "옛이름")));
+        assertEquals(SystemChat.Kind.LEAVE, SystemChat.kind(Component.translatable("multiplayer.player.left", "친구")));
+        assertEquals(SystemChat.Kind.NOTICE, SystemChat.kind(Component.translatable("chat.type.advancement.task", "친구", "돌 시대")));
         assertEquals(SystemChat.Kind.CASINO, SystemChat.kind(Component.empty().append(Component.translatable("casino.newyearcountdown.x"))));
     }
 
@@ -39,6 +42,18 @@ class SystemChatTest {
     }
 
     /** 내 결과 줄과 같은 틱에 나온 "○○ 님이 … 땄습니다!" 도 아이콘이 있어야 유저 채팅과 헷갈리지 않는다. */
+    /** 입장·퇴장은 기본 알림처럼 회색 막대와 옅은 글자, 아이콘만 사람 + 더하기/빼기. */
+    @Test void joinAndLeaveGetTheirOwnIcons() {
+        GuiMessage joined = SystemChat.restyle(server(10, Component.translatable("multiplayer.player.joined", "친구").withStyle(ChatFormatting.YELLOW)));
+        assertSame(SystemChat.Kind.JOIN.tag, joined.tag());
+        assertTrue(joined.content().getString().startsWith("\ue9ac "));
+        assertEquals(SystemChat.Kind.NOTICE.tag.indicatorColor(), joined.tag().indicatorColor());
+        GuiMessage left = SystemChat.restyle(server(10, Component.translatable("multiplayer.player.left", "친구").withStyle(ChatFormatting.YELLOW)));
+        assertSame(SystemChat.Kind.LEAVE.tag, left.tag());
+        assertTrue(left.content().getString().startsWith("\ue9ad "));
+        assertNotEquals(net.minecraft.network.chat.TextColor.fromLegacyFormat(ChatFormatting.YELLOW), left.content().getSiblings().get(1).getStyle().getColor());
+    }
+
     @Test void everyMessageHasTheIconExceptIndentedLines() {
         for (String key : new String[]{"casino.newyearcountdown.result.win", "casino.newyearcountdown.result.big"}) {
             assertTrue(SystemChat.restyle(server(10, Component.translatable(key))).content().getString().startsWith("\ue9a3 "));

@@ -10,6 +10,8 @@ import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
 
 /**
  * 잔 복셀 메시: 카탈로그의 복셀(원본 voxel.js 가 만든 것)에서 겉으로 드러난 면만 뽑아 두고 그린다.
@@ -446,9 +448,15 @@ public final class JjanGlassMesh {
 
     private static void quad(VertexConsumer vc, PoseStack.Pose e, float ax, float ay, float az, float bx, float by, float bz,
                              float cx, float cy, float cz, float dx, float dy, float dz, float nx, float ny, float nz, int argb, int light) {
-        vc.addVertex(e, ax, ay, az).setColor(argb).setUv(0.25f, 0.75f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(e, nx, ny, nz);
-        vc.addVertex(e, bx, by, bz).setColor(argb).setUv(0.75f, 0.75f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(e, nx, ny, nz);
-        vc.addVertex(e, cx, cy, cz).setColor(argb).setUv(0.75f, 0.25f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(e, nx, ny, nz);
-        vc.addVertex(e, dx, dy, dz).setColor(argb).setUv(0.25f, 0.25f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(e, nx, ny, nz);
+        Vector3f n = e.transformNormal(nx, ny, nz, new Vector3f()), p = new Vector3f();
+        Matrix4f at = e.pose();
+        at.transformPosition(ax, ay, az, p);
+        vc.addVertex(p.x, p.y, p.z, argb, 0.25f, 0.75f, OverlayTexture.NO_OVERLAY, light, n.x, n.y, n.z);
+        at.transformPosition(bx, by, bz, p);
+        vc.addVertex(p.x, p.y, p.z, argb, 0.75f, 0.75f, OverlayTexture.NO_OVERLAY, light, n.x, n.y, n.z);
+        at.transformPosition(cx, cy, cz, p);
+        vc.addVertex(p.x, p.y, p.z, argb, 0.75f, 0.25f, OverlayTexture.NO_OVERLAY, light, n.x, n.y, n.z);
+        at.transformPosition(dx, dy, dz, p);
+        vc.addVertex(p.x, p.y, p.z, argb, 0.25f, 0.25f, OverlayTexture.NO_OVERLAY, light, n.x, n.y, n.z);
     }
 }

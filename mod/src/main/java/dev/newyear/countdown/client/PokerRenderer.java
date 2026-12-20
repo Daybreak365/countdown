@@ -1,5 +1,6 @@
 package dev.newyear.countdown.client;
 
+import com.google.common.base.Suppliers;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -15,6 +16,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Supplier;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -47,6 +49,9 @@ public class PokerRenderer implements BlockEntityRenderer<PokerBlockEntity, BeSt
     /** 버튼 색 (동작 순서: 폴드 체크 콜 베팅 레이즈 올인 딜 혼자 카지노폴드 카지노콜). */
     private static final int[] BUTTON = {0xFFB23A3A, 0xFF4F7A68, 0xFF2F8A55, 0xFFD2A33A, 0xFFD2A33A, 0xFF7A58B0, 0xFF2F8A55, 0xFF3A6EB2, 0xFFB23A3A, 0xFF2F8A55};
     private static final int[] BUTTON_INK = {0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFF2A1A08, 0xFF2A1A08, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF};
+
+    /** 움직이지 않는 부분 (처음 그릴 때 한 번 만든다). */
+    private static final Supplier<GeoBuffers.Mesh> STATIC = Suppliers.memoize(() -> GeoBuffers.Mesh.bake(PokerRenderer::drawStatic));
 
     private final Font font;
     private static final Map<BlockPos, float[]> HEAD = new HashMap<>();
@@ -89,12 +94,13 @@ public class PokerRenderer implements BlockEntityRenderer<PokerBlockEntity, BeSt
         float yaw = be.facing().toYRot();
         double dist = camera.pos.distanceTo(Vec3.atCenterOf(be.getBlockPos()));
         CasinoHud.seen(be.getBlockPos(), dist);
+        if (!GeoBuffers.inView(camera, be.getBlockPos())) return;
         Vec3 camLocal = be.local(camera.pos);
 
         m.pushPose();
         m.translate(0.5, 0, 0.5);
         m.rotate(Axis.YP.rotationDegrees(-yaw));
-        drawStatic(new BellModel.Painter(buffers, m, light, 0));
+        buffers.mesh(STATIC.get(), m, light);
         drawFelt(buffers, m, light);
         drawSnowman(buffers, m, light, be, time, camLocal);
         if (dist < 48) {
@@ -537,7 +543,7 @@ public class PokerRenderer implements BlockEntityRenderer<PokerBlockEntity, BeSt
         m.translate(0, 0.0125, -4 * scale);
         m.rotate(Axis.XP.rotationDegrees(90));
         m.scale(scale, scale, scale);
-        buffers.text(m, d, -font.width(d) / 2f, 0, 0xFF202020, false, 0, light);
+        buffers.text(m, d, -GeoBuffers.width(font, d) / 2f, 0, 0xFF202020, false, 0, light);
         m.popPose();
     }
 
@@ -582,12 +588,12 @@ public class PokerRenderer implements BlockEntityRenderer<PokerBlockEntity, BeSt
                 }
                 Component t = buttonText(be, s, b[k]);
                 float scale = 0.0046f;
-                float w = font.width(t) * scale;
+                float w = GeoBuffers.width(font, t) * scale;
                 if (w > PokerTable.BTN_W - 0.02) scale *= (float) ((PokerTable.BTN_W - 0.02) / w);
                 m.translate(0, 0.0035 + up, -4 * scale);
                 m.rotate(Axis.XP.rotationDegrees(90));
                 m.scale(scale, scale, scale);
-                buffers.text(m, t, -font.width(t) / 2f, 0, BUTTON_INK[b[k]], false, 0, FULL_BRIGHT);
+                buffers.text(m, t, -GeoBuffers.width(font, t) / 2f, 0, BUTTON_INK[b[k]], false, 0, FULL_BRIGHT);
                 m.popPose();
             }
         }
@@ -636,7 +642,7 @@ public class PokerRenderer implements BlockEntityRenderer<PokerBlockEntity, BeSt
         m.translate(0, 0, -4 * scale);
         m.rotate(Axis.XP.rotationDegrees(90));
         m.scale(scale, scale, scale);
-        buffers.text(m, t, -font.width(t) / 2f, 0, color, false, 0, FULL_BRIGHT);
+        buffers.text(m, t, -GeoBuffers.width(font, t) / 2f, 0, color, false, 0, FULL_BRIGHT);
         m.popPose();
     }
 
@@ -669,12 +675,12 @@ public class PokerRenderer implements BlockEntityRenderer<PokerBlockEntity, BeSt
         double gap = Math.min(0.055, (PokerTable.SIGN_Y1 - PokerTable.SIGN_Y0 - 0.08) / lines.size());
         for (int i = 0; i < lines.size(); i++) {
             float scale = i == 0 ? 0.0052f : 0.0036f;
-            float w = font.width(lines.get(i)) * scale;
+            float w = GeoBuffers.width(font, lines.get(i)) * scale;
             if (w > room) scale *= (float) (room / w);
             m.pushPose();
             m.translate(cx, y, PokerTable.SIGN_Z + 0.0018);
             m.scale(scale, -scale, scale);
-            buffers.text(m, lines.get(i), -font.width(lines.get(i)) / 2f, 0, colors.get(i), false, 0, FULL_BRIGHT);
+            buffers.text(m, lines.get(i), -GeoBuffers.width(font, lines.get(i)) / 2f, 0, colors.get(i), false, 0, FULL_BRIGHT);
             m.popPose();
             y -= i == 0 ? gap * 1.2 : gap;
         }
@@ -708,7 +714,7 @@ public class PokerRenderer implements BlockEntityRenderer<PokerBlockEntity, BeSt
 
     private void railText(GeoBuffers buffers, PoseStack m, int s, Component t, double out, float scale, int color) {
         double[] p = PokerTable.seatPoint(s, 0, out);
-        float w = font.width(t) * scale;
+        float w = GeoBuffers.width(font, t) * scale;
         if (w > 0.5) scale *= (float) (0.5 / w);
         m.pushPose();
         m.translate(p[0], PokerTable.RAIL_TOP + 0.0015, p[1]);
@@ -716,7 +722,7 @@ public class PokerRenderer implements BlockEntityRenderer<PokerBlockEntity, BeSt
         m.translate(0, 0, -4 * scale);
         m.rotate(Axis.XP.rotationDegrees(90));
         m.scale(scale, scale, scale);
-        buffers.text(m, t, -font.width(t) / 2f, 0, color, false, 0, FULL_BRIGHT);
+        buffers.text(m, t, -GeoBuffers.width(font, t) / 2f, 0, color, false, 0, FULL_BRIGHT);
         m.popPose();
     }
 
@@ -809,7 +815,7 @@ public class PokerRenderer implements BlockEntityRenderer<PokerBlockEntity, BeSt
         m.rotate(Axis.YP.rotationDegrees(yaw));
         m.rotate(camera.orientation);
         m.scale(scale, -scale, scale);
-        buffers.text(m, text, -font.width(text) / 2f, 0f, color, false, background, FULL_BRIGHT);
+        buffers.text(m, text, -GeoBuffers.width(font, text) / 2f, 0f, color, false, background, FULL_BRIGHT);
         m.popPose();
     }
 }

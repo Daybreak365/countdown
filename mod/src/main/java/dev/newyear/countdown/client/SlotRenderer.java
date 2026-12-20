@@ -1,5 +1,6 @@
 package dev.newyear.countdown.client;
 
+import com.google.common.base.Suppliers;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -10,6 +11,7 @@ import dev.newyear.countdown.casino.SlotBlockEntity;
 import dev.newyear.countdown.casino.SlotCabinet;
 import dev.newyear.countdown.casino.SlotRules;
 import java.util.List;
+import java.util.function.Supplier;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
@@ -39,6 +41,9 @@ public class SlotRenderer implements BlockEntityRenderer<SlotBlockEntity, BeStat
     private static final int[] LINE_COLOR = {0xFFE8C46A, 0xFF8FD3FF, 0xFF8BE39A, 0xFFFF9EC7, 0xFFFFB067};
     /** 정산 뒤 당첨 줄을 보여 주는 시간 (틱). */
     private static final int SHOW_TICKS = 200;
+
+    /** 움직이지 않는 부분 (처음 그릴 때 한 번 만든다). */
+    private static final Supplier<GeoBuffers.Mesh> STATIC = Suppliers.memoize(() -> GeoBuffers.Mesh.bake(SlotRenderer::drawStatic));
 
     private final Font font;
 
@@ -80,11 +85,12 @@ public class SlotRenderer implements BlockEntityRenderer<SlotBlockEntity, BeStat
         float yaw = be.facing().toYRot();
         double dist = camera.pos.distanceTo(Vec3.atCenterOf(be.getBlockPos()));
         CasinoHud.seen(be.getBlockPos(), dist);
+        if (!GeoBuffers.inView(camera, be.getBlockPos())) return;
 
         m.pushPose();
         m.translate(0.5, 0, 0.5);
         m.rotate(Axis.YP.rotationDegrees(-yaw));
-        drawStatic(new BellModel.Painter(buffers, m, light, 0));
+        buffers.mesh(STATIC.get(), m, light);
         drawLever(buffers.getBuffer(RenderTypes.entityCutout(WHITE)), m, light, leverAngle(be, time), 0);
         drawReels(buffers, m, be, time);
         drawBulbs(buffers, m, be, time, light);
@@ -237,7 +243,7 @@ public class SlotRenderer implements BlockEntityRenderer<SlotBlockEntity, BeStat
             m.translate((x0 + x1) / 2, y + 0.0015, (SlotCabinet.BTN_Z0 + SlotCabinet.BTN_Z1) / 2 - 4 * scale);
             m.rotate(Axis.XP.rotationDegrees(90));
             m.scale(scale, scale, scale);
-            buffers.text(m, t, -font.width(t) / 2f, 0, dim ? 0xFF9AA0A8 : 0xFFFFF4D6, false, 0, FULL_BRIGHT);
+            buffers.text(m, t, -GeoBuffers.width(font, t) / 2f, 0, dim ? 0xFF9AA0A8 : 0xFFFFF4D6, false, 0, FULL_BRIGHT);
             m.popPose();
         }
     }
@@ -286,7 +292,7 @@ public class SlotRenderer implements BlockEntityRenderer<SlotBlockEntity, BeStat
     }
 
     private float fit(Component t, float scale, double maxWidth) {
-        float w = font.width(t) * scale;
+        float w = GeoBuffers.width(font, t) * scale;
         return w > maxWidth ? (float) (scale * maxWidth / w) : scale;
     }
 
@@ -295,7 +301,7 @@ public class SlotRenderer implements BlockEntityRenderer<SlotBlockEntity, BeStat
         m.pushPose();
         m.translate(x, y, z);
         m.scale(scale, -scale, scale);
-        buffers.text(m, t, -font.width(t) / 2f, 0, color, false, 0, FULL_BRIGHT);
+        buffers.text(m, t, -GeoBuffers.width(font, t) / 2f, 0, color, false, 0, FULL_BRIGHT);
         m.popPose();
     }
 

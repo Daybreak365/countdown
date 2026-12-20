@@ -138,7 +138,8 @@ public final class CountdownHud {
                 ctx.fill(0, 0, w, 1, snow);
                 for (int x = 3; x < w - 3; x++) {
                     int k = x % 11;
-                    if (k == 2 || k == 3 || k == 7) ctx.fill(x, 1, x + 1, 2, snow);
+                    // 2·3 은 나란히 붙은 두 점이라 한 번에 칠한다 (판 하나에 수십 번 칠하지 않게)
+                    if (k == 2 || k == 7 || k == 3 && x == 3) ctx.fill(x, 1, Math.min(x + (k == 2 ? 2 : 1), w - 3), 2, snow);
                     if (k == 3) ctx.fill(x, 2, x + 1, 3, snow);
                 }
                 ctx.fill(0, 0, 2, 2, snow);
@@ -146,10 +147,10 @@ public final class CountdownHud {
             }
             case CANDY -> {
                 // 캔디케인 줄무늬 (위 2px, 아래 1px)
-                for (int x = 0; x < w; x++) {
-                    int c = ((x / 3) % 2 == 0) ? 0xFFE04B4B : 0xFFFFFFFF;
-                    ctx.fill(x, 0, x + 1, 2, c);
-                    ctx.fill(x, h - 1, x + 1, h, c);
+                for (int x = 0; x < w; x += 3) {
+                    int c = ((x / 3) % 2 == 0) ? 0xFFE04B4B : 0xFFFFFFFF, end = Math.min(x + 3, w);
+                    ctx.fill(x, 0, end, 2, c);
+                    ctx.fill(x, h - 1, end, h, c);
                 }
             }
             case GOLD_LINE -> {

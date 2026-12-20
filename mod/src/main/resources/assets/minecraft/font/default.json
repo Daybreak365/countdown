@@ -62,6 +62,24 @@
       "chars": [
         "\ue9a7\ue9a8\ue9a9"
       ]
+    },
+    {
+      "type": "bitmap",
+      "file": "newyearcountdown:font/keys_volume.png",
+      "ascent": 8,
+      "height": 10,
+      "chars": [
+        "\ue9aa\ue9ab"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "newyearcountdown:font/keys_people.png",
+      "ascent": 8,
+      "height": 10,
+      "chars": [
+        "\ue9ac\ue9ad"
+      ]
     }
   ]
 }

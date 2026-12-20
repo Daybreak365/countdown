@@ -6,6 +6,7 @@ import dev.newyear.countdown.NewYearCountdown;
 import dev.newyear.countdown.gacha.CapsuleItem;
 import dev.newyear.countdown.gacha.GachaMachineBlock;
 import dev.newyear.countdown.gacha.GachaMachineBlockEntity;
+import java.util.function.Consumer;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
@@ -46,6 +47,20 @@ public class GachaRenderer implements BlockEntityRenderer<GachaMachineBlockEntit
 
     /** 돔 안 캡슐 더미 위치 {x, y, z, 층}. */
     private static final float[][] BALLS = buildBalls();
+    private static final float BALL_R = 0.085f;
+    private static final double REACH = 3;
+
+    /** 움직이지 않는 몸체, 통째로 도는 손잡이와 덮개, 가만히 쌓인 캡슐들, 색마다 캡슐 하나. */
+    private static final GeoBuffers.Part CABINET = new GeoBuffers.Part(GachaRenderer::cabinet), HANDLE = new GeoBuffers.Part(GachaRenderer::handle),
+            FLAP = new GeoBuffers.Part(GachaRenderer::flap), RESTING = new GeoBuffers.Part(GachaRenderer::resting);
+    private static final GeoBuffers.Part[] BALL = new GeoBuffers.Part[CapsuleItem.RGB.length];
+
+    static {
+        for (int i = 0; i < BALL.length; i++) {
+            int rgb = CapsuleItem.RGB[i];
+            BALL[i] = new GeoBuffers.Part(p -> ball(p, rgb));
+        }
+    }
 
     private final Font textRenderer;
 
@@ -108,7 +123,7 @@ public class GachaRenderer implements BlockEntityRenderer<GachaMachineBlockEntit
 
     private void render(GachaMachineBlockEntity be, float tickDelta, PoseStack m, GeoBuffers providers, CameraRenderState camera, int light) {
         Level world = be.getLevel();
-        if (world == null) return;
+        if (world == null || !GeoBuffers.inView(camera, be.getBlockPos(), REACH)) return;
         float age = (world.getGameTime() - be.animStart) + tickDelta;
         boolean anim = age >= 0 && age < T + 2;
         float time = world.getGameTime() + tickDelta;
@@ -127,23 +142,7 @@ public class GachaRenderer implements BlockEntityRenderer<GachaMachineBlockEntit
         }
         BellModel.Painter p = new BellModel.Painter(providers, m, light, 0);
 
-        // ---- 몸체 ----
-        p.use(T_DARK, WHITE);
-        p.box(-0.47f, 0f, -0.47f, 0.47f, 0.10f, 0.47f);
-        p.use(T_RED, WHITE);
-        p.box(-0.42f, 0.10f, -0.42f, 0.42f, 0.80f, 0.42f);
-        p.use(T_GOLD, WHITE);
-        p.box(-0.45f, 0.80f, -0.45f, 0.45f, 0.88f, 0.45f);
-        p.box(-0.45f, 0.10f, -0.45f, -0.41f, 0.80f, -0.41f);
-        p.box(0.41f, 0.10f, -0.45f, 0.45f, 0.80f, -0.41f);
-        p.box(-0.45f, 0.10f, 0.41f, -0.41f, 0.80f, 0.45f);
-        p.box(0.41f, 0.10f, 0.41f, 0.45f, 0.80f, 0.45f);
-
-        // 앞면 패널 + 다이얼
-        p.use(T_WHITE, WHITE);
-        p.box(-0.30f, 0.42f, 0.42f, 0.30f, 0.76f, 0.455f);
-        p.use(T_DARK, WHITE);
-        p.box(-0.14f, 0.45f, 0.455f, 0.14f, 0.73f, 0.47f);
+        CABINET.draw(p);
 
         // 손잡이: 살짝 젖혔다가(0~4) 1.5바퀴 돈다(4~26), 끝에서 약간 되돌아와 멈춘다
         float turn;
@@ -159,31 +158,15 @@ public class GachaRenderer implements BlockEntityRenderer<GachaMachineBlockEntit
         m.pushPose();
         m.translate(0, 0.59f, 0.47f);
         m.rotate(Axis.ZP.rotationDegrees(-turn * 360f));
-        p.use(T_GOLD, WHITE);
-        p.box(-0.11f, -0.03f, 0f, 0.11f, 0.03f, 0.04f);
-        p.box(-0.03f, -0.11f, 0.002f, 0.03f, 0.11f, 0.042f);
-        p.box(-0.045f, -0.045f, 0.004f, 0.045f, 0.045f, 0.065f);
+        HANDLE.draw(p);
         m.popPose();
-
-        // 배출구와 받침
-        p.use(T_DARK, WHITE);
-        p.box(-0.11f, 0.30f, 0.42f, 0.11f, 0.38f, 0.435f);
-        p.box(-0.21f, 0.10f, 0.42f, 0.21f, 0.14f, 0.57f);
-        p.box(-0.21f, 0.14f, 0.42f, -0.18f, 0.30f, 0.57f);
-        p.box(0.18f, 0.14f, 0.42f, 0.21f, 0.30f, 0.57f);
-        // 배출구 안쪽 어둠
-        p.use(T_DARK, 0xFF222222);
-        p.box(-0.10f, 0.16f, 0.425f, 0.10f, 0.29f, 0.44f);
 
         // 배출구 덮개: 위쪽 경첩을 축으로 바깥으로 열렸다 닫힌다
         float flap = anim ? ease((age - 24f) / 3f) * 56f - ease((age - 33f) / 3f) * 56f : 0f;
         m.pushPose();
         m.translate(0, 0.30f, 0.465f);
         m.rotate(Axis.XP.rotationDegrees(-flap));
-        p.use(T_DARK, 0xFFDDDDDD);
-        p.box(-0.105f, -0.14f, -0.012f, 0.105f, 0f, 0.012f);
-        p.use(T_GOLD, WHITE);
-        p.box(-0.108f, -0.145f, -0.016f, 0.108f, -0.125f, 0.016f);
+        FLAP.draw(p);
         m.popPose();
 
         // 마퀴 전구: 평소엔 천천히 깜빡, 돌릴 때는 쫓아가고, 배출될 때는 한꺼번에 번쩍
@@ -206,8 +189,9 @@ public class GachaRenderer implements BlockEntityRenderer<GachaMachineBlockEntit
         p.lightOverride = -1;
 
         // ---- 돔 속 캡슐들: 평소엔 가만히, 돌릴 때는 층마다 반대 방향으로 소용돌이치며 튄다 ----
-        float spin = swirl > 0f ? age * 0.27f : 0f;
-        for (int i = 0; i < BALLS.length; i++) {
+        if (swirl <= 0f) RESTING.draw(p);
+        float spin = age * 0.27f;
+        for (int i = 0; swirl > 0f && i < BALLS.length; i++) {
             float[] b = BALLS[i];
             int layer = (int) b[3];
             float dir = (layer & 1) == 0 ? 1f : -1f;
@@ -217,15 +201,13 @@ public class GachaRenderer implements BlockEntityRenderer<GachaMachineBlockEntit
             float rz = b[0] * sa + b[2] * ca;
             float bounce = swirl * Math.abs(0.05f * Mth.sin(age * 0.95f + i * 1.3f));
             float push = swirl * 0.03f * Mth.sin(age * 0.7f + i * 2.1f);    // 반지름 방향으로도 출렁
-            ball(p, m, rx * (1f + push * 3f), b[1] + bounce, rz * (1f + push * 3f), 0.085f,
-                    CapsuleItem.RGB[i % CapsuleItem.RGB.length], i * 37f + swirl * age * 11f * dir,
-                    swirl * 22f * Mth.sin(age * 0.45f + i));
+            placeBall(p, m, rx * (1f + push * 3f), b[1] + bounce, rz * (1f + push * 3f), i % CapsuleItem.RGB.length,
+                    i * 37f + swirl * age * 11f * dir, swirl * 22f * Mth.sin(age * 0.45f + i));
         }
 
         // ---- 배출되는 캡슐 ----
         if (anim && age >= 25f && age < T) {
-            float r = 0.085f;
-            float restY = 0.14f + r;
+            float restY = 0.14f + BALL_R;
             float y, z, roll = 0f, pop = 1f;
             if (age < 28f) {                                   // 덮개 밖으로 밀려나온다
                 float t = ease((age - 25f) / 3f);
@@ -245,14 +227,12 @@ public class GachaRenderer implements BlockEntityRenderer<GachaMachineBlockEntit
             }
             boolean glow = age >= 36f;
             if (age >= T - 2f) pop = 1f - ease((age - (T - 2f)) / 2f) * 0.9f;
-            if (glow) p.lightOverride = FULL;
             m.pushPose();
             m.translate(0, y, z);
             m.rotate(Axis.XP.rotationDegrees(roll));
             m.scale(pop, pop, pop);
-            ball(p, m, 0f, 0f, 0f, r, CapsuleItem.RGB[be.animColor % CapsuleItem.RGB.length], 20f, 0f);
+            placeBall(glow ? new BellModel.Painter(providers, m, FULL, 0) : p, m, 0f, 0f, 0f, be.animColor % CapsuleItem.RGB.length, 20f, 0f);
             m.popPose();
-            p.lightOverride = -1;
 
             // 반짝이: 받침대 위로 피어오르는 십자 불꽃
             if (age >= 35f) {
@@ -272,15 +252,7 @@ public class GachaRenderer implements BlockEntityRenderer<GachaMachineBlockEntit
             }
         }
 
-        // ---- 유리 돔 / 윗장식 ----
-        p.use(T_GOLD, WHITE);
-        p.box(-0.40f, 0.88f, -0.40f, 0.40f, 0.92f, 0.40f);
-        p.box(-0.37f, 1.72f, -0.37f, 0.37f, 1.78f, 0.37f);
-        p.use(T_RED, WHITE);
-        p.box(-0.26f, 1.78f, -0.26f, 0.26f, 1.84f, 0.26f);
-        p.use(T_DARK, WHITE);
-        p.box(-0.34f, 1.84f, -0.12f, 0.34f, 2.00f, 0.12f);
-
+        // ---- 유리 돔 ----
         p.setTranslucent(true);
         p.use(T_WHITE, GLASS);
         for (int k = 0; k < 2; k++) {
@@ -347,13 +319,10 @@ public class GachaRenderer implements BlockEntityRenderer<GachaMachineBlockEntit
 
     /**
      * 위는 색, 아래는 흰색인 캡슐. 중심 기준. 전용 광택 텍스처 + 정팔각 3단(구에 가깝게) + 이음매 띠.
-     * @param tilt 앞뒤 기울기(도) — 돔 안에서 구를 때의 뒤척임
      */
-    private static void ball(BellModel.Painter p, PoseStack m, float x, float y, float z, float r, int rgb, float yaw, float tilt) {
-        m.pushPose();
-        m.translate(x, y, z);
-        m.rotate(Axis.YP.rotationDegrees(yaw));
-        if (tilt != 0f) m.rotate(Axis.XP.rotationDegrees(tilt));
+    private static void ball(BellModel.Painter p, int rgb) {
+        PoseStack m = p.m;
+        float r = BALL_R;
         p.fullUv = true;
         int top = 0xFF000000 | rgb;
         // 위 반구
@@ -370,6 +339,80 @@ public class GachaRenderer implements BlockEntityRenderer<GachaMachineBlockEntit
         p.use(T_SEAM, 0xFFFFFFFF);
         octagon(p, m, r * 1.0f, -0.035f * r, 0.035f * r);
         p.fullUv = false;
+    }
+
+    /** 색이 color 번째인 캡슐을 놓는다. tilt = 앞뒤 기울기(도): 돔 안에서 구를 때의 뒤척임. */
+    private static void placeBall(BellModel.Painter p, PoseStack m, float x, float y, float z, int color, float yaw, float tilt) {
+        placeBall(p, m, x, y, z, BALL[color]::draw, yaw, tilt);
+    }
+
+    private static void placeBall(BellModel.Painter p, PoseStack m, float x, float y, float z, Consumer<BellModel.Painter> ball, float yaw, float tilt) {
+        m.pushPose();
+        m.translate(x, y, z);
+        m.rotate(Axis.YP.rotationDegrees(yaw));
+        if (tilt != 0f) m.rotate(Axis.XP.rotationDegrees(tilt));
+        ball.accept(p);
         m.popPose();
+    }
+
+    /** 돌리지 않을 때 돔 속에 가만히 쌓여 있는 캡슐들. */
+    private static void resting(BellModel.Painter p) {
+        for (int i = 0; i < BALLS.length; i++) {
+            int rgb = CapsuleItem.RGB[i % CapsuleItem.RGB.length];
+            placeBall(p, p.m, BALLS[i][0], BALLS[i][1], BALLS[i][2], b -> ball(b, rgb), i * 37f, 0f);
+        }
+    }
+
+    private static void cabinet(BellModel.Painter p) {
+        // ---- 몸체 ----
+        p.use(T_DARK, WHITE);
+        p.box(-0.47f, 0f, -0.47f, 0.47f, 0.10f, 0.47f);
+        p.use(T_RED, WHITE);
+        p.box(-0.42f, 0.10f, -0.42f, 0.42f, 0.80f, 0.42f);
+        p.use(T_GOLD, WHITE);
+        p.box(-0.45f, 0.80f, -0.45f, 0.45f, 0.88f, 0.45f);
+        p.box(-0.45f, 0.10f, -0.45f, -0.41f, 0.80f, -0.41f);
+        p.box(0.41f, 0.10f, -0.45f, 0.45f, 0.80f, -0.41f);
+        p.box(-0.45f, 0.10f, 0.41f, -0.41f, 0.80f, 0.45f);
+        p.box(0.41f, 0.10f, 0.41f, 0.45f, 0.80f, 0.45f);
+
+        // 앞면 패널 + 다이얼
+        p.use(T_WHITE, WHITE);
+        p.box(-0.30f, 0.42f, 0.42f, 0.30f, 0.76f, 0.455f);
+        p.use(T_DARK, WHITE);
+        p.box(-0.14f, 0.45f, 0.455f, 0.14f, 0.73f, 0.47f);
+
+        // 배출구와 받침
+        p.use(T_DARK, WHITE);
+        p.box(-0.11f, 0.30f, 0.42f, 0.11f, 0.38f, 0.435f);
+        p.box(-0.21f, 0.10f, 0.42f, 0.21f, 0.14f, 0.57f);
+        p.box(-0.21f, 0.14f, 0.42f, -0.18f, 0.30f, 0.57f);
+        p.box(0.18f, 0.14f, 0.42f, 0.21f, 0.30f, 0.57f);
+        // 배출구 안쪽 어둠
+        p.use(T_DARK, 0xFF222222);
+        p.box(-0.10f, 0.16f, 0.425f, 0.10f, 0.29f, 0.44f);
+
+        // 돔 받침과 윗장식
+        p.use(T_GOLD, WHITE);
+        p.box(-0.40f, 0.88f, -0.40f, 0.40f, 0.92f, 0.40f);
+        p.box(-0.37f, 1.72f, -0.37f, 0.37f, 1.78f, 0.37f);
+        p.use(T_RED, WHITE);
+        p.box(-0.26f, 1.78f, -0.26f, 0.26f, 1.84f, 0.26f);
+        p.use(T_DARK, WHITE);
+        p.box(-0.34f, 1.84f, -0.12f, 0.34f, 2.00f, 0.12f);
+    }
+
+    private static void handle(BellModel.Painter p) {
+        p.use(T_GOLD, WHITE);
+        p.box(-0.11f, -0.03f, 0f, 0.11f, 0.03f, 0.04f);
+        p.box(-0.03f, -0.11f, 0.002f, 0.03f, 0.11f, 0.042f);
+        p.box(-0.045f, -0.045f, 0.004f, 0.045f, 0.045f, 0.065f);
+    }
+
+    private static void flap(BellModel.Painter p) {
+        p.use(T_DARK, 0xFFDDDDDD);
+        p.box(-0.105f, -0.14f, -0.012f, 0.105f, 0f, 0.012f);
+        p.use(T_GOLD, WHITE);
+        p.box(-0.108f, -0.145f, -0.016f, 0.108f, -0.125f, 0.016f);
     }
 }

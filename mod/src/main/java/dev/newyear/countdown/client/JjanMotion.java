@@ -74,8 +74,11 @@ final class JjanMotion {
     static Glass update(Key key, long frame, double dt, double x, double y, double z, double angle, double tiltX) {
         Glass g = get(key);
         if (g.frame == frame) return g;
+        // 한동안 그리지 않은 잔(테이블이 화면 밖)은 그사이 옮겨진 거리를 한 프레임에 움직인 것으로 치지 않는다
+        boolean back = g.seen && frame - g.frame > 250_000_000L;
         g.frame = frame;
-        if (!g.seen || dt <= 0) {
+        if (back) g.vx = g.vz = g.ax = g.az = g.pvx = g.pvz = 0;
+        if (!g.seen || back || dt <= 0) {
             g.seen = true;
             g.x = x; g.y = y; g.z = z;
             return g;

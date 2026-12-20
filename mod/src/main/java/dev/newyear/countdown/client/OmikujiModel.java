@@ -55,13 +55,25 @@ public final class OmikujiModel {
         draw(new BellModel.Painter(providers, m, 0xF000F0, argb), 1.0e6f, -1, 0f);
     }
 
-    private static void draw(BellModel.Painter p, float age, int result, float time) {
-        boolean live = p.ghost == 0;
+    /** 움직이지 않는 사당 전체와, 모양은 그대로이고 흔들리기만 하는 부품들: 통, 방울, 등롱 하나, 종이 장식 한 가닥. */
+    private static final GeoBuffers.Part SHRINE = new GeoBuffers.Part(OmikujiModel::shrine), BARREL = new GeoBuffers.Part(OmikujiModel::barrel),
+            SUZU = new GeoBuffers.Part(OmikujiModel::suzu), LANTERN = new GeoBuffers.Part(OmikujiModel::lantern), SHIDE = new GeoBuffers.Part(OmikujiModel::shide);
+
+    private static void shrine(BellModel.Painter p) {
         drawBase(p);
         drawShrineFrame(p);
         drawAltar(p);
         drawOffering(p);
         drawAdminButton(p);
+        drawEma(p);
+        // 앞 보에 건 금줄 (시메나와)
+        p.use(T_ROPE, WHITE);
+        p.box(-1.12f, 2.74f, 1.17f, 1.12f, 2.84f, 1.23f);
+    }
+
+    private static void draw(BellModel.Painter p, float age, int result, float time) {
+        boolean live = p.ghost == 0;
+        SHRINE.draw(p);
 
         float shake = 0f; // 뽑는 동안 0~1
         if (age >= 0 && age < OmikujiBlockEntity.SHAKE_END + 6) {
@@ -74,7 +86,6 @@ public final class OmikujiModel {
         drawSuzu(p, age, shake, time, live);
         drawLanterns(p, time, live);
         drawSlip(p, age, result);
-        drawEma(p);
         drawShide(p, time, live);
     }
 
@@ -161,7 +172,11 @@ public final class OmikujiModel {
             p.m.rotate(Axis.ZP.rotation(0.24f * shake * Mth.cos(age * 1.37f)));
         }
         p.m.translate(0, -1.0, 0);
+        BARREL.draw(p);
+        p.m.popPose();
+    }
 
+    private static void barrel(BellModel.Painter p) {
         p.use(T_PILLAR, WHITE);
         octagon(p, 0.44f, 1.0f, 2.2f);
         p.use(T_GOLD, GOLD);
@@ -189,7 +204,6 @@ public final class OmikujiModel {
             p.box(-0.022f, 0f, -0.04f, 0.022f, 0.3f + 0.04f * (i % 3), 0.04f);
             p.m.popPose();
         }
-        p.m.popPose();
     }
 
     /** 뽑힌 막대: 구멍에서 튀어나와 잠깐 떠 있다가 다시 들어간다. */
@@ -258,6 +272,11 @@ public final class OmikujiModel {
         p.m.pushPose();
         p.m.translate(0, 3.0, 1.2);                                                     // 보에 매달린 점
         p.m.rotate(Axis.XP.rotation(swing));
+        SUZU.draw(p);
+        p.m.popPose();
+    }
+
+    private static void suzu(BellModel.Painter p) {
         p.use(T_ROPE, WHITE);
         p.box(-0.05f, -0.9f, -0.05f, 0.05f, 0f, 0.05f);                                 // 굵은 방울줄
         p.box(-0.13f, -0.9f, -0.03f, -0.07f, -0.2f, 0.03f);                             // 땋은 줄 가닥
@@ -268,7 +287,6 @@ public final class OmikujiModel {
         p.box(-0.17f, -1.22f, -0.17f, 0.17f, -0.9f, 0.17f);                             // 방울(스즈)
         p.use(T_BLACK, WHITE);
         p.box(-0.175f, -1.07f, -0.175f, 0.175f, -1.04f, 0.175f);                          // 방울 홈
-        p.m.popPose();
     }
 
     private static void drawLanterns(BellModel.Painter p, float time, boolean live) {
@@ -277,43 +295,49 @@ public final class OmikujiModel {
             p.m.pushPose();
             p.m.translate(s * 0.85f, 2.85, 1.2);
             p.m.rotate(Axis.XP.rotation(sway));
-            p.use(T_IRON, WHITE);
-            p.box(-0.015f, -0.3f, -0.015f, 0.015f, 0f, 0.015f);                         // 사슬
-            p.use(T_DARK, WHITE);
-            p.box(-0.14f, -0.36f, -0.14f, 0.14f, -0.3f, 0.14f);                         // 윗뚜껑
-            p.box(-0.14f, -0.76f, -0.14f, 0.14f, -0.7f, 0.14f);                         // 밑받침
-            p.use(T_LAMP, WHITE);
-            int old = p.lightOverride;
-            p.lightOverride = FULL_BRIGHT;                                              // 등불은 스스로 빛난다
-            p.box(-0.11f, -0.7f, -0.11f, 0.11f, -0.36f, 0.11f);
-            p.lightOverride = old;
-            p.use(T_DARK, WHITE);
-            for (int i = -1; i <= 1; i += 2) {                                          // 창살
-                p.box(i * 0.112f - 0.012f, -0.7f, -0.112f, i * 0.112f + 0.012f, -0.36f, 0.112f);
-                p.box(-0.112f, -0.7f, i * 0.112f - 0.012f, 0.112f, -0.36f, i * 0.112f + 0.012f);
-            }
-            p.use(T_PILLAR, WHITE);
-            p.box(-0.02f, -0.98f, -0.02f, 0.02f, -0.76f, 0.02f);                        // 붉은 술
+            LANTERN.draw(p);
             p.m.popPose();
         }
     }
 
-    /** 앞 보에 건 금줄(시메나와)과 지그재그로 접은 흰 종이 장식(시데). */
+    private static void lantern(BellModel.Painter p) {
+        p.use(T_IRON, WHITE);
+        p.box(-0.015f, -0.3f, -0.015f, 0.015f, 0f, 0.015f);                         // 사슬
+        p.use(T_DARK, WHITE);
+        p.box(-0.14f, -0.36f, -0.14f, 0.14f, -0.3f, 0.14f);                         // 윗뚜껑
+        p.box(-0.14f, -0.76f, -0.14f, 0.14f, -0.7f, 0.14f);                         // 밑받침
+        p.use(T_LAMP, WHITE);
+        int old = p.lightOverride;
+        p.lightOverride = FULL_BRIGHT;                                              // 등불은 스스로 빛난다
+        p.box(-0.11f, -0.7f, -0.11f, 0.11f, -0.36f, 0.11f);
+        p.lightOverride = old;
+        p.use(T_DARK, WHITE);
+        for (int i = -1; i <= 1; i += 2) {                                          // 창살
+            p.box(i * 0.112f - 0.012f, -0.7f, -0.112f, i * 0.112f + 0.012f, -0.36f, 0.112f);
+            p.box(-0.112f, -0.7f, i * 0.112f - 0.012f, 0.112f, -0.36f, i * 0.112f + 0.012f);
+        }
+        p.use(T_PILLAR, WHITE);
+        p.box(-0.02f, -0.98f, -0.02f, 0.02f, -0.76f, 0.02f);                        // 붉은 술
+    }
+
+    /** 앞 보의 금줄에 달린, 지그재그로 접은 흰 종이 장식(시데). */
     private static void drawShide(BellModel.Painter p, float time, boolean live) {
-        p.use(T_ROPE, WHITE);
-        p.box(-1.12f, 2.74f, 1.17f, 1.12f, 2.84f, 1.23f);
         float[] xs = {-0.62f, -0.34f, 0.34f, 0.62f};
         for (int i = 0; i < xs.length; i++) {
             float sway = live ? 0.08f * Mth.sin(time * 0.07f + i * 1.7f) : 0f;
             p.m.pushPose();
             p.m.translate(xs[i], 2.74f, 1.2f);
             p.m.rotate(Axis.XP.rotation(sway));
-            p.use(T_PAPER, WHITE);
-            for (int k = 0; k < 3; k++) {                                              // 지그재그 세 마디
-                float off = (k % 2 == 0 ? -0.025f : 0.025f);
-                p.box(-0.05f + off, -0.1f - k * 0.1f, -0.006f, 0.05f + off, -0.01f - k * 0.1f, 0.006f);
-            }
+            SHIDE.draw(p);
             p.m.popPose();
+        }
+    }
+
+    private static void shide(BellModel.Painter p) {
+        p.use(T_PAPER, WHITE);
+        for (int k = 0; k < 3; k++) {                                                  // 지그재그 세 마디
+            float off = (k % 2 == 0 ? -0.025f : 0.025f);
+            p.box(-0.05f + off, -0.1f - k * 0.1f, -0.006f, 0.05f + off, -0.01f - k * 0.1f, 0.006f);
         }
     }
 

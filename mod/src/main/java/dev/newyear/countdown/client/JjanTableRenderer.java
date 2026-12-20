@@ -12,7 +12,9 @@ import dev.newyear.countdown.jjan.JjanRules;
 import dev.newyear.countdown.jjan.JjanSession;
 import dev.newyear.countdown.jjan.JjanTableEntity;
 import dev.newyear.countdown.jjan.JjanTables;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -38,6 +40,12 @@ public class JjanTableRenderer implements BlockEntityRenderer<JjanTableEntity, B
     static final Identifier WHITE = ModReg.id("textures/block/jjan_white.png");
     private static final float S = (float) JjanRules.GLASS_SCALE;
     private static final int FULL_BRIGHT = 0xF000F0;
+
+    /** 테이블·의자·잔 받침 (내 받침만 금색이라 내 자리마다 하나씩, 처음 그릴 때 만든다). */
+    private record Look(JjanTables.Def def, int mySeat) {}
+
+    private static final Map<Look, GeoBuffers.Mesh> TABLES = new HashMap<>();
+    private static final Map<String, Identifier> TEXTURES = new HashMap<>();
 
     private final Font font;
 
@@ -74,17 +82,18 @@ public class JjanTableRenderer implements BlockEntityRenderer<JjanTableEntity, B
         Level world = be == null ? null : be.getLevel();
         if (world == null) return;
         JjanTables.Def def = be.def();
-        GeoBuffers buffers = new GeoBuffers();
         float time = world.getGameTime() + state.partialTicks;
         int light = LightCoordsUtil.getLightCoords(world, be.getBlockPos().above());
         float yaw = be.facing().toYRot();
         JjanClient.Seated mine = JjanClient.mine();
         int mySeat = mine != null && mine.pos().equals(be.getBlockPos()) ? mine.snap().seat() : -1;
+        if (mySeat < 0 && !GeoBuffers.inView(camera, be.getBlockPos(), Math.max(Math.max(-def.minX, def.maxX), Math.max(-def.minZ, def.maxZ)) + 4)) return;
 
+        GeoBuffers buffers = new GeoBuffers();
         m.pushPose();
         m.translate(0.5, 0, 0.5);
         m.rotate(Axis.YP.rotationDegrees(-yaw));
-        drawTable(new BellModel.Painter(buffers, m, light, 0), def, mySeat);
+        buffers.mesh(TABLES.computeIfAbsent(new Look(def, mySeat), l -> GeoBuffers.Mesh.bake(p -> drawTable(p, l.def, l.mySeat))), m, light);
 
         JjanPackets.TableS2C snap = be.clientSnap;
         List<JjanPackets.SeatSnap> seats = snap == null ? List.of() : snap.seats();
@@ -145,7 +154,7 @@ public class JjanTableRenderer implements BlockEntityRenderer<JjanTableEntity, B
         m.rotate(camera.orientation);             // 카메라를 향하게
         if (roll != 0f) m.rotate(Axis.ZP.rotation(roll));
         m.scale(scale, -scale, scale);
-        buffers.text(m, text, -font.width(text) / 2f, 0f, color, false, background, FULL_BRIGHT);
+        buffers.text(m, text, -GeoBuffers.width(font, text) / 2f, 0f, color, false, background, FULL_BRIGHT);
         m.popPose();
     }
 
@@ -195,7 +204,7 @@ public class JjanTableRenderer implements BlockEntityRenderer<JjanTableEntity, B
 
     static Identifier tex(String name) {
         // jjan_ 으로 시작하면 이 모드의 결 텍스처(회색조, 원작 색을 곱해 쓴다)
-        return name.startsWith("jjan_") ? ModReg.id("textures/block/" + name + ".png") : Identifier.withDefaultNamespace("textures/block/" + name + ".png");
+        return TEXTURES.computeIfAbsent(name, n -> n.startsWith("jjan_") ? ModReg.id("textures/block/" + n + ".png") : Identifier.withDefaultNamespace("textures/block/" + n + ".png"));
     }
 
     static void drawTable(BellModel.Painter p, JjanTables.Def def, int mySeat) {

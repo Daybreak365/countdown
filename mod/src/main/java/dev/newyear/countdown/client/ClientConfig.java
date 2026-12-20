@@ -51,8 +51,11 @@ public final class ClientConfig {
     public boolean fireworksSmoke = true;
     /** 불꽃 쇼 동안 구름을 걷는다 (쇼 15초 전부터 천천히, 끝나고 10초 뒤 다시 덮임). */
     public boolean fireworksClearClouds = true;
-    /** 음악이 붙은 불꽃 쇼(/fireworks music)의 곡을 튼다 ('음반' 음량을 따른다). */
+    /** 음악이 붙은 불꽃 쇼(/fireworks music)의 곡을 튼다 (음량은 fireworksMusicVolume). */
     public boolean fireworksMusic = true;
+    /** '음악 및 소리'의 불꽃놀이 소리·불꽃놀이 음악 음량 (0~1). 불꽃 소리는 원래 갈래 음량 대신 이 값과 주 음량을 따른다. */
+    public double fireworksSoundVolume = 1.0;
+    public double fireworksMusicVolume = 1.0;
     /** 영상 만들기용으로 최근 3분을 늘 기록해 둔다 (둘레 엔티티의 움직임만, 메모리 수십 MB 이하). */
     public boolean replayRecord = true;
     /** 영상: 길이(초), 초당 프레임, 시네마 비율 띠, 가장 볼만한 구간을 고를지. */
@@ -80,10 +83,16 @@ public final class ClientConfig {
             if (loaded != null) {
                 if (loaded.position == null) loaded.position = Position.TOP_LEFT;
                 if (loaded.theme == null) loaded.theme = HudTheme.CHRISTMAS;
+                loaded.fireworksSoundVolume = unit(loaded.fireworksSoundVolume);
+                loaded.fireworksMusicVolume = unit(loaded.fireworksMusicVolume);
                 instance = loaded;
             }
         } catch (Exception ignored) {
         }
+    }
+
+    private static double unit(double v) {
+        return Double.isFinite(v) ? Math.max(0, Math.min(1, v)) : 1.0;
     }
 
     public static void save() {

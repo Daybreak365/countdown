@@ -16,6 +16,9 @@ import net.minecraft.world.level.Level;
 
 /** 보신각 블록 렌더러: 모델(BellModel)을 마스터 칸 기준으로 그린다. */
 public class BellRenderer implements BlockEntityRenderer<BosingakBellBlockEntity, BeState<BosingakBellBlockEntity>> {
+    /** 지붕 끝까지의 거리 (폭 12칸, 높이 8칸쯤). */
+    private static final double REACH = 10;
+
     public BellRenderer(BlockEntityRendererProvider.Context context) {}
 
     @Override
@@ -50,7 +53,7 @@ public class BellRenderer implements BlockEntityRenderer<BosingakBellBlockEntity
 
     private void render(BosingakBellBlockEntity be, float tickDelta, PoseStack m, GeoBuffers providers, CameraRenderState camera, int light) {
         Level world = be.getLevel();
-        if (world == null) return;
+        if (world == null || !GeoBuffers.inView(camera, be.getBlockPos(), REACH)) return;
         int lt = LightCoordsUtil.getLightCoords(world, be.getBlockPos().above(2));
 
         float angle = Mth.lerp(tickDelta, be.prevStrikerAngle, be.strikerAngle);

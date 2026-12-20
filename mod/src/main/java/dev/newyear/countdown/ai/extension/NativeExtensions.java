@@ -142,12 +142,39 @@ public final class NativeExtensions implements AutoCloseable {
             else if("file".equals(uri.getScheme()))paths.add(root.toAbsolutePath().toString());
         }catch(RuntimeException ignored){}
         for(Class<?> type:List.of(NativeExtension.class,JsonObject.class,net.minecraft.server.MinecraftServer.class))try{paths.add(Path.of(type.getProtectionDomain().getCodeSource().getLocation().toURI()).toString());}catch(Exception ignored){}
+        // On a dedicated server Fabric adds Minecraft's own libraries (jspecify, DFU, brigadier, fastutil...) only to its
+        // class loader, not to java.class.path or the launcher class path. javac needs them too: game signatures carry
+        // jspecify @Nullable, and without it every source touching such a method failed with "cannot access Nullable".
+        try{var manifests=NativeExtension.class.getClassLoader().getResources("META-INF/MANIFEST.MF");while(manifests.hasMoreElements()){Path p=codeRoot(manifests.nextElement());if(p!=null)paths.add(p.toString());}}catch(IOException|RuntimeException ignored){}
         return String.join(File.pathSeparator,paths);}
+    /** The jar or directory a class-path resource URL comes from, or null for anything that is not a local file. */
+    static Path codeRoot(URL url){
+        try{
+            if("jar".equals(url.getProtocol())){String inner=url.getFile();int end=inner.indexOf("!/");if(end<0)return null;URI uri=new URI(inner.substring(0,end));return "file".equals(uri.getScheme())?Path.of(uri):null;}
+            if("file".equals(url.getProtocol())){Path manifest=Path.of(url.toURI());return manifest.getParent()==null?null:manifest.getParent().getParent();}
+        }catch(Exception ignored){}
+        return null;}
+    /** javac echoes each offending source line with a caret under it. Generated sources are often a single long line, so
+     *  the echo alone used up the diagnostic budget and hid the cause ("class file for ... not found", "symbol: ...").
+     *  Keep a short window around the caret instead. */
+    static String compactJavac(String output){
+        String[] lines=output.split("\\R",-1);StringBuilder out=new StringBuilder();
+        for(int i=0;i<lines.length;i++){
+            String line=lines[i];
+            if(i+1<lines.length&&lines[i+1].matches(" *\\^ *")){
+                int col=Math.min(lines[i+1].indexOf('^'),line.length()),from=Math.max(0,col-60),to=Math.min(line.length(),col+40);
+                String prefix=from>0?"...":"";
+                out.append(prefix).append(line,from,to).append(to<line.length()?"...":"").append('\n').append(" ".repeat(prefix.length()+col-from)).append("^\n");
+                i++;continue;
+            }
+            out.append(line.length()>400?line.substring(0,400)+"...":line).append('\n');
+        }
+        return out.toString().strip();}
     private void run(List<String> command,Path dir,int timeout,String log)throws Exception{
         ProcessBuilder builder=new ProcessBuilder(command).directory(dir.toFile()).redirectErrorStream(true);Map<String,String> old=new HashMap<>(builder.environment());builder.environment().clear();for(String key:List.of("SystemRoot","WINDIR","PATH","JAVA_HOME","LANG","DOCKER_HOST","DOCKER_CONTEXT","DOCKER_CONFIG"))if(old.containsKey(key))builder.environment().put(key,old.get(key));builder.environment().put("TEMP",dir.toString());builder.environment().put("TMP",dir.toString());
         Process child=builder.start();process=child;
         Thread drain=Thread.ofVirtual().start(()->{try(var input=child.getInputStream();var output=Files.newOutputStream(dir.resolve(log))){byte[] buf=new byte[8192];int count,total=0;while((count=input.read(buf))!=-1){int keep=Math.min(count,Math.max(0,262144-total));if(keep>0)output.write(buf,0,keep);total+=keep;}}catch(IOException ignored){}});
-        try{if(!child.waitFor(timeout,TimeUnit.SECONDS))throw new TimeoutException("Extension process exceeded "+timeout+" seconds");drain.join(2000);if(child.exitValue()!=0){String output=Files.readString(dir.resolve(log));throw new IOException("Process failed: "+output.substring(0,Math.min(3000,output.length())));}}finally{child.descendants().forEach(ProcessHandle::destroyForcibly);if(child.isAlive())child.destroyForcibly();process=null;}}
+        try{if(!child.waitFor(timeout,TimeUnit.SECONDS))throw new TimeoutException("Extension process exceeded "+timeout+" seconds");drain.join(2000);if(child.exitValue()!=0){String output=Files.readString(dir.resolve(log));if(log.equals("compile.log"))output=compactJavac(output);throw new IOException("Process failed: "+output.substring(0,Math.min(3000,output.length())));}}finally{child.descendants().forEach(ProcessHandle::destroyForcibly);if(child.isAlive())child.destroyForcibly();process=null;}}
     public void unloadModules(){for(String script:new ArrayList<>(cleanups.keySet()))cleanup(script);for(Loaded module:loaded.values()){try{module.module.close();}catch(Exception ignored){}try{module.loader.close();}catch(IOException ignored){}}loaded.clear();}
     @Override public void close(){worker.shutdownNow();Process p=process;if(p!=null){p.descendants().forEach(ProcessHandle::destroyForcibly);p.destroyForcibly();}unloadModules();}
 }

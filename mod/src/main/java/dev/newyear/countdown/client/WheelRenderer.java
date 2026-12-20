@@ -45,6 +45,9 @@ public class WheelRenderer implements BlockEntityRenderer<WheelBlockEntity, BeSt
     /** 레버 손잡이 공 (붉은 옻칠) 과 팔 (금). */
     private static final int KNOB = 0xFFC8323C, KNOB_HI = 0xFFF07A80, ARM = 0xFFE8C46A, ARM_DARK = 0xFFB8913A;
 
+    /** 움직이지 않는 부분 (돌림판 종류마다 처음 그릴 때 한 번 만든다). */
+    private static final Map<WheelGame, GeoBuffers.Mesh> STATIC = new HashMap<>();
+
     private final Font font;
 
     public WheelRenderer(BlockEntityRendererProvider.Context ctx) {
@@ -92,11 +95,12 @@ public class WheelRenderer implements BlockEntityRenderer<WheelBlockEntity, BeSt
         double dist = camera.pos.distanceTo(Vec3.atCenterOf(be.getBlockPos()));
         CasinoHud.seen(be.getBlockPos(), dist);
         WheelClient.tick(be, time, dist);
+        if (!GeoBuffers.inView(camera, be.getBlockPos())) return;
 
         m.pushPose();
         m.translate(0.5, 0, 0.5);
         m.rotate(Axis.YP.rotationDegrees(-yaw));
-        drawStatic(new BellModel.Painter(buffers, m, light, 0), game);
+        buffers.mesh(STATIC.computeIfAbsent(game, g -> GeoBuffers.Mesh.bake(p -> drawStatic(p, g))), m, light);
         double angle = be.angle(time);
         drawWheel(buffers, m, light, angle, game);
         drawPointer(buffers, m, light, WheelSpin.pointerTilt(angle, game.segments));
@@ -596,12 +600,12 @@ public class WheelRenderer implements BlockEntityRenderer<WheelBlockEntity, BeSt
         Component t = game.luck() ? Component.translatable("casino.newyearcountdown.luck.plate", WheelGame.ringName(game.ring))
                 : Component.translatable("casino.newyearcountdown.wheel.plate");
         float scale = 0.0072f;
-        float w = font.width(t) * scale;
+        float w = GeoBuffers.width(font, t) * scale;
         if (w > WheelStand.PLATE_X * 1.8) scale *= (float) (WheelStand.PLATE_X * 1.8 / w);
         m.pushPose();
         m.translate(0, (WheelStand.PLATE_Y0 + WheelStand.PLATE_Y1) / 2 + 4.5 * scale, WheelStand.PLINTH_Z1 + 0.0125);
         m.scale(scale, -scale, scale);
-        buffers.text(m, t, -font.width(t) / 2f, 0, 0xFFE8C46A, false, 0, FULL_BRIGHT);
+        buffers.text(m, t, -GeoBuffers.width(font, t) / 2f, 0, 0xFFE8C46A, false, 0, FULL_BRIGHT);
         m.popPose();
     }
 
@@ -611,7 +615,7 @@ public class WheelRenderer implements BlockEntityRenderer<WheelBlockEntity, BeSt
                 : Component.translatable("casino.newyearcountdown.wheel.plate");
         float scale = 0.0045f;
         double room = WheelStand.BET_X1 - WheelStand.BET_X0 - 0.04;
-        if (font.width(t) * scale > room) scale = (float) (room / font.width(t));
+        if (GeoBuffers.width(font, t) * scale > room) scale = (float) (room / GeoBuffers.width(font, t));
         flatText(buffers, m, t, (WheelStand.BET_X0 + WheelStand.BET_X1) / 2, WheelStand.TABLE_Y + 0.003,
                 WheelStand.TABLE_TEXT_Z - 4 * scale, scale, 0xFFE8C46A, FULL_BRIGHT);
         if (game.luck()) return;
@@ -630,7 +634,7 @@ public class WheelRenderer implements BlockEntityRenderer<WheelBlockEntity, BeSt
         m.translate(x, y, z);
         m.rotate(Axis.XP.rotationDegrees(90));
         m.scale(scale, scale, scale);
-        buffers.text(m, t, -font.width(t) / 2f, 0, color, false, 0, light);
+        buffers.text(m, t, -GeoBuffers.width(font, t) / 2f, 0, color, false, 0, light);
         m.popPose();
     }
 
@@ -667,7 +671,7 @@ public class WheelRenderer implements BlockEntityRenderer<WheelBlockEntity, BeSt
         m.rotate(Axis.YP.rotationDegrees(yaw));   // 구조물 회전을 되돌리고
         m.rotate(camera.orientation);             // 카메라를 향하게
         m.scale(scale, -scale, scale);
-        buffers.text(m, text, -font.width(text) / 2f, 0f, color, false, background, FULL_BRIGHT);
+        buffers.text(m, text, -GeoBuffers.width(font, text) / 2f, 0f, color, false, background, FULL_BRIGHT);
         m.popPose();
     }
 }

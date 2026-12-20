@@ -1,5 +1,6 @@
 package dev.newyear.countdown.client;
 
+import com.google.common.base.Suppliers;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -13,6 +14,7 @@ import dev.newyear.countdown.casino.RouletteTable;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
@@ -55,6 +57,9 @@ public class LotteryRenderer implements BlockEntityRenderer<LotteryBlockEntity, 
         for (int t = 0; t < LotteryRules.TYPES; t++) FACE[t] = ModReg.id("textures/entity/casino/lottery_" + LotteryRules.IDS[t] + "_face.png");
     }
 
+    /** 움직이지 않는 부분 (처음 그릴 때 한 번 만든다). */
+    private static final Supplier<GeoBuffers.Mesh> STATIC = Suppliers.memoize(() -> GeoBuffers.Mesh.bake(LotteryRenderer::drawStatic));
+
     private final Font font;
 
     public LotteryRenderer(BlockEntityRendererProvider.Context ctx) {
@@ -95,6 +100,7 @@ public class LotteryRenderer implements BlockEntityRenderer<LotteryBlockEntity, 
         float yaw = be.facing().toYRot();
         double dist = camera.pos.distanceTo(Vec3.atCenterOf(be.getBlockPos()));
         CasinoHud.seen(be.getBlockPos(), dist);
+        if (!GeoBuffers.inView(camera, be.getBlockPos())) return;
         Vec3 cam = be.local(camera.pos);
         LotteryClient.Hover h = LotteryClient.hover();
         int aimed = h != null && h.zone() >= LotteryClient.SLOT0 && h.pos().equals(be.getBlockPos()) ? h.zone() - LotteryClient.SLOT0 : -1;
@@ -103,7 +109,7 @@ public class LotteryRenderer implements BlockEntityRenderer<LotteryBlockEntity, 
         m.pushPose();
         m.translate(0.5, 0, 0.5);
         m.rotate(Axis.YP.rotationDegrees(-yaw));
-        drawStatic(new BellModel.Painter(buffers, m, light, 0));
+        buffers.mesh(STATIC.get(), m, light);
         drawSnowman(buffers, m, light, be, time, cam);
         drawDeskBell(buffers, m, light, time - be.bellAt);
         drawBulbs(buffers, m, be, time, light);
@@ -412,7 +418,7 @@ public class LotteryRenderer implements BlockEntityRenderer<LotteryBlockEntity, 
     // ------------------------------------------------------------------ 글자
 
     private float fit(Component t, float scale, double maxWidth) {
-        float w = font.width(t) * scale;
+        float w = GeoBuffers.width(font, t) * scale;
         return w > maxWidth ? (float) (scale * maxWidth / w) : scale;
     }
 
@@ -426,7 +432,7 @@ public class LotteryRenderer implements BlockEntityRenderer<LotteryBlockEntity, 
         m.pushPose();
         m.translate(x, y, z);
         m.scale(scale, -scale, scale);
-        buffers.text(m, t, -font.width(t) * (align + 1) / 2f, 0, color, false, 0, FULL_BRIGHT);
+        buffers.text(m, t, -GeoBuffers.width(font, t) * (align + 1) / 2f, 0, color, false, 0, FULL_BRIGHT);
         m.popPose();
     }
 }

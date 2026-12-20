@@ -21,6 +21,9 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 
 public class OmikujiRenderer implements BlockEntityRenderer<OmikujiBlockEntity, BeState<OmikujiBlockEntity>> {
+    /** 지붕 위에 뜨는 운세 글자 끝까지의 거리. */
+    private static final double REACH = 7;
+
     private final Font textRenderer;
 
     public OmikujiRenderer(BlockEntityRendererProvider.Context ctx) {
@@ -59,7 +62,7 @@ public class OmikujiRenderer implements BlockEntityRenderer<OmikujiBlockEntity, 
 
     private void render(OmikujiBlockEntity be, float tickDelta, PoseStack m, GeoBuffers providers, CameraRenderState camera, int light) {
         Level world = be.getLevel();
-        if (world == null) return;
+        if (world == null || !GeoBuffers.inView(camera, be.getBlockPos(), REACH)) return;
         int lt = LightCoordsUtil.getLightCoords(world, be.getBlockPos().above(4));
         float time = world.getGameTime() + tickDelta;
         float age = (world.getGameTime() - be.animStart) + tickDelta;
@@ -94,14 +97,14 @@ public class OmikujiRenderer implements BlockEntityRenderer<OmikujiBlockEntity, 
         m.pushPose();
         float big = 0.075f * s;
         m.scale(big, big, big);
-        providers.text(m, name, -textRenderer.width(name) / 2f, -4f, 0xFFFFFFFF, true, 0x40000000, 0xF000F0);
+        providers.text(m, name, -GeoBuffers.width(textRenderer, name) / 2f, -4f, 0xFFFFFFFF, true, 0x40000000, 0xF000F0);
         m.popPose();
 
         m.pushPose();
         float small = 0.026f * s;
         m.translate(0, 0.5f * s, 0);
         m.scale(small, small, small);
-        providers.text(m, msg, -textRenderer.width(msg) / 2f, 0f, 0xFFFFFFFF, true, 0x40000000, 0xF000F0);
+        providers.text(m, msg, -GeoBuffers.width(textRenderer, msg) / 2f, 0f, 0xFFFFFFFF, true, 0x40000000, 0xF000F0);
         m.popPose();
         m.popPose();
     }

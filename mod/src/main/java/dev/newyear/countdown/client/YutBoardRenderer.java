@@ -35,6 +35,7 @@ public class YutBoardRenderer implements BlockEntityRenderer<YutBoardBlockEntity
     private static final int WHITE = 0xFFFFFFFF;
     private static final int FULL = 0xF000F0;
     private static final float TOP = 2f / 16f;
+    private static final double REACH = 4;
 
     public YutBoardRenderer(BlockEntityRendererProvider.Context ctx) {
     }
@@ -75,7 +76,7 @@ public class YutBoardRenderer implements BlockEntityRenderer<YutBoardBlockEntity
 
     private void render(YutBoardBlockEntity be, float tickDelta, PoseStack m, GeoBuffers providers, CameraRenderState camera, int light) {
         Level world = be.getLevel();
-        if (world == null) return;
+        if (world == null || !GeoBuffers.inView(camera, be.getBlockPos(), REACH)) return;
         float time = world.getGameTime() + tickDelta;
         long now = world.getGameTime();
 
@@ -314,7 +315,7 @@ public class YutBoardRenderer implements BlockEntityRenderer<YutBoardBlockEntity
         m.rotate(camera.orientation);                      // 카메라를 향하게
         m.scale(scale, -scale, scale);
         var font = net.minecraft.client.Minecraft.getInstance().font;
-        out.text(m, text, -font.width(text) / 2f, 0f, color, false, 0x60000000, FULL);
+        out.text(m, text, -GeoBuffers.width(font, text) / 2f, 0f, color, false, 0x60000000, FULL);
         m.popPose();
     }
 

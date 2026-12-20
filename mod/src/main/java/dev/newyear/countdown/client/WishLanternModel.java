@@ -38,6 +38,9 @@ public final class WishLanternModel {
         return r * (float) Math.cos(Math.PI / SIDES);
     }
 
+    /** 대나무 살과 꼭대기 매듭 (모든 연등이 같다). */
+    private static final GeoBuffers.Part FRAME = new GeoBuffers.Part(WishLanternModel::frame);
+
     /**
      * @param rgb      종이 색 (0xRRGGBB)
      * @param time     틱(소수 포함): 불꽃 일렁임용
@@ -47,7 +50,7 @@ public final class WishLanternModel {
         BellModel.Painter p = new BellModel.Painter(providers, m, FULL, 0);
         float flick = 0.88f + 0.12f * Mth.sin(time * 1.9f + seed * 9f) + 0.06f * Mth.sin(time * 3.7f + seed * 3f);
 
-        drawFrame(p);
+        FRAME.draw(p);
         drawFlame(p, flick, time, seed);
 
         // ---- 종이 ----
@@ -69,15 +72,14 @@ public final class WishLanternModel {
         int innerTop = argb(60, 255, 170, 80);
         ring(p, R_BOTTOM * 0.9f, BODY_BOTTOM_Y + 0.02f, R_TOP * 0.9f, BODY_TOP_Y - 0.08f, inner, innerTop, 1.0f);
         p.setTranslucent(false);
+    }
 
+    private static void frame(BellModel.Painter p) {
         // 꼭대기 매듭과 술
         p.use(T_GOLD, tintOf(0.95f, 0.8f, 0.45f));
         p.box(-0.05f, SHOULDER_TOP_Y, -0.05f, 0.05f, SHOULDER_TOP_Y + 0.07f, 0.05f);
         p.use(T_DARK, 0xFFFFFFFF);
         p.box(-0.012f, SHOULDER_TOP_Y + 0.07f, -0.012f, 0.012f, SHOULDER_TOP_Y + 0.14f, 0.012f);
-    }
-
-    private static void drawFrame(BellModel.Painter p) {
         // 아래 대나무 테두리 (팔각)
         float side = (float) (2 * R_BOTTOM * Math.sin(Math.PI / SIDES));
         float ap = R_BOTTOM * (float) Math.cos(Math.PI / SIDES);
@@ -176,7 +178,7 @@ public final class WishLanternModel {
 
     private static void vert(BellModel.Painter p, PoseStack.Pose e, float x, float y, float z, float u, float v,
                              int color, float nx, float nz) {
-        p.vc.addVertex(e, x, y, z).setColor(color).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY)
+        p.buffer().addVertex(e, x, y, z).setColor(color).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY)
                 .setLight(FULL).setNormal(e, nx, nz == 0 && nx == 0 ? 1f : 0f, nz);
     }
 }

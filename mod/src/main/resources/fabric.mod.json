@@ -32,7 +32,7 @@
   "mixins": [
     {
       "config": "newyearcountdown.mixins.json",
-      "environment": "client"
+      "environment": "*"
     },
     {
       "config": "newyearcountdown.ai.mixins.json",

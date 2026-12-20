@@ -5,10 +5,12 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import dev.newyear.countdown.NewYearCountdown;
 import dev.newyear.countdown.bell.BosingakBellBlockEntity;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
+import org.joml.Matrix3f;
+import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 /**
  * 보신각 3D 모델 (구조물 좌표계: 마스터 칸 바닥 중심이 원점, 정면이 +Z, 폭은 X).
@@ -52,26 +54,30 @@ public final class BellModel {
         return 0xFF000000 | ((int) (r * 255) << 16) | ((int) (g * 255) << 8) | (int) (b * 255);
     }
 
+    /** 종각 · 대종 · 당목 줄 한 가닥 · 당목. 모양은 그대로이고 흔들리기만 한다. */
+    private static final GeoBuffers.Part FRAME = new GeoBuffers.Part(BellModel::frame), BELL = new GeoBuffers.Part(BellModel::bell),
+            ROPE = new GeoBuffers.Part(BellModel::rope), LOG = new GeoBuffers.Part(BellModel::log);
+
     /** 일반 그리기. 호출자가 이미 구조물 좌표계로 변환해 둔 상태여야 한다. */
     public static void draw(GeoBuffers providers, PoseStack m, int light,
                             float strikerAngle, float bellSway) {
-        Painter p = new Painter(providers, m, light, 0);
-        drawFrame(p);
-        drawBell(p, bellSway);
-        drawStriker(p, strikerAngle);
+        draw(new Painter(providers, m, light, 0), strikerAngle, bellSway);
     }
 
     /** 홀로그램 그리기 (반투명 단색 틴트). */
     public static void drawGhost(GeoBuffers providers, PoseStack m, int argb) {
-        Painter p = new Painter(providers, m, 0xF000F0, argb);
-        drawFrame(p);
-        drawBell(p, 0f);
-        drawStriker(p, 0f);
+        draw(new Painter(providers, m, 0xF000F0, argb), 0f, 0f);
+    }
+
+    private static void draw(Painter p, float strikerAngle, float bellSway) {
+        FRAME.draw(p);
+        drawBell(p, bellSway);
+        drawStriker(p, strikerAngle);
     }
 
     // ======================= 종각 =======================
 
-    private static void drawFrame(Painter p) {
+    private static void frame(Painter p) {
         float hang = BosingakBellBlockEntity.HANG_Y;
         float[] px = {BosingakBellBlockEntity.PILLAR_L, BosingakBellBlockEntity.PILLAR_R};
 
@@ -111,12 +117,17 @@ public final class BellModel {
 
     private static void drawBell(Painter p, float sway) {
         float hang = BosingakBellBlockEntity.HANG_Y;
-        float y0 = BosingakBellBlockEntity.BELL_BOTTOM_Y;
-
         p.m.pushPose();
         p.m.translate(0, hang, 0);
         p.m.rotate(Axis.ZP.rotation(sway));  // 매단 지점을 축으로 흔들림
         p.m.translate(0, -hang, 0);
+        BELL.draw(p);
+        p.m.popPose();
+    }
+
+    private static void bell(Painter p) {
+        float hang = BosingakBellBlockEntity.HANG_Y;
+        float y0 = BosingakBellBlockEntity.BELL_BOTTOM_Y;
 
         for (float[] l : BELL_LAYERS) {
             boolean band = l[3] > 0;
@@ -148,24 +159,20 @@ public final class BellModel {
         p.box(-0.22f, top + 0.3f, -0.1f, 0.22f, top + 0.45f, 0.1f);
         p.use(T_IRON, WHITE);
         p.box(-0.06f, top + 0.45f, -0.06f, 0.06f, hang, 0.06f);
-        p.m.popPose();
     }
 
     // ======================= 당목 (통나무) =======================
 
     private static void drawStriker(Painter p, float angle) {
-        float len = BosingakBellBlockEntity.ROPE_L;
         float cx = BosingakBellBlockEntity.X_LOG;
         float topY = BosingakBellBlockEntity.HANG_Y;
-        float h = BosingakBellBlockEntity.LOG_HALF_LEN;
 
         // 두 가닥의 줄
-        p.use(T_ROPE, WHITE);
         for (int side = -1; side <= 1; side += 2) {
             p.m.pushPose();
             p.m.translate(cx + 0.8f * side, topY, 0);
             p.m.rotate(Axis.ZP.rotation(angle));
-            p.box(-0.05f, -len + 0.18f, -0.05f, 0.05f, 0f, 0.05f);
+            ROPE.draw(p);
             p.m.popPose();
         }
 
@@ -173,8 +180,20 @@ public final class BellModel {
         p.m.pushPose();
         p.m.translate(cx, topY, 0);
         p.m.rotate(Axis.ZP.rotation(angle));
-        p.m.translate(0, -len, 0);
+        p.m.translate(0, -BosingakBellBlockEntity.ROPE_L, 0);
         p.m.rotate(Axis.ZP.rotation(-angle));
+        LOG.draw(p);
+        p.m.popPose();
+    }
+
+    /** 매단 점에서 아래로 늘어진 줄 한 가닥. */
+    private static void rope(Painter p) {
+        p.use(T_ROPE, WHITE);
+        p.box(-0.05f, -BosingakBellBlockEntity.ROPE_L + 0.18f, -0.05f, 0.05f, 0f, 0.05f);
+    }
+
+    private static void log(Painter p) {
+        float h = BosingakBellBlockEntity.LOG_HALF_LEN;
 
         p.use(T_LOG, WHITE);
         p.boxAlongX(-h, -0.2f, -0.2f, h, 0.2f, 0.2f);
@@ -197,10 +216,12 @@ public final class BellModel {
         for (int side = -1; side <= 1; side += 2) {
             p.box(side * 0.8f - 0.08f, 0.2f, -0.08f, side * 0.8f + 0.08f, 0.3f, 0.08f);        // 줄 매듭
         }
-        p.m.popPose();
     }
 
     // ======================= 그리기 도우미 =======================
+
+    /** 무엇을 그릴지: 모두, 움직이지 않는 부분만(GeoBuffers.Mesh 로 미리 만들 때), 움직이는 부분만(매 프레임). */
+    enum Pass { ALL, STILL, MOVING }
 
     /** 재질(텍스처+색)을 바꿔가며 박스를 그리는 도우미. 16px = 1블록 밀도로 텍스처를 타일링한다. */
     static final class Painter {
@@ -215,7 +236,11 @@ public final class BellModel {
         boolean evenGlow;
         boolean translucent;    // true 면 반투명 레이어(색의 알파 사용)
         boolean fullUv;         // true 면 면 하나에 텍스처 전체(0~1)를 입힌다 (작은 부품에 전용 텍스처를 쓸 때)
-        VertexConsumer vc;
+        Pass pass = Pass.ALL;
+        /** true 인 동안 그리는 것은 프레임마다 바뀌는 부분이다 (색·자리·켜짐). 반투명은 늘 그렇게 친다. */
+        boolean moving;
+        private @Nullable VertexConsumer vc;
+        private final Vector3f spot = new Vector3f(), normal = new Vector3f();
 
         Painter(GeoBuffers providers, PoseStack m, int light, int ghost) {
             this.providers = providers;
@@ -243,12 +268,24 @@ public final class BellModel {
             this.color = color;
             if (!tex.equals(current)) {
                 current = tex;
-                vc = providers.getBuffer((ghost != 0 || translucent) ? RenderTypes.entityTranslucent(tex) : RenderTypes.entityCutout(tex));
+                vc = null;   // 이 재질로 실제로 그릴 때 가져온다
             }
+        }
+
+        /** 지금 재질의 버퍼 (상자가 아닌 면을 직접 넣을 때). */
+        VertexConsumer buffer() {
+            if (vc == null) vc = ghost != 0 || translucent ? providers.getBuffer(RenderTypes.entityTranslucent(current)) : providers.cutout(current);
+            return vc;
+        }
+
+        /** 지금 그리는 쪽이 아닌 부분인가 (pass). */
+        private boolean skip() {
+            return pass != Pass.ALL && (pass == Pass.MOVING) != (moving || translucent);
         }
 
         /** 여섯 면을 모두 그리는 일반 박스. */
         void box(float x1, float y1, float z1, float x2, float y2, float z2) {
+            if (skip()) return;
             PoseStack.Pose e = m.last();
             faceXp(e, x1, y1, z1, x2, y2, z2, false);
             faceXn(e, x1, y1, z1, x2, y2, z2, false);
@@ -260,6 +297,7 @@ public final class BellModel {
 
         /** X 방향으로 누운 통나무의 옆면(±Y, ±Z): 나뭇결이 X 방향으로 흐르도록 UV 를 돌린다. */
         void boxAlongX(float x1, float y1, float z1, float x2, float y2, float z2) {
+            if (skip()) return;
             PoseStack.Pose e = m.last();
             faceZp(e, x1, y1, z1, x2, y2, z2, true);
             faceZn(e, x1, y1, z1, x2, y2, z2, true);
@@ -269,6 +307,7 @@ public final class BellModel {
 
         /** 통나무 양 끝면(±X). */
         void endCapsX(float x1, float x2, float y1, float y2, float z1, float z2) {
+            if (skip()) return;
             PoseStack.Pose e = m.last();
             faceXp(e, x1, y1, z1, x2, y2, z2, false);
             faceXn(e, x1, y1, z1, x2, y2, z2, false);
@@ -306,12 +345,20 @@ public final class BellModel {
                           float ux, float uy, float uz, float lu,
                           float vx, float vy, float vz, float lv,
                           float nx, float ny, float nz, boolean rotate) {
+            VertexConsumer vc = buffer();
+            if (evenGlow && lightOverride >= 0) {
+                // 포즈의 회전을 되돌린 위쪽: 변환 뒤 법선이 월드 위를 향해 두 방향광을 모두 정면으로 받는다
+                Matrix3f nm = e.normal();
+                e.transformNormal(nm.m01(), nm.m11(), nm.m21(), normal);
+            } else {
+                e.transformNormal(nx, ny, nz, normal);
+            }
             if (fullUv) {
                 // 바깥에서 볼 때 반시계 방향(앞면)이 되도록 넣는다. 반대로 넣으면 양면 렌더 타입의 면별 조명이 법선을 뒤집어 윗면이 아랫면처럼 어두워진다
-                vertex(e, ox, oy, oz, 0f, 1f, rotate, nx, ny, nz);
-                vertex(e, ox + ux * lu, oy + uy * lu, oz + uz * lu, 1f, 1f, rotate, nx, ny, nz);
-                vertex(e, ox + ux * lu + vx * lv, oy + uy * lu + vy * lv, oz + uz * lu + vz * lv, 1f, 0f, rotate, nx, ny, nz);
-                vertex(e, ox + vx * lv, oy + vy * lv, oz + vz * lv, 0f, 0f, rotate, nx, ny, nz);
+                vertex(vc, e, ox, oy, oz, 0f, 1f, rotate);
+                vertex(vc, e, ox + ux * lu, oy + uy * lu, oz + uz * lu, 1f, 1f, rotate);
+                vertex(vc, e, ox + ux * lu + vx * lv, oy + uy * lu + vy * lv, oz + uz * lu + vz * lv, 1f, 0f, rotate);
+                vertex(vc, e, ox + vx * lv, oy + vy * lv, oz + vz * lv, 0f, 0f, rotate);
                 return;
             }
             for (float s = 0; s < lu - 1e-4f; s += 1f) {
@@ -319,25 +366,18 @@ public final class BellModel {
                 for (float t = 0; t < lv - 1e-4f; t += 1f) {
                     float tv = Math.min(1f, lv - t);
                     // 네 모서리 (왼쪽 아래, 오른쪽 아래, 오른쪽 위, 왼쪽 위): 바깥에서 볼 때 반시계 방향
-                    vertex(e, ox + ux * s + vx * t, oy + uy * s + vy * t, oz + uz * s + vz * t, 0f, 1f, rotate, nx, ny, nz);
-                    vertex(e, ox + ux * (s + su) + vx * t, oy + uy * (s + su) + vy * t, oz + uz * (s + su) + vz * t, su, 1f, rotate, nx, ny, nz);
-                    vertex(e, ox + ux * (s + su) + vx * (t + tv), oy + uy * (s + su) + vy * (t + tv), oz + uz * (s + su) + vz * (t + tv), su, 1f - tv, rotate, nx, ny, nz);
-                    vertex(e, ox + ux * s + vx * (t + tv), oy + uy * s + vy * (t + tv), oz + uz * s + vz * (t + tv), 0f, 1f - tv, rotate, nx, ny, nz);
+                    vertex(vc, e, ox + ux * s + vx * t, oy + uy * s + vy * t, oz + uz * s + vz * t, 0f, 1f, rotate);
+                    vertex(vc, e, ox + ux * (s + su) + vx * t, oy + uy * (s + su) + vy * t, oz + uz * (s + su) + vz * t, su, 1f, rotate);
+                    vertex(vc, e, ox + ux * (s + su) + vx * (t + tv), oy + uy * (s + su) + vy * (t + tv), oz + uz * (s + su) + vz * (t + tv), su, 1f - tv, rotate);
+                    vertex(vc, e, ox + ux * s + vx * (t + tv), oy + uy * s + vy * (t + tv), oz + uz * s + vz * (t + tv), 0f, 1f - tv, rotate);
                 }
             }
         }
 
-        private void vertex(PoseStack.Pose e, float x, float y, float z, float u, float v, boolean rotate,
-                            float nx, float ny, float nz) {
-            float uu = rotate ? v : u;
-            float vv = rotate ? 1f - u : v;
-            if (evenGlow && lightOverride >= 0) {
-                // 포즈의 회전을 되돌린 위쪽: 변환 뒤 법선이 월드 위를 향해 두 방향광을 모두 정면으로 받는다
-                org.joml.Matrix3f nm = e.normal();
-                nx = nm.m01(); ny = nm.m11(); nz = nm.m21();
-            }
-            vc.addVertex(e, x, y, z).setColor(color).setUv(uu, vv)
-                    .setOverlay(OverlayTexture.NO_OVERLAY).setLight(lightOverride >= 0 ? lightOverride : light).setNormal(e, nx, ny, nz);
+        private void vertex(VertexConsumer vc, PoseStack.Pose e, float x, float y, float z, float u, float v, boolean rotate) {
+            e.pose().transformPosition(x, y, z, spot);
+            vc.addVertex(spot.x, spot.y, spot.z, color, rotate ? v : u, rotate ? 1f - u : v,
+                    OverlayTexture.NO_OVERLAY, lightOverride >= 0 ? lightOverride : light, normal.x, normal.y, normal.z);
         }
     }
 }

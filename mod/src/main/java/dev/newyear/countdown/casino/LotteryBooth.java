@@ -246,7 +246,7 @@ public final class LotteryBooth {
             p(l, Math.min(e, out), 0.3, ZB + 0.1, Math.max(e, out), 2.05, CZ0 - 0.08, "jjan_metal", GOLD_DARK);
             double out2 = e + s * 0.01;
             p(l, Math.min(e, out2), 0.32, ZB + 0.12, Math.max(e, out2), 2.03, CZ0 - 0.1, "jjan_fabric", LEATHER);
-            p(l, Math.min(e, ei) - 0.004, BASE_Y, CZ0 - 0.02, Math.max(e, ei) + 0.004, ROOF_Y, CZ0, "jjan_metal", GOLD_DARK);
+            p(l, Math.min(e, ei) - 0.004, BASE_Y, CZ0 - 0.02, Math.max(e, ei) + 0.004, ROOF_Y, CZ0 + 0.004, "jjan_metal", GOLD_DARK);   // 벽 끝면보다 살짝 앞 (같은 면이면 그리는 순서에 따라 나무가 보인다)
         }
         p(l, SNOW_X - 0.42, BASE_Y, SNOW_Z - 0.38, SNOW_X + 0.42, LIFT, SNOW_Z + 0.38, "jjan_wood", WALNUT_DARK);
         List<RouletteTable.Part> body = new ArrayList<>();

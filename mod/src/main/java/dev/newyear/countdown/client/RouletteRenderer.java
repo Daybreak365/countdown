@@ -1,5 +1,6 @@
 package dev.newyear.countdown.client;
 
+import com.google.common.base.Suppliers;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -14,6 +15,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -52,6 +54,9 @@ public class RouletteRenderer implements BlockEntityRenderer<RouletteBlockEntity
     static {
         for (float[] c : CONE) CONE_ROWS.add(discRows(c[0]));
     }
+
+    /** 움직이지 않는 부분 (처음 그릴 때 한 번 만든다). */
+    private static final Supplier<GeoBuffers.Mesh> STATIC = Suppliers.memoize(() -> GeoBuffers.Mesh.bake(RouletteRenderer::drawStatic));
 
     private final Font font;
 
@@ -93,11 +98,12 @@ public class RouletteRenderer implements BlockEntityRenderer<RouletteBlockEntity
         float yaw = be.facing().toYRot();
         double dist = camera.pos.distanceTo(Vec3.atCenterOf(be.getBlockPos()));
         CasinoHud.seen(be.getBlockPos(), dist);
+        if (!GeoBuffers.inView(camera, be.getBlockPos())) return;
 
         m.pushPose();
         m.translate(0.5, 0, 0.5);
         m.rotate(Axis.YP.rotationDegrees(-yaw));
-        drawStatic(new BellModel.Painter(buffers, m, light, 0));
+        buffers.mesh(STATIC.get(), m, light);
         drawFelt(buffers, m, light);
 
         double rotor = be.rotorAngle(time);
@@ -452,7 +458,7 @@ public class RouletteRenderer implements BlockEntityRenderer<RouletteBlockEntity
         m.pushPose();
         m.translate(x, y, z);
         m.scale(scale, -scale, scale);
-        buffers.text(m, t, center ? -font.width(t) / 2f : 0, 0, color, false, 0, FULL_BRIGHT);
+        buffers.text(m, t, center ? -GeoBuffers.width(font, t) / 2f : 0, 0, color, false, 0, FULL_BRIGHT);
         m.popPose();
     }
 
@@ -490,7 +496,7 @@ public class RouletteRenderer implements BlockEntityRenderer<RouletteBlockEntity
         m.rotate(Axis.YP.rotationDegrees(yaw));   // 구조물 회전을 되돌리고
         m.rotate(camera.orientation);             // 카메라를 향하게
         m.scale(scale, -scale, scale);
-        buffers.text(m, text, -font.width(text) / 2f, 0f, color, false, background, FULL_BRIGHT);
+        buffers.text(m, text, -GeoBuffers.width(font, text) / 2f, 0f, color, false, background, FULL_BRIGHT);
         m.popPose();
     }
 }

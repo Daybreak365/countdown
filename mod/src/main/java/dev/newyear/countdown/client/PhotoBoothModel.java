@@ -3,10 +3,13 @@ package dev.newyear.countdown.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.newyear.countdown.photo.PhotoBooth;
+import java.util.HashMap;
+import java.util.Map;
 import net.minecraft.client.gui.Font;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
+import org.jspecify.annotations.Nullable;
 
 /**
  * 포토부스 3D 모델: "겨울밤의 아르데코 사진관".
@@ -67,18 +70,36 @@ public final class PhotoBoothModel {
         PhotoFrames.Frame f = PhotoFrames.get(frame);
         boolean shooting = age >= 0 && age < PhotoBooth.TOTAL;
         float flash = flash(age, shooting);
+        // 전구 빛·커튼·고드름 같은 것만 매번 그리고, 나머지는 사진 프레임과 시점마다 한 번 만들어 둔다
+        providers.mesh(STILL.computeIfAbsent(new Look(frame, cameraView), l -> GeoBuffers.Mesh.bake(p -> {
+            p.pass = BellModel.Pass.STILL;
+            draw(p, null, f, false, 0f, 1e6f, 0f, cameraView);
+        })), m, light);
         BellModel.Painter p = new BellModel.Painter(providers, m, light, 0);
+        p.pass = BellModel.Pass.MOVING;
+        draw(p, font, f, shooting, flash, age, time, cameraView);
+    }
+
+    private record Look(int frame, boolean cameraView) {}
+
+    private static final Map<Look, GeoBuffers.Mesh> STILL = new HashMap<>();
+
+    /** p.pass 에 맞는 부분만 그린다. 움직이는 것은 p.moving 을 켜고 그린다. font 가 없으면 글자는 뺀다. */
+    private static void draw(BellModel.Painter p, @Nullable Font font, PhotoFrames.Frame f, boolean shooting, float flash, float age, float time, boolean cameraView) {
+        GeoBuffers providers = p.providers;
+        PoseStack m = p.m;
+        boolean still = p.pass != BellModel.Pass.MOVING;
         p.evenGlow = true;
-        shell(p, m, !cameraView);
+        if (still) shell(p, m, !cameraView);
         roof(p, m, time);
         marquee(p, m, providers, font, time, shooting, flash);
         front(p, m, providers, font, time, shooting);
         sides(p, m, providers, font, time);
         if (!cameraView) backPanel(p, m, providers, font, age, shooting);
-        floor(p);
+        if (still) floor(p);
         interior(p, m, time, !cameraView);
         backdrop(p, m, providers, font, f, time);
-        ornaments(p, m);
+        if (still) ornaments(p, m);
         if (!cameraView) kiosk(p, m, providers, font, age, shooting, flash);
     }
 
@@ -318,8 +339,10 @@ public final class PhotoBoothModel {
         }
         p.use(T_GOLD, GOLD_DIM);
         p.box(x - 0.05f, y - 0.05f, z - 0.02f, x + 0.05f, y + 0.05f, z);
+        p.moving = true;
         p.use(T_LAMP, c);
         p.box(x - 0.035f, y - 0.035f, z, x + 0.035f, y + 0.035f, z + 0.04f);
+        p.moving = false;
     }
 
     // ------------------------------------------------------------------ 정면: 금 문틀, 촬영 간판, 벽등, 견본 사진, 가랜드
@@ -423,9 +446,11 @@ public final class PhotoBoothModel {
         for (int k = 0; k < nl; k++) {
             float t = (k + 0.5f) / nl, x = x0 + len * t;
             float yy = y - sag * Mth.sin(t * Mth.PI) + (h(seed * 3 + k) - 0.5f) * thick * 0.6f;
+            p.moving = true;
             p.use(T_LAMP, twinkle(time, seed * 5 + k));
             float b = 0.024f, zf = z + thick * 0.48f;
             p.box(x - b, yy - b, zf, x + b, yy + b, zf + 2 * b);
+            p.moving = false;
         }
         p.lightOverride = -1;
         int no = Math.max(1, Math.round(len / 0.5f));
@@ -468,8 +493,10 @@ public final class PhotoBoothModel {
         for (int k = 0; k < 10; k++) {
             float a = (k + 0.3f) * Mth.TWO_PI / 10;
             float x = cx + Mth.cos(a) * r * 0.9f, y = cy + Mth.sin(a) * r * 0.9f;
+            p.moving = true;
             p.use(T_LAMP, twinkle(time, seed + k * 17));
             p.box(x - 0.025f, y - 0.025f, z + 0.17f, x + 0.025f, y + 0.025f, z + 0.22f);
+            p.moving = false;
         }
         p.lightOverride = -1;
         for (int k = 0; k < 6; k++) {
@@ -594,8 +621,10 @@ public final class PhotoBoothModel {
             for (int k = 0; k < 14; k++) {
                 float z = -IN + 0.18f + k * 0.35f;
                 float y = sag(z, 3.62f) - 0.04f;
+                p.moving = true;
                 p.use(T_LAMP, twinkle(time, k * 3 + (side > 0 ? 50 : 0)));
                 p.box(x - 0.028f, y - 0.05f, z - 0.028f, x + 0.028f, y + 0.01f, z + 0.028f);
+                p.moving = false;
             }
             p.lightOverride = -1;
             for (int fr = 0; fr < 2; fr++) {
@@ -637,8 +666,10 @@ public final class PhotoBoothModel {
             float sway = 0.012f * Mth.sin(time * 0.05f + i * 1.3f);
             boolean deep = (i & 1) == 0;
             float z0 = (deep ? IN + 0.06f : IN + 0.01f) + sway;
+            p.moving = true;
             p.use(T_WOOL, deep ? f.pleat() : f.backdrop());
             p.box(x0, 0.125f, z0, x0 + 0.5f, 2.92f, z0 + 0.1f);
+            p.moving = false;
         }
         // 이 아래는 카메라 쪽(-Z)을 보도록 평면을 돌려 그린다
         m.pushPose();
@@ -659,8 +690,10 @@ public final class PhotoBoothModel {
             int nb = (int) ((yTop - yBot) / 0.2f);
             for (int k = 0; k <= nb; k++) {
                 float y = yTop - k * 0.2f - 0.05f * h(500 + i * 13 + k);
+                p.moving = true;
                 p.use(T_LAMP, twinkle(time, 600 + i * 31 + k));
                 p.box(x - 0.022f, y - 0.022f, 0.05f, x + 0.022f, y + 0.022f, 0.09f);
+                p.moving = false;
             }
             p.lightOverride = -1;
         }
@@ -741,6 +774,7 @@ public final class PhotoBoothModel {
         p.box(-0.09f, cy - 0.09f, z1 + 0.074f, 0.09f, cy + 0.09f, z1 + 0.078f);
 
         // 링 라이트 (따뜻한 흰빛, 찍는 순간 하얗게)
+        p.moving = true;
         p.use(T_LAMP, flash > 0f ? WHITE : 0xFFFFEBCC);
         p.lightOverride = FULL;
         m.pushPose();
@@ -753,6 +787,7 @@ public final class PhotoBoothModel {
         }
         m.popPose();
         p.lightOverride = -1;
+        p.moving = false;
 
         // 출력구: 촬영이 끝나면 사진 띠가 스르륵 나온다
         p.use(T_GOLD, GOLD);
@@ -762,8 +797,10 @@ public final class PhotoBoothModel {
         float out = age - (PhotoBooth.TOTAL - 20);
         if (out > 0f && out < 220f) {
             float slide = Mth.clamp(out / 30f, 0f, 1f) * (1f - Mth.clamp((out - 190f) / 30f, 0f, 1f));
+            p.moving = true;
             p.use(T_WHITE, WHITE);
             p.box(-0.1f, 0.53f - 0.3f * slide, z1, 0.1f, 0.54f, z1 + 0.016f + 0.06f * slide);
+            p.moving = false;
         }
 
         // 화면 글자 (실내 쪽 +Z 를 향한다)
@@ -790,7 +827,7 @@ public final class PhotoBoothModel {
         m.translate(x, y, z);
         m.scale(scale, -scale, scale);
         Component c = Component.literal(s);
-        providers.text(m, c, -font.width(c) / 2f, -4f, color, false, 0, FULL);
+        providers.text(m, c, -GeoBuffers.width(font, c) / 2f, -4f, color, false, 0, FULL);
         m.popPose();
     }
 }

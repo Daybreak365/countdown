@@ -48,6 +48,7 @@ public class NewYearCountdown implements ModInitializer {
         dev.newyear.countdown.sparkler.Sparkler.init();
         ModItemGroup.init();
         dev.newyear.countdown.ai.compat.RetiredMaterials.init();
+        NoPhantoms.init();   // 팬텀 없음 (생성 막기 + 있던 팬텀 치우기)
 
         PayloadTypeRegistry.clientboundPlay().register(SyncPayload.ID, SyncPayload.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(SetTargetPayload.ID, SetTargetPayload.CODEC);

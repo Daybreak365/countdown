@@ -18,21 +18,26 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>바닐라는 유저 채팅·디스코드·시스템 메시지에 모두 같은 회색 막대를 붙인다. 여기서는 막대를 시스템 메시지만의 표시로 쓴다:
  * 종류({@link Kind})마다 막대 색과 앞에 붙는 아이콘이 다르고, 유저 채팅과 디스코드에는 막대가 없다. 접속·명령 결과·도전 과제 같은 기본 알림은
- * 글자도 옅게 한다. 빈칸으로 들여 쓴 줄은 윗줄에 딸린 설명(복권 등수 등)이라 아이콘 없이 막대만 잇는다.
+ * 글자도 옅게 한다. 서버 입장·퇴장은 그 알림과 같은 모양에 아이콘만 따로 쓴다. 빈칸으로 들여 쓴 줄은 윗줄에 딸린 설명(복권 등수 등)이라 아이콘 없이 막대만 잇는다.
  */
 public final class SystemChat {
-    /** 메시지 종류: 막대 색, 아이콘 글리프(tools/casino/key_glyphs.py), 막대에 마우스를 올리면 보일 이름. */
+    /** 메시지 종류: 막대 색, 아이콘 글리프(tools/casino/key_glyphs.py), 막대에 마우스를 올리면 보일 이름, 글자를 옅게 할지. */
     public enum Kind {
-        CASINO(0xF4CB3C, "\ue9a3", "casino"),
-        PLAY(0x5FC46A, "\ue9a7", "play"),
-        EVENT(0xFF6F7D, "\ue9a8", "event"),
-        NOTICE(0x8C96A3, "\ue9a9", "notice");
+        CASINO(0xF4CB3C, "\ue9a3", "casino", false),
+        PLAY(0x5FC46A, "\ue9a7", "play", false),
+        EVENT(0xFF6F7D, "\ue9a8", "event", false),
+        NOTICE(0x8C96A3, "\ue9a9", "notice", true),
+        /** 서버 입장·퇴장: 기본 알림처럼 회색 막대·옅은 글자, 아이콘만 따로 (사람 + 초록 더하기 / 빨강 빼기). */
+        JOIN(0x8C96A3, "\ue9ac", "join", true),
+        LEAVE(0x8C96A3, "\ue9ad", "leave", true);
 
         final String icon;
         final GuiMessageTag tag;
+        final boolean dim;
 
-        Kind(int color, String icon, String name) {
+        Kind(int color, String icon, String name, boolean dim) {
             this.icon = icon;
+            this.dim = dim;
             this.tag = new GuiMessageTag(color, null, Component.translatable("gui.newyearcountdown.chat." + name), "System");
         }
     }
@@ -62,7 +67,7 @@ public final class SystemChat {
         // 디스코드 줄의 글(content)은 DiscordMediaClient 가 같은 객체인지로 다시 찾으므로 건드리지 않는다
         if (discord || fromDiscord(m.content())) return with(m, m.content(), null);
         Kind kind = kind(m.content());
-        Component text = kind == Kind.NOTICE ? dim(m.content()) : m.content();
+        Component text = kind.dim ? dim(m.content()) : m.content();
         if (!m.content().getString().startsWith(" ")) text = Component.empty().append(Component.literal(kind.icon + " ").withStyle(ChatFormatting.WHITE)).append(text);
         return with(m, text, kind.tag);
     }
@@ -75,6 +80,8 @@ public final class SystemChat {
     static Kind kind(Component c) {
         if (c.getContents() instanceof TranslatableContents t) {
             String key = t.getKey();
+            if (key.startsWith("multiplayer.player.joined")) return Kind.JOIN;   // .renamed (이름을 바꾸고 들어옴) 포함
+            if (key.equals("multiplayer.player.left")) return Kind.LEAVE;
             int dot = key.indexOf('.');
             if (dot < 0 || !key.startsWith("newyearcountdown.", dot + 1)) return Kind.NOTICE;
             return switch (key.substring(0, dot)) {

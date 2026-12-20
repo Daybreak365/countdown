@@ -23,6 +23,8 @@ public class WishChatScreen extends Screen {
     private enum Tab { CHAT, QUESTS, HISTORY }
 
     private static final int SEND_W = 50, BOTTOM_BUTTON_W = 70;
+    /** 적다가 창을 닫아도 남는 글 (보내면 비운다). */
+    private static String draft = "";
 
     private final Hits hits = new Hits();
     private final SimpleDateFormat historyTime = new SimpleDateFormat("MM.dd HH:mm");
@@ -49,6 +51,8 @@ public class WishChatScreen extends Screen {
         input.setMaxLength(300);
         input.setBordered(false);
         input.setTextColor(WishUi.TEXT);
+        input.setValue(draft);
+        input.setResponder(t -> draft = t);
         addRenderableWidget(input);
         setInitialFocus(input);
         AiClientState.unread = 0;
