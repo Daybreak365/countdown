@@ -1,8 +1,0 @@
-{
-  "variants": {
-    "facing=north": { "model": "newyearcountdown:block/bosingak_bell" },
-    "facing=south": { "model": "newyearcountdown:block/bosingak_bell" },
-    "facing=east":  { "model": "newyearcountdown:block/bosingak_bell" },
-    "facing=west":  { "model": "newyearcountdown:block/bosingak_bell" }
-  }
-}

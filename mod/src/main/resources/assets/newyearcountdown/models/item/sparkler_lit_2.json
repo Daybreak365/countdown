@@ -1,6 +1,0 @@
-{
- "parent": "newyearcountdown:item/sparkler",
- "textures": {
-  "layer0": "newyearcountdown:item/sparkler_lit_2"
- }
-}

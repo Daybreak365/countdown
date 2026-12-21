@@ -1,0 +1,681 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>2027 카운트다운 · 서버 소개</title>
+<meta name="description" content="보신각 타종부터 사진, AI 소원, 짠 테이블, 겨울 카지노까지. 2027 카운트다운 서버에서 즐길 거리와 조작법을 찾아보세요.">
+<meta name="theme-color" content="#09142c">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="assets/launcher-icon.png">
+<link rel="preload" href="assets/noto.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="server.css">
+<script defer src="server.js"></script>
+</head>
+<body class="server">
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="top">
+  <div class="wrap nav">
+    <a class="brand" href="index.html" aria-label="2027 카운트다운 홈">
+      <img src="assets/launcher-icon.png" width="50" height="50" alt="">
+      <img class="word" src="assets/wordmark.svg" width="163" height="22" alt="">
+    </a>
+    <nav aria-label="메인 메뉴"><a href="index.html">다운로드</a><a href="connect.html">접속 방법</a><a href="server.html" aria-current="page">서버 소개</a></nav>
+  </div>
+</header>
+
+<main class="wrap inner" id="main">
+  <div class="serverHead">
+    <div><h1>서버 소개</h1><p class="lead">어떤 추억을 남길까요? 궁금한 컨텐츠를 골라 사용법을 확인하세요.</p></div>
+    <div class="finder" role="search">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+      <input id="q" type="search" placeholder="콘텐츠와 조작법 검색" autocomplete="off" aria-label="서버의 모든 콘텐츠와 조작법 검색">
+    </div>
+  </div>
+  <h2 id="categoryTitle"><svg aria-hidden="true" viewBox="0 0 16 16" width="17" height="17" fill="currentColor"><path d="M0 0h7v7H0zM9 0h7v7H9zM0 9h7v7H0zM9 9h7v7H9z"/></svg>카테고리 선택</h2>
+  <div class="categories" aria-labelledby="categoryTitle" role="group">
+    <a href="#festival" data-group="festival"><img src="assets/bosingak_bell.webp" alt=""><span>새해맞이</span></a>
+    <a href="#play" data-group="play"><img src="assets/items/capsule_c0.png" alt=""><span>놀이와 기념품</span></a>
+    <a href="#wish" data-group="wish"><img src="assets/firstsnow.svg" alt=""><span>AI 첫눈</span></a>
+    <a href="#jjan" data-group="jjan"><img src="assets/drinks/rainbow.png" alt=""><span>짠 테이블</span></a>
+    <a href="#casino" data-group="casino"><img src="assets/items/chip_gold.png" alt=""><span>겨울 카지노</span></a>
+    <a href="#discord" data-group="discord"><img src="assets/discord.svg" alt=""><span>Discord</span></a>
+  </div>
+  <div id="results" role="status" hidden></div>
+  <div class="grid">
+<section class="category" id="festival" aria-label="새해맞이"><article data-key="bell" data-tags="제야의 종 타종 종소리  새해맞이">
+    <a class="card" href="#bell" aria-haspopup="dialog">
+      <div class="art tone0 bell" aria-hidden="true"><img class="model" src="assets/bosingak_bell.webp" alt="" ></div>
+      <h2>보신각과 카운트다운</h2>
+      <p>자정에 울릴 33번의 종소리. 그전에 직접 당목을 휘둘러 마을에 종을 울려 보세요.</p>
+    </a>
+    <template><div class="detail">
+      <div class="artHead"><div class="art tone0 bell" aria-hidden="true"><img class="model" src="assets/bosingak_bell.webp" alt="" ></div><div class="featureName"><span>새해맞이</span><h2 id="featureTitle">보신각과 카운트다운</h2><p>자정에 울릴 33번의 종소리. 그전에 직접 당목을 휘둘러 마을에 종을 울려 보세요.</p></div></div>
+      <dl class="illustrated bell"><div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1 0 18 9 9 0 1 1 0-18m0 4v5l4 2"/></svg></span>마지막 30초</dt><dd>2027년 1월 1일 0시까지 남은 시간이 한국 시간 기준으로 표시돼요. 마지막 30초에는 째깍 소리가 나고 10초부터는 숫자가 깜빡여요. 숫자가 0이 되면 보신각이 자동으로 33번 울려요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/bosingak_bell.webp" class="" loading="lazy" alt=""></span>직접 타종하기</dt><dd>종 옆에 매달린 통나무인 당목을 우클릭하세요. 카메라가 정면으로 돌아가고 캐릭터가 두 손으로 손잡이를 잡아요. 한 번에 한 사람만 칠 수 있어요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M9 4a3 3 0 1 1 0 6 3 3 0 1 1 0-6M2 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M16 4a3 3 0 0 1 0 6m2 3q4 1 4 6"/></svg></span>친구에게 넘기기</dt><dd>마우스를 왼쪽으로 당긴 다음 오른쪽으로 휘두르세요. 빠를수록 더 크게 울려요. 주변 친구들에게도 종이 흔들리는 모습이 보여요. <kbd>Shift</kbd>를 누르면 자리를 내줘요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M9 3h6l1 3 4 1 2 4-3 2 1 4-3 3-3-1-2 3-3-3-3 1-3-3 1-4-2-2 2-4 4-1zM12 9a3 3 0 1 1 0 6 3 3 0 1 1 0-6"/></svg></span>나만의 시계</dt><dd><kbd>Esc</kbd> 메뉴에서 ‘카운트다운 설정’을 열면 위치와 크기, 째깍 소리를 조절할 수 있어요. 크리스마스, 겨울, 클래식, 골드 중 화면에 어울리는 테마를 골라 보세요. 새해가 되고 10분 뒤에는 시계가 사라져요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M2 12Q12 -3 22 12 12 27 2 12ZM12 9a3 3 0 1 1 0 6 3 3 0 1 1 0-6"/></svg></span>밤새 구경해도 괜찮아요</dt><dd>이 월드에서는 잠을 자지 않아도 팬텀이 나타나지 않아요. 지붕에 올라 새해 첫 불꽃을 기다려 보세요.</dd></div>
+</dl>
+      
+    </div></template>
+  </article>
+<article data-key="lantern" data-tags="조합 제작법 제작대 레시피   새해맞이">
+    <a class="card" href="#lantern" aria-haspopup="dialog">
+      <div class="art tone1 lantern" aria-hidden="true"><img class="model" src="assets/wish_lantern.webp" alt="" ></div>
+      <h2>소원 연등</h2>
+      <p>내 손으로 쓴 한 줄이 빛나는 연등에 실려요. 친구들과 동시에 띄우면 어떤 풍경이 될까요?</p>
+    </a>
+    <template><div class="detail">
+      <div class="artHead"><div class="art tone1 lantern" aria-hidden="true"><img class="model" src="assets/wish_lantern.webp" alt="" ></div><div class="featureName"><span>새해맞이</span><h2 id="featureTitle">소원 연등</h2><p>내 손으로 쓴 한 줄이 빛나는 연등에 실려요. 친구들과 동시에 띄우면 어떤 풍경이 될까요?</p></div></div>
+      <dl class="illustrated lantern"><div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/wish_lantern.webp" class="" loading="lazy" alt=""></span>소원 연등 조합법</dt><dd>인벤토리의 2×2 제작 칸에 종이 2장을 한 장씩 나눠 놓아요. 남은 두 칸에 실 1개와 횃불 1개를 놓으면 돼요. 재료 위치는 바뀌어도 괜찮아요.
+<figure class="recipe shapeless">
+<figcaption><strong>2×2 제작 칸</strong><span>자유 배치 예시</span></figcaption>
+<div class="recipeLayout"><table aria-label="소원 연등 조합법"><tbody>
+<tr><td><img src="assets/crafting/paper.svg" alt="" width="36" height="36"><span>종이</span></td><td><img src="assets/crafting/paper.svg" alt="" width="36" height="36"><span>종이</span></td></tr>
+<tr><td><img src="assets/crafting/string.svg" alt="" width="36" height="36"><span>실</span></td><td><img src="assets/crafting/torch.svg" alt="" width="36" height="36"><span>횃불</span></td></tr>
+</tbody></table>
+<svg class="makes" aria-hidden="true" viewBox="0 0 24 18" fill="currentColor"><path d="M1 7h12V2h3v2h2v2h2v2h3v2h-3v2h-2v2h-2v2h-3v-5H1Z"/></svg><div class="yield"><div><img src="assets/wish_lantern.webp" class="model" alt=""><b aria-hidden="true">1</b></div><span>소원 연등<span class="sr"> 1개</span></span></div></div></figure>
+연등을 들고 물가나 천장 아래를 피해 하늘이 트인 자리로 나가세요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M4 16 17 3l4 4-13 13-5 1Zm10-10 4 4"/></svg></span>소원 쓰기</dt><dd>연등을 들고 우클릭하면 소원을 적는 창이 열려요. 60자 안으로 적고 ‘연등 날리기’를 눌러 보세요. 글씨가 연등에 보이니 개인 정보는 적지 마세요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M7 6h11v11M5 19 18 6"/></svg></span>하늘로 보내기</dt><dd>연등은 열기로 부풀고 바람에 흔들리며 위로 올라가요. 벽이나 천장에 부딪히거나 물에 닿으면 꺼져요. 발사기에 여러 개를 넣고 레드스톤 신호를 주면 글씨 없는 연등을 차례로 날릴 수도 있어요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M5 18h14V3H6Q3 3 3 6v14q0 2 3 2h13M8 8h6M8 12h4"/></svg></span>나중에 다시 읽기</dt><dd>인벤토리 왼쪽 ‘소원 기록’에 내가 적은 글이 최근 순으로 남아요. 같은 서버라면 다른 PC에서도 볼 수 있어요. 발사기로 날린 연등은 기록에 남지 않아요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/firstsnow.svg" class="" loading="lazy" alt=""></span>게임에서 소원을 이루려면</dt><dd>연등에 쓴 문장은 첫눈에게 전송되지 않아요. 실제로 게임 안에서 이루고 싶은 소원은 <kbd>G</kbd>를 눌러 첫눈에게 직접 이야기해 보세요.</dd></div>
+</dl>
+      <a class="under" href="#wish-firstsnow">첫눈에게 소원 빌기</a>
+    </div></template>
+  </article>
+<article data-key="photobooth" data-tags="포토 네컷 카메라 사진 인생네컷  새해맞이">
+    <a class="card" href="#photobooth" aria-haspopup="dialog">
+      <div class="art tone2 photobooth" aria-hidden="true"><img class="model" src="assets/photo_booth.webp" alt="" ></div>
+      <h2>새해 네컷 포토부스</h2>
+      <p>첫 컷은 다 같이 손하트, 마지막 컷은 신호에 맞춰 점프해 봐요.</p>
+    </a>
+    <template><div class="detail">
+      <div class="artHead"><div class="art tone2 photobooth" aria-hidden="true"><img class="model" src="assets/photo_booth.webp" alt="" ></div><div class="featureName"><span>새해맞이</span><h2 id="featureTitle">새해 네컷 포토부스</h2><p>첫 컷은 다 같이 손하트, 마지막 컷은 신호에 맞춰 점프해 봐요.</p></div></div>
+      <dl class="illustrated photobooth"><div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/photo_booth.webp" class="" loading="lazy" alt=""></span>사진관 입장</dt><dd>빨간 커튼이 달린 렌즈 모양 입구를 우클릭하면 빈자리에 서서 카메라를 바라봐요. 이미 안에 있다면 아무 곳이나 우클릭해 촬영 화면을 열어요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/items/keys_wasd.png" class="pix" loading="lazy" alt=""></span>자리 맞추기</dt><dd>가운데 밝은 틀 안에 얼굴이 보이도록 <kbd>WASD</kbd>로 움직여요. 앞줄은 앉고 뒷줄은 <kbd>Space</kbd>로 뛰면 모두 얼굴이 잘 보여요. 이름표와 게임 화면의 정보는 사진에 나오지 않아요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1 0 18 9 9 0 1 1 0-18M8 14q4 5 8 0M9 9v1m6-1v1"/></svg></span>포즈와 배경</dt><dd>왼쪽에는 브이, 손하트, 냥냥, 꽃받침 등 13가지 포즈가 있어요. 오른쪽에서 불꽃 밤하늘, 색동 설빔 등 7가지 프레임을 고르면 커튼도 바뀌어요. 필터는 원본, 뽀샤시, 흑백 중 골라요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1 0 18 9 9 0 1 1 0-18m0 4v5l4 2"/></svg></span>셔터 맞추기</dt><dd>친구들이 다 들어온 뒤 한 명이 ‘촬영 시작’을 누르면 부스 안의 모두가 함께 찍혀요. 첫 컷까지 5초, 그다음부터는 6초 간격으로 총 네 컷을 찍어요. 삐 소리가 들리면 다음 포즈를 잡아요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 17l6-6 5 5 3-3 4 4M16 8a1 1 0 1 1 0 2 1 1 0 1 1 0-2"/></svg></span>사진 챙기기</dt><dd>날짜와 참가자 이름이 들어간 600×1800 PNG 한 장을 각자 게임 폴더의 photobooth에 저장해요. 창을 최소화하면 내 사진이 저장되지 않을 수 있어요. 결과 화면에서 ‘폴더 열기’를 누르거나 채팅의 파일 이름을 눌러 봐요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8 8 0 1 1 2 8"/></svg></span>한 번 더 찍기</dt><dd>‘부스로 돌아가기’를 누르면 다시 촬영할 수 있어요. 입구를 나갈 때는 촬영 화면에서 ‘나가기’나 <kbd>Esc</kbd>를 눌러요.</dd></div>
+</dl>
+      
+    </div></template>
+  </article>
+<article data-key="fireworks" data-tags="폭죽 불꽃 음악 축제 콘서트  새해맞이">
+    <a class="card" href="#fireworks" aria-haspopup="dialog">
+      <div class="art tone3 fireworks" aria-hidden="true"><img class="wide" src="assets/night.webp" alt="" ></div>
+      <h2>불꽃놀이와 음악 쇼</h2>
+      <p>하트가 터진 다음 후렴에 맞춰 무지개 아치가 펼쳐져요. 물가에서는 하늘과 수면을 함께 담아 보세요.</p>
+    </a>
+    <template><div class="detail">
+      <div class="artHead"><div class="art tone3 fireworks" aria-hidden="true"><img class="wide" src="assets/night.webp" alt="" ></div><div class="featureName"><span>새해맞이</span><h2 id="featureTitle">불꽃놀이와 음악 쇼</h2><p>하트가 터진 다음 후렴에 맞춰 무지개 아치가 펼쳐져요. 물가에서는 하늘과 수면을 함께 담아 보세요.</p></div></div>
+      <dl class="illustrated fireworks"><div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M12 22C-12-3 36-3 12 22ZM12 7a3 3 0 1 1 0 6 3 3 0 1 1 0-6"/></svg></span>명당 찾기</dt><dd>공연이 열리면 시야가 트인 곳에 자리 잡으세요. 모란, 버들, 고리, 혜성, 글자 등 18가지 불꽃을 친구들과 같은 순간에 같은 모양으로 봐요. 일반 쇼에서는 멀리 있을수록 폭음이 늦게 들려요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/items/keys_notes.png" class="pix" loading="lazy" alt=""></span>박자에 맞춰 보기</dt><dd>운영자가 음악 쇼를 시작하면 따로 파일을 설치할 필요가 없어요. 곡의 박자와 세기에 따라 황금 커튼, 무지개 아치 등 23가지 대형을 조합해요. 이때는 폭음까지 박자에 맞고 늦게 접속해도 같은 구간부터 들어요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/items/keys_volume.png" class="pix" loading="lazy" alt=""></span>소리 따로 조절하기</dt><dd>게임의 ‘음악 및 소리’ 화면에서 ‘불꽃놀이 소리’와 ‘불꽃놀이 음악’ 음량을 따로 바꿔요. 노래만 끄고 싶다면 <kbd>Esc</kbd> 메뉴의 ‘카운트다운 설정’에서 ‘불꽃 음악’을 꺼 주세요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18M7 3v4m9 3v4m-6 3v4"/></svg></span>화면이 버벅일 때</dt><dd>‘불꽃 품질’은 낮음, 보통, 높음, 최고, 광선 추적의 다섯 단계예요. 높음부터 물에 불꽃이 비쳐요. 끊기면 ‘불꽃 자동 조절’을 켜거나 품질을 낮추세요. 빛, 연기, 쇼 동안 구름 걷기도 따로 고를 수 있어요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M2 12Q12 -3 22 12 12 27 2 12ZM12 9a3 3 0 1 1 0 6 3 3 0 1 1 0-6"/></svg></span>내 화면 확인하기</dt><dd>채팅에 /fwstats를 입력하면 현재 그리는 불꽃의 양을 확인할 수 있어요.</dd></div>
+</dl>
+      
+    </div></template>
+  </article>
+<article data-key="sparkler" data-tags="손불꽃 조합 제작법 레시피 철조각 폭죽 손불꽃  새해맞이">
+    <a class="card" href="#sparkler" aria-haspopup="dialog">
+      <div class="art tone4 sparkler" aria-hidden="true"><img class="sprite" src="assets/sparkler_lit_3.png" alt="" ></div>
+      <h2>스파클러로 그리는 빛</h2>
+      <p>손끝에 1.6초 동안 남는 빛으로 하트를 그려요. 옆 친구에게 나머지 반쪽을 부탁해 보세요.</p>
+    </a>
+    <template><div class="detail">
+      <div class="artHead"><div class="art tone4 sparkler" aria-hidden="true"><img class="sprite" src="assets/sparkler_lit_3.png" alt="" ></div><div class="featureName"><span>새해맞이</span><h2 id="featureTitle">스파클러로 그리는 빛</h2><p>손끝에 1.6초 동안 남는 빛으로 하트를 그려요. 옆 친구에게 나머지 반쪽을 부탁해 보세요.</p></div></div>
+      <dl class="illustrated sparkler"><div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/items/sparkler.png" class="pix" loading="lazy" alt=""></span>스파클러 조합법</dt><dd>막대기 1개, 철 조각 2개, 화약 2개를 준비하세요. 오른쪽 위에서 왼쪽 아래로 대각선을 따라 화약, 화약, 막대기를 놓고, 맨 위 화약의 왼쪽과 아래에 철 조각을 하나씩 놓아요.
+<figure class="recipe">
+<figcaption><strong>3×3 제작대</strong><span>표시된 칸에 1개씩</span></figcaption>
+<div class="recipeLayout"><table aria-label="스파클러 조합법"><tbody>
+<tr><td class="unused"><span class="sr">빈칸</span></td><td><img src="assets/crafting/iron_nugget.svg" alt="" width="36" height="36"><span>철 조각</span></td><td><img src="assets/crafting/gunpowder.svg" alt="" width="36" height="36"><span>화약</span></td></tr>
+<tr><td class="unused"><span class="sr">빈칸</span></td><td><img src="assets/crafting/gunpowder.svg" alt="" width="36" height="36"><span>화약</span></td><td><img src="assets/crafting/iron_nugget.svg" alt="" width="36" height="36"><span>철 조각</span></td></tr>
+<tr><td><img src="assets/crafting/stick.svg" alt="" width="36" height="36"><span>막대기</span></td><td class="unused"><span class="sr">빈칸</span></td><td class="unused"><span class="sr">빈칸</span></td></tr>
+</tbody></table>
+<svg class="makes" aria-hidden="true" viewBox="0 0 24 18" fill="currentColor"><path d="M1 7h12V2h3v2h2v2h2v2h3v2h-3v2h-2v2h-2v2h-3v-5H1Z"/></svg><div class="yield"><div><img src="assets/items/sparkler.png" class="pix" alt=""><b aria-hidden="true">4</b></div><span>스파클러<span class="sr"> 4개</span></span></div></div></figure>
+한 번에 4개가 나와요. 친구에게 하나씩 나눠 주고 함께 어두운 곳에 서 보세요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M11 2c4 1 7 6 7 9l2-2q4 12-8 13Q2 22 4 12l4-7 1 6q4-3 2-9Z"/></svg></span>불붙이기</dt><dd>손에 들고 우클릭하면 하나에 불이 붙어요. 끝에서 불티가 튀면서 50초 동안 타들어 가고 다 타면 사라져요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/items/sparkler_lit_4.png" class="pix" loading="lazy" alt=""></span>허공에 쓰기</dt><dd>시선을 움직여 이름이나 그림을 그려 보세요. 끝이 지나간 자리에는 빛의 꼬리가 남고 주변도 환해져요. 친구가 든 스파클러도 함께 보여요.</dd></div>
+</dl>
+      
+    </div></template>
+  </article>
+<article data-key="replay" data-tags="리플레이 녹화 녹화하기 저장 영상 하이라이트  새해맞이">
+    <a class="card" href="#replay" aria-haspopup="dialog">
+      <div class="art tone5 replay" aria-hidden="true"><img class="wide" src="assets/village.webp" alt="" ></div>
+      <h2>하이라이트 영상 만들기</h2>
+      <p>녹화 버튼을 깜빡했나요? 방금 지나간 불꽃놀이를 친구 어깨 너머와 하늘 위에서 다시 찍어 봐요.</p>
+    </a>
+    <template><div class="detail">
+      <div class="artHead"><div class="art tone5 replay" aria-hidden="true"><img class="wide" src="assets/village.webp" alt="" ></div><div class="featureName"><span>새해맞이</span><h2 id="featureTitle">하이라이트 영상 만들기</h2><p>녹화 버튼을 깜빡했나요? 방금 지나간 불꽃놀이를 친구 어깨 너머와 하늘 위에서 다시 찍어 봐요.</p></div></div>
+      <dl class="illustrated replay"><div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M3 5h12v14H3zM15 10l6-4v12l-6-4"/></svg></span>장면이 지나간 직후</dt><dd>게임이 최근 3분 동안 주변 160블록 안에서 일어난 움직임을 기록해요. <kbd>F9</kbd>, 채팅 명령어 /영상 또는 <kbd>Esc</kbd> 메뉴의 ‘하이라이트 영상’을 열어 보세요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1 0 18 9 9 0 1 1 0-18m0 4v5l4 2"/></svg></span>어느 순간을 남길까요?</dt><dd>길이는 30초부터 3분까지, 구간은 가장 볼만한 곳 또는 마지막 장면을 골라요. 30·60fps와 시네마 띠 여부를 정하고 ‘만들기’를 누르세요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 17l6-6 5 5 3-3 4 4M16 8a1 1 0 1 1 0 2 1 1 0 1 1 0-2"/></svg></span>다른 시점으로 다시 찍기</dt><dd>카메라가 인물, 손불꽃, 솟아오르는 포탄과 넓은 풍경을 따라가요. 일반 화면 녹화와 달리 장면을 프레임별로 다시 그려요. 가까운 곳에서 친구가 하트를 그리는 순간도 담아 보세요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M5 3h14M5 21h14M7 4v4l10 8v4M17 4v4L7 16v4"/></svg></span>완료를 기다리며</dt><dd>‘최소화’나 <kbd>Esc</kbd>를 누르면 플레이하면서 진행률을 볼 수 있어요. 다시 <kbd>F9</kbd>로 창을 열어 중단할 수도 있어요. 촬영 장소에서 너무 멀어지면 작업이 멈추니 근처에 머물고 월드나 차원을 옮기지 마세요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M2 5h8l2 3h10v12H2Z"/></svg></span>영상 열기</dt><dd>완료 채팅의 파일 이름을 누르거나 게임 폴더의 replays를 열어 보세요. FFmpeg가 있으면 MP4로, 없으면 AVI로 저장돼요. 기본은 1080p이고 게임 창 높이가 1,000픽셀보다 작거나 AVI일 때는 720p예요. AVI는 30fps로 저장돼요.</dd></div>
+</dl>
+      <a class="under" href="#fireworks">음악 불꽃 쇼 보기</a>
+    </div></template>
+  </article></section>
+
+<section class="category" id="play" aria-label="놀이와 기념품"><article data-key="omikuji" data-tags="새해운세 신년운세 운세뽑기  놀이와 기념품">
+    <a class="card" href="#omikuji" aria-haspopup="dialog">
+      <div class="art tone0 omikuji" aria-hidden="true"><img class="model" src="assets/omikuji_box.webp" alt="" loading="lazy"></div>
+      <h2>오미쿠지 운세 뽑기</h2>
+      <p>대길이 뜨면 지붕 위로 금빛 폭죽이 터지고 서버 전체에 내 이름이 떠요.</p>
+    </a>
+    <template><div class="detail">
+      <div class="artHead"><div class="art tone0 omikuji" aria-hidden="true"><img class="model" src="assets/omikuji_box.webp" alt="" loading="lazy"></div><div class="featureName"><span>놀이와 기념품</span><h2 id="featureTitle">오미쿠지 운세 뽑기</h2><p>대길이 뜨면 지붕 위로 금빛 폭죽이 터지고 서버 전체에 내 이름이 떠요.</p></div></div>
+      <dl class="illustrated omikuji"><div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/omikuji_box.webp" class="" loading="lazy" alt=""></span>통 흔들기</dt><dd>작은 기와지붕 아래 뽑기대를 우클릭해요. 방울이 울리고 막대가 튀어나오면 지붕 위에 결과가 떠요. 한 번에 한 명씩, 약 6초가 지나면 다음 사람이 뽑을 수 있어요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M5 18h14V3H6Q3 3 3 6v14q0 2 3 2h13M8 8h6M8 12h4"/></svg></span>운세 읽기</dt><dd>내 화면에 뜬 종이에서 번호와 총평, 소원·재물·연애 풀이를 확인해요. 등급은 대길, 중길, 소길, 말길, 평, 소흉, 중흉, 흉, 대흉 순이에요. 같은 등급이라도 세부 풀이가 달라질 수 있어요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/items/omikuji_slot.png" class="pix" loading="lazy" alt=""></span>첫 운세 간직하기</dt><dd>‘받기’를 누르거나 창을 닫으면 인벤토리 왼쪽 오미쿠지 보관함에 들어가요. 첫 장은 붉은색과 금빛으로, 그 뒤에 뽑은 종이는 청회색으로 표시해요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8 8 0 1 1 2 8"/></svg></span>다시 펼쳐 보기</dt><dd>보관함에서 좌우로 넘겨 최대 50장까지 볼 수 있어요. 50장을 넘겨도 첫 장은 남고 가장 오래된 추가 뽑기부터 사라져요. 같은 월드에서는 다른 컴퓨터로 접속해도 기록이 이어져요.</dd></div>
+</dl>
+      
+    </div></template>
+  </article>
+<article data-key="sebae" data-tags="새해 인사 절  놀이와 기념품">
+    <a class="card" href="#sebae" aria-haspopup="dialog">
+      <div class="art tone1 sebae" aria-hidden="true"><img class="sprite" src="assets/red_envelope.png" alt="" loading="lazy"></div>
+      <h2>세배와 세뱃돈</h2>
+      <p>친구에게 큰절을 올리면 내게는 경험치가, 친구에게는 행운이 돌아와요.</p>
+    </a>
+    <template><div class="detail">
+      <div class="artHead"><div class="art tone1 sebae" aria-hidden="true"><img class="sprite" src="assets/red_envelope.png" alt="" loading="lazy"></div><div class="featureName"><span>놀이와 기념품</span><h2 id="featureTitle">세배와 세뱃돈</h2><p>친구에게 큰절을 올리면 내게는 경험치가, 친구에게는 행운이 돌아와요.</p></div></div>
+      <dl class="illustrated sebae"><div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M9 4a3 3 0 1 1 0 6 3 3 0 1 1 0-6M2 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M16 4a3 3 0 0 1 0 6m2 3q4 1 4 6"/></svg></span>큰절 올리기</dt><dd>땅에 서서 5칸 안에 있는 친구를 바라보고 <kbd>B</kbd>를 눌러요. 무릎을 꿇고 일어서기까지 약 6초가 걸려요. 도중에 움직이면 멈추니 잠깐 자리를 지켜요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M2 9h20v4H2zM4 13v8h16v-8M12 21V9C2 9 4-2 12 9c8-11 10 0 0 0Z"/></svg></span>서로 복 나누기</dt><dd>가장 깊이 절하는 순간 세배한 사람은 경험치 30을, 받은 사람은 행운 5분을 얻어요. 같은 친구에게 세배해서 받는 보상은 하루 한 번이에요. 이번에는 친구에게 답례를 부탁해 봐요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1 0 18 9 9 0 1 1 0-18M8 14q4 5 8 0M9 9v1m6-1v1"/></svg></span>혼자 연습하기</dt><dd>앞에 사람이 없어도 절할 수 있어요. 이때는 보상이 없어요. <kbd>B</kbd>가 다른 기능과 겹치면 조작 설정에서 ‘세배하기’ 키를 바꿔요.</dd></div>
+</dl>
+      
+    </div></template>
+  </article>
+<article data-key="gacha" data-tags="조합 제작법 레시피 철괴 빨강 염료 가챠 가차 뽑기  놀이와 기념품">
+    <a class="card" href="#gacha" aria-haspopup="dialog">
+      <div class="art tone2 gacha" aria-hidden="true"><img class="model" src="assets/gacha_machine.webp" alt="" loading="lazy"></div>
+      <h2>2027 캡슐토이 가챠 머신</h2>
+      <p>손잡이가 돌아가고 캡슐이 톡 떨어져요. 황금 배지가 나올지 윷판이 나올지는 열어 봐야 알아요.</p>
+    </a>
+    <template><div class="detail">
+      <div class="artHead"><div class="art tone2 gacha" aria-hidden="true"><img class="model" src="assets/gacha_machine.webp" alt="" loading="lazy"></div><div class="featureName"><span>놀이와 기념품</span><h2 id="featureTitle">2027 캡슐토이 가챠 머신</h2><p>손잡이가 돌아가고 캡슐이 톡 떨어져요. 황금 배지가 나올지 윷판이 나올지는 열어 봐야 알아요.</p></div></div>
+      <dl class="illustrated gacha"><div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/gacha_machine.webp" class="" loading="lazy" alt=""></span>무료로 뽑기</dt><dd>머신을 우클릭하고 약 2초만 기다려요. 한 번에 한 사람이 뽑을 수 있어요. 캡슐이 나올 때 8칸 이상 떨어져 있으면 기계 앞 바닥에 떨어져요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/items/capsule_c2_open.png" class="pix" loading="lazy" alt=""></span>캡슐 열기</dt><dd>캡슐을 손에 들고 마우스 오른쪽 버튼을 약 1.2초간 꾹 눌러요. 여섯 가지 색 중 어떤 색이든 11종의 기념품 중 하나가 나와요. 가장 드문 황금 2027 배지를 뽑으면 서버에 소식이 퍼져요.<span aria-hidden="true" class="caps"><img src="assets/items/capsule_c0.png" class="pix" loading="lazy" alt=""><img src="assets/items/capsule_c1.png" class="pix" loading="lazy" alt=""><img src="assets/items/capsule_c2.png" class="pix" loading="lazy" alt=""><img src="assets/items/capsule_c3.png" class="pix" loading="lazy" alt=""><img src="assets/items/capsule_c4.png" class="pix" loading="lazy" alt=""><img src="assets/items/capsule_c5.png" class="pix" loading="lazy" alt=""></span></dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18"/></svg></span>가챠 머신 조합법</dt><dd>윗줄에는 유리 3개, 아랫줄에는 철 주괴 3개를 채우세요. 정가운데에 호퍼 1개를 놓고 양옆에 빨간색 염료를 하나씩 놓아요.
+<figure class="recipe">
+<figcaption><strong>3×3 제작대</strong><span>각 칸에 1개씩</span></figcaption>
+<div class="recipeLayout"><table aria-label="가챠 머신 조합법"><tbody>
+<tr><td><img src="assets/crafting/glass.svg" alt="" width="36" height="36"><span>유리</span></td><td><img src="assets/crafting/glass.svg" alt="" width="36" height="36"><span>유리</span></td><td><img src="assets/crafting/glass.svg" alt="" width="36" height="36"><span>유리</span></td></tr>
+<tr><td><img src="assets/crafting/red_dye.svg" alt="" width="36" height="36"><span>빨간색 염료</span></td><td><img src="assets/crafting/hopper.svg" alt="" width="36" height="36"><span>호퍼</span></td><td><img src="assets/crafting/red_dye.svg" alt="" width="36" height="36"><span>빨간색 염료</span></td></tr>
+<tr><td><img src="assets/crafting/iron_ingot.svg" alt="" width="36" height="36"><span>철 주괴</span></td><td><img src="assets/crafting/iron_ingot.svg" alt="" width="36" height="36"><span>철 주괴</span></td><td><img src="assets/crafting/iron_ingot.svg" alt="" width="36" height="36"><span>철 주괴</span></td></tr>
+</tbody></table>
+<svg class="makes" aria-hidden="true" viewBox="0 0 24 18" fill="currentColor"><path d="M1 7h12V2h3v2h2v2h2v2h3v2h-3v2h-2v2h-2v2h-3v-5H1Z"/></svg><div class="yield"><div><img src="assets/gacha_machine.webp" class="model" alt=""><b aria-hidden="true">1</b></div><span>가챠 머신<span class="sr"> 1개</span></span></div></div></figure>
+단단한 바닥 위에 두 칸 높이의 공간을 비우고 설치하세요.</dd></div>
+</dl>
+      <a class="under" href="#souvenirs">기념품 11종 보기</a>
+    </div></template>
+  </article>
+<article data-key="souvenirs" data-tags="  놀이와 기념품">
+    <a class="card" href="#souvenirs" aria-haspopup="dialog">
+      <div class="art tone3 souvenirs" aria-hidden="true"><img class="sprite" src="assets/golden_badge_shine.png" alt="" loading="lazy"></div>
+      <h2>캡슐 속 기념품 11종</h2>
+      <p>안경을 쓰고 웅크려 보거나, 방패연을 타고 지붕 위에서 불꽃을 구경해 봐요.</p>
+    </a>
+    <template><div class="detail">
+      <div class="artHead"><div class="art tone3 souvenirs" aria-hidden="true"><img class="sprite" src="assets/golden_badge_shine.png" alt="" loading="lazy"></div><div class="featureName"><span>놀이와 기념품</span><h2 id="featureTitle">캡슐 속 기념품 11종</h2><p>안경을 쓰고 웅크려 보거나, 방패연을 타고 지붕 위에서 불꽃을 구경해 봐요.</p></div></div>
+      <dl class="illustrated souvenirs"><div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/souvenirs/01.png" class="glasses" loading="lazy" alt=""></span>2027 안경</dt><dd>머리 칸에 쓰면 행운 I이 유지돼요. 웅크리면 머리 위에 파티 불꽃이 튀어요. 친구들과 네컷을 찍을 때 다 같이 써 봐요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/souvenirs/02.png" class="pix" loading="lazy" alt=""></span>새해 복주머니</dt><dd>우클릭해 열면 행운 10분과 함께 금 조각, 에메랄드, 경험치 병, 황금 당근, 황금 사과, 다이아몬드 중 한 종류가 나와요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/souvenirs/03.png" class="pix" loading="lazy" alt=""></span>세뱃돈 봉투</dt><dd>우클릭해 봉투를 열면 적힌 금액에 따라 경험치를 얻어요. 1만·3만·5만·10만·100만 원의 보상은 차례로 경험치 15·40·80·160·600이에요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/souvenirs/04.png" class="pix" loading="lazy" alt=""></span>2027 미니 달력</dt><dd>우클릭하면 새해까지 남은 시간을 보고 하루 한 번 출석해요. 같은 달력으로 연속 출석하면 경험치가 30부터 하루 10씩 최대 120까지 늘어요. 7일 연속 출석할 때마다 황금 사과와 행운 10분을 더 받아요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/souvenirs/05.png" class="pix" loading="lazy" alt=""></span>폭죽 키링</dt><dd>우클릭을 약 1.2초간 유지하면 앞쪽 3칸 지점에서 터져요. 사방 4칸 안의 몬스터에 피해를 주고 밀어내며 6초간 빛나게 해요. 심지가 다 타기 전에 손을 떼면 폭죽을 아낄 수 있어요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/souvenirs/06.png" class="pix" loading="lazy" alt=""></span>새해 축하 샴페인</dt><dd>우클릭으로 흔들다가 손을 떼면 시선을 따라 거품이 뿜어져요. 최대로 흔들면 4초 동안 불을 끄고 몬스터를 밀어내며 친구의 체력을 회복시켜요. 벽과 바닥에는 거품 자국도 남아요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/souvenirs/07.png" class="pix" loading="lazy" alt=""></span>황금 2027 배지</dt><dd>우클릭하면 흡수 III 2분, 재생 II 10초, 저항 I 1분을 얻어요. 5분 뒤 다시 사용할 수 있어요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/souvenirs/08.png" class="pix" loading="lazy" alt=""></span>설날 떡국</dt><dd>배가 불러도 먹을 수 있어요. 재생 II 8초, 흡수 II 2분, 행운 3분과 경험치 25를 얻고 빈 그릇도 돌려받아요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/souvenirs/09.png" class="pix" loading="lazy" alt=""></span>방패연</dt><dd>하늘이 탁 트인 곳에서 우클릭하면 몸이 앞으로 솟구치고 25초간 천천히 떨어져요. 30초 뒤 다시 날릴 수 있어요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/souvenirs/10.png" class="pix" loading="lazy" alt=""></span>새해 덕담 카드</dt><dd>친구를 우클릭하면 둘 다 행운 5분, 재생 II 10초와 경험치 15를 받아요. 허공에 우클릭해 혼자 쓰면 행운 2분과 경험치 10을 얻어요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/souvenirs/11.png" class="pix" loading="lazy" alt=""></span>윷 세트</dt><dd>평평하고 단단한 바닥에 우클릭해 3×3 윷판을 펼쳐요. 설치한 사람 쪽에 붉은 양털이 놓여요. 여기가 윷을 던지는 자리예요.</dd></div>
+</dl>
+      
+    </div></template>
+  </article>
+<article data-key="yut" data-tags="  놀이와 기념품">
+    <a class="card" href="#yut" aria-haspopup="dialog">
+      <div class="art tone4 yut" aria-hidden="true"><img class="sprite" src="assets/yut_set.png" alt="" loading="lazy"></div>
+      <h2>윷놀이</h2>
+      <p>업어서 한 번에 달릴까요, 지름길에서 기다리다 상대 말을 잡을까요?</p>
+    </a>
+    <template><div class="detail">
+      <div class="artHead"><div class="art tone4 yut" aria-hidden="true"><img class="sprite" src="assets/yut_set.png" alt="" loading="lazy"></div><div class="featureName"><span>놀이와 기념품</span><h2 id="featureTitle">윷놀이</h2><p>업어서 한 번에 달릴까요, 지름길에서 기다리다 상대 말을 잡을까요?</p></div></div>
+      <dl class="illustrated yut"><div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/items/yut_board.png" class="pix" loading="lazy" alt=""></span>두 편으로 나누기</dt><dd>윷 세트로 단단한 바닥에 3×3 윷판을 놓아요. 붉은 양털을 앞에 두고 왼쪽은 빨강, 오른쪽은 파랑이에요. 빨강부터 시작하고 누구든 현재 차례의 말을 조작할 수 있어요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/yut_set.png" class="pix" loading="lazy" alt=""></span>윷 던지기</dt><dd>판 위에 뜨는 차례를 보고 우클릭해요. 도·개·걸·윷·모는 각각 1~5칸이에요. 윷이나 모가 나오면 붉은 양털을 눌러 한 번 더 던져요. 던진 결과는 ‘남은 이동’에 쌓여요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/items/keys_mouse.png" class="pix" loading="lazy" alt=""></span>말 옮기기</dt><dd>판 위의 우리 말이나 옆의 대기 말을 우클릭한 뒤 빛나는 목적지를 골라요. 갈 곳이 하나면 바로 움직여요. 던지기가 끝나고 가능한 수가 하나뿐이면 자동으로 옮겨 줘요. 선택을 취소하려면 고른 말을 다시 눌러요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M6 21v-6q0-8 8-8h6M15 2l5 5-5 5"/></svg></span>지름길 고르기</dt><dd>첫째·둘째 모서리 또는 한가운데 노란 칸에 정확히 멈추면 다음 이동에서 길을 고를 수 있어요. 금빛은 지름길, 하늘빛은 돌아가는 길이에요. 말을 가리키면 갈 수 있는 칸이 보여요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M2 8l10-5 10 5-10 5zM3 13l9 4 9-4M3 17l9 4 9-4"/></svg></span>잡기와 업기</dt><dd>우리 말이 있는 칸에 멈추면 업어서 함께 움직여요. 상대를 잡으면 그 칸의 말을 전부 대기 자리로 돌려보내고 한 번 더 던져요. 업은 말을 잡히면 한꺼번에 돌아가니 조심해요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M5 22V3m0 1h15l-4 5 4 5H5"/></svg></span>골인하기</dt><dd>출발점을 지나면 골인이에요. 목적지가 여럿일 때는 대기 자리 아래의 골인 표시를 눌러요. 네 말을 먼저 모두 들여보낸 편이 이겨요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8 8 0 1 1 2 8"/></svg></span>다시 한 판</dt><dd>승부가 나면 붉은 양털을 우클릭해 새 판을 시작해요. 도중에 처음부터 다시 하려면 웅크린 채 3초 안에 붉은 양털을 두 번 우클릭해요.</dd></div>
+</dl>
+      
+    </div></template>
+  </article></section>
+
+<section class="category" id="wish" aria-label="AI 첫눈"><article data-key="wish-firstsnow" data-tags="ai 위시 인공지능  AI 첫눈">
+    <a class="card" href="#wish-firstsnow" aria-haspopup="dialog">
+      <div class="art tone0 wish-firstsnow" aria-hidden="true"><img class="symbol" src="assets/firstsnow.svg" alt="" loading="lazy"></div>
+      <h2>AI 첫눈에게 소원 빌기</h2>
+      <p>“내가 점프할 때마다 발밑에서 불꽃이 터지게 해 줘.” 첫눈은 이 소원을 어떻게 들어줄까요?</p>
+    </a>
+    <template><div class="detail">
+      <div class="artHead"><div class="art tone0 wish-firstsnow" aria-hidden="true"><img class="symbol" src="assets/firstsnow.svg" alt="" loading="lazy"></div><div class="featureName"><span>AI 첫눈</span><h2 id="featureTitle">AI 첫눈에게 소원 빌기</h2><p>“내가 점프할 때마다 발밑에서 불꽃이 터지게 해 줘.” 첫눈은 이 소원을 어떻게 들어줄까요?</p></div></div>
+      <dl class="illustrated wish-firstsnow"><div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/firstsnow.svg" class="" loading="lazy" alt=""></span>첫마디 건네기</dt><dd>서버에서 첫눈이 깨어 있다면 <kbd>G</kbd>를 누르고 소원을 적은 뒤 <kbd>Enter</kbd>를 눌러요. 채팅에서 /wish 뒤에 소원을 적어도 돼요. 연등에 적은 글은 첫눈에게 전달되지 않아요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/chat.svg" class="" loading="lazy" alt=""></span>대화 이어 가기</dt><dd>첫눈이 되물으면 답을 적거나 말풍선 아래의 빠른 답을 골라요. 조건을 제안하거나 일부만 들어주거나 거절할 수도 있어요. 긴 대사는 드래그해 복사하고, 말풍선 전체는 더블클릭해 보세요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/items/chip_gold.png" class="pix" loading="lazy" alt=""></span>칩 준비하기</dt><dd>칩을 쓰는 서버에서는 답변마다 가방 속 칩을 잠시 맡겨요. 기본 설정은 최소 60개 보유, 한 번에 최대 600개 예치예요. 대화창의 ‘한 번에 보통’은 지난 답변의 평균이라 실제 비용은 달라져요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/items/chip_iron.png" class="pix" loading="lazy" alt=""></span>쓴 만큼 정산하기</dt><dd>답변이 끝나면 사용한 칩과 돌려받은 칩이 채팅에 떠요. 맡긴 칩이 거의 떨어지면 첫눈이 답을 마무리해요. 같은 소원의 후속 대화나 선택에 대한 답변에도 칩이 들 수 있어요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8 8 0 1 1 2 8"/></svg></span>다시 빌기</dt><dd>‘새 소원’으로 주제를 바꾸고, ‘소원 취소’ 또는 /wish cancel로 진행 중인 소원을 멈춰요. 새 소원은 기본 60초 간격이에요. 그동안에도 진행 중인 협상은 이어갈 수 있어요.</dd></div>
+</dl>
+      <a class="under" href="#casino-chips">칩 얻는 방법 보기</a>
+    </div></template>
+  </article>
+<article data-key="wish-quest" data-tags="  AI 첫눈">
+    <a class="card" href="#wish-quest" aria-haspopup="dialog">
+      <div class="art tone1 wish-quest" aria-hidden="true"><img class="sprite" src="assets/greeting_card_open.png" alt="" loading="lazy"></div>
+      <h2>계약과 퀘스트</h2>
+      <p>첫눈이 내건 조건이 너무 어렵다면 “친구랑 같이 해결해도 될까?” 하고 흥정해 보세요.</p>
+    </a>
+    <template><div class="detail">
+      <div class="artHead"><div class="art tone1 wish-quest" aria-hidden="true"><img class="sprite" src="assets/greeting_card_open.png" alt="" loading="lazy"></div><div class="featureName"><span>AI 첫눈</span><h2 id="featureTitle">계약과 퀘스트</h2><p>첫눈이 내건 조건이 너무 어렵다면 “친구랑 같이 해결해도 될까?” 하고 흥정해 보세요.</p></div></div>
+      <dl class="illustrated wish-quest"><div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M5 18h14V3H6Q3 3 3 6v14q0 2 3 2h13M8 8h6M8 12h4"/></svg></span>조건 읽기</dt><dd>잠깐 쓰는 힘은 기본 설정에서 별도 과제 없이 최장 30분간 유지돼요. 영구 능력이나 건축물처럼 오래 남는 보상에는 물물교환, 수수께끼, 여러 단계의 과제가 붙을 수 있어요. 대화에 드는 칩은 따로 계산해요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></span>제안에 답하기</dt><dd>계약의 보상과 대가를 확인하고 ‘수락’ 또는 ‘거절’을 골라요. 수락 전에 원하는 조건을 글로 적으면 다시 협상할 수 있어요. 친구에게 영향을 주는 소원은 상대에게 동의를 묻는 창이 뜰 수 있어요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M12 22C-12-3 36-3 12 22ZM12 7a3 3 0 1 1 0 6 3 3 0 1 1 0-6"/></svg></span>과제 따라가기</dt><dd><kbd>G</kbd>로 열고 <kbd>Tab</kbd>을 누르면 대화, 과제, 기록 탭을 오가요. ‘과제’에서 목표별 진행도와 보상, 실패 조건을 확인하세요. 제한 시간은 준비가 끝나 과제가 화면에 나타날 때부터 줄어들어요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M2 9h20v4H2zM4 13v8h16v-8M12 21V9C2 9 4-2 12 9c8-11 10 0 0 0Z"/></svg></span>결과 살펴보기</dt><dd>게임 화면 오른쪽에는 진행 중인 과제와 능력, 저주, 남은 시간이 떠요. <kbd>J</kbd>로 접거나 다시 펼쳐요. ‘기록’ 탭에서 지난 소원을 돌아보고 /wish history로 최근 10개의 결과를 확인할 수 있어요.</dd></div>
+</dl>
+      
+    </div></template>
+  </article>
+<article data-key="wish-ability" data-tags="  AI 첫눈">
+    <a class="card" href="#wish-ability" aria-haspopup="dialog">
+      <div class="art tone2 wish-ability" aria-hidden="true"><img class="sprite" src="assets/kite_fly.png" alt="" loading="lazy"></div>
+      <h2>나만의 능력과 동료</h2>
+      <p>눈밭을 질주하는 장화부터 집 앞을 지켜 주는 늑대까지, 어떤 힘을 부탁하고 싶나요?</p>
+    </a>
+    <template><div class="detail">
+      <div class="artHead"><div class="art tone2 wish-ability" aria-hidden="true"><img class="sprite" src="assets/kite_fly.png" alt="" loading="lazy"></div><div class="featureName"><span>AI 첫눈</span><h2 id="featureTitle">나만의 능력과 동료</h2><p>눈밭을 질주하는 장화부터 집 앞을 지켜 주는 늑대까지, 어떤 힘을 부탁하고 싶나요?</p></div></div>
+      <dl class="illustrated wish-ability"><div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 10-13h-8z"/></svg></span>동작 정하기</dt><dd>무엇을 할 때 어떤 일이 일어나면 좋을지 <kbd>G</kbd>로 설명해 보세요. 키를 누르면 발사되는 눈덩이, 맞기 직전에 펼쳐지는 방패, 위험할 때 돌아갈 체크포인트처럼 구체적으로 부탁할 수 있어요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M2 5h20v14H2zM6 9h.2M10 9h.2M14 9h.2M18 9h.2M6 12h.2M10 12h.2M14 12h.2M18 12h.2M8 15h8"/></svg></span>능력 키 지정하기</dt><dd>키로 쓰는 힘을 받았다면 왼쪽 아래에서 슬롯을 확인해요. 마인크래프트 조작 설정의 ‘능력 슬롯 1’부터 ‘능력 슬롯 4’까지는 처음에 비어 있어요. 배정된 슬롯에 원하는 키를 지정하세요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1 0 18 9 9 0 1 1 0-18m0 4v5l4 2"/></svg></span>다시 쓸 때 확인하기</dt><dd>재사용 대기가 있는 능력이나 아이템은 화면 아래에 아이콘과 남은 시간이 나타날 수 있어요. 특정 행동을 하면 저절로 발동하는 힘도 있으니 첫눈의 설명을 읽어 보세요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M9 4a3 3 0 1 1 0 6 3 3 0 1 1 0-6M2 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M16 4a3 3 0 0 1 0 6m2 3q4 1 4 6"/></svg></span>동료에게 일 맡기기</dt><dd>어느 장소를 순찰할지, 누구를 지킬지 말해 보세요. 첫눈은 몹에게 경호, 순찰, 도망 같은 행동을 줄 수 있어요. 몹의 종류에 따라 가능한 행동이 달라요.</dd></div>
+</dl>
+      
+    </div></template>
+  </article>
+<article data-key="wish-photo" data-tags="  AI 첫눈">
+    <a class="card" href="#wish-photo" aria-haspopup="dialog">
+      <div class="art tone3 wish-photo" aria-hidden="true"><img class="sprite" src="assets/party_glasses_worn.png" alt="" loading="lazy"></div>
+      <h2>사진으로 만드는 픽셀 아이템</h2>
+      <p>직접 그린 캐릭터를 보여주고 “이 얼굴을 닮은 부적을 만들어 줘”라고 부탁해 보세요.</p>
+    </a>
+    <template><div class="detail">
+      <div class="artHead"><div class="art tone3 wish-photo" aria-hidden="true"><img class="sprite" src="assets/party_glasses_worn.png" alt="" loading="lazy"></div><div class="featureName"><span>AI 첫눈</span><h2 id="featureTitle">사진으로 만드는 픽셀 아이템</h2><p>직접 그린 캐릭터를 보여주고 “이 얼굴을 닮은 부적을 만들어 줘”라고 부탁해 보세요.</p></div></div>
+      <dl class="illustrated wish-photo"><div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 17l6-6 5 5 3-3 4 4M16 8a1 1 0 1 1 0 2 1 1 0 1 1 0-2"/></svg></span>그림 붙이기</dt><dd>서버에서 사진 입력을 허용하면 이미지를 복사하고 <kbd>G</kbd> 대화창에서 ‘사진’을 누르거나 <kbd>Ctrl+V</kbd>로 붙일 수 있어요. 미리보기를 확인하고 사진을 바꾸려면 ‘빼기’를 눌러요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M4 16 17 3l4 4-13 13-5 1Zm10-10 4 4"/></svg></span>쓰임새 정하기</dt><dd>원하는 모습을 설명하고 <kbd>Enter</kbd>를 눌러요. 첫눈은 그림을 작은 픽셀 이미지로 바꿔 아이템 외형, 능력 아이콘, 그림 불꽃 등에 활용할 수 있어요. 이미지 생성이 켜져 있다면 글로도 새 외형을 부탁할 수 있어요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></span>보내기 전 확인</dt><dd>첨부 사진은 이번 답변을 위해 서버와 AI 서비스에 전달돼요. 사진에서 만든 픽셀 그림은 월드에 남아 다른 사람에게도 보일 수 있어요. 개인정보가 담긴 부분은 미리 잘라 주세요.</dd></div>
+</dl>
+      
+    </div></template>
+  </article>
+<article data-key="wish-build" data-tags="마을 집짓기 건물 짓기  AI 첫눈">
+    <a class="card" href="#wish-build" aria-haspopup="dialog">
+      <div class="art tone4 wish-build" aria-hidden="true"><img class="symbol" src="assets/blueprint.svg" alt="" loading="lazy"></div>
+      <h2>홀로그램 건축과 날씨</h2>
+      <p>호숫가에 작은 산장을 부탁하고, 창문으로 일출이 보이게 직접 돌려 보세요.</p>
+    </a>
+    <template><div class="detail">
+      <div class="artHead"><div class="art tone4 wish-build" aria-hidden="true"><img class="symbol" src="assets/blueprint.svg" alt="" loading="lazy"></div><div class="featureName"><span>AI 첫눈</span><h2 id="featureTitle">홀로그램 건축과 날씨</h2><p>호숫가에 작은 산장을 부탁하고, 창문으로 일출이 보이게 직접 돌려 보세요.</p></div></div>
+      <dl class="illustrated wish-build"><div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/blueprint.svg" class="" loading="lazy" alt=""></span>설계 부탁하기</dt><dd><kbd>G</kbd>로 재료와 크기, 원하는 모양을 말해요. 설계가 오면 <kbd>P</kbd> 또는 대화창의 ‘건축 위치’를 눌러 나에게만 보이는 반투명 건물을 꺼내요. 바라보는 블록이 건물 바닥의 중심이 돼요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M12 22C-12-3 36-3 12 22ZM12 7a3 3 0 1 1 0 6 3 3 0 1 1 0-6"/></svg></span>위치 잡기</dt><dd>우클릭이나 <kbd>Home</kbd>으로 위치를 고정하거나 풀어요. <kbd>R</kbd>로 90도씩 회전하고 방향키로 한 칸씩 옮겨요. 휠 또는 <kbd>Page Up</kbd>·<kbd>Page Down</kbd>으로 높이를 위아래 32칸까지 조절할 수 있어요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18"/></svg></span>터 확인하기</dt><dd>하늘색 테두리는 확인 중, 초록은 배치 가능, 빨강은 막힌 자리예요. 걸리는 블록이나 생물을 확인하고 살짝 옮겨 보세요. 조절 중에는 클릭으로 블록을 캐거나 놓지 않아요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></span>시공 결정하기</dt><dd>좌클릭이나 <kbd>Enter</kbd>로 자리를 확정해요. <kbd>Backspace</kbd>는 조절을 취소해요. 계약이 있으면 위치를 확정한 뒤 수락하고 조건을 채워야 해요. 큰 공사는 승인을 기다리거나 여러 번에 걸쳐 진행될 수 있어요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M2 12 12 3l10 9M5 10v11h14V10m-9 11v-6h4v6"/></svg></span>풍경 바꾸기</dt><dd>서버가 허용하면 언덕을 다듬거나 나무를 키우고 호수를 만드는 소원도 빌 수 있어요. 시간과 날씨는 모두가 공유해요. 기본 설정에서는 서버 전체가 10분에 한 번 바꿀 수 있고 누구의 소원인지 공지돼요.</dd></div>
+</dl>
+      
+    </div></template>
+  </article>
+<article data-key="wish-memory" data-tags="  AI 첫눈">
+    <a class="card" href="#wish-memory" aria-haspopup="dialog">
+      <div class="art tone5 wish-memory" aria-hidden="true"><img class="sprite" src="assets/mini_calendar_flip.png" alt="" loading="lazy"></div>
+      <h2>첫눈의 기억과 후일담</h2>
+      <p>오래전 소원을 이룬 곳으로 돌아가 보세요. 첫눈이 그날의 이야기를 다시 꺼낼지도 몰라요.</p>
+    </a>
+    <template><div class="detail">
+      <div class="artHead"><div class="art tone5 wish-memory" aria-hidden="true"><img class="sprite" src="assets/mini_calendar_flip.png" alt="" loading="lazy"></div><div class="featureName"><span>AI 첫눈</span><h2 id="featureTitle">첫눈의 기억과 후일담</h2><p>오래전 소원을 이룬 곳으로 돌아가 보세요. 첫눈이 그날의 이야기를 다시 꺼낼지도 몰라요.</p></div></div>
+      <dl class="illustrated wish-memory"><div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M11 3l3 7 7 3-7 2-3 7-2-7-7-2 7-3zM19 2v5m-2-2h5"/></svg></span>뜻밖의 사건</dt><dd>자율 이벤트가 켜진 서버에서는 오랜만에 접속하거나 기억 속 장소에 다시 들어설 때, 과제를 마치거나 특별한 물건을 주울 때 후일담이 시작될 수 있어요. 매번 같은 일이 벌어지지는 않아요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M5 18h14V3H6Q3 3 3 6v14q0 2 3 2h13M8 8h6M8 12h4"/></svg></span>기억 찾아보기</dt><dd>소원 대화와 결과가 서버에 기록돼요. /wish memory로 첫눈이 나에 대해 기억하는 일과 ID를, /wish memory shared로 친구가 내게 나눈 기억을 확인해요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M9 4a3 3 0 1 1 0 6 3 3 0 1 1 0-6M2 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M16 4a3 3 0 0 1 0 6m2 3q4 1 4 6"/></svg></span>친구와 공유하기</dt><dd>나누고 싶은 내 기억을 골라 /wish memory share 뒤에 기억 ID와 친구의 플레이어 이름을 차례로 적어요. /wish memory unshare 뒤에 ID를 쓰면 공유를 거둬요. 특정 친구의 이름까지 붙이면 그 친구에게만 공유를 중단해요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4m-4 4v2"/></svg></span>잠그거나 잊기</dt><dd>/wish memory lock은 내 기억 공유를 모두 거두고 새 공유도 막아요. /wish memory unlock으로 풀어요. 특정 개인 기억을 지우려면 /wish memory forget 뒤에 ID를 붙여요. 소원 대화 기록은 별도로 남아요.</dd></div>
+</dl>
+      
+    </div></template>
+  </article></section>
+
+<section class="category" id="jjan" aria-label="짠 테이블"><article data-key="jjan-table" data-tags="술자리 회식 건배  짠 테이블">
+    <a class="card" href="#jjan-table" aria-haspopup="dialog">
+      <div class="art tone0 jjan-table" aria-hidden="true"><img class="model" src="assets/jjan_table_biground.webp" alt="" loading="lazy"></div>
+      <h2>짠 테이블</h2>
+      <p>핫초코를 담은 머그컵으로 친구의 크리스털 잔을 톡 건드려 보세요.</p>
+    </a>
+    <template><div class="detail">
+      <div class="artHead"><div class="art tone0 jjan-table" aria-hidden="true"><img class="model" src="assets/jjan_table_biground.webp" alt="" loading="lazy"></div><div class="featureName"><span>짠 테이블</span><h2 id="featureTitle">짠 테이블</h2><p>핫초코를 담은 머그컵으로 친구의 크리스털 잔을 톡 건드려 보세요.</p></div></div>
+      <dl class="illustrated jjan-table"><div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/jjan_table_bar.webp" class="" loading="lazy" alt=""></span>빈 의자에 앉기</dt><dd>의자를 우클릭하면 테이블을 내려다보는 시점으로 바뀌고 ‘오늘의 한 잔’이 열려요. 바는 2명, 사각은 4명, 원형은 8명, 긴 테이블과 큰 원탁은 각각 12명, ㄷ자 단체석은 16명까지 앉아요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/items/bottle.png" class="pix" loading="lazy" alt=""></span>내 잔 고르기</dt><dd>분류와 음료를 고른 뒤 상품과 잔을 좌우로 넘겨 보세요. 잔 이름을 누르면 추천 잔으로 돌아가요. 주문 버튼이나 <kbd>Enter</kbd>를 눌러 확정해요. <kbd>Esc</kbd>로 주문 창만 닫아도 자리는 그대로예요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/drinks/champagne.png" class="drink" loading="lazy" alt=""></span>첫 건배</dt><dd>두 잔에 음료가 들어 있고 준비가 끝났다면, 왼쪽 버튼으로 내 잔을 끌어 친구가 든 잔에 부딪혀 보세요. 재질과 부딪히는 세기에 따라 소리가 달라져요. 다시 건배하려면 잔을 충분히 뗐다가 맞대세요. 손을 놓으면 잔이 돌아와요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/items/sip.png" class="pix" loading="lazy" alt=""></span>한 모금과 원샷</dt><dd>‘마시기’나 <kbd>Enter</kbd>, <kbd>Space</kbd>를 톡 누르면 처음 양의 34%를 마셔요. 0.85초간 꾹 누르면 남은 양을 다 비워요. 소주잔, 샷 글라스, 샷 메뉴는 한 번만 눌러도 비워져요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/items/refill.png" class="pix" loading="lazy" alt=""></span>다시 주문하기</dt><dd>‘채우기’로 남은 잔에 같은 음료를 더 따르세요. ‘술 바꾸기’로 새로 주문하면 남은 음료는 사라져요. 잔과 음료는 테이블에서만 쓸 수 있어요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/items/eye.png" class="pix" loading="lazy" alt=""></span>둘러보고 일어나기</dt><dd>‘둘러보기’에서 마우스를 끌어 고개를 돌리고 휠로 당겨 보세요. ‘자리로’나 <kbd>Esc</kbd>로 돌아와요. 잠깐만 보려면 오른쪽 버튼을 누른 채 끌어요. 잔이 가리면 ‘내 모습 숨기기’를, 떠날 때는 ‘일어나기’나 <kbd>Shift</kbd>를 누르세요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/chat.svg" class="" loading="lazy" alt=""></span>채팅으로 조작하기</dt><dd>착석 중 <code>/jjan menu</code> 명령어로 자리 화면을, <code>/jjan order</code> 명령어로 주문 창을 열어요. 한 모금은 <code>/jjan sip</code>, 원샷은 <code>/jjan shot</code>, 리필은 <code>/jjan refill</code>, 퇴석은 <code>/jjan leave</code> 명령어로도 가능해요.</dd></div>
+</dl>
+      <a class="under" href="#jjan-menu">음료 96종 보기</a>
+    </div></template>
+  </article>
+<article data-key="jjan-share" data-tags="  짠 테이블">
+    <a class="card" href="#jjan-share" aria-haspopup="dialog">
+      <div class="art tone1 jjan-share" aria-hidden="true"><img class="sprite" src="assets/tteokguk.png" alt="" loading="lazy"></div>
+      <h2>안주와 스콜피온 볼</h2>
+      <p>친구 접시의 마지막 치킨을 집어 먹으면 몇 초 만에 다시 채워질까요?</p>
+    </a>
+    <template><div class="detail">
+      <div class="artHead"><div class="art tone1 jjan-share" aria-hidden="true"><img class="sprite" src="assets/tteokguk.png" alt="" loading="lazy"></div><div class="featureName"><span>짠 테이블</span><h2 id="featureTitle">안주와 스콜피온 볼</h2><p>친구 접시의 마지막 치킨을 집어 먹으면 몇 초 만에 다시 채워질까요?</p></div></div>
+      <dl class="illustrated jjan-share"><div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/items/anju.png" class="pix" loading="lazy" alt=""></span>접시를 클릭해 보세요</dt><dd>마실 것을 주문하면 어울리는 안주가 따라와요. 내 접시도, 옆자리 접시도 누를 때마다 한 입씩 줄어들어요. 다 먹으면 4초 뒤에 새 접시가 나와요. 게임 속 허기나 취기에는 영향을 주지 않아요.</dd></div>
+<div class="tray"><dt>오늘의 안주 14종</dt><dd>‘안주’를 누르면 원하는 접시로 바꿀 수 있어요.<span class="collection"><span class="piece"><img src="assets/snacks/chicken.png" class="" loading="lazy" alt=""><span>후라이드 치킨</span></span><span class="piece"><img src="assets/snacks/eggroll.png" class="" loading="lazy" alt=""><span>계란말이</span></span><span class="piece"><img src="assets/snacks/peanuts.png" class="" loading="lazy" alt=""><span>땅콩</span></span><span class="piece"><img src="assets/snacks/fries.png" class="" loading="lazy" alt=""><span>감자튀김</span></span><span class="piece"><img src="assets/snacks/nogari.png" class="" loading="lazy" alt=""><span>노가리</span></span><span class="piece"><img src="assets/snacks/pajeon.png" class="" loading="lazy" alt=""><span>파전</span></span><span class="piece"><img src="assets/snacks/tteokbokki.png" class="" loading="lazy" alt=""><span>떡볶이</span></span><span class="piece"><img src="assets/snacks/cheese.png" class="" loading="lazy" alt=""><span>치즈 플래터</span></span><span class="piece"><img src="assets/snacks/fruit.png" class="" loading="lazy" alt=""><span>과일 한 접시</span></span><span class="piece"><img src="assets/snacks/odeng.png" class="" loading="lazy" alt=""><span>어묵탕</span></span><span class="piece"><img src="assets/snacks/yakitori.png" class="" loading="lazy" alt=""><span>꼬치 모둠</span></span><span class="piece"><img src="assets/snacks/cupramen.png" class="" loading="lazy" alt=""><span>컵라면</span></span><span class="piece"><img src="assets/snacks/dubu.png" class="" loading="lazy" alt=""><span>두부김치</span></span><span class="piece"><img src="assets/snacks/nachos.png" class="" loading="lazy" alt=""><span>나초</span></span></span></dd></div><div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/drinks/scorpion.png" class="drink" loading="lazy" alt=""></span>스콜피온 볼 나눠 마시기</dt><dd>친구가 칵테일에서 스콜피온 볼을 주문하면 같은 테이블에서 그 사발을 눌러 보세요. 빨대를 꽂아 처음 양의 18%씩 마실 수 있어요. 한 사람당 1.5초에 한 번이고, 사발 주인이 마시는 중이면 잠시 기다려요. 취기는 빨대를 꽂은 사람에게 쌓여요.</dd></div>
+</dl>
+      
+    </div></template>
+  </article>
+<article data-key="jjan-tower" data-tags="  짠 테이블">
+    <a class="card" href="#jjan-tower" aria-haspopup="dialog">
+      <div class="art tone2 jjan-tower" aria-hidden="true"><img class="sprite" src="assets/champagne_pop.png" alt="" loading="lazy"></div>
+      <h2>샴페인 타워와 샷 룰렛</h2>
+      <p>탑 꼭대기에서 넘친 샴페인이 아래층을 채우면 잔이 하나씩 내 자리까지 날아와요.</p>
+    </a>
+    <template><div class="detail">
+      <div class="artHead"><div class="art tone2 jjan-tower" aria-hidden="true"><img class="sprite" src="assets/champagne_pop.png" alt="" loading="lazy"></div><div class="featureName"><span>짠 테이블</span><h2 id="featureTitle">샴페인 타워와 샷 룰렛</h2><p>탑 꼭대기에서 넘친 샴페인이 아래층을 채우면 잔이 하나씩 내 자리까지 날아와요.</p></div></div>
+      <dl class="illustrated jjan-tower"><div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/drinks/champagnetower.png" class="drink" loading="lazy" alt=""></span>샴페인 타워를 주문하기 전에</dt><dd>같은 테이블 친구들에게 먼저 알려 주세요. 주문하는 순간 준비나 리필, 마시기 동작 중인 사람을 빼고 모두의 잔이 샴페인으로 바뀌어요. 이전 음료는 사라져요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/drinks/champagne.png" class="drink" loading="lazy" alt=""></span>테이블 전체에 한 잔씩</dt><dd>‘새해 · 겨울’에서 샴페인 타워를 고르면 주문자가 500칩을 내요. 3층 14잔, 16인용 ㄷ자 단체석에서는 4층 30잔이 쌓여요. 약 9.6초에 걸쳐 꼭대기부터 차례로 나눠 줘요. ‘채우기’는 추가 비용 없이 내 잔에만 따라 줘요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/items/chip_gold.png" class="pix" loading="lazy" alt=""></span>칩을 받는 다른 메뉴</dt><dd>위스키의 코냑은 기본 100칩, 루이 13세는 1,000칩이에요. 스트레이트의 로얄 살루트 21년은 100칩이에요. 이 메뉴들은 리필할 때도 같은 값이 들어요. 주문 창에서 가격과 보유 칩을 보고, 부족하면 룰렛 테이블의 칩 교환소를 찾아보세요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/drinks/roulette.png" class="drink" loading="lazy" alt=""></span>샷 룰렛</dt><dd>‘폭탄주’에서 샷 룰렛을 고르면 도수가 물음표로 가려져요. 마시는 순간 물이면 ‘휴~’, 42도 고량주면 ‘꽝!’이 떠요. 주문하거나 다시 채울 때마다 고량주가 나올 확률은 6분의 1이에요.</dd></div>
+</dl>
+      
+    </div></template>
+  </article>
+<article data-key="jjan-effects" data-tags="  짠 테이블">
+    <a class="card" href="#jjan-effects" aria-haspopup="dialog">
+      <div class="art tone3 jjan-effects" aria-hidden="true"><img class="model" src="assets/jjan_table_ushape.webp" alt="" loading="lazy"></div>
+      <h2>취기와 다리 풀림</h2>
+      <p>한산소곡주를 마시고 일어나려는데 의자가 놓아주지 않는다면?</p>
+    </a>
+    <template><div class="detail">
+      <div class="artHead"><div class="art tone3 jjan-effects" aria-hidden="true"><img class="model" src="assets/jjan_table_ushape.webp" alt="" loading="lazy"></div><div class="featureName"><span>짠 테이블</span><h2 id="featureTitle">취기와 다리 풀림</h2><p>한산소곡주를 마시고 일어나려는데 의자가 놓아주지 않는다면?</p></div></div>
+      <dl class="illustrated jjan-effects"><div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/drinks/sogokju.png" class="drink" loading="lazy" alt=""></span>의자에 붙잡혔을 때</dt><dd>한산소곡주를 한 잔 마시면 14초 동안 ‘일어나기’와 <kbd>Shift</kbd>가 먹히지 않아요. 마신 비율만큼 시간이 늘고, 최대 40초까지 쌓여요. 남은 시간이 지나면 일어날 수 있어요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/items/jjan_tipsy.png" class="pix" loading="lazy" alt=""></span>딸꾹질이 들리면</dt><dd>마신 알코올 양에 따라 말짱한 상태에서 네 단계로 취기가 올라와요. 취할수록 잔과 화면이 흔들리고 이름표가 붉어지며 딸꾹질이 나기도 해요. 자리에서 일어나도 멀미 효과가 남아요. 무알코올 음료나 주문만으로는 취하지 않아요.<span class="symbolRow"><span><span aria-hidden="true"><img src="assets/items/jjan_good.png" class="pix" loading="lazy" alt=""></span>기분 좋음</span><span><span aria-hidden="true"><img src="assets/items/jjan_tipsy.png" class="pix" loading="lazy" alt=""></span>알딸딸</span><span><span aria-hidden="true"><img src="assets/items/jjan_dizzy.png" class="pix" loading="lazy" alt=""></span>어질어질</span><span><span aria-hidden="true"><img src="assets/items/jjan_drunk.png" class="pix" loading="lazy" alt=""></span>만취</span></span></dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/drinks/honeywater.png" class="drink" loading="lazy" alt=""></span>게임 속 취기 낮추기</dt><dd>한 잔 기준 꿀물은 0.25, 헛개수는 0.3, 숙취해소 음료는 0.45만큼 취기를 낮춰요. 일부만 마시면 그만큼만 줄어요. 마인크래프트 우유를 마셔 취기 효과를 지우면 바로 깨요. 접속을 끊은 동안에도 서서히 내려가요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18M7 3v4m9 3v4m-6 3v4"/></svg></span>화면 흔들림 줄이기</dt><dd>화면과 잔이 너무 흔들리면 채팅에 <code>/jjan effects reduced</code> 명령어를 입력하세요. 원래대로 돌릴 때는 <code>/jjan effects normal</code> 명령어를 써요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/chat.svg" class="" loading="lazy" alt=""></span>건배 기록과 명령어</dt><dd>취기와 누적 건배 횟수, 마신 양은 <code>/jjan status</code> 명령어로 확인해요. 다시 접속하면 마지막 주문과 효과 설정은 남지만 자리와 마시던 잔은 사라져요.</dd></div>
+</dl>
+      
+    </div></template>
+  </article>
+<article data-key="jjan-menu" data-tags="술 주류 메뉴 와인 맥주 칵테일 음료  짠 테이블">
+    <a class="card" href="#jjan-menu" aria-haspopup="dialog">
+      <div class="art tone4 jjan-menu" aria-hidden="true"><img class="model" src="assets/jjan_table_bar.webp" alt="" loading="lazy"></div>
+      <h2>오늘의 한 잔 96종</h2>
+      <p>가지 꼭지를 따서 주스를 따르고, 쌍화차에 노른자가 퐁당 빠지는 순간을 지켜보세요.</p>
+    </a>
+    <template><div class="detail">
+      <div class="artHead"><div class="art tone4 jjan-menu" aria-hidden="true"><img class="model" src="assets/jjan_table_bar.webp" alt="" loading="lazy"></div><div class="featureName"><span>짠 테이블</span><h2 id="featureTitle">오늘의 한 잔 96종</h2><p>가지 꼭지를 따서 주스를 따르고, 쌍화차에 노른자가 퐁당 빠지는 순간을 지켜보세요.</p></div></div>
+      <dl class="illustrated jjan-menu"><div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/drinks/margarita.png" class="drink" loading="lazy" alt=""></span>내 취향에 맞게</dt><dd>8개 분류의 기본 메뉴 96종에 잔 24종을 조합할 수 있어요. ‘상품’ 줄이 있는 메뉴에서는 브랜드나 조리법도 바꿔 보세요. 마가리타는 프로즌으로, 다이키리는 딸기 맛으로 주문하면 블렌더가 돌아가요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/drinks/titanic.png" class="drink" loading="lazy" alt=""></span>잔을 놓고 구경하는 재미</dt><dd>와인과 코냑은 잔 속에서 천천히 돌고, 소맥에는 회오리가 생겨요. 타이타닉주는 맥주 위에 뜬 소주잔이 기울며 가라앉아요. 젓가락 소맥은 탁자를 쾅 치면 젓가락이 튕겨 나가고 잔이 떨어지는 연출이 나와요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/drinks/rainbow.png" class="drink" loading="lazy" alt=""></span>불꽃과 무지개</dt><dd>B-52와 플레이밍 삼부카는 잔 위에 불이 붙어요. ‘마시기’를 누르면 빨대를 꽂고 한 번에 마셔요. 다섯 가지 색이 층층이 쌓이는 모습을 보고 싶다면 레인보우 샷을 골라 보세요.</dd></div>
+<div class="tray"><dt>맥주 · 6종</dt><dd><span class="collection"><span class="piece"><img src="assets/drinks/lager.png" class="" loading="lazy" alt=""><span>라거</span></span><span class="piece"><img src="assets/drinks/draft.png" class="" loading="lazy" alt=""><span>생맥주</span></span><span class="piece"><img src="assets/drinks/stout.png" class="" loading="lazy" alt=""><span>흑맥주</span></span><span class="piece"><img src="assets/drinks/wheat.png" class="" loading="lazy" alt=""><span>밀맥주</span></span><span class="piece"><img src="assets/drinks/ipa.png" class="" loading="lazy" alt=""><span>IPA</span></span><span class="piece"><img src="assets/drinks/kriek.png" class="" loading="lazy" alt=""><span>체리 맥주</span></span></span></dd></div>
+<div class="tray"><dt>와인 · 7종</dt><dd><span class="collection"><span class="piece"><img src="assets/drinks/red.png" class="" loading="lazy" alt=""><span>레드 와인</span></span><span class="piece"><img src="assets/drinks/white.png" class="" loading="lazy" alt=""><span>화이트 와인</span></span><span class="piece"><img src="assets/drinks/rose.png" class="" loading="lazy" alt=""><span>로제 와인</span></span><span class="piece"><img src="assets/drinks/champagne.png" class="" loading="lazy" alt=""><span>샴페인</span></span><span class="piece"><img src="assets/drinks/vinchaud.png" class="" loading="lazy" alt=""><span>뱅쇼</span></span><span class="piece"><img src="assets/drinks/sangria.png" class="" loading="lazy" alt=""><span>상그리아</span></span><span class="piece"><img src="assets/drinks/mead.png" class="" loading="lazy" alt=""><span>미드</span></span></span></dd></div>
+<div class="tray"><dt>위스키 · 7종</dt><dd><span class="collection"><span class="piece"><img src="assets/drinks/neat.png" class="" loading="lazy" alt=""><span>스트레이트</span></span><span class="piece"><img src="assets/drinks/ontherocks.png" class="" loading="lazy" alt=""><span>온더락</span></span><span class="piece"><img src="assets/drinks/highball.png" class="" loading="lazy" alt=""><span>하이볼</span></span><span class="piece"><img src="assets/drinks/hottoddy.png" class="" loading="lazy" alt=""><span>핫 토디</span></span><span class="piece"><img src="assets/drinks/oldfashioned.png" class="" loading="lazy" alt=""><span>올드 패션드</span></span><span class="piece"><img src="assets/drinks/irish.png" class="" loading="lazy" alt=""><span>아이리시 커피</span></span><span class="piece"><img src="assets/drinks/cognac.png" class="" loading="lazy" alt=""><span>코냑</span></span></span></dd></div>
+<div class="tray"><dt>칵테일 · 30종</dt><dd><span class="collection"><span class="piece"><img src="assets/drinks/martini.png" class="" loading="lazy" alt=""><span>마티니</span></span><span class="piece"><img src="assets/drinks/mojito.png" class="" loading="lazy" alt=""><span>모히토</span></span><span class="piece"><img src="assets/drinks/margarita.png" class="" loading="lazy" alt=""><span>마가리타</span></span><span class="piece"><img src="assets/drinks/bluehawaii.png" class="" loading="lazy" alt=""><span>블루 하와이</span></span><span class="piece"><img src="assets/drinks/sunrise.png" class="" loading="lazy" alt=""><span>데킬라 선라이즈</span></span><span class="piece"><img src="assets/drinks/gintonic.png" class="" loading="lazy" alt=""><span>진토닉</span></span><span class="piece"><img src="assets/drinks/negroni.png" class="" loading="lazy" alt=""><span>네그로니</span></span><span class="piece"><img src="assets/drinks/cosmo.png" class="" loading="lazy" alt=""><span>코스모폴리탄</span></span><span class="piece"><img src="assets/drinks/pinacolada.png" class="" loading="lazy" alt=""><span>피냐 콜라다</span></span><span class="piece"><img src="assets/drinks/mule.png" class="" loading="lazy" alt=""><span>모스코 뮬</span></span><span class="piece"><img src="assets/drinks/b52.png" class="" loading="lazy" alt=""><span>B-52</span></span><span class="piece"><img src="assets/drinks/daiquiri.png" class="" loading="lazy" alt=""><span>다이키리</span></span><span class="piece"><img src="assets/drinks/gimlet.png" class="" loading="lazy" alt=""><span>김렛</span></span><span class="piece"><img src="assets/drinks/whiskysour.png" class="" loading="lazy" alt=""><span>위스키 사워</span></span><span class="piece"><img src="assets/drinks/manhattan.png" class="" loading="lazy" alt=""><span>맨해튼</span></span><span class="piece"><img src="assets/drinks/espressomartini.png" class="" loading="lazy" alt=""><span>에스프레소 마티니</span></span><span class="piece"><img src="assets/drinks/longisland.png" class="" loading="lazy" alt=""><span>롱아일랜드 아이스티</span></span><span class="piece"><img src="assets/drinks/cubalibre.png" class="" loading="lazy" alt=""><span>쿠바 리브레</span></span><span class="piece"><img src="assets/drinks/whiterussian.png" class="" loading="lazy" alt=""><span>화이트 러시안</span></span><span class="piece"><img src="assets/drinks/aperolspritz.png" class="" loading="lazy" alt=""><span>아페롤 스프리츠</span></span><span class="piece"><img src="assets/drinks/faust.png" class="" loading="lazy" alt=""><span>파우스트</span></span><span class="piece"><img src="assets/drinks/mimosa.png" class="" loading="lazy" alt=""><span>미모사</span></span><span class="piece"><img src="assets/drinks/kirroyal.png" class="" loading="lazy" alt=""><span>키르 로얄</span></span><span class="piece"><img src="assets/drinks/paloma.png" class="" loading="lazy" alt=""><span>팔로마</span></span><span class="piece"><img src="assets/drinks/darkstormy.png" class="" loading="lazy" alt=""><span>다크 앤 스토미</span></span><span class="piece"><img src="assets/drinks/sambuca.png" class="" loading="lazy" alt=""><span>플레이밍 삼부카</span></span><span class="piece"><img src="assets/drinks/rainbow.png" class="" loading="lazy" alt=""><span>레인보우 샷</span></span><span class="piece"><img src="assets/drinks/amarettosour.png" class="" loading="lazy" alt=""><span>아마레토 사워</span></span><span class="piece"><img src="assets/drinks/scorpion.png" class="" loading="lazy" alt=""><span>스콜피온 볼</span></span><span class="piece"><img src="assets/drinks/tequila.png" class="" loading="lazy" alt=""><span>데킬라 샷</span></span></span></dd></div>
+<div class="tray"><dt>소주 · 전통주 · 15종</dt><dd><span class="collection"><span class="piece"><img src="assets/drinks/soju.png" class="" loading="lazy" alt=""><span>소주</span></span><span class="piece"><img src="assets/drinks/makgeolli.png" class="" loading="lazy" alt=""><span>막걸리</span></span><span class="piece"><img src="assets/drinks/dongdongju.png" class="" loading="lazy" alt=""><span>동동주</span></span><span class="piece"><img src="assets/drinks/bokbunja.png" class="" loading="lazy" alt=""><span>복분자주</span></span><span class="piece"><img src="assets/drinks/maesil.png" class="" loading="lazy" alt=""><span>매실주</span></span><span class="piece"><img src="assets/drinks/sake.png" class="" loading="lazy" alt=""><span>사케</span></span><span class="piece"><img src="assets/drinks/atsukan.png" class="" loading="lazy" alt=""><span>따뜻한 사케</span></span><span class="piece"><img src="assets/drinks/cheongju.png" class="" loading="lazy" alt=""><span>청주</span></span><span class="piece"><img src="assets/drinks/gaoliang.png" class="" loading="lazy" alt=""><span>고량주</span></span><span class="piece"><img src="assets/drinks/andong.png" class="" loading="lazy" alt=""><span>안동소주</span></span><span class="piece"><img src="assets/drinks/sogokju.png" class="" loading="lazy" alt=""><span>한산소곡주</span></span><span class="piece"><img src="assets/drinks/igangju.png" class="" loading="lazy" alt=""><span>이강주</span></span><span class="piece"><img src="assets/drinks/munbaeju.png" class="" loading="lazy" alt=""><span>문배주</span></span><span class="piece"><img src="assets/drinks/omija.png" class="" loading="lazy" alt=""><span>오미자주</span></span><span class="piece"><img src="assets/drinks/baekseju.png" class="" loading="lazy" alt=""><span>백세주</span></span></span></dd></div>
+<div class="tray"><dt>폭탄주 · 10종</dt><dd><span class="collection"><span class="piece"><img src="assets/drinks/somaek.png" class="" loading="lazy" alt=""><span>소맥</span></span><span class="piece"><img src="assets/drinks/yangpok.png" class="" loading="lazy" alt=""><span>양폭</span></span><span class="piece"><img src="assets/drinks/jagerbomb.png" class="" loading="lazy" alt=""><span>예거밤</span></span><span class="piece"><img src="assets/drinks/gojingamrae.png" class="" loading="lazy" alt=""><span>고진감래</span></span><span class="piece"><img src="assets/drinks/maksa.png" class="" loading="lazy" alt=""><span>막사</span></span><span class="piece"><img src="assets/drinks/sopok.png" class="" loading="lazy" alt=""><span>소폭</span></span><span class="piece"><img src="assets/drinks/osipseju.png" class="" loading="lazy" alt=""><span>오십세주</span></span><span class="piece"><img src="assets/drinks/titanic.png" class="" loading="lazy" alt=""><span>타이타닉주</span></span><span class="piece"><img src="assets/drinks/chopstick.png" class="" loading="lazy" alt=""><span>젓가락 소맥</span></span><span class="piece"><img src="assets/drinks/roulette.png" class="" loading="lazy" alt=""><span>샷 룰렛</span></span></span></dd></div>
+<div class="tray"><dt>차 · 음료 · 18종</dt><dd><span class="collection"><span class="piece"><img src="assets/drinks/tea.png" class="" loading="lazy" alt=""><span>따뜻한 차</span></span><span class="piece"><img src="assets/drinks/yuja.png" class="" loading="lazy" alt=""><span>유자차</span></span><span class="piece"><img src="assets/drinks/cocoa.png" class="" loading="lazy" alt=""><span>핫초코</span></span><span class="piece"><img src="assets/drinks/cola.png" class="" loading="lazy" alt=""><span>콜라</span></span><span class="piece"><img src="assets/drinks/cider.png" class="" loading="lazy" alt=""><span>사이다</span></span><span class="piece"><img src="assets/drinks/sikhye.png" class="" loading="lazy" alt=""><span>식혜</span></span><span class="piece"><img src="assets/drinks/greentea.png" class="" loading="lazy" alt=""><span>녹차</span></span><span class="piece"><img src="assets/drinks/coffee.png" class="" loading="lazy" alt=""><span>따뜻한 커피</span></span><span class="piece"><img src="assets/drinks/iceame.png" class="" loading="lazy" alt=""><span>아이스 아메리카노</span></span><span class="piece"><img src="assets/drinks/eggplant.png" class="" loading="lazy" alt=""><span>가지 쥬스</span></span><span class="piece"><img src="assets/drinks/honeywater.png" class="" loading="lazy" alt=""><span>꿀물</span></span><span class="piece"><img src="assets/drinks/hutgae.png" class="" loading="lazy" alt=""><span>헛개수</span></span><span class="piece"><img src="assets/drinks/remedy.png" class="" loading="lazy" alt=""><span>숙취해소 음료</span></span><span class="piece"><img src="assets/drinks/sujeonggwa.png" class="" loading="lazy" alt=""><span>수정과</span></span><span class="piece"><img src="assets/drinks/ssanghwa.png" class="" loading="lazy" alt=""><span>쌍화차</span></span><span class="piece"><img src="assets/drinks/bananamilk.png" class="" loading="lazy" alt=""><span>바나나우유</span></span><span class="piece"><img src="assets/drinks/shirleytemple.png" class="" loading="lazy" alt=""><span>셜리 템플</span></span><span class="piece"><img src="assets/drinks/bubbletea.png" class="" loading="lazy" alt=""><span>버블티</span></span></span></dd></div>
+<div class="tray"><dt>새해 · 겨울 · 3종</dt><dd><span class="collection"><span class="piece"><img src="assets/drinks/champagnetower.png" class="" loading="lazy" alt=""><span>샴페인 타워</span></span><span class="piece"><img src="assets/drinks/eggnog.png" class="" loading="lazy" alt=""><span>에그노그</span></span><span class="piece"><img src="assets/drinks/hotbutteredrum.png" class="" loading="lazy" alt=""><span>핫 버터드 럼</span></span></span></dd></div>
+</dl><details class="options"><summary>상품과 조리법 56가지</summary><dl><div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/drinks/lager.png" class="drink" loading="lazy" alt=""></span>라거</dt><dd>카스 · 테라 · 켈리 · 하이네켄 · 아사히 슈퍼 드라이 · 버드와이저</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/drinks/stout.png" class="drink" loading="lazy" alt=""></span>흑맥주</dt><dd>기네스 드래프트</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/drinks/wheat.png" class="drink" loading="lazy" alt=""></span>밀맥주</dt><dd>호가든 · 블루문 · 파울라너 헤페바이스</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/drinks/red.png" class="drink" loading="lazy" alt=""></span>레드 와인</dt><dd>몬테스 알파 카베르네 소비뇽 · 1865 카베르네 소비뇽 · 옐로우테일 쉬라즈</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/drinks/champagne.png" class="drink" loading="lazy" alt=""></span>샴페인</dt><dd>모엣 샹동 임페리얼 · 뵈브 클리코 · 돔 페리뇽</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/drinks/neat.png" class="drink" loading="lazy" alt=""></span>스트레이트</dt><dd>조니워커 블랙 라벨 · 발렌타인 17년 · 맥캘란 12년 · 글렌피딕 12년 · 로얄 살루트 21년</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/drinks/ontherocks.png" class="drink" loading="lazy" alt=""></span>온더락</dt><dd>조니워커 블랙 라벨 · 잭 다니엘 · 맥캘란 12년</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/drinks/highball.png" class="drink" loading="lazy" alt=""></span>하이볼</dt><dd>산토리 가쿠빈 · 짐빔 · 잭 다니엘</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/drinks/cognac.png" class="drink" loading="lazy" alt=""></span>코냑</dt><dd>헤네시 XO · 레미 마르탱 XO · 루이 13세</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/drinks/margarita.png" class="drink" loading="lazy" alt=""></span>마가리타</dt><dd>프로즌 마가리타</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/drinks/gintonic.png" class="drink" loading="lazy" alt=""></span>진토닉</dt><dd>봄베이 사파이어 · 탱커레이 · 헨드릭스 · 비피터</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/drinks/daiquiri.png" class="drink" loading="lazy" alt=""></span>다이키리</dt><dd>딸기 다이키리</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/drinks/soju.png" class="drink" loading="lazy" alt=""></span>소주</dt><dd>참이슬 후레쉬 · 처음처럼 · 진로 · 새로 · 좋은데이</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/drinks/makgeolli.png" class="drink" loading="lazy" alt=""></span>막걸리</dt><dd>장수 생막걸리 · 지평 생막걸리 · 느린마을 막걸리</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/drinks/jagerbomb.png" class="drink" loading="lazy" alt=""></span>예거밤</dt><dd>레드불 · 몬스터 에너지 · 핫식스</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/drinks/cola.png" class="drink" loading="lazy" alt=""></span>콜라</dt><dd>코카콜라 · 코카콜라 제로 · 펩시 · 펩시 제로 라임</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/drinks/cider.png" class="drink" loading="lazy" alt=""></span>사이다</dt><dd>칠성사이다 · 스프라이트 · 칠성사이다 제로</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/drinks/remedy.png" class="drink" loading="lazy" alt=""></span>숙취해소 음료</dt><dd>컨디션 · 여명808</dd></div>
+</dl></details><details class="options"><summary>잔 24종</summary><p><span class="collection"><span class="piece"><img src="assets/cups/pint.png" class="" loading="lazy" alt=""><span>파인트</span></span><span class="piece"><img src="assets/cups/jug.png" class="" loading="lazy" alt=""><span>생맥주 조끼</span></span><span class="piece"><img src="assets/cups/pilsner.png" class="" loading="lazy" alt=""><span>필스너</span></span><span class="piece"><img src="assets/cups/weizen.png" class="" loading="lazy" alt=""><span>바이젠</span></span><span class="piece"><img src="assets/cups/somaek.png" class="" loading="lazy" alt=""><span>소맥잔</span></span><span class="piece"><img src="assets/cups/wine.png" class="" loading="lazy" alt=""><span>와인잔</span></span><span class="piece"><img src="assets/cups/flute.png" class="" loading="lazy" alt=""><span>샴페인 플루트</span></span><span class="piece"><img src="assets/cups/martini.png" class="" loading="lazy" alt=""><span>마티니 글라스</span></span><span class="piece"><img src="assets/cups/coupe.png" class="" loading="lazy" alt=""><span>쿠프 글라스</span></span><span class="piece"><img src="assets/cups/rocks.png" class="" loading="lazy" alt=""><span>락 글라스</span></span><span class="piece"><img src="assets/cups/glencairn.png" class="" loading="lazy" alt=""><span>글렌캐런 잔</span></span><span class="piece"><img src="assets/cups/highball.png" class="" loading="lazy" alt=""><span>하이볼 글라스</span></span><span class="piece"><img src="assets/cups/soju.png" class="" loading="lazy" alt=""><span>소주잔</span></span><span class="piece"><img src="assets/cups/shot.png" class="" loading="lazy" alt=""><span>샷 글라스</span></span><span class="piece"><img src="assets/cups/bowl.png" class="" loading="lazy" alt=""><span>양은 사발</span></span><span class="piece"><img src="assets/cups/teacup.png" class="" loading="lazy" alt=""><span>찻잔</span></span><span class="piece"><img src="assets/cups/mug.png" class="" loading="lazy" alt=""><span>머그컵</span></span><span class="piece"><img src="assets/cups/ochoko.png" class="" loading="lazy" alt=""><span>사케 잔</span></span><span class="piece"><img src="assets/cups/tankard.png" class="" loading="lazy" alt=""><span>나무 잔</span></span><span class="piece"><img src="assets/cups/copper.png" class="" loading="lazy" alt=""><span>구리 머그</span></span><span class="piece"><img src="assets/cups/irish.png" class="" loading="lazy" alt=""><span>아이리시 커피 잔</span></span><span class="piece"><img src="assets/cups/celadon.png" class="" loading="lazy" alt=""><span>청자 잔</span></span><span class="piece"><img src="assets/cups/snifter.png" class="" loading="lazy" alt=""><span>스니프터</span></span><span class="piece"><img src="assets/cups/tiki.png" class="" loading="lazy" alt=""><span>티키 볼</span></span></span></p></details>
+      
+    </div></template>
+  </article></section>
+
+<section class="category" id="casino" aria-label="겨울 카지노"><article data-key="casino-chips" data-tags="무료 교환 칩받기  겨울 카지노">
+    <a class="card" href="#casino-chips" aria-haspopup="dialog">
+      <div class="art tone0 casino-chips" aria-hidden="true"><img class="sprite" src="assets/chip_diamond.png" alt="" loading="lazy"></div>
+      <h2>칩 교환소</h2>
+      <p>철 칩 하나를 나무 칩 다섯 개로 쪼개서 친구와 나눠 보세요.</p>
+    </a>
+    <template><div class="detail">
+      <div class="artHead"><div class="art tone0 casino-chips" aria-hidden="true"><img class="sprite" src="assets/chip_diamond.png" alt="" loading="lazy"></div><div class="featureName"><span>겨울 카지노</span><h2 id="featureTitle">칩 교환소</h2><p>철 칩 하나를 나무 칩 다섯 개로 쪼개서 친구와 나눠 보세요.</p></div></div>
+      <dl class="illustrated casino-chips"><div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/items/chip_gold.png" class="pix" loading="lazy" alt=""></span>첫 칩 받기</dt><dd>테이블의 칩 받침을 우클릭하고 ‘무료 칩 1,000’을 누르세요. 채팅에 <code>/casino claim</code>을 입력해도 돼요. 두 방법을 합쳐 처음 한 번만 받을 수 있어요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M3 7h18l-4-4M21 17H3l4 4"/></svg></span>재료 교환</dt><dd>교환소 위쪽에 재료를 넣고 ‘교환’을 눌러요. 원목 4개는 나무 칩 1개, 철 주괴 2개는 철 칩 1개, 금 주괴 2개는 금 칩 1개로 바뀌어요. 다이아몬드와 네더라이트 주괴는 하나에 같은 이름의 칩 한 개예요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></span>교환 전 확인</dt><dd>버튼에 받을 칩의 총액이 표시돼요. 창을 닫으면 남은 재료는 가방으로 돌아와요. 칩을 다시 재료로 바꿀 수는 없어요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/items/chip_diamond.png" class="pix" loading="lazy" alt=""></span>잔돈 만들기</dt><dd><span class="symbolRow"><span><span aria-hidden="true"><img src="assets/items/chip_wood.png" class="pix" loading="lazy" alt=""></span>나무 1</span><span><span aria-hidden="true"><img src="assets/items/chip_iron.png" class="pix" loading="lazy" alt=""></span>철 5</span><span><span aria-hidden="true"><img src="assets/items/chip_gold.png" class="pix" loading="lazy" alt=""></span>금 25</span><span><span aria-hidden="true"><img src="assets/items/chip_diamond.png" class="pix" loading="lazy" alt=""></span>다이아몬드 100</span><span><span aria-hidden="true"><img src="assets/items/chip_netherite.png" class="pix" loading="lazy" alt=""></span>네더라이트 500</span></span>허공에 우클릭하면 한 단계 아래로 쪼개고, 같은 칩을 모아 <kbd>Shift</kbd>를 누른 채 우클릭하면 위 단계로 합쳐요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M4 20v-8h4v8zM10 20V4h4v16zM16 20V9h4v11Z"/></svg></span>기록과 순위</dt><dd><code>/casino</code>로 보유 칩, 판 수, 총 베팅, 손익과 최고 당첨 기록을 확인해요. <code>/casino top</code>은 손익 순위 10위까지 보여 줘요. 겨울 카지노에서는 게임 속 칩만 사용해요.</dd></div>
+</dl>
+      
+    </div></template>
+  </article>
+<article data-key="casino-roulette" data-tags="  겨울 카지노">
+    <a class="card" href="#casino-roulette" aria-haspopup="dialog">
+      <div class="art tone1 casino-roulette" aria-hidden="true"><img class="model" src="assets/roulette_table.webp" alt="" loading="lazy"></div>
+      <h2>눈뭉치 룰렛</h2>
+      <p>눈뭉치가 멈춘 번호에 작은 눈사람이 나타나요. 친구와 같은 색을 골랐나요?</p>
+    </a>
+    <template><div class="detail">
+      <div class="artHead"><div class="art tone1 casino-roulette" aria-hidden="true"><img class="model" src="assets/roulette_table.webp" alt="" loading="lazy"></div><div class="featureName"><span>겨울 카지노</span><h2 id="featureTitle">눈뭉치 룰렛</h2><p>눈뭉치가 멈춘 번호에 작은 눈사람이 나타나요. 친구와 같은 색을 골랐나요?</p></div></div>
+      <dl class="illustrated casino-roulette"><div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/items/roulette_rotor.png" class="" loading="lazy" alt=""></span>한 칸 고르기</dt><dd>칩을 들고 파란 판을 조준하면 걸리는 숫자와 배당이 보여요. 우클릭할 때마다 칩을 한 개씩 놓아요. 한 판에 한 사람당 최대 40곳, 총 10,000칩까지예요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M6 21v-6q0-8 8-8h6M15 2l5 5-5 5"/></svg></span>선을 노려 보기</dt><dd>칸 가운데는 숫자 하나, 경계선은 둘, 네 칸이 만나는 점은 넷을 골라요. 앞쪽 가장자리에서는 3개나 6개씩, 0의 경계에서는 0을 포함해 3개나 4개씩 묶을 수 있어요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18"/></svg></span>넓게 고르기</dt><dd>한 줄이나 12개씩 묶은 다즌, 빨강·검정, 홀수·짝수, 1~18·19~36에도 걸 수 있어요. 휠에는 0이 하나 있어요. 0이 나오면 색·홀짝·1~18·19~36에 건 칩을 모두 잃어요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/items/keys_shift.png" class="pix" loading="lazy" alt=""></span>되찾기와 시작</dt><dd>첫 칩을 놓고 20초 동안 <kbd>Shift</kbd>를 누른 채 해당 자리를 우클릭하면 그곳의 내 칩을, 휠을 우클릭하면 내 칩 전부를 거둬요. 참가자 모두가 휠을 그냥 우클릭하면 대기 시간이 3초로 줄어요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M5 22V3m0 1h15l-4 5 4 5H5"/></svg></span>결과 보기</dt><dd>맞힌 자리에 배당 칩이 쌓여요. 원래 걸었던 칩까지 합치면 숫자 한 개는 36배, 두 개는 18배, 세 개는 12배, 네 개는 9배, 여섯 개는 6배예요. 12개 묶음은 3배, 색이나 홀짝처럼 18개 묶음은 2배예요.</dd></div>
+</dl>
+      
+    </div></template>
+  </article>
+<article data-key="casino-wheel" data-tags="  겨울 카지노">
+    <a class="card" href="#casino-wheel" aria-haspopup="dialog">
+      <div class="art tone2 casino-wheel" aria-hidden="true"><img class="model" src="assets/fortune_wheel.webp" alt="" loading="lazy"></div>
+      <h2>일반 돌림판</h2>
+      <p>금색 바늘이 마지막 못을 넘을까요? 친구와 서로 다른 색을 골라 지켜보세요.</p>
+    </a>
+    <template><div class="detail">
+      <div class="artHead"><div class="art tone2 casino-wheel" aria-hidden="true"><img class="model" src="assets/fortune_wheel.webp" alt="" loading="lazy"></div><div class="featureName"><span>겨울 카지노</span><h2 id="featureTitle">일반 돌림판</h2><p>금색 바늘이 마지막 못을 넘을까요? 친구와 서로 다른 색을 골라 지켜보세요.</p></div></div>
+      <dl class="illustrated casino-wheel"><div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/items/fortune_wheel.png" class="" loading="lazy" alt=""></span>색과 배수</dt><dd>테이블의 배수 칸이나 휠에 조준해 보세요. 같은 배수의 칸이 한꺼번에 밝아져요. 42칸 중 흰색 2배는 20칸, 파랑 4배는 10칸, 노랑 8배는 5칸, 빨강 10배는 4칸, 검정 20배는 2칸, 색동 ‘복’ 40배는 한 칸이에요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/items/chip_iron.png" class="pix" loading="lazy" alt=""></span>칩 놓기</dt><dd>칩을 들고 원하는 배수 칸이나 휠의 해당 색을 우클릭해요. 한 사람당 한 판에 총 10,000칩까지 여러 배수에 나눠 놓을 수 있어요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/items/keys_shift.png" class="pix" loading="lazy" alt=""></span>선택 바꾸기</dt><dd>레버를 당기기 전에 <kbd>Shift</kbd>를 누른 채 배수 칸을 우클릭해요. 그 칸에 내 칩이 있으면 그 칩만, 없으면 이번 판의 내 칩 전부를 돌려받아요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/items/keys_mouse.png" class="pix" loading="lazy" alt=""></span>직접 출발</dt><dd>자동으로 출발하지 않아요. 모두 골랐으면 칩을 건 사람이 오른쪽 레버를 우클릭하세요. 바늘 아래 멈춘 배수가 맞으면 원래 칩을 포함해 그만큼 받아요. 색동 ‘복’이 나오면 아무도 그 칸을 고르지 않았어도 팡파르가 울려요.</dd></div>
+</dl>
+      
+    </div></template>
+  </article>
+<article data-key="casino-luck" data-tags="  겨울 카지노">
+    <a class="card" href="#casino-luck" aria-haspopup="dialog">
+      <div class="art tone3 casino-luck" aria-hidden="true"><img class="model" src="assets/luck_wheel_high.webp" alt="" loading="lazy"></div>
+      <h2>복불복 돌림판 3종</h2>
+      <p>가운데 눈꽃이 박힌 휠마다 꽝의 개수가 달라요. 이름판에서 위험도를 살펴보세요.</p>
+    </a>
+    <template><div class="detail">
+      <div class="artHead"><div class="art tone3 casino-luck" aria-hidden="true"><img class="model" src="assets/luck_wheel_high.webp" alt="" loading="lazy"></div><div class="featureName"><span>겨울 카지노</span><h2 id="featureTitle">복불복 돌림판 3종</h2><p>가운데 눈꽃이 박힌 휠마다 꽝의 개수가 달라요. 이름판에서 위험도를 살펴보세요.</p></div></div>
+      <dl class="illustrated casino-luck"><div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/items/keys_mouse.png" class="pix" loading="lazy" alt=""></span>돌리는 법</dt><dd>원하는 휠을 고른 뒤 칩을 들고 휠이나 앞쪽 테이블을 우클릭해요. 한 판에 한 사람당 10,000칩까지예요. <kbd>Shift</kbd>를 누르고 우클릭하면 내 칩을 전부 회수해요. 참가자가 오른쪽 레버를 당기면 모두 같은 배수를 적용받아요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/items/luck_wheel_low.png" class="" loading="lazy" alt=""></span>위험 낮음</dt><dd>20칸에 꽝은 없지만 11칸에서는 건 칩의 0.2배, 0.4배 또는 0.5배만 돌려받아요. 나머지 9칸은 1.2배, 1.6배 또는 2배예요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/items/luck_wheel_mid.png" class="" loading="lazy" alt=""></span>위험 보통</dt><dd>20칸 중 7칸은 꽝, 5칸은 0.2배 또는 0.4배예요. 나머지 8칸에는 1.2배, 1.6배, 2배, 3배, 5배가 있어요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/items/luck_wheel_high.png" class="" loading="lazy" alt=""></span>위험 높음</dt><dd>32칸 중 색동 한 칸만 30배예요. 다른 31칸은 전부 꽝이라 건 칩을 모두 잃어요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/items/chip_gold.png" class="pix" loading="lazy" alt=""></span>돌려받는 칩</dt><dd>표시된 배수에는 처음 놓은 칩이 포함돼요. 50칩을 놓고 0.2배가 뜨면 10칩만 돌아와요. 소수점은 버리므로 1칩을 걸고 0.5배가 나오면 받는 칩은 없어요.</dd></div>
+</dl>
+      
+    </div></template>
+  </article>
+<article data-key="casino-blackjack" data-tags="  겨울 카지노">
+    <a class="card" href="#casino-blackjack" aria-haspopup="dialog">
+      <div class="art tone4 casino-blackjack" aria-hidden="true"><img class="model" src="assets/blackjack_table.webp" alt="" loading="lazy"></div>
+      <h2>눈사람 블랙잭</h2>
+      <p>딜러가 고개를 돌려 내 쪽을 바라봐요. 17점에서 한 장 더 받을까요, 멈출까요?</p>
+    </a>
+    <template><div class="detail">
+      <div class="artHead"><div class="art tone4 casino-blackjack" aria-hidden="true"><img class="model" src="assets/blackjack_table.webp" alt="" loading="lazy"></div><div class="featureName"><span>겨울 카지노</span><h2 id="featureTitle">눈사람 블랙잭</h2><p>딜러가 고개를 돌려 내 쪽을 바라봐요. 17점에서 한 장 더 받을까요, 멈출까요?</p></div></div>
+      <dl class="illustrated casino-blackjack"><div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/blackjack_table.webp" class="" loading="lazy" alt=""></span>다섯 자리</dt><dd>혼자서도 시작할 수 있어요. 칩을 들고 빈 동그라미를 우클릭해요. 다시 누르면 칩을 더 걸고, <kbd>Shift</kbd>와 함께 누르면 회수해요. 첫 칩을 놓고 20초 뒤 시작해요. 모두 ‘딜’을 누르면 바로 카드를 돌려요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><i class="pip" style="background-position:-0px -0px"></i></span>21점에 가깝게</dt><dd>숫자는 그대로, J·Q·K는 10점, A는 1점 또는 11점이에요. 21점을 넘으면 지고, 넘지 않은 사람은 딜러보다 높으면 이겨요. 동점이면 칩을 돌려받아요. 첫 두 장이 A와 10점 카드면 블랙잭이에요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><i class="pip" style="background-position:-320px -48px"></i></span>내 차례</dt><dd>테이블 위 ‘히트’로 한 장 더 받거나 ‘스탠드’로 멈춰요. 20초 동안 고르지 않으면 스탠드해요. ‘더블’은 칩을 두 배로 걸고 한 장만 더 받아요. ‘스플릿’은 같은 점수의 두 장에 처음 건 만큼 칩을 더해 두 손으로 나눠요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/items/chip_diamond.png" class="pix" loading="lazy" alt=""></span>보험과 서렌더</dt><dd>딜러가 A를 보이면 10초 동안 보험을 고를 수 있어요. 딜러가 블랙잭이면 보험 칩의 두 배를 추가로 받고, 아니면 보험 칩을 잃어요. 서렌더가 허용된 테이블에서는 첫 두 장에서 포기하고 절반을 돌려받을 수 있어요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M5 18h14V3H6Q3 3 3 6v14q0 2 3 2h13M8 8h6M8 12h4"/></svg></span>테이블 규칙</dt><dd>눈사람이나 안내판을 우클릭해 배당과 제한을 확인해요. 기본 규칙에서는 1~10,000칩을 걸고, 딜러는 17점부터 멈춰요. 블랙잭으로 이기면 건 칩에 1.5배를 더 받아요. 기본 스플릿은 최대 네 손까지, A를 나누면 한 장씩만 더 받아요.</dd></div>
+</dl>
+      
+    </div></template>
+  </article>
+<article data-key="casino-poker" data-tags="  겨울 카지노">
+    <a class="card" href="#casino-poker" aria-haspopup="dialog">
+      <div class="art tone5 casino-poker" aria-hidden="true"><img class="model" src="assets/poker_table.webp" alt="" loading="lazy"></div>
+      <h2>포커 · 텍사스 홀덤</h2>
+      <p>나만 보이는 두 장과 모두가 보는 다섯 장으로 가장 강한 패를 만들어 보세요.</p>
+    </a>
+    <template><div class="detail">
+      <div class="artHead"><div class="art tone5 casino-poker" aria-hidden="true"><img class="model" src="assets/poker_table.webp" alt="" loading="lazy"></div><div class="featureName"><span>겨울 카지노</span><h2 id="featureTitle">포커 · 텍사스 홀덤</h2><p>나만 보이는 두 장과 모두가 보는 다섯 장으로 가장 강한 패를 만들어 보세요.</p></div></div>
+      <dl class="illustrated casino-poker"><div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/poker_table.webp" class="" loading="lazy" alt=""></span>자리에 앉기</dt><dd>6인용 포커 테이블의 빈자리를 우클릭하고 슬라이더나 마우스 휠로 가져올 칩을 정한 뒤 <kbd>Enter</kbd>를 눌러요. 두 명 이상 앉으면 15초 뒤 시작하고, 모두 ‘딜’을 누르면 바로 시작해요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><i class="pip" style="background-position:-384px -0px"></i></span>카드 읽기</dt><dd>두 자리가 먼저 정해진 칩을 내고 각자 개인 카드 두 장을 받아요. 공용 카드는 세 장, 한 장, 한 장씩 공개돼요. 화면 오른쪽 아래에서 내 카드와 현재 족보를 확인하세요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/items/chip_gold.png" class="pix" loading="lazy" alt=""></span>내 차례</dt><dd>‘체크’는 칩 추가 없이 넘기기, ‘콜’은 앞사람과 금액 맞추기, ‘폴드’는 이번 판 포기예요. ‘베팅’이나 ‘레이즈’로 금액을 직접 정하고 ‘올인’으로 내 테이블 칩 전부를 걸 수 있어요. 시간이 지나면 자동으로 체크하거나, 체크가 불가능하면 폴드해요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><i class="pip" style="background-position:-0px -48px"></i></span>승부</dt><dd>나를 제외한 모두가 폴드하거나 마지막에 가장 강한 다섯 장을 만들면 이겨요. 강한 순서대로 로열 플러시, 스트레이트 플러시, 포카드, 풀하우스, 플러시, 스트레이트, 트리플, 투 페어, 원 페어, 하이 카드예요. 동점이면 칩을 나누고, 올인한 사람마다 건 금액이 다르면 참여한 몫별로 따로 정산해요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M3 7h18l-4-4M21 17H3l4 4"/></svg></span>칩과 퇴장</dt><dd>판 사이에 내 자리를 우클릭하면 칩을 더 가져와요. <kbd>Shift</kbd>를 누르고 우클릭하면 자리에서 일어나 칩을 돌려받아요. 판 도중에 나가면 바로 폴드하고 해당 판이 끝나야 정산돼요. 눈사람이나 규칙판에서 제한 시간과 수수료를 확인할 수 있어요.</dd></div>
+</dl>
+      
+    </div></template>
+  </article>
+<article data-key="casino-holdem" data-tags="  겨울 카지노">
+    <a class="card" href="#casino-holdem" aria-haspopup="dialog">
+      <div class="art tone0 casino-holdem" aria-hidden="true"><img class="sprite" src="assets/chip_gold.png" alt="" loading="lazy"></div>
+      <h2>포커 · 카지노 홀덤</h2>
+      <p>테이블에 혼자 앉았다면 눈사람과 일대일로 맞붙을 수 있어요.</p>
+    </a>
+    <template><div class="detail">
+      <div class="artHead"><div class="art tone0 casino-holdem" aria-hidden="true"><img class="sprite" src="assets/chip_gold.png" alt="" loading="lazy"></div><div class="featureName"><span>겨울 카지노</span><h2 id="featureTitle">포커 · 카지노 홀덤</h2><p>테이블에 혼자 앉았다면 눈사람과 일대일로 맞붙을 수 있어요.</p></div></div>
+      <dl class="illustrated casino-holdem"><div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/poker_table.webp" class="" loading="lazy" alt=""></span>딜러전 열기</dt><dd>포커 테이블의 빈자리를 우클릭해 칩을 가져와요. 혼자일 때 ‘딜러전’을 누르고 처음 걸 칩인 앤티를 정해요. 테이블에 앤티의 세 배 이상이 있어야 해요. 딜러전 허용 여부와 한도는 규칙판에서 확인해요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><i class="pip" style="background-position:-352px -48px"></i></span>세 장을 보고 선택</dt><dd>내 카드 두 장과 공용 카드 세 장이 보여요. ‘폴드’하면 앤티를 잃고 끝나요. ‘콜’하면 앤티의 두 배를 더 내고 공용 카드 두 장과 딜러의 패를 공개해요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><i class="pip" style="background-position:-384px -0px"></i></span>딜러 자격</dt><dd>딜러가 4 한 쌍보다 약하면 콜에 쓴 칩은 그대로 돌아오고 내 패에 맞춰 앤티를 정산해요. 딜러가 자격을 갖췄다면 더 강한 다섯 장을 만든 쪽이 이겨요. 비기면 모두 돌려받고, 지면 앤티와 콜을 모두 잃어요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/items/chip_gold.png" class="pix" loading="lazy" alt=""></span>배당 읽기</dt><dd>앤티에 더해 받는 칩은 로열 플러시 100배, 스트레이트 플러시 20배, 포카드 10배, 풀하우스 3배, 플러시 2배, 그 외 1배예요. 자격을 갖춘 딜러를 이기면 콜에 쓴 칩도 두 배로 돌아와요. 다른 사람이 앉으면 이번 판 뒤 텍사스 홀덤으로 넘어가요.</dd></div>
+</dl>
+      
+    </div></template>
+  </article>
+<article data-key="casino-slots" data-tags="  겨울 카지노">
+    <a class="card" href="#casino-slots" aria-haspopup="dialog">
+      <div class="art tone1 casino-slots" aria-hidden="true"><img class="model" src="assets/slot_machine.webp" alt="" loading="lazy"></div>
+      <h2>눈꽃 슬롯머신</h2>
+      <p>세 개의 릴이 왼쪽부터 멈추면 가로뿐 아니라 두 대각선까지 살펴보세요.</p>
+    </a>
+    <template><div class="detail">
+      <div class="artHead"><div class="art tone1 casino-slots" aria-hidden="true"><img class="model" src="assets/slot_machine.webp" alt="" loading="lazy"></div><div class="featureName"><span>겨울 카지노</span><h2 id="featureTitle">눈꽃 슬롯머신</h2><p>세 개의 릴이 왼쪽부터 멈추면 가로뿐 아니라 두 대각선까지 살펴보세요.</p></div></div>
+      <dl class="illustrated casino-slots"><div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/items/chip_iron.png" class="pix" loading="lazy" alt=""></span>한 판 금액</dt><dd>기계 앞의 −와 +로 한 줄에 1·2·5·10·25·50·100칩 중 하나를 골라요. 항상 다섯 줄을 함께 돌리므로 한 줄 10칩이면 한 판에 50칩이 들어요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/slot_machine.webp" class="" loading="lazy" alt=""></span>돌리기</dt><dd>혼자서 사용하는 기계예요. 레버, SPIN 버튼, 릴 창 중 하나를 우클릭해요. 가로 세 줄과 대각선 두 줄 중 맞은 줄마다 금빛 테두리가 깜박여요. 여러 줄이 맞으면 전부 합산해요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><i class="reel" style="background-position:0 0%"></i></span>무늬 맞추기</dt><dd>같은 무늬 세 개가 한 줄에 서면 그 줄에 건 칩에 아래 배수를 곱해요. 왼쪽 두 칸만 열매여도 2배예요.<span class="symbolRow"><span><span aria-hidden="true"><i class="reel" style="background-position:0 0%"></i></span>열매 8배</span><span><span aria-hidden="true"><i class="reel" style="background-position:0 20%"></i></span>귤 10배</span><span><span aria-hidden="true"><i class="reel" style="background-position:0 40%"></i></span>금종 25배</span><span><span aria-hidden="true"><i class="reel" style="background-position:0 60%"></i></span>BAR 50배</span><span><span aria-hidden="true"><i class="reel" style="background-position:0 80%"></i></span>숫자 7 100배</span><span><span aria-hidden="true"><i class="reel" style="background-position:0 100%"></i></span>눈꽃 250배</span></span></dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><i class="reel" style="background-position:0 100%"></i></span>눈꽃 세 개</dt><dd>한 판에 쓴 칩의 2%가 서버의 모든 슬롯머신이 공유하는 잭팟에 쌓여요. 한 줄에 눈꽃이 세 개 뜨면 고정 배당에 잭팟 일부가 더해져요. 한 줄에 10칩이면 잭팟의 10%를 받아요.</dd></div>
+</dl>
+      
+    </div></template>
+  </article>
+<article data-key="casino-lottery" data-tags="  겨울 카지노">
+    <a class="card" href="#casino-lottery" aria-haspopup="dialog">
+      <div class="art tone2 casino-lottery" aria-hidden="true"><img class="model" src="assets/lottery_booth.webp" alt="" loading="lazy"></div>
+      <h2>즉석 복권 3종</h2>
+      <p>은박을 한 칸씩 긁다가 마지막 칸에서 심장 소리가 들리면 친구와 함께 열어 보세요.</p>
+    </a>
+    <template><div class="detail">
+      <div class="artHead"><div class="art tone2 casino-lottery" aria-hidden="true"><img class="model" src="assets/lottery_booth.webp" alt="" loading="lazy"></div><div class="featureName"><span>겨울 카지노</span><h2 id="featureTitle">즉석 복권 3종</h2><p>은박을 한 칸씩 긁다가 마지막 칸에서 심장 소리가 들리면 친구와 함께 열어 보세요.</p></div></div>
+      <dl class="illustrated casino-lottery"><div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M2 9h20v4H2zM4 13v8h16v-8M12 21V9C2 9 4-2 12 9c8-11 10 0 0 0Z"/></svg></span>사거나 선물하기</dt><dd>눈사람 판매대의 복권을 우클릭해 한 장, <kbd>Shift</kbd>를 누르고 우클릭해 다섯 장을 사요. 가방에서 칩이 빠져나가고 복권은 아이템으로 받아 친구에게 건넬 수도 있어요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/items/lottery_snow.png" class="pix" loading="lazy" alt=""></span>눈꽃 맞추기 · 10칩</dt><dd>아홉 칸에서 같은 금액을 세 개 찾으면 그만큼 받아요. 한 회차에 150장이고 1등은 500칩이에요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/items/lottery_sheep.png" class="pix" loading="lazy" alt=""></span>붉은 양 · 50칩</dt><dd>내 번호 여덟 개 중 행운 번호 두 개와 일치하는 칸의 금액을 더해요. 양 그림이 나오면 해당 칸 금액을 두 배로 계산해요. 한 회차에 100장이고 1등은 2,000칩이에요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/items/lottery_bell.png" class="pix" loading="lazy" alt=""></span>제야의 종 빙고 · 200칩</dt><dd>종소리 번호 20개를 긁으면 5×5 판에서 일치하는 곳에 도장이 찍혀요. 가운데 종은 무료예요. 가로·세로·대각선으로 완성한 줄 수에 따라 칩을 받아요. 한 회차에 60장이고 1등은 5,000칩이에요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/items/keys_mouse.png" class="pix" loading="lazy" alt=""></span>은박 긁기</dt><dd>복권을 들고 우클릭한 다음 마우스 왼쪽 버튼을 누른 채 끌어요. 한 칸의 60%를 긁으면 나머지가 벗겨져요. <kbd>Shift</kbd>와 함께 클릭하면 남은 칸이 차례로 열려요. 창을 닫아도 이미 드러난 칸은 유지돼요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/items/chip_gold.png" class="pix" loading="lazy" alt=""></span>당첨 확인과 정산</dt><dd>판매대의 종이나 눈사람을 우클릭하면 다 긁은 당첨 복권을 한꺼번에 칩으로 바꿔요. 전광판을 우클릭하거나 <code>/casino</code> lottery를 입력하면 회차와 남은 당첨 내역을 볼 수 있어요. 이미 팔렸어도 다 긁기 전까지는 당첨 수량에 포함돼요.</dd></div>
+</dl>
+      
+    </div></template>
+  </article></section>
+
+<section class="category" id="discord" aria-label="Discord"><article data-key="discord-link" data-tags="디스코드 로그인 인증 연결 디스코드 Discord">
+    <a class="card" href="#discord-link" aria-haspopup="dialog">
+      <div class="art tone0 discord-link" aria-hidden="true"><img class="symbol" src="assets/discord.svg" alt="" loading="lazy"></div>
+      <h2>Discord 계정 연결</h2>
+      <p>친구가 알아볼 수 있도록 게임 채팅과 접속자 목록에 익숙한 프로필 사진을 띄워 보세요.</p>
+    </a>
+    <template><div class="detail">
+      <div class="artHead"><div class="art tone0 discord-link" aria-hidden="true"><img class="symbol" src="assets/discord.svg" alt="" loading="lazy"></div><div class="featureName"><span>Discord</span><h2 id="featureTitle">Discord 계정 연결</h2><p>친구가 알아볼 수 있도록 게임 채팅과 접속자 목록에 익숙한 프로필 사진을 띄워 보세요.</p></div></div>
+      <dl class="illustrated discord-link"><div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/discord.svg" class="" loading="lazy" alt=""></span>계정 확인하기</dt><dd>접속 중 연동 화면이 뜨면 ‘브라우저로 Discord 연결’을 눌러 계정을 확인하고 승인해요. 창이 열리지 않으면 ‘인증 링크 복사’로 게임을 실행한 PC의 브라우저에서 열어요. ‘Discord로 연결’이 보이면 앱이나 인증창에서 승인해요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M2 5h20v14H2zM6 9h.2M10 9h.2M14 9h.2M18 9h.2M6 12h.2M10 12h.2M14 12h.2M18 12h.2M8 15h8"/></svg></span>코드로 연결하기</dt><dd>봇이 제공되는 서버에서는 ‘코드로 연동’을 누르고 ‘명령어 복사’로 받은 명령을 Discord 봇에 입력해요. /연동 명령에 6자리 코드를 넣어도 돼요. 코드는 10분간 유효하니 다른 사람에게 보내지 마세요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></span>마을에 들어가기</dt><dd>완료 화면에서 내 프로필을 확인하고 ‘서버에 들어가기’를 눌러요. ‘나중에 하기’가 보이면 일단 건너뛰어도 돼요. 필수 연동 시간이 지나면 다시 접속하세요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M3 7h18l-4-4M21 17H3l4 4"/></svg></span>연결 바꾸기</dt><dd>게임에서 /discord status로 현재 계정을 보고 /discord link로 연동 창을 열어요. Discord 계정 하나는 플레이어 한 명에게만 연결돼요. 바꾸려면 게임의 /discord unlink 또는 Discord의 /연동해제로 먼저 해제하세요.</dd></div>
+</dl>
+      <a class="under" href="connect.html">접속 방법 보기</a>
+    </div></template>
+  </article>
+<article data-key="discord-chat" data-tags=" 디스코드 Discord">
+    <a class="card" href="#discord-chat" aria-haspopup="dialog">
+      <div class="art tone1 discord-chat" aria-hidden="true"><img class="symbol" src="assets/chat.svg" alt="" loading="lazy"></div>
+      <h2>게임과 Discord를 잇는 채팅</h2>
+      <p>친구가 마을에 도착했는지 Discord에서 확인하고 먼저 인사를 건네 보세요.</p>
+    </a>
+    <template><div class="detail">
+      <div class="artHead"><div class="art tone1 discord-chat" aria-hidden="true"><img class="symbol" src="assets/chat.svg" alt="" loading="lazy"></div><div class="featureName"><span>Discord</span><h2 id="featureTitle">게임과 Discord를 잇는 채팅</h2><p>친구가 마을에 도착했는지 Discord에서 확인하고 먼저 인사를 건네 보세요.</p></div></div>
+      <dl class="illustrated discord-chat"><div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M9 4a3 3 0 1 1 0 6 3 3 0 1 1 0-6M2 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M16 4a3 3 0 0 1 0 6m2 3q4 1 4 6"/></svg></span>친구 찾기</dt><dd>봇을 쓸 수 있는 Discord 서버에서 /접속자를 입력하면 지금 게임에 들어온 친구가 보여요. 서버 설정에 따라 접속과 퇴장, 서버가 열리고 닫힌 때, 새해가 된 순간도 채널로 알려 줘요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/chat.svg" class="" loading="lazy" alt=""></span>양쪽에서 대화하기</dt><dd>채팅 중계가 켜져 있다면 게임의 일반 채팅이 연동 채널에 올라가고, 그 채널의 글은 Discord 아이콘과 함께 게임에 떠요. 게임 밖에서도 볼 수 있으니 사적인 정보는 적지 마세요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/discord.svg" class="" loading="lazy" alt=""></span>프로필 알아보기</dt><dd>게임 채팅의 프로필 사진에 마우스를 올리면 연결한 이름을 볼 수 있어요. <kbd>Tab</kbd> 목록에도 사진이 표시돼요. 프로필 중계 시 Discord에는 표시 이름과 사용자명, 사진이 함께 올라가고 앱 표시가 붙어요. 게임에서 멘션을 적어도 Discord 알림은 울리지 않아요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M4 11v5h5l11 5V4L9 9H4zM9 9v7m-3 0v5h3v-5"/></svg></span>게임 소식 구별하기</dt><dd>왼쪽에 색 막대가 있는 줄은 시스템 알림이에요. 금색 칩은 카지노, 초록 윷가락은 윷놀이와 가챠, 분홍 불꽃은 새해 행사, 회색 느낌표는 기본 소식이에요.</dd></div>
+</dl>
+      
+    </div></template>
+  </article>
+<article data-key="discord-media" data-tags=" 디스코드 Discord">
+    <a class="card" href="#discord-media" aria-haspopup="dialog">
+      <div class="art tone2 discord-media" aria-hidden="true"><img class="model" src="assets/photo_booth.webp" alt="" loading="lazy"></div>
+      <h2>사진과 움직이는 스티커</h2>
+      <p>친구가 Discord에 올린 새해 네컷이나 움직이는 이모지를 게임 채팅에서 바로 만나 보세요.</p>
+    </a>
+    <template><div class="detail">
+      <div class="artHead"><div class="art tone2 discord-media" aria-hidden="true"><img class="model" src="assets/photo_booth.webp" alt="" loading="lazy"></div><div class="featureName"><span>Discord</span><h2 id="featureTitle">사진과 움직이는 스티커</h2><p>친구가 Discord에 올린 새해 네컷이나 움직이는 이모지를 게임 채팅에서 바로 만나 보세요.</p></div></div>
+      <dl class="illustrated discord-media"><div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 17l6-6 5 5 3-3 4 4M16 8a1 1 0 1 1 0 2 1 1 0 1 1 0-2"/></svg></span>미리보기</dt><dd>미디어 중계가 켜져 있으면 채널의 첨부 이미지, GIF, 스티커와 이모지가 채팅에 나타나요. 동영상은 썸네일만 보일 수 있고, 지원하지 않는 형식은 파일 이름이나 링크로 표시돼요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M2 12Q12 -3 22 12 12 27 2 12ZM12 9a3 3 0 1 1 0 6 3 3 0 1 1 0-6"/></svg></span>스포일러 열기</dt><dd>채팅을 열고 가려진 사진을 클릭하면 내 화면에서 그 사진만 공개돼요. 열기 전에는 이미지를 내려받지 않아요. 같은 사진도 새 메시지에 실리면 다시 가려져요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M7 6h11v11M5 19 18 6"/></svg></span>원본 보기</dt><dd>미리보기나 파일 이름을 누르고 링크를 확인하면 원본을 열 수 있어요. 최근 메시지는 Discord에서 수정하거나 지우면 게임에도 반영돼요.</dd></div>
+<div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/chat.svg" class="" loading="lazy" alt=""></span>텍스트만 보기</dt><dd>미리보기 이미지는 내 PC가 외부 이미지 서버에서 직접 받아요. 받지 않으려면 게임 폴더의 config/newyearcountdown-client.json에서 discordMedia 값을 false로 바꾸고 게임을 다시 실행해요.</dd></div>
+</dl>
+      
+    </div></template>
+  </article></section></div>
+  <div class="empty" hidden><p>다른 단어로 검색하거나 분류를 선택해 보세요.</p><button class="under" type="button">검색 초기화</button></div>
+  <p class="disclaimer">기본 조작과 규칙은 모드 1.2.54 기준이에요. 서버 설정에 따라 이용 가능한 기능이나 칩 수량이 달라질 수 있어요.</p>
+  <noscript>자세한 조작법을 보려면 JavaScript를 켜거나 <a href="https://github.com/Daybreak365/countdown/blob/main/mod/README.md">서버 설명서</a>를 열어 주세요.</noscript>
+</main>
+<dialog id="reader" aria-labelledby="featureTitle">
+  <div class="readerTop"><button type="button" class="close" aria-label="상세 설명 닫기" autofocus>×</button></div>
+  <div class="focusPane"></div>
+  <div class="pager"><button type="button" id="prev">이전 글</button><span></span><button type="button" id="next">다음 글</button></div>
+</dialog>
+<footer class="wrap"><span>2027 카운트다운</span><span>Mojang 및 Microsoft의 공식 서버가 아닙니다.</span><a href="https://github.com/Daybreak365/countdown/releases" target="_blank" rel="noopener">GitHub 릴리스</a></footer>
+</body>
+</html>

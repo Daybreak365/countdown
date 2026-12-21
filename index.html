@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>2027 카운트다운 · 다운로드</title>
+<meta name="description" content="2027 카운트다운 서버 전용 마인크래프트 런처를 Windows 또는 Mac에서 받아 보세요.">
+<meta name="theme-color" content="#09142c">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="assets/launcher-icon.png">
+<link rel="preload" href="assets/noto.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="index.css">
+<script defer src="index.js"></script>
+</head>
+<body class="index">
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="top">
+  <div class="wrap nav">
+    <a class="brand" href="index.html" aria-label="2027 카운트다운 홈">
+      <img src="assets/launcher-icon.png" width="50" height="50" alt="">
+      <img class="word" src="assets/wordmark.svg" width="163" height="22" alt="">
+    </a>
+    <nav aria-label="메인 메뉴"><a href="index.html" aria-current="page">다운로드</a><a href="connect.html">접속 방법</a><a href="server.html">서버 소개</a></nav>
+  </div>
+</header>
+
+<main id="main" class="cover">
+  <div class="wrap hero">
+    <div class="scene"><img src="assets/night.webp" width="1942" height="809" alt="" fetchpriority="high"></div>
+    <div class="intro">
+      <p class="eyebrow" lang="en">MINECRAFT <i></i> JAVA EDITION</p>
+      <h1><img src="assets/title.svg" width="406" height="230" alt="2027 카운트다운"></h1>
+      <p class="tagline">올해의 마지막 밤, 친구들과 보신각에서 만나요.</p>
+    </div>
+    <div class="download">
+      <h2 class="sr">런처 다운로드</h2>
+      <div id="mobile" hidden>
+        <p>PC에서 런처를 받아 주세요</p>
+        <button type="button" id="copy" class="block mint"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 8h12v13H9zM5 16H3V3h12v2"/></svg><span>다운로드 페이지 링크 복사</span></button>
+        <input id="url" aria-label="복사할 주소" readonly hidden>
+        <button type="button" class="textButton" id="reveal" aria-expanded="false" aria-controls="actions">PC용 파일 직접 선택</button>
+      </div>
+      <div id="actions">
+        <div class="fileBtns">
+          <a class="block" id="win" data-package="win" href="https://github.com/Daybreak365/countdown/releases/download/build-3/2027-Launcher-Portable.exe"><i class="os win"></i>Windows용 다운로드<span class="badge">추천</span></a>
+          <button type="button" class="block" id="mac" aria-haspopup="dialog" aria-controls="chips"><i class="os mac"></i>macOS용 다운로드<span class="badge">추천</span><i class="chev"></i></button>
+        </div>
+        <div class="hint">
+          <p id="spec">Windows 10/11 64비트 또는 macOS 13 이상</p>
+          <a href="connect.html"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true"><path d="M12 6Q6 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q18 3 12 6V20"/></svg><span id="firstLabel">첫 실행 안내</span></a>
+          <span id="firstStatus" role="status" class="sr"></span>
+        </div>
+      </div>
+      <noscript><a href="https://github.com/Daybreak365/countdown/releases/latest">GitHub에서 Windows와 Mac용 파일 모두 보기</a></noscript>
+    </div>
+  </div>
+</main>
+<dialog id="chips" aria-labelledby="chip-title">
+  <div class="dialogBody">
+    <button class="close" aria-label="닫기" type="button" autofocus>×</button>
+    <p class="minor">macOS 13 이상</p>
+    <h2 id="chip-title">Mac에 맞는 런처 선택</h2>
+    <p>Apple 메뉴에서 <strong>이 Mac에 관하여</strong>를 열고 칩 또는 프로세서를 확인하세요.</p>
+    <div class="choice">
+      <a href="https://github.com/Daybreak365/countdown/releases/download/build-3/2027-Launcher-mac-AppleSilicon.zip" data-package="arm">Apple 칩 (M 시리즈)<span>ZIP · 150 MB</span></a>
+      <a href="https://github.com/Daybreak365/countdown/releases/download/build-3/2027-Launcher-mac-Intel.zip" data-package="intel">Intel 프로세서<span>ZIP · 154 MB</span></a>
+    </div>
+    <p class="note">Apple 공증을 받지 않은 앱이에요. 처음 실행하기 전에 ZIP 안의 사용방법을 확인하세요.</p>
+    <a class="under" href="connect.html#mac">Mac 첫 실행 안내</a>
+  </div>
+</dialog>
+
+</body>
+</html>
