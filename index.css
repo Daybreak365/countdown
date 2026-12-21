@@ -7,7 +7,16 @@
 .eyebrow i{width:4px;height:4px;background:currentColor}
 h1{width:clamp(350px,min(31vw,54vh),480px);margin:clamp(1.35rem,3.5vh,2rem) 0 1.16rem -.12rem}
 .tagline{font-size:clamp(1.1rem,1.4vw,1.3rem);color:#edf5ff;line-height:1.6;text-shadow:0 1px 7px #08132f}
-.download{margin-top:clamp(1.8rem,4.5vh,3.3rem);width:fit-content;max-width:100%}
+.serverInfo,.opening,#serverStatus{display:flex;align-items:center}
+.serverInfo{margin-top:clamp(1.1rem,2.8vh,1.75rem);gap:.5rem 1rem;flex-wrap:wrap;font-size:clamp(.94rem,1.1vw,1.05rem);line-height:1.5}
+#serverStatus{justify-content:center;gap:.58em;min-width:8.35em;padding:.32em .72em;background:#08162ed9;border:1px solid #9cb5dc55;border-radius:6px;color:#d1ddf3;font-size:.91em;font-weight:670;white-space:nowrap}
+#serverStatus::before{content:"";width:.54em;height:.54em;border-radius:50%;background:currentColor;box-shadow:0 0 .55em currentColor}
+#serverStatus[data-state=online]{color:var(--mint);border-color:#78f9d166;background:#063331e6}
+#serverStatus[data-state=offline]{color:#ffccc0;border-color:#ffad9d59;background:#351d2ee6}
+.opening{gap:.48em;white-space:nowrap;color:var(--fg);font-weight:560;text-shadow:0 1px 6px #050e24,0 1px 14px #050e24}
+.opening svg,.opening strong{color:var(--gold)}
+.opening svg{width:1.13em;height:1.13em;flex:none}
+.download{margin-top:clamp(1.1rem,2.6vh,1.8rem);width:fit-content;max-width:100%}
 .fileBtns{display:flex;align-items:stretch;gap:1rem;width:fit-content}
 .os{display:inline-block;flex:none;width:1.38em;height:1.38em;background-color:currentColor;mask:center/contain no-repeat}
 .os.win{mask-image:url('assets/win.svg')}.os.mac{mask-image:url('assets/mac.svg');margin-top:-.15em}
@@ -48,6 +57,7 @@ dialog h2{margin:.35rem 0 1rem;font-size:1.55rem}
  .scene img{object-position:90% center}
  .scene:after{background:linear-gradient(#0c1e4c 0%,transparent 18%,transparent 77%,var(--ink) 100%)}
  .intro,.download{text-align:center}.eyebrow,.hint,.fileBtns{justify-content:center}
+ .serverInfo{justify-content:center;margin-top:1rem}
  .eyebrow{font-size:.85rem}h1{width:min(61vw,305px);margin:1.1rem auto .25rem}.tagline{display:none}
  .intro{grid-row:1;grid-column:1;background:#0c1e4c;padding:2.2rem 1.2rem 0}
  .download{grid-row:3;grid-column:1;background:var(--ink);margin:0;width:100%;padding:1.2rem 1.25rem 2.5rem}
@@ -55,6 +65,8 @@ dialog h2{margin:.35rem 0 1rem;font-size:1.55rem}
  #mobile:not([hidden])+#actions{padding-top:1rem;scroll-margin-bottom:1.2rem}
 }
 @media(max-width:580px){
+ .serverInfo{font-size:.87rem;gap:.45rem .75rem;margin-top:.8rem}
+ .intro{padding-inline:.6rem}
  .hint p{min-inline-size:0}.hint a{min-height:2.75rem;padding-inline:1rem}
  .fileBtns{display:grid;width:min(100%,24rem);gap:.75rem}.hint{flex-wrap:wrap;gap:.65rem 1rem;margin-top:.85rem}.hint a:before{display:none}.hint p{width:100%;font-size:.88rem}
  .fileBtns .block,#copy{min-height:3.65rem;font-size:1.02rem}.fileBtns .block{gap:.6rem}
@@ -62,4 +74,5 @@ dialog h2{margin:.35rem 0 1rem;font-size:1.55rem}
  .scene{min-height:clamp(235px,37svh,445px)}
  .download{padding-bottom:1.2rem}
 }
+@media(max-width:359px){.serverInfo{flex-direction:column}}
 @media(max-height:680px) and (max-width:580px){.intro{padding-top:1.1rem}.eyebrow{display:none}h1{width:min(52vw,190px);margin:0 auto}.download{padding-top:.75rem}}
