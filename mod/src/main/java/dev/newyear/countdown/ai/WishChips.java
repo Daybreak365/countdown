@@ -5,6 +5,7 @@ import dev.newyear.countdown.casino.CasinoBank;
 import dev.newyear.countdown.casino.CasinoChips;
 import dev.newyear.countdown.casino.CasinoData;
 import dev.newyear.countdown.ai.usage.UsageTracker;
+import dev.newyear.countdown.jjan.JjanHappyHour;
 import java.util.UUID;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -17,6 +18,8 @@ import net.minecraft.server.level.ServerPlayer;
  * <li>AI 가 요청할 때마다 실제 비용을 더해 가고, 다음 요청까지 하면 맡긴 칩을 넘길 것 같으면 도구를 끊고 마무리 대답을 하게 한다.</li>
  * <li>끝나면 쓴 비용만큼(올림, 맡긴 칩 이하)만 받고 나머지를 돌려준다. 서버가 그 사이 꺼지면 다음 시작 때 모두 돌려준다.</li>
  * </ol>
+ * 해피아워에 말을 건 대답은 처음부터 끝까지 {@link JjanHappyHour#WISH_OFF}% 할인한다 ({@link #rate}). 받는 칩뿐 아니라 맡기는 칩과 최소도
+ * 같은 비율로 줄이므로, 대답 하나에 쓸 수 있는 실제 AI 비용은 그대로다.
  */
 public final class WishChips {
     private WishChips() {}
@@ -26,36 +29,50 @@ public final class WishChips {
         return AiConfig.get().wishChipsEnabled && req.player() != null && req.kind() != TurnRequest.Kind.AUTONOMOUS;
     }
 
-    /** 비용(달러) → 칩 (올림). */
-    public static long chips(double usd) {
+    /** 칩 값의 비율: 보통 1, 해피아워면 0.7. */
+    public static double rate(boolean happyHour) {
+        return happyHour ? (100 - JjanHappyHour.WISH_OFF) / 100.0 : 1;
+    }
+
+    /** 비용(달러) → 칩 (올림). rate = 이 대답의 칩 값 비율. */
+    public static long chips(double usd, double rate) {
         if (!(usd > 0)) return 0;
-        return (long) Math.ceil(usd * AiConfig.get().wishChipsPerUsd - 1e-9);
+        return (long) Math.ceil(usd * AiConfig.get().wishChipsPerUsd * rate - 1e-9);
     }
 
     /** 칩 → 달러. */
-    public static double usd(long chips) {
-        return chips / (double) AiConfig.get().wishChipsPerUsd;
+    public static double usd(long chips, double rate) {
+        return chips / (AiConfig.get().wishChipsPerUsd * rate);
+    }
+
+    /** 말을 걸 수 있는 최소 칩. */
+    public static long minimum(double rate) {
+        return Math.max(1, Math.round(AiConfig.get().wishChipMinimum * rate));
+    }
+
+    /** 대답 하나에 맡기는 최대 칩. */
+    public static long maxHold(double rate) {
+        return Math.max(1, Math.round(AiConfig.get().wishChipHold * rate));
     }
 
     /** 말을 걸 수 없으면 플레이어에게 보여 줄 문장, 되면 null. */
     public static String refusal(TurnRequest req, ServerPlayer p) {
         if (!applies(req)) return null;
-        AiConfig cfg = AiConfig.get();
         if (p == null) return "칩을 낼 사람이 없구나. (소원 주인이 접속해 있어야 합니다)";
         long have = CasinoBank.chipValue(p);
-        if (have < Math.max(1, cfg.wishChipMinimum)) {
-            return "칩이 모자라는구나… 칩을 조금 더 모아 오거라. (말을 걸려면 칩 " + CasinoChips.format(Math.max(1, cfg.wishChipMinimum))
+        long min = minimum(rate(JjanHappyHour.honored()));
+        if (have < min) {
+            return "칩이 모자라는구나… 칩을 조금 더 모아 오거라. (말을 걸려면 칩 " + CasinoChips.format(min)
                     + "개 이상, 지금 " + CasinoChips.format(have) + "개)";
         }
         return null;
     }
 
     /** 칩을 맡긴다 (가방에서 뺀다). 맡긴 개수, 못 맡겼으면 0. 서버 스레드에서. */
-    public static long hold(ServerPlayer p) {
-        AiConfig cfg = AiConfig.get();
+    public static long hold(ServerPlayer p, double rate) {
         MinecraftServer server = p.level().getServer();
         if (server == null) return 0;
-        long amount = Math.min(cfg.wishChipHold, CasinoBank.chipValue(p));
+        long amount = Math.min(maxHold(rate), CasinoBank.chipValue(p));
         if (amount <= 0 || !CasinoBank.pay(p, amount)) return 0;
         CasinoData data = CasinoData.get(server);
         CasinoData.Account a = data.account(p.getUUID());
@@ -69,8 +86,8 @@ public final class WishChips {
     public record Settled(long charged, long refunded) {}
 
     /** 쓴 비용만큼 받고 나머지를 돌려준다 (접속해 있지 않으면 다음 접속 때). 서버 스레드에서. */
-    public static Settled settle(MinecraftServer server, UUID owner, String name, long held, double spentUsd) {
-        long charged = Math.min(held, chips(spentUsd));
+    public static Settled settle(MinecraftServer server, UUID owner, String name, long held, double spentUsd, double rate) {
+        long charged = Math.min(held, chips(spentUsd, rate));
         long refunded = held - charged;
         CasinoData data = CasinoData.get(server);
         CasinoData.Account a = data.account(owner);
@@ -82,15 +99,15 @@ public final class WishChips {
     }
 
     /** 다음 요청까지 하면 맡긴 칩을 넘길 것 같은지: 지금까지 쓴 비용 + 마지막 요청 비용의 1.5배. */
-    public static boolean nearlySpent(long held, double spentUsd, double lastRequestUsd) {
-        return spentUsd + lastRequestUsd * 1.5 >= usd(held);
+    public static boolean nearlySpent(long held, double spentUsd, double lastRequestUsd, double rate) {
+        return spentUsd + lastRequestUsd * 1.5 >= usd(held, rate);
     }
 
     /** 대답 하나에 보통 드는 칩 (오늘, 없으면 지금까지의 평균). 아직 기록이 없으면 0. */
-    public static long typical(UsageTracker usage) {
+    public static long typical(UsageTracker usage, double rate) {
         UsageTracker.Day d = usage.today();
         if (d.turns < 3) d = usage.lifetime();
         if (d.turns <= 0) return 0;
-        return chips(d.costUsd / d.turns);
+        return chips(d.costUsd / d.turns, rate);
     }
 }

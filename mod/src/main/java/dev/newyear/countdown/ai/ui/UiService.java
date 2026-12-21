@@ -636,14 +636,15 @@ public final class UiService {
 
     // ---------------------------------------------------------------- 동기화·틱
 
-    /** 소원 값(칩) 안내: 켜졌는지, 맡기는 최대·최소, 보통 드는 칩. */
+    /** 소원 값(칩) 안내: 켜졌는지, 맡기는 최대·최소, 보통 드는 칩 (모두 할인된 값), 할인(%, 해피아워). */
     public JsonObject chipInfo() {
-        AiConfig cfg = AiConfig.get();
+        double rate = dev.newyear.countdown.ai.WishChips.rate(dev.newyear.countdown.jjan.JjanHappyHour.left() > 0);
         JsonObject c = new JsonObject();
-        c.addProperty("on", cfg.wishChipsEnabled);
-        c.addProperty("hold", cfg.wishChipHold);
-        c.addProperty("min", cfg.wishChipMinimum);
-        c.addProperty("typical", dev.newyear.countdown.ai.WishChips.typical(eng.usage()));
+        c.addProperty("on", AiConfig.get().wishChipsEnabled);
+        c.addProperty("hold", dev.newyear.countdown.ai.WishChips.maxHold(rate));
+        c.addProperty("min", dev.newyear.countdown.ai.WishChips.minimum(rate));
+        c.addProperty("off", Math.round(100 - rate * 100));
+        c.addProperty("typical", dev.newyear.countdown.ai.WishChips.typical(eng.usage(), rate));
         return c;
     }
 

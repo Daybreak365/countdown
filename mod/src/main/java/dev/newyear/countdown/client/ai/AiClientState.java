@@ -109,9 +109,9 @@ public final class AiClientState {
     public static boolean enabled = true;
     /** 서버가 소원 대화에 사진 붙이기를 허용하는지 (sync 로 받는다. 옛 서버면 false). */
     public static boolean imagesEnabled = false;
-    /** 소원 값(칩): 켜졌는지, 한 번에 맡기는 최대, 말을 걸 최소, 보통 드는 칩 (0 = 아직 모름). */
+    /** 소원 값(칩): 켜졌는지, 한 번에 맡기는 최대, 말을 걸 최소, 보통 드는 칩 (0 = 아직 모름), 해피아워 할인(%). */
     public static boolean chipsEnabled = false;
-    public static long chipHold, chipMinimum, chipTypical;
+    public static long chipHold, chipMinimum, chipTypical, chipOff;
     private static int photoUpload;
     public static boolean synced;
 
@@ -480,5 +480,6 @@ public final class AiClientState {
         chipHold = Json.lng(c, "hold", 0);
         chipMinimum = Json.lng(c, "min", 0);
         chipTypical = Json.lng(c, "typical", 0);
+        chipOff = Json.lng(c, "off", 0);
     }
 }

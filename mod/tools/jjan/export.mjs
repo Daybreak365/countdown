@@ -6,6 +6,7 @@
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { priceOf } from './prices.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const jjan = resolve(process.argv[2] ?? resolve(here, '../../../jjan'));
@@ -168,7 +169,7 @@ function bottleOf(d) {
     liquid: opt(st.liquid ?? st.stream ?? d.color), stream: st.stream ?? d.color,
   };
 }
-function drinkFields(d) {
+function drinkFields(d, price) {
   return {
     color: d.color, op: d.op ?? 1, fill: d.fill, abv: d.abv ?? 0,
     foam: d.foam ? { h: d.foam.h, color: d.foam.color } : null,
@@ -179,14 +180,14 @@ function drinkFields(d) {
     iceShape: d.iceShape ?? 'cube', bubble: d.bubble ?? '', bubbleColor: opt(d.bubbleColor),
     bomb: d.bomb?.type ?? '', bombShot: opt(d.bomb?.shot),
     pour: pourOf(d), after: d.after ?? '',
-    // 모드 전용: 취기 내리기(한 잔 다 마셨을 때), 특별한 동작(legs·roulette·tower·share), 카지노 칩 가격
-    relief: d.relief ?? 0, effect: d.effect ?? '', price: d.price ?? 0,
+    // 모드 전용: 취기 내리기(한 잔 다 마셨을 때), 특별한 동작(legs·roulette·tower·share), 카지노 칩 가격(재료 원가로 정한다, prices.mjs)
+    relief: d.relief ?? 0, effect: d.effect ?? '', price,
   };
 }
 const drinks = DRINKS.map((d) => ({
   id: d.id, cat: d.cat, name: d.name, desc: d.desc, glass: d.glass, shot: !!d.shot,
-  ...drinkFields(d),
-  variants: (d.variants ?? []).map((v) => ({ id: v.id, name: v.name, desc: v.desc, ...drinkFields(resolveDrink(d.id, v.id)) })),
+  ...drinkFields(d, priceOf(d.id)),
+  variants: (d.variants ?? []).map((v) => ({ id: v.id, name: v.name, desc: v.desc, ...drinkFields(resolveDrink(d.id, v.id), priceOf(d.id, v.id)) })),
 }));
 
 // 검증: 명세서 표(기본 브랜드·추천 잔)와 같은 제공량이 나오는지

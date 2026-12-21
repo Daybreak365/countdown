@@ -559,15 +559,18 @@ public class WishChatScreen extends Screen {
         }
     }
 
-    /** 소원 값(칩): 가진 칩과 한 번에 보통 드는 칩. 모자라면 붉게. */
+    /** 소원 값(칩): 가진 칩과 한 번에 보통 드는 칩. 모자라면 붉게. 해피아워면 맨 뒤에 맥주잔과 할인. */
     private void drawChips(GuiGraphicsExtractor g, int y, float open) {
         long have = dev.newyear.countdown.casino.CasinoBank.chipValue(minecraft.player);
         boolean short_ = have < Math.max(1, AiClientState.chipMinimum);
         String text = dev.newyear.countdown.casino.CasinoChips.format(have)
                 + (short_ ? "  ·  칩 " + dev.newyear.countdown.casino.CasinoChips.format(Math.max(1, AiClientState.chipMinimum)) + "개부터"
                 : AiClientState.chipTypical > 0 ? "  ·  한 번에 보통 " + dev.newyear.countdown.casino.CasinoChips.format(AiClientState.chipTypical) + "개" : "");
-        String icon = "\uE9A3 ";
-        int w = font.width(icon) + font.width(text), x = x1 - 12 - w;
+        String icon = "\uE9A3 ", mug = AiClientState.chipOff > 0 ? "  \uE9B2" : "", off = AiClientState.chipOff > 0 ? " -" + AiClientState.chipOff + "%" : "";
+        int offX = x1 - 12 - font.width(off), mugX = offX - font.width(mug);
+        g.text(font, mug, mugX, y, WishUi.textAlpha(0xFFFFFFFF, open), false);
+        g.text(font, off, offX, y, WishUi.textAlpha(WishUi.GOLD, open), false);
+        int x = mugX - font.width(icon) - font.width(text);
         g.text(font, icon, x, y, WishUi.textAlpha(0xFFFFFFFF, open), false);
         g.text(font, text, x + font.width(icon), y, WishUi.textAlpha(short_ ? WishUi.WARNING : WishUi.TEXT_FAINT, open), false);
     }

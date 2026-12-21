@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import dev.newyear.countdown.casino.Casino;
 import dev.newyear.countdown.casino.CasinoBank;
 import dev.newyear.countdown.casino.CasinoChips;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
@@ -222,15 +223,15 @@ public class JjanTableEntity extends BlockEntity {
         ServerPlayNetworking.send(sp, new JjanPackets.OpenS2C(worldPosition, ses.seat, 0, d, v, g));
     }
 
-    /** 비싼 술(카지노 칩): 값을 내면 true. 모자라면 안내하고 false. */
-    private static boolean pay(ServerPlayer sp, JjanCatalog.Look look) {
-        if (look.price() <= 0) return true;
-        if (!CasinoBank.pay(sp, look.price())) {
-            sp.sendOverlayMessage(Component.translatable("jjan.newyearcountdown.need_chips", CasinoChips.format(look.price()),
+    /** 술값(카지노 칩)을 내면 true. 모자라면 안내하고 false. 값은 버튼에 적혀 있으므로 내고 나서는 칩 소리만 낸다. 해피아워에는 받지 않는다. */
+    private static boolean pay(ServerPlayer sp, int price) {
+        if (price <= 0 || JjanHappyHour.honored()) return true;
+        if (!CasinoBank.pay(sp, price)) {
+            sp.sendOverlayMessage(Component.translatable("jjan.newyearcountdown.need_chips", CasinoChips.format(price),
                     CasinoChips.format(CasinoBank.chipValue(sp))).withStyle(ChatFormatting.RED));
             return false;
         }
-        sp.sendSystemMessage(Component.translatable("jjan.newyearcountdown.paid", CasinoChips.format(look.price())).withStyle(ChatFormatting.GOLD));
+        sp.level().playSound(null, sp.getX(), sp.getY(), sp.getZ(), Casino.CHIP, SoundSource.PLAYERS, 0.5f, 1.05f);
         return true;
     }
 
@@ -241,7 +242,7 @@ public class JjanTableEntity extends BlockEntity {
             return;
         }
         JjanCatalog.Look look = drink.look(variant);
-        if (!pay(sp, look)) return;
+        if (!pay(sp, look.price())) return;
         serve(ses, drink, variant, glass);
         JjanData.get(sp.level().getServer()).setPreference(sp.getUUID(), drink.id(), variant == null ? "" : variant.id(), glass.id());
         if (look.is("tower")) tower(sp, ses, drink, variant);
@@ -370,9 +371,9 @@ public class JjanTableEntity extends BlockEntity {
             sp.sendOverlayMessage(Component.translatable("jjan.newyearcountdown.full_glass").withStyle(ChatFormatting.GRAY));
             return;
         }
-        // 비싼 술은 채울 때도 값을 낸다 (샴페인 타워는 병에 남은 샴페인을 그냥 더 따라 준다). 샷 룰렛은 다시 돌린다
+        // 채울 때는 비운 만큼 값을 낸다 (샴페인 타워는 병에 남은 샴페인을 그냥 더 따라 준다). 샷 룰렛은 다시 돌린다
         JjanCatalog.Look look = ses.drink.look(ses.variant);
-        if (!look.is("tower") && !pay(sp, look)) return;
+        if (!look.is("tower") && !pay(sp, JjanRules.refillPrice(look.price(), ses.fill))) return;
         if (look.is("roulette")) ses.rouletteHit = JjanRules.rouletteHit(level.getRandom().nextInt(JjanRules.ROULETTE_ODDS));
         ses.fillFrom = ses.fill;
         ses.fill = 1;

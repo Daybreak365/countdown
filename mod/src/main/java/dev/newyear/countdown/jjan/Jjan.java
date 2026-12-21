@@ -124,6 +124,7 @@ public final class Jjan {
         PayloadTypeRegistry.clientboundPlay().register(JjanPackets.CloseS2C.ID, JjanPackets.CloseS2C.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(JjanPackets.TableS2C.ID, JjanPackets.TableS2C.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(JjanPackets.IntoxS2C.ID, JjanPackets.IntoxS2C.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(JjanPackets.HappyS2C.ID, JjanPackets.HappyS2C.CODEC);
 
         ServerPlayNetworking.registerGlobalReceiver(JjanPackets.ActionC2S.ID,
                 (payload, context) -> JjanService.action(context.player(), payload.action(), payload.arg()));
@@ -134,9 +135,14 @@ public final class Jjan {
         ServerPlayNetworking.registerGlobalReceiver(JjanPackets.OrderC2S.ID,
                 (payload, context) -> JjanService.order(context.player(), payload.drink(), payload.variant(), payload.glass()));
 
-        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> JjanService.join(handler.player));
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+            JjanService.join(handler.player);
+            JjanHappyHour.join(handler.player);
+        });
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> JjanService.disconnect(handler.player));
         ServerTickEvents.END_SERVER_TICK.register(JjanService::tick);
+        ServerTickEvents.END_SERVER_TICK.register(JjanHappyHour::tick);
+        ServerLifecycleEvents.SERVER_STARTING.register(server -> JjanHappyHour.reset());
         ServerMobEffectEvents.AFTER_REMOVE.register((effect, entity, ctx) -> JjanService.effectRemoved(effect, entity));
         ServerLifecycleEvents.SERVER_STOPPING.register(JjanService::stopAll);
         JjanCommands.register();

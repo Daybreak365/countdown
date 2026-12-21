@@ -31,6 +31,14 @@ class FishRulesTest {
 
     /** 어느 물에서나 모든 물고기가 나오고, 제 고장 물고기가 더 잘 나온다. 한자리에서 서른 마리면 열다섯 종 넘게 본다. */
     @Test
+    void placeBitsMatchTheConstants() {
+        for (Kind k : Kind.values()) for (Place p : Place.values()) k.lives(p);
+        assertTrue(Kind.CHUB.lives(Place.FRESH) && !Kind.CHUB.lives(Place.SEA) && !Kind.CHUB.lives(Place.ICE));
+        assertTrue(Kind.COD.lives(Place.SEA) && !Kind.COD.lives(Place.FRESH) && !Kind.COD.lives(Place.ICE));
+        assertTrue(Kind.ICICLE.lives(Place.ICE) && Kind.ICICLE.lives(Place.FRESH) && !Kind.ICICLE.lives(Place.SEA));
+    }
+
+    @Test
     void oneSpotGivesManyKinds() {
         SplittableRandom r = new SplittableRandom(8);
         for (Place p : Place.values()) {

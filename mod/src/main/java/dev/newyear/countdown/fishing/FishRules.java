@@ -42,7 +42,8 @@ public final class FishRules {
     /** 등급이 나올 확률 (COMMON, NORMAL, FINE, RARE, LEGEND, JUNK). */
     public static final double[] TIER_WEIGHT = {0.47, 0.31, 0.145, 0.045, 0.008, 0.022};
 
-    private static final int F = Place.FRESH.bit, S = Place.SEA.bit, I = Place.ICE.bit, ALL = F | S | I;
+    /** Place.bit 과 같은 값. 상수로 적어 둬야 Kind 가 이 클래스보다 먼저 불려도 서로를 기다리다 깨지지 않는다. */
+    private static final int F = 1, S = 2, I = 4, ALL = F | S | I;
     /** 때: 낮 · 밤. */
     private static final int D = 1, N = 2, DN = 3;
 

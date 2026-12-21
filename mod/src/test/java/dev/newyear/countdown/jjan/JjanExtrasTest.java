@@ -182,16 +182,45 @@ class JjanExtrasTest {
     }
 
     @Test
-    void premiumDrinksCostChipsAndRestAreFree() {
-        assertEquals(1000, CAT.drink("champagnetower").look().price());
-        assertTrue(CAT.drink("cognac").look().price() > 0);
-        assertTrue(CAT.drink("cognac").variant("louis13").look().price() > CAT.drink("cognac").look().price(), "루이 13세가 더 비싸다");
-        assertTrue(CAT.drink("neat").variant("royalsalute21").look().price() > 0);
-        assertEquals(0, CAT.drink("neat").look().price(), "기본 스트레이트는 공짜");
-        assertEquals(0, CAT.drink("soju").look().price());
+    void drinksCostAFewChipsByWhatIsInThem() {
+        // 생색만 내는 값: 보통 술은 한 자릿수, 루이 13세나 모두가 마시는 샴페인 타워도 26칩을 넘지 않는다
+        int sum = 0, n = 0;
+        for (JjanCatalog.Drink d : CAT.drinks()) {
+            java.util.List<JjanCatalog.Look> looks = new java.util.ArrayList<>(java.util.List.of(d.look()));
+            for (JjanCatalog.Variant v : d.variants()) looks.add(v.look());
+            for (JjanCatalog.Look l : looks) {
+                assertTrue(d.id().equals("tea") ? l.price() == 0 : l.price() >= 1, d.id() + " " + l.price());
+                assertTrue(l.price() <= 26, d.id() + " " + l.price());
+                sum += l.price();
+                n++;
+            }
+        }
+        assertTrue(sum / (double) n > 4 && sum / (double) n < 10, "평균 " + sum / (double) n);
+        // 재료와 병값만큼 차이가 난다
+        assertTrue(price("soju", null) < price("lager", null) && price("lager", null) < price("negroni", null));
+        assertTrue(price("negroni", null) < price("neat", "macallan12") && price("neat", "macallan12") < price("neat", "royalsalute21"));
+        assertTrue(price("neat", "royalsalute21") < price("cognac", "hennessyxo") && price("cognac", "hennessyxo") < price("cognac", "louis13"));
+        assertTrue(price("champagne", null) < price("champagne", "dom"));
+        assertTrue(price("cognac", null) < price("cognac", "remyxo") && price("champagnetower", null) <= price("cognac", "louis13"));
         assertEquals("share", CAT.drink("scorpion").look().effect());
         assertEquals("tiki", CAT.drink("scorpion").glass());
         assertEquals("snifter", CAT.drink("cognac").glass());
+    }
+
+    private static int price(String drink, String variant) {
+        JjanCatalog.Drink d = CAT.drink(drink);
+        return d.look(d.variant(variant)).price();
+    }
+
+    @Test
+    void refillCostsOnlyWhatWasDrunk() {
+        assertEquals(0, JjanRules.refillPrice(0, 0));
+        assertEquals(1, JjanRules.refillPrice(1, 0.9), "공짜가 아닌 술은 조금만 채워도 하나");
+        assertEquals(8, JjanRules.refillPrice(8, 0));
+        assertEquals(4, JjanRules.refillPrice(8, 0.5));
+        assertEquals(3, JjanRules.refillPrice(8, 1 - JjanRules.SIP));
+        assertEquals(1, JjanRules.refillPrice(3, 1 - JjanRules.SIP), "맥주 한 모금");
+        assertEquals(26, JjanRules.refillPrice(26, 0));
     }
 
     @Test

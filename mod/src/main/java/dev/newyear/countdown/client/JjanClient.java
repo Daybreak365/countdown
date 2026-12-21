@@ -27,6 +27,7 @@ import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
@@ -93,7 +94,25 @@ public final class JjanClient {
     private static boolean wasSeated;
     private static CameraType savedCamera;
 
+    /** 해피아워가 끝나는 시각 (System.nanoTime, 0 = 닫힘). 서버가 알려 준다. */
+    private static long happyEnds;
+
     private JjanClient() {}
+
+    private static int happySeconds() {
+        return happyEnds == 0 ? 0 : (int) Math.max(0, (happyEnds - System.nanoTime() + 999_999_999L) / 1_000_000_000L);
+    }
+
+    /** 지금 해피아워인지: 술과 채우기가 모두 공짜. */
+    static boolean happy() {
+        return happySeconds() > 0;
+    }
+
+    /** 해피아워 남은 시간 "4:32". */
+    static String happyClock() {
+        int s = happySeconds();
+        return String.format("%d:%02d", s / 60, s % 60);
+    }
 
     public static void init(KeyMapping.Category category) {
         BlockEntityRenderers.register(Jjan.TABLE_BE, JjanTableRenderer::new);
@@ -109,6 +128,13 @@ public final class JjanClient {
             // 술이 깼으면(우유 등으로 한 번에, 또는 저절로 끝까지) 화면 어지러움도 천천히 잦아들지 않고 바로 끝난다
             LocalPlayer me = context.client().player;
             if (me != null && intox(me.getUUID()) <= 0f) nausea = nauseaPrev = 0f;
+        });
+        ClientPlayNetworking.registerGlobalReceiver(JjanPackets.HappyS2C.ID, (payload, context) -> {
+            happyEnds = payload.leftMs() <= 0 ? 0 : System.nanoTime() + payload.leftMs() * 1_000_000L;
+            // 해피아워가 열렸다: 딩 동 댕
+            if (payload.opened()) for (int i = 0; i < 3; i++) {
+                context.client().getSoundManager().playDelayed(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_BELL, new float[]{1f, 1.26f, 1.5f}[i]), 1 + i * 4);
+            }
         });
         ClientPlayNetworking.registerGlobalReceiver(JjanPackets.OpenS2C.ID, (payload, context) -> {
             Minecraft mc = context.client();
@@ -144,6 +170,7 @@ public final class JjanClient {
         JjanCamera.reset();
         nausea = nauseaPrev = 0f;
         INTOX.clear();
+        happyEnds = 0;
         SEATED.clear();
         BY_TABLE.clear();
         HISTORY.clear();

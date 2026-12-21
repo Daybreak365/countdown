@@ -108,7 +108,7 @@ public final class JjanCatalog {
     /**
      * 술(또는 브랜드를 적용한 술)의 외형·도수. 모드 전용 값: relief = 한 잔을 다 마시면 내려가는 취기,
      * effect = 특별한 동작(legs 앉은뱅이술, roulette 샷 룰렛, tower 샴페인 타워, share 같이 마시는 사발, 없으면 ""),
-     * price = 주문·채우기에 드는 카지노 칩 (0 이면 공짜).
+     * price = 한 잔 값(카지노 칩). 재료 원가로 정한다(tools/jjan/prices.mjs). 0 이면 공짜.
      */
     public record Look(int color, double opacity, double fill, double abv, int foamColor, double foamHeight, double carb,
                        int ice, boolean hot, boolean flame, boolean layered, double[] gradientAt, int[] gradientColor,

@@ -12,6 +12,12 @@ public final class JjanRules {
     /** 이 값보다 많이 남아 있으면 리필 불가(원본 UI). */
     public static final double REFILL_FULL = 0.97;
 
+    /** 채우는 값: 비운 만큼만 낸다 (반올림, 공짜가 아닌 술은 적어도 칩 하나). */
+    public static int refillPrice(int price, double fill) {
+        if (price <= 0) return 0;
+        return (int) Math.max(1, Math.round(price * Math.max(0, Math.min(1, 1 - fill))));
+    }
+
     public static final double INTOX_MAX = 1.6;
     public static final double INTOX_PER_ML = 1.0 / 60.0;
     public static final double INTOX_DECAY_PER_SEC = 0.0035;

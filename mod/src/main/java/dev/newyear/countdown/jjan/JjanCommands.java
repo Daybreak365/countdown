@@ -1,5 +1,6 @@
 package dev.newyear.countdown.jjan;
 
+import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
@@ -13,7 +14,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * /jjan 명령어: GUI 와 같은 서비스 경로를 부른다(메뉴·한 모금·원샷·채우기·일어나기·효과 줄이기).
- * 관리자용: /jjan table list|inspect, /jjan reload (카탈로그를 다시 읽어 검증. 진행 중인 자리는 건드리지 않는다).
+ * 관리자용: /jjan happy start [분]|stop|status (해피아워), /jjan table list|inspect, /jjan reload (카탈로그를 다시 읽어 검증. 진행 중인 자리는 건드리지 않는다).
  * 점검용(관리자): /jjan table sit <자리>, /jjan table order <술> [잔]. 화면 없이 같은 서비스 경로로 앉히고 주문한다
  * (/execute as <플레이어> at @s run jjan table sit 2 처럼 다른 플레이어에게도 쓸 수 있다).
  */
@@ -21,7 +22,11 @@ public final class JjanCommands {
     private JjanCommands() {}
 
     public static void register() {
-        CommandRegistrationCallback.EVENT.register((d, ctx, selection) -> d.register(Commands.literal("jjan")
+        CommandRegistrationCallback.EVENT.register((d, ctx, selection) -> commands(d));
+    }
+
+    static void commands(CommandDispatcher<CommandSourceStack> d) {
+        d.register(Commands.literal("jjan")
                 .then(Commands.literal("menu").executes(c -> act(c, JjanPackets.MENU)))
                 .then(Commands.literal("order").executes(c -> act(c, JjanPackets.SELECT)))
                 .then(Commands.literal("sip").executes(c -> act(c, JjanPackets.SIP)))
@@ -32,6 +37,12 @@ public final class JjanCommands {
                 .then(Commands.literal("effects")
                         .then(Commands.literal("reduced").executes(c -> effects(c, true)))
                         .then(Commands.literal("normal").executes(c -> effects(c, false))))
+                .then(Commands.literal("happy").requires(Commands.hasPermission(Commands.LEVEL_ADMINS))
+                        .then(Commands.literal("start").executes(c -> happyStart(c, JjanHappyHour.MINUTES))
+                                .then(Commands.argument("minutes", IntegerArgumentType.integer(1, JjanHappyHour.MAX_MINUTES))
+                                        .executes(c -> happyStart(c, IntegerArgumentType.getInteger(c, "minutes")))))
+                        .then(Commands.literal("stop").executes(JjanCommands::happyStop))
+                        .then(Commands.literal("status").executes(JjanCommands::happyStatus)))
                 .then(Commands.literal("table").requires(Commands.hasPermission(Commands.LEVEL_ADMINS))
                         .then(Commands.literal("list").executes(JjanCommands::list))
                         .then(Commands.literal("inspect").executes(JjanCommands::inspect))
@@ -40,7 +51,7 @@ public final class JjanCommands {
                                 .executes(c -> order(c, ""))
                                 .then(Commands.argument("glass", StringArgumentType.word())
                                         .executes(c -> order(c, StringArgumentType.getString(c, "glass")))))))
-                .then(Commands.literal("reload").requires(Commands.hasPermission(Commands.LEVEL_ADMINS)).executes(JjanCommands::reload))));
+                .then(Commands.literal("reload").requires(Commands.hasPermission(Commands.LEVEL_ADMINS)).executes(JjanCommands::reload)));
     }
 
     private static int act(CommandContext<CommandSourceStack> c, int action) {
@@ -66,6 +77,26 @@ public final class JjanCommands {
         JjanService.setReduced(p, reduced);
         c.getSource().sendSuccess(() -> Component.translatable(reduced ? "jjan.newyearcountdown.effects_reduced" : "jjan.newyearcountdown.effects_normal"), false);
         return 1;
+    }
+
+    /** 해피아워를 연다. 알림은 모두의 채팅에 나가므로 따로 답하지 않는다. */
+    private static int happyStart(CommandContext<CommandSourceStack> c, int minutes) {
+        ServerPlayer p = c.getSource().getPlayer();
+        JjanHappyHour.start(c.getSource().getServer(), minutes, p == null ? null : p.getDisplayName());
+        return 1;
+    }
+
+    private static int happyStop(CommandContext<CommandSourceStack> c) {
+        if (JjanHappyHour.stop(c.getSource().getServer())) return 1;
+        c.getSource().sendFailure(Component.translatable("jjan.newyearcountdown.happy.closed"));
+        return 0;
+    }
+
+    private static int happyStatus(CommandContext<CommandSourceStack> c) {
+        long left = (JjanHappyHour.left() + 999) / 1000;
+        c.getSource().sendSuccess(() -> left > 0 ? Component.translatable("jjan.newyearcountdown.happy.status", String.format("%d:%02d", left / 60, left % 60))
+                : Component.translatable("jjan.newyearcountdown.happy.closed"), false);
+        return left > 0 ? 1 : 0;
     }
 
     private static int list(CommandContext<CommandSourceStack> c) {

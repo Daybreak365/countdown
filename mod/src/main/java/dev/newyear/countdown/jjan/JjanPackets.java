@@ -135,6 +135,14 @@ public final class JjanPackets {
         @Override public Type<? extends CustomPacketPayload> type() { return ID; }
     }
 
+    /** 서버 → 클라이언트: 해피아워의 남은 시간(ms, 0 = 닫힘), 방금 열렸는지(알림 소리). 접속할 때와 바뀔 때. */
+    public record HappyS2C(int leftMs, boolean opened) implements CustomPacketPayload {
+        public static final Type<HappyS2C> ID = id("jjan_happy");
+        public static final StreamCodec<RegistryFriendlyByteBuf, HappyS2C> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, HappyS2C::leftMs, ByteBufCodecs.BOOL, HappyS2C::opened, HappyS2C::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return ID; }
+    }
+
     /** 서버 → 클라이언트: 취기 표시값(이름표 색·HUD). reduced = 받는 사람의 효과 줄이기 설정. */
     public record IntoxS2C(List<UUID> players, List<Float> levels, boolean reduced) implements CustomPacketPayload {
         public static final Type<IntoxS2C> ID = id("jjan_intox");

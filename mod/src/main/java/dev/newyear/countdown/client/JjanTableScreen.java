@@ -1,5 +1,6 @@
 package dev.newyear.countdown.client;
 
+import dev.newyear.countdown.casino.CasinoChips;
 import dev.newyear.countdown.jjan.JjanCatalog;
 import dev.newyear.countdown.jjan.JjanPackets;
 import dev.newyear.countdown.jjan.JjanRules;
@@ -27,7 +28,7 @@ import com.mojang.blaze3d.platform.InputConstants;
  * 잔을 꾹 누른 채 끌면 잔이 들려 커서를 따라오고, 놓으면 제자리로 돌아간다 (어디를 눌러도 잔을 잡는다: 원작처럼 잡은 자리와의 거리는 기억해 둔다).
  * 안주 접시를 누르면 한 입(남의 접시면 뺏어 먹기). 오른쪽 버튼으로 끌면 잠깐 둘러보고, 놓으면 돌아온다.
  * 아래 버튼 줄: 술 바꾸기 · 안주 · 마시기(가운데, 톡 누르면 한 모금, 꾹 누르면 차오르다 원샷) · 채우기.
- * 위: 왼쪽 일어나기·둘러보기·내 모습 숨기기/보이기, 오른쪽 짠 횟수와 취기 칸. 많이 취하면 화면 가장자리가 붉게 어른거린다.
+ * 위: 왼쪽 일어나기·둘러보기·내 모습 숨기기/보이기, 오른쪽 짠 횟수와 취기 칸(해피아워면 그 아래 남은 시간). 많이 취하면 화면 가장자리가 붉게 어른거린다.
  * 키: Esc 게임 메뉴, 채팅·명령 키는 채팅, 웅크리기 키(Shift)는 일어나기, Enter·Space 는 마시기(꾹 = 원샷).
  */
 public class JjanTableScreen extends Screen {
@@ -446,6 +447,12 @@ public class JjanTableScreen extends Screen {
         lastClinks = clinks;
         counter(ctx, vw - 10, topR, clinks, (now - bumpNanos) / 1e9f);
         tipsy(ctx, vw - 10, topR + 26, level);
+        if (JjanClient.happy()) {
+            Component badge = Component.translatable("jjan.newyearcountdown.happy.badge", JjanClient.happyClock());
+            int w = font.width(badge) + 10;
+            panel(ctx, vw - 10 - w, topR + 40, w, 15, INK);
+            ctx.text(font, badge, vw - 5 - w, topR + 43, GLOW, false);
+        }
 
         // 위 왼쪽
         smallButton(ctx, leave, mouseX, mouseY);
@@ -543,6 +550,18 @@ public class JjanTableScreen extends Screen {
         JjanIcons.draw(ctx, b.icon, b.x + (b.w - iconSize) / 2, y + oy + 5, scale, on ? 1f : 0.45f);
         int ty = y + oy + 5 + iconSize + 3;
         ctx.centeredText(font, b.label, b.x + b.w / 2, ty, on ? INK : INK_SOFT);
+        if (b == refill && on) {
+            // 채우는 값: 비운 만큼 (버튼 위 모서리에 걸친 값표)
+            JjanCatalog.Look look = JjanFx.look(JjanCatalog.get(), snap());
+            int cost = look == null || look.is("tower") ? 0 : JjanRules.refillPrice(look.price(), snap().fill());
+            if (cost > 0) {
+                boolean free = JjanClient.happy();
+                Component tag = free ? Component.translatable("jjan.newyearcountdown.happy.free") : Component.literal("\ue9a3" + CasinoChips.format(cost));
+                int tw = font.width(tag) + 6, tx = b.x + b.w - tw + 3;
+                panel(ctx, tx, y - 7, tw, 13, INK);
+                ctx.text(font, tag, tx + 3, y - 5, free ? GLOW : 0xFFFFFFFF, false);
+            }
+        }
         if (isSip && b.h > 40) {
             Component tip = t("sip_tip");
             ctx.pose().pushMatrix();

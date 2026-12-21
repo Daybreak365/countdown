@@ -15,7 +15,7 @@ import net.minecraft.network.chat.Component;
 
 /**
  * ESC 메뉴: 설정 줄과 연결 끊기 사이에 [하이라이트 영상] [카운트다운 설정] 한 줄,
- * 그 아래 [표시 이름 설정] 한 줄을 끼운다 (이 모드가 없는 서버에서는 표시 이름 줄을 뺀다).
+ * 그 아래 [표시 이름 설정] 한 줄을 끼운다 (이 모드가 없는 서버에서는 표시 이름 줄을 뺀다). 관리자에게는 그 줄을 반으로 나눠 [관리자 도구] 를 함께 둔다.
  * 바닐라 메뉴는 두 칸 격자(반 칸 98, 한 줄 204, 줄 간격 24)를 화면 위아래 여백의 1:3 자리에 둔다.
  * 그 배치를 그대로 따르도록, 늘어난 높이의 1/4 만큼 위 줄들을 올리고 나머지만큼 연결 끊기부터 아래를 내린다.
  */
@@ -38,8 +38,8 @@ final class PauseMenuButtons {
             if (w instanceof Button b && b.getWidth() == FULL && (bottom == null || b.getY() > bottom.getY())) bottom = b;
         }
         if (bottom == null) return;
-        boolean nameEditor = canEditDisplayName(mc);
-        int extra = (nameEditor ? 2 : 1) * ROW;
+        boolean nameEditor = canEditDisplayName(mc), admin = AdminToolsScreen.allowed(mc);
+        int extra = (nameEditor || admin ? 2 : 1) * ROW;
         int up = Math.round(extra * 0.25f);
         int x = bottom.getX(), y = bottom.getY() - up;
         for (AbstractWidget w : widgets) {
@@ -63,7 +63,12 @@ final class PauseMenuButtons {
                         mc.getConnection().sendCommand("displayname");
                     })
                     .tooltip(Tooltip.create(Component.translatable("menu.newyearcountdown.display_name.tip")))
-                    .bounds(x, y + ROW, FULL, 20).build());
+                    .bounds(x, y + ROW, admin ? HALF : FULL, 20).build());
+        }
+        if (admin) {
+            added.add(Button.builder(Component.translatable("menu.newyearcountdown.admin_tools"), b -> mc.gui.setScreen(new AdminToolsScreen(screen)))
+                    .tooltip(Tooltip.create(Component.translatable("menu.newyearcountdown.admin_tools.tip")))
+                    .bounds(nameEditor ? x + COLUMN : x, y + ROW, nameEditor ? HALF : FULL, 20).build());
         }
         widgets.addAll(added);
     }

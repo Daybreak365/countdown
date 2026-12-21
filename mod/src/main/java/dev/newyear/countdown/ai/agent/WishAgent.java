@@ -45,6 +45,8 @@ public final class WishAgent {
         final OpenAiClient.CancelToken cancel = new OpenAiClient.CancelToken();
         /** 이번 대답에 맡긴 칩 (0 = 칩을 받지 않는 대답). */
         long chipHold;
+        /** 이번 대답의 칩 값 비율 (해피아워에 말을 걸었으면 할인). 도중에 해피아워가 열리거나 끝나도 바뀌지 않는다. */
+        double chipRate = 1;
         UUID chipOwner;
         String chipName;
         /** 이번 대답에 실제로 쓴 비용 (작업 스레드가 더한다). */
@@ -68,12 +70,12 @@ public final class WishAgent {
 
         /** 맡긴 칩으로 다음 요청을 감당하기 어려운지. */
         synchronized boolean nearlySpent() {
-            return chipHold > 0 && dev.newyear.countdown.ai.WishChips.nearlySpent(chipHold, spentUsd, lastUsd);
+            return chipHold > 0 && dev.newyear.countdown.ai.WishChips.nearlySpent(chipHold, spentUsd, lastUsd, chipRate);
         }
 
         /** 맡긴 칩 가운데 아직 쓸 수 있는 비용 (칩을 받지 않는 대답이면 무한). */
         synchronized double leftUsd() {
-            return chipHold <= 0 ? Double.POSITIVE_INFINITY : dev.newyear.countdown.ai.WishChips.usd(chipHold) - spentUsd;
+            return chipHold <= 0 ? Double.POSITIVE_INFINITY : dev.newyear.countdown.ai.WishChips.usd(chipHold, chipRate) - spentUsd;
         }
     }
 
@@ -235,7 +237,8 @@ public final class WishAgent {
         if (req.player() != null && req.kind() == TurnRequest.Kind.PLAYER) lastRequest.put(req.player(), System.currentTimeMillis());
         // 칩 맡기기: 끝나면 쓴 만큼만 받고 돌려준다
         if (dev.newyear.countdown.ai.WishChips.applies(req) && p != null) {
-            f.chipHold = dev.newyear.countdown.ai.WishChips.hold(p);
+            f.chipRate = dev.newyear.countdown.ai.WishChips.rate(dev.newyear.countdown.jjan.JjanHappyHour.honored());
+            f.chipHold = dev.newyear.countdown.ai.WishChips.hold(p, f.chipRate);
             f.chipOwner = p.getUUID();
             f.chipName = p.getGameProfile().name();
             if (f.chipHold <= 0) {
@@ -351,14 +354,15 @@ public final class WishAgent {
     private void settleChips(InFlight f) {
         if (f.settled || f.chipHold <= 0 || f.chipOwner == null) return;
         f.settled = true;
-        var s = dev.newyear.countdown.ai.WishChips.settle(eng.server(), f.chipOwner, f.chipName, f.chipHold, f.spent());
+        var s = dev.newyear.countdown.ai.WishChips.settle(eng.server(), f.chipOwner, f.chipName, f.chipHold, f.spent(), f.chipRate);
         ServerPlayer p = eng.player(f.chipOwner);
         if (p == null) return;
         eng.ui().sendChipInfo(p);
         String paid = dev.newyear.countdown.casino.CasinoChips.format(s.charged()), back = dev.newyear.countdown.casino.CasinoChips.format(s.refunded());
-        p.sendSystemMessage(net.minecraft.network.chat.Component.translatable(
-                f.wrappedUp ? "casino.newyearcountdown.wish.paid_limit" : "casino.newyearcountdown.wish.paid", paid, back)
-                .withStyle(net.minecraft.ChatFormatting.GOLD));
+        var text = net.minecraft.network.chat.Component.translatable(
+                f.wrappedUp ? "casino.newyearcountdown.wish.paid_limit" : "casino.newyearcountdown.wish.paid", paid, back);
+        if (f.chipRate < 1) text.append(net.minecraft.network.chat.Component.translatable("casino.newyearcountdown.wish.happy", Math.round(100 - f.chipRate * 100)));
+        p.sendSystemMessage(text.withStyle(net.minecraft.ChatFormatting.GOLD));
     }
 
     /**

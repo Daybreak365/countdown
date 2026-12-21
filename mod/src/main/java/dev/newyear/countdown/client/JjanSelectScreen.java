@@ -123,12 +123,22 @@ public class JjanSelectScreen extends Screen {
         glass = recommended();
     }
 
+    /** 가방의 칩으로 이 잔을 낼 수 있는지 (해피아워에는 늘). */
+    private boolean affordable() {
+        Minecraft mc = Minecraft.getInstance();
+        return look().price() <= 0 || JjanClient.happy() || mc.player != null && CasinoBank.chipValue(mc.player) >= look().price();
+    }
+
     private void order() {
+        if (!affordable()) return;   // 모자란 칩은 값 옆에 붉게 적혀 있다
         if (ClientPlayNetworking.canSend(JjanPackets.OrderC2S.ID)) {
             ClientPlayNetworking.send(new JjanPackets.OrderC2S(drink.id(), variant == null ? "" : variant.id(), glass.id()));
         }
         Minecraft.getInstance().gui.setScreen(null);
     }
+
+    /** 칩 그림 글자 (tools/casino/key_glyphs.py). */
+    private static final String CHIP = "\ue9a3";
 
     private float maxScroll() {
         return Math.max(0, cat.drinksIn(category).size() * ROW - listH);
@@ -327,6 +337,14 @@ public class JjanSelectScreen extends Screen {
         ctx.fill(left + 2, top + 2, left + panelW - 2, top + 17, 0xFF33241A);
         ctx.fill(left + 2, top + 17, left + panelW - 2, top + 18, EDGE);
         ctx.text(font, title, left + 8, top + 6, CREAM, false);
+        boolean happy = JjanClient.happy();
+        if (happy) {   // 제목 옆: 해피아워 남은 시간
+            Component badge = Component.translatable("jjan.newyearcountdown.happy.badge", JjanClient.happyClock());
+            int bx = left + 8 + font.width(title) + 8, bw = font.width(badge) + 8;
+            ctx.fill(bx, top + 3, bx + bw, top + 16, INSET);
+            ctx.outline(bx, top + 3, bw, 13, AMBER);
+            ctx.text(font, badge, bx + 4, top + 6, 0xFFFFD99A, false);
+        }
         Component esc = Component.translatable("jjan.newyearcountdown.menu.esc");
         boolean escHov = overEsc(mouseX, mouseY);
         ctx.text(font, esc, left + panelW - 8 - font.width(esc), top + 6, escHov ? CREAM : DIM, false);
@@ -360,7 +378,16 @@ public class JjanSelectScreen extends Screen {
             }
             JjanCatalog.Glass g = cat.glass(d.glass());
             if (g != null) JjanUi.thumb(ctx, g, d.look(), listX + 14, y + ROW - 2, 16, ROW - 4);
-            ctx.text(font, font.plainSubstrByWidth(d.name(), listW - 34), listX + 27, y + 7, sel ? CREAM : 0xFFD8C8B0, false);
+            // 오른쪽 끝에 한 잔 값 (칩 아이콘 + 수). 공짜면 비워 둔다. 해피아워에는 흐리게 줄을 긋는다
+            int cost = d.look().price(), costW = 0;
+            if (cost > 0) {
+                String tag = CHIP + CasinoChips.format(cost);
+                costW = font.width(tag) + 4;
+                int tx = listX + listW - 6 - font.width(tag);
+                ctx.text(font, tag, tx, y + 7, happy ? 0x80FFFFFF : 0xFFFFFFFF, false);
+                if (happy) ctx.fill(tx - 1, y + 11, tx + font.width(tag), y + 12, AMBER);
+            }
+            ctx.text(font, font.plainSubstrByWidth(d.name(), listW - 34 - costW), listX + 27, y + 7, sel ? CREAM : 0xFFD8C8B0, false);
         }
         ctx.disableScissor();
         ctx.outline(listX, listY, listW, listH, BORDER);
@@ -390,8 +417,10 @@ public class JjanSelectScreen extends Screen {
         Component info = look.is("roulette") ? Component.translatable("jjan.newyearcountdown.select.info_roulette", ml)
                 : look.abv() <= 0 ? Component.translatable("jjan.newyearcountdown.select.info_soft", ml)
                 : Component.translatable("jjan.newyearcountdown.select.info", trim(look.abv()), ml);
-        // 카지노 칩으로만 파는 술: 값과 지금 가진 칩
-        if (look.price() > 0) {
+        // 한 잔 값과 지금 가진 칩
+        if (look.price() > 0 && happy) {
+            info = info.copy().append(Component.translatable("jjan.newyearcountdown.select.price_happy").withColor(0xFF8FD67A));
+        } else if (look.price() > 0) {
             Minecraft mc = Minecraft.getInstance();
             long have = mc.player == null ? 0 : CasinoBank.chipValue(mc.player);
             info = info.copy().append(Component.translatable("jjan.newyearcountdown.select.price", CasinoChips.format(look.price()), CasinoChips.format(have))
@@ -414,11 +443,13 @@ public class JjanSelectScreen extends Screen {
 
         // 주문 · 취소
         boolean hov = JjanUi.inside(mouseX, mouseY, infoX, orderY, orderW, 22);
-        ctx.fill(infoX, orderY, infoX + orderW, orderY + 22, hov ? 0xFFF0B642 : AMBER);
-        ctx.outline(infoX, orderY, orderW, 22, hov ? CREAM : 0xFF8A5A12);
-        Component orderText = look.price() > 0 ? Component.translatable("jjan.newyearcountdown.select.order_price", CasinoChips.format(look.price()))
+        boolean can = affordable();
+        ctx.fill(infoX, orderY, infoX + orderW, orderY + 22, !can ? TILE : hov ? 0xFFF0B642 : AMBER);
+        ctx.outline(infoX, orderY, orderW, 22, !can ? BORDER : hov ? CREAM : 0xFF8A5A12);
+        Component orderText = look.price() > 0 && happy ? Component.translatable("jjan.newyearcountdown.select.order_happy")
+                : look.price() > 0 ? Component.translatable("jjan.newyearcountdown.select.order_price", CasinoChips.format(look.price()))
                 : Component.translatable("jjan.newyearcountdown.select.order_enter");
-        ctx.centeredText(font, orderText, infoX + orderW / 2, orderY + 7, 0xFF2A1A08);
+        ctx.centeredText(font, orderText, infoX + orderW / 2, orderY + 7, can ? 0xFF2A1A08 : DIM);
         int cx = infoX + orderW + 4, cw = infoW - orderW - 4;
         boolean chov = JjanUi.inside(mouseX, mouseY, cx, orderY, cw, 22);
         ctx.fill(cx, orderY, cx + cw, orderY + 22, chov ? TILE_HOVER : TILE);

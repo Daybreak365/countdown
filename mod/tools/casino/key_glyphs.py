@@ -8,6 +8,7 @@
     \\ue9ac 사람 + 초록 더하기 (서버 입장)   \\ue9ad 사람 + 빨강 빼기 (서버 퇴장)   … 채팅 입장·퇴장 메시지 앞 (SystemChat)
     \\ue9ae 색 글자가 적힌 이름표 (표시 이름)   … ESC 메뉴의 표시 이름 설정 버튼
     \\ue9af 재생 표시가 있는 슬레이트 (하이라이트 영상)   \\ue9b0 톱니 시계 (카운트다운 설정)   … ESC 메뉴의 두 버튼
+    \\ue9b1 스패너 (관리자 도구)   … ESC 메뉴      \\ue9b2 거품 넘치는 맥주잔 (해피아워)   … 짠 화면의 남은 시간
 글리프 색은 글자색과 곱해지므로 안내 글자는 흰색으로 그린다.
 
     python tools/casino/key_glyphs.py [preview.png]   # assets/newyearcountdown/textures/font/keys_*.png 와 assets/minecraft/font/default.json
@@ -356,10 +357,37 @@ MENU_ICONS = {
         "..o.ooo.o..",
         "....ooo....",
     ],
+    # 비스듬한 스패너
+    'wrench': [
+        "......ll...",
+        ".....ll....",
+        ".....ll..l.",
+        ".....lllll.",
+        "....lllll..",
+        "...lll.....",
+        "..lll......",
+        ".lsl.......",
+        ".ss........",
+        "...........",
+    ],
+    # 거품이 넘치는 맥주잔
+    'beer': [
+        "..ww.ww....",
+        ".wwwwwww...",
+        ".wwwwwwwoo.",
+        ".gwghgwg.o.",
+        ".gghgggg.o.",
+        ".gghgggg.o.",
+        ".gghggggoo.",
+        ".gggggog...",
+        ".ooooooo...",
+        "...........",
+    ],
 }
 MENU_COL = {
     'r': (0xE8, 0x4B, 0x4B, 255), 'w': (0xF4, 0xF6, 0xFA, 255), 'b': (0x4A, 0x6F, 0xB8, 255), 'd': (0x35, 0x52, 0x8E, 255),
     'p': (0xFF, 0xD8, 0x4A, 255), 'h': (0xFF, 0xF2, 0xB8, 255),
+    'l': (0xD2, 0xDA, 0xE6, 255), 's': (0x9A, 0xA6, 0xB8, 255),
     'g': (0xFF, 0xC4, 0x3C, 255), 'o': (0xD8, 0x8E, 0x1E, 255), 'k': (0xC8, 0x32, 0x3C, 255),
 }
 
@@ -430,7 +458,7 @@ def main():
         {"type": "bitmap", "file": "newyearcountdown:font/keys_volume.png", "ascent": 8, "height": 10, "chars": ["\ue9aa\ue9ab"]},
         {"type": "bitmap", "file": "newyearcountdown:font/keys_people.png", "ascent": 8, "height": 10, "chars": ["\ue9ac\ue9ad"]},
         {"type": "bitmap", "file": "newyearcountdown:font/keys_name.png", "ascent": 8, "height": 10, "chars": ["\ue9ae"]},
-        {"type": "bitmap", "file": "newyearcountdown:font/keys_menu.png", "ascent": 8, "height": 10, "chars": ["\ue9af\ue9b0"]},
+        {"type": "bitmap", "file": "newyearcountdown:font/keys_menu.png", "ascent": 8, "height": 10, "chars": ["\ue9af\ue9b0\ue9b1\ue9b2"]},
     ]}
     fdir = os.path.join(RES, 'minecraft', 'font')
     os.makedirs(fdir, exist_ok=True)
