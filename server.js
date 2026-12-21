@@ -114,16 +114,31 @@ function prepareMovie() {
     cover.hidden = true;
     error.hidden = true;
   };
-  cover.addEventListener('click', async () => {
+  async function playFrom(seconds) {
     if (!movie.hasAttribute('src')) movie.src = movie.dataset.file;
     showControls();
+    movie.currentTime = seconds;
     movie.focus({preventScroll:true});
     try {
       await movie.play();
     } catch (reason) {
       if (movie.isConnected && reason.name !== 'AbortError') error.hidden = false;
     }
-  });
+  }
+  cover.addEventListener('click', () => playFrom(0));
+  const chapters = [...pane.querySelectorAll('.ruleChapters button')];
+  chapters.forEach(button => button.addEventListener('click', () => playFrom(Number(button.dataset.seek))));
+  if (chapters.length) {
+    movie.addEventListener('timeupdate', () => {
+      const t = movie.currentTime;
+      chapters.forEach((button, i) => {
+        const next = chapters[i+1];
+        if (!movie.ended && t >= Number(button.dataset.seek) && (!next || t < Number(next.dataset.seek))) {
+          button.setAttribute('aria-current','true');
+        } else button.removeAttribute('aria-current');
+      });
+    });
+  }
   movie.addEventListener('error', () => {
     if (movie.hasAttribute('src')) error.hidden = false;
   });
@@ -215,3 +230,25 @@ q.addEventListener('input',filter);
 empty.querySelector('button').addEventListener('click',()=>{q.value='';filter();q.focus()});
 addEventListener('hashchange',route);
 route();
+
+
+// A fixed example lets players compare two decisions from exactly the same roll.
+document.getElementById('reader').addEventListener('click', event => {
+  const pick = event.target.closest('.farkleTrial [data-farkle]');
+  if (!pick) return;
+  const trial = pick.closest('.farkleTrial');
+  const choice = pick.dataset.farkle;
+  const reset = choice === 'reset';
+  const busted = choice === 'roll';
+  const actions = trial.querySelectorAll('[data-farkle]');
+  trial.dataset.result = choice;
+  trial.querySelector('.farkleLast').textContent = busted ? '다시 2' : '남은 눈';
+  const answer = trial.querySelector('.farkleAnswer');
+  answer.querySelector('strong').textContent = reset ? '예시 · 직접 골라 보세요.'
+    : busted ? '파클! 600점 + 0점 = 600점' : '450점 확정! 600점 + 450점 = 1,050점';
+  answer.querySelector('span').textContent = reset ? '남은 하나를 굴리면 1이나 5가 나와야 점수를 더할 수 있어요.'
+    : busted ? '예시에서는 2가 또 나왔어요. 이번 450점은 잃지만 전에 받은 600점은 그대로예요.'
+    : '450점을 내 점수에 더하고 차례를 넘겨요. 다음에 파클이 나와도 이 점수는 남아요.';
+  for (const action of actions) action.hidden = (action.dataset.farkle === 'reset') === reset;
+  trial.querySelector('button:not([hidden])').focus({preventScroll:true});
+});

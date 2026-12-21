@@ -323,3 +323,49 @@ mark{color:#122232;background:#9dffdf;border-radius:3px}
  .detail:has(.rulesClip) .artHead{padding:1.05rem 1.1rem;gap:.8rem}
  .detail:has(.rulesClip) .artHead .art{height:83px}
 }
+
+
+/* The choices share the order, labels and colours of the two in-game buttons. */
+.farkleTip{display:block;margin-top:.5rem}
+.farkleTrial{margin:.85rem 0 0;padding:.85rem;border:1px solid #604877;border-radius:8px;background:#1b1935}
+.casino-farkle .farkleTrial .diceRow{padding:0;gap:.42rem}
+.casino-farkle .farkleTrial .diceRow>span{padding:.78rem .12rem .55rem;background:#322851;border-color:#6a5883;color:#fff0bd}
+.casino-farkle .farkleTrial .diceRow>span:last-child{background:#201d38;color:#c7c2da}
+.farkleTrial .diceRow>span:not(:last-child) .die{outline:2px solid #ffd54f;outline-offset:1px}
+.farkleTrial .diceRow>span:not(:last-child)>span{gap:.45rem}
+.farkleTrial .diceRow>span>span:first-child{margin-bottom:.3rem}
+.farkleButtons{display:flex;gap:.5rem;margin:.78rem 0 .72rem}
+.farkleButtons button{flex:1;padding:.55rem .15rem;min-height:44px;background:#34415d;font-size:1rem;line-height:1.4;font-weight:760;color:white;border-radius:4px;box-shadow:0 3px #120e1e,inset 0 2px #fff2,inset 0 -3px #080b1e38}
+.farkleButtons [data-farkle=roll]{background:#2f8a55;text-shadow:0 1px 1px #102e22}
+.farkleButtons [data-farkle=bank]{background:#d2a33a;color:#2a1a08}
+.farkleButtons button:hover{filter:brightness(1.1)}
+.farkleButtons button:active{transform:translateY(2px)}
+.farkleAnswer{color:#d6daef;font-size:.92rem;line-height:1.65}
+.farkleAnswer strong{display:block;color:#eee8ff;font-size:.98rem}
+.farkleTrial[data-result=bank] strong{color:#8fe89a}
+.farkleTrial[data-result=roll] strong{color:#ff978e}
+.farkleTrial[data-result=roll] .diceRow>span:not(:last-child){filter:grayscale(1);opacity:.74}
+.farkleTrial[data-result=roll] .diceRow>span:last-child{color:#ffb4ab;border-color:#ff968a}
+.farkleTrial[data-result=roll] .diceRow>span:last-child .die{animation:farkleLast .46s ease-out}
+@keyframes farkleLast{from{transform:rotate(-280deg)}45%{transform:translateY(-.6rem) rotate(-90deg)}to{transform:none}}
+.farkleScores{width:100%;margin:.75rem 0 .15rem;border-collapse:collapse;font-size:.94rem;line-height:1.6}
+.farkleScores tr+tr{border-top:1px solid #253551}
+.farkleScores th,.farkleScores td{text-align:left;padding:.52rem .28rem}
+.farkleScores th{width:37%;font-weight:580;color:#ecf3ff;min-width:6rem}
+.farkleScores td{color:var(--mint);font-variant-numeric:tabular-nums}
+.casino-farkle .farkleScores .die{width:1.24rem;height:1.24rem;vertical-align:middle;margin-right:.18rem}
+@media(max-width:460px){
+ .farkleTrial{padding:.68rem .56rem}
+ .casino-farkle .farkleTrial .diceRow{gap:.25rem}
+ .farkleTrial .diceRow>span:not(:last-child)>span{gap:.38rem}
+ .farkleTrial .diceRow>span{font-size:.76rem}
+ .farkleButtons button{font-size:.93rem}
+ .farkleScores{font-size:.88rem}
+}
+
+.ruleChapters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:.75rem 2.25rem 0;gap:.5rem}
+.ruleChapters button{display:flex;align-items:center;justify-content:center;gap:.47rem;padding:.65rem .22rem;font-size:.91rem;color:#dbebff;background:#162844;border:1px solid #314865;border-radius:6px;font-weight:630}
+.ruleChapters small{font-size:.85em;font-variant-numeric:tabular-nums;color:var(--mint)}
+.ruleChapters button:hover,.ruleChapters button[aria-current]{border-color:var(--mint);background:#133e45}
+@media(max-width:760px){.ruleChapters{margin:.72rem 1.3rem 0;gap:.4rem}}
+@media(max-width:638px){.ruleChapters{margin:.65rem .65rem 0;gap:.28rem}.ruleChapters button{padding:.46rem .03rem;flex-direction:column;gap:.1rem;font-size:clamp(.73rem,3.24vw,.89rem);white-space:nowrap}}
