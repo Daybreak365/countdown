@@ -1,0 +1,26 @@
+roulette-guide{display:block;margin:1.65rem 2.25rem 0;padding-bottom:1.4rem;border-bottom:1px solid var(--line)}
+roulette-guide:not(:defined){display:none}
+roulette-guide h3{color:#fff3db;font-size:1.09rem}
+roulette-guide p{margin:.35rem 0 .85rem;font-size:.95rem}
+.rgBoard{display:block;overflow:hidden;width:100%;cursor:crosshair;user-select:none;touch-action:manipulation;border-radius:6px}
+.rgBoard>*{pointer-events:none}
+.rgExamples{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:.35rem;margin-top:.65rem}
+.rgExamples button{padding:.41rem .05rem;min-height:39px;font-size:.89rem;font-weight:630;border-radius:6px;border:1px solid #314865;background:#162844;color:#dbebff}
+.rgExamples button[aria-pressed=true],.rgExamples button:hover{color:var(--mint);border-color:var(--mint);background:#133e45}
+.rgReadout{margin-top:.82rem;line-height:1.65;color:#d4dff2;font-size:.96rem}
+.rgReadout strong{display:block;color:var(--mint);font-size:1rem;margin-bottom:.2rem}
+@media(max-width:760px){roulette-guide{margin:1.35rem 1.3rem 0}}
+@media(max-width:638px){
+ roulette-guide{margin:1.35rem 1.1rem 0;padding-bottom:1rem}
+ roulette-guide h3{font-size:1.02rem}
+ .rgExamples{grid-template-columns:repeat(4,minmax(0,1fr));gap:.3rem}
+ .rgExamples button{font-size:.85rem}
+ .rgReadout{font-size:.92rem}
+ .rgReadout strong{font-size:.95rem}
+}
+
+.casino-roulette .rgResults{margin:.7rem 0 .12rem;display:grid;gap:.6rem}
+.casino-roulette .rgResults>span{display:block;padding:.65rem .85rem;background:#101e34;border-radius:6px;border:1px solid #30415b}
+.casino-roulette .rgResults strong{color:var(--mint);display:block}
+.casino-roulette .rgResults small{display:block;font-size:.91em}
+.casino-roulette .rgResults b{font-variant-numeric:tabular-nums;color:#ffdfa1}
