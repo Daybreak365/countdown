@@ -139,7 +139,7 @@ mark{color:#122232;background:#9dffdf;border-radius:3px}
 .server .inner{padding-top:clamp(2rem,3.9vw,3.6rem)}
 #categoryTitle{display:flex;align-items:center;gap:.6rem;font-size:1.1rem;font-weight:720;letter-spacing:-.025em;margin:2.1rem 0 .95rem;scroll-margin-top:calc(var(--head) + 1rem)}
 #categoryTitle svg{color:var(--mint)}
-.categories{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(.55rem,1vw,1rem);margin-bottom:2.05rem}
+.categories{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(.55rem,1vw,1rem);margin-bottom:2.05rem}
 .categories a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;min-height:6.4rem;padding:.8rem .15rem .92rem;background:linear-gradient(#182b4c,#12223f);border:1px solid #394f76;border-radius:9px;box-shadow:inset 0 2px #ffffff08,inset 0 -3px #0b182e;color:#dce9ff;font-weight:680;transition:transform .16s,background-color .16s,border-color .16s}
 .categories a img{width:2.35rem;height:2.35rem;object-fit:contain;filter:drop-shadow(0 3px 2px #01091666)}
 .categories [data-group=play] img,.categories [data-group=casino] img{image-rendering:pixelated}
@@ -174,3 +174,152 @@ mark{color:#122232;background:#9dffdf;border-radius:3px}
  .categories a[aria-current]:after{left:.5rem;right:auto;top:.76rem}
 }
 @media(max-width:350px){.categories a>span{font-size:.74rem}.categories a[aria-current]:after{display:none}.categories .categoryCount{top:.3rem;right:.28rem}}
+
+/* 겨울 낚시 · 게임 복셀 모형 37종과 어판장 */
+.fishModel{display:block;aspect-ratio:4/3;background-image:url('assets/fishing/fish.webp');background-size:800% 500%;background-repeat:no-repeat;filter:drop-shadow(0 4px 4px #020a1d66)}
+.art .fishModel{width:min(78%,228px)}
+.artHead .fishModel,.pic .fishModel{width:94%}
+.art.fishing-start img{width:70%;height:73%}
+.lineGauge{display:block;width:min(100%,22rem);margin:1rem 0 .7rem}
+.fishList summary{color:var(--fishColor);gap:.65rem}
+.fishList summary .fishModel{width:2.95rem}
+.fishList summary small{font-weight:500;font-size:.87rem;color:#bdcae3}
+.fishList dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}
+.fishList dl>div{position:relative;padding:.78rem .45rem .78rem 34%;background:#132541;border:1px solid #263958;border-radius:8px}
+.fishList dt{margin:0;font-weight:700;color:var(--fishColor)}
+.fishList dt .fishModel{position:absolute;width:30%;left:2%;top:50%;transform:translateY(-50%)}
+.fishList dd{font-size:.88rem;color:#d4def2;line-height:1.55}
+.fishList dd+dd{color:#adc1e3;font-variant-numeric:tabular-nums}
+.fishList .mythStar{font-size:.83em;color:#ffdc92;margin-left:.3em}
+@media(max-width:670px){.fishList dl{grid-template-columns:1fr}.fishList dl>div{padding-left:min(35%,7rem)}.fishList dt .fishModel{width:min(30%,6rem)}}
+@media(max-width:580px){.card .art .fishModel,.card .art.fishing-start img{width:96%}}
+@media(min-width:1011px){.categories:has([data-group="fishing"][aria-current])~.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.card .art .fishModel{width:min(81%,210px)}}
+
+/* The original build-6 icons for the pause menu and the mineral garden. */
+.guideTex{display:inline-block;width:1em;aspect-ratio:1;flex:none;background-size:contain;background-position:center;background-repeat:no-repeat;image-rendering:pixelated;vertical-align:middle}
+.pic .guideTex{width:73%;filter:drop-shadow(0 3px 2px #020a1d70)}
+.pic .t-keys_name,.pic .t-settings,.pic .t-replay{width:58%;aspect-ratio:11/10}
+.t-diamond_crop_stage0{background-image:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAASklEQVR4nGNgGAWjYBSggJrTLf+x8XWzLP5j1wEBTMgc+y4vFMVBK2L+CykI4bUYbkCLaQ2jsJwQ3JAW0xpGbBrQLcEA6E4mxAcAVhQYT9uvKoAAAAAASUVORK5CYII=")}
+.t-diamond_crop_stage1{background-image:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAZElEQVR4nGNgGAWjgFag5nTLfxhbN8viP7oYMmBB5th3ef0XlhNCUSCkIMQQtCIGq2YGBgYGJmyCLaY1jPjE7Lu8MA2EORHdybj4WL0QtCLm/9tH74jmo3gB3dmE+DgBuhMJ8QFQbzbls47VIAAAAABJRU5ErkJggg==")}
+.t-diamond_crop_stage2{background-image:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAmklEQVR4nGNgGAW0B15vb/6XWrX8P8kaa063/GdgYGDQzbLAq5kJ3TZkftCKmP9CCkJ4LUIx4MLec3B2i2kNIy5N6BbBAbJz0b0A4zMwMDBIrVr+H8ZHcQHMuUErYv4jiyHzGRgYGFQfLMbpJQb7Lq//yBoI8eEAl5Nx8WGABZkTtCLm/9tH74jmMzAghQF6qBPi4wToTiTEBwB9Yl7jPhnh4AAAAABJRU5ErkJggg==")}
+.t-diamond_crop_stage3{background-image:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABEklEQVR4nKVSr0/DQBh9kElScXMVpMGAQZLg5guqCe7SP4AEkjXBzW1qcm6WkLSpQOL4C0gWZCeLbwWq7qHu6N31VhI+de/7+d73HfBPOzoUDFJJ9f5+fjmYO1hcsWPFjnGzZ79Z347HGmVtDQA4ub0ZjOsGQSqdKar48333N7o21SCVDMucYZnTzjeGBalk3OwZlrkOLD5WBIDL+2unuD9sAgCPDxfYzJcAzG0nhWTz1TqMs7Z2ZSWF5Gwdc8w3KEFZn64tQWHlU3iinBU7Zm0NEc05PRW6qYgEksKcJqLfuD6jrWt1tTB+nsKzdczt0yt2Z3cmfR/lIawuZkgA3K378Nv0XLPTEnyUfdhr9scZwz8S3LXvgdkfRgAAAABJRU5ErkJggg==")}
+.t-diamond_seeds{background-image:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAjElEQVR4nGNgGDmALy7mP19czH+yNd/4/+O/19ubGIYwEWtb0buHDBf2niPfNlxeYMFmCDbbPi1awkjYeiy2URR4QSswvUO0gTWnW/7zxcX893p787/UquX/YRrRDcQaCwwMDAyTJt9gYGBgYDhS2MzwZctWeBgQFRv44h3dC1hjAZ9NRMcGRaFPCgAA8p98IK4yNKYAAAAASUVORK5CYII=")}
+.t-diamond_shard{background-image:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAjUlEQVR4nGNgGP6ALy7mP0Wab/z/8Z8sQ2Cab/z/8d/r7U2chjARMqjo3UOSLYfb7vX25n+vtzf/S61a/l9q1XKsriDoAhj4smUrw6dFSxgJGsAXF/P/1MI5cKdf2HsOr8FYXYCuGZftOA0gVjMDAwMDC7rAp0VLGI8wMPzn8fHG43AiAF9cDHkJiO4AAMvMUUovR7g8AAAAAElFTkSuQmCC")}
+.t-gold_crop_stage3{background-image:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABEUlEQVR4nKVSu0rEQBQ9SuxCYMnWEgTbrWXYT5AttpwmvYWdYiHYGBamsMwnLGkFU9mLvyA7xeIPCGIlG47VjJmZzEbwVnPu85x7B/inHewLKpnRvK/Xn3tzB4vJlmTL3Uaw36xvh2ONOl0BAJbzo8G4baBkFkwxxdvnt7/R9akqmVHXOXWd0893himZcbcR1HVuA/evkgAgLk6C4v6wBAC+L8/xcPcEwN122Qh+vH8FjDtdhbLKRnChZhzzDUow1qfrSzDY+AxOjJNs2ekKyyLl5Di1TadFirIRzrRp8Ru3Z/R13Z6tnZ9n8ELN+Hi1wk2+denHKA9hczFHAhBuPYaT0xfLzkqIUY7hqPkfZwz/ABKHuHdGsPK+AAAAAElFTkSuQmCC")}
+.t-gold_seeds{background-image:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAjElEQVR4nGNgGDmgK4rvf1cU33+yNf//v/X/n9tWGIYwEWvb3zutDA923yTfNlxeYMFmCDbbypZ9YiRsPRbbKAq8+BVWGN4h2sCWE1H/u6L4/v+5bfX/zjTh/zCN6AZijQUGBgYGtklbGBgYGBj66q8wrDvyGx4GRMUGvnhH9wLWWMBnE9GxQVHokwIAKZd/ymknd6wAAAAASUVORK5CYII=")}
+.t-iron_crop_stage3{background-image:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABJUlEQVR4nGNgoBAw4pPMy0j6D2NPmjEPr1qsmmHgxo0b/5ENQwZMhAy6efMmAwMDA4OVlRVWebgBeRlJGLbANF84dYQ456I7NS8j6f+KRXP+r1g05z+6epg6FmTbkG1qORH1v8ZiHuMZpgP/j027x4iseeL0uTDX/WdhYGBgEEv4wTBtQhcDAwNqaMevsPr//tEXDBejWwZX7Nel95+QGLoX4IG4MOIY45sHCNtaTkT9RxZrOREFN+gM0wEGsYQfDChh8P////83b95kKFMI+y8oxwM3SESBhyF+hRWKK0QUEPJwF6D7q8ZiGUrKg/H9uvT+byy9yBAiUIfqL5gTrbKU/hPi37hxAx61LMiGoIc6Lr6GhgbcdXAv4HIyLj5OAHMysXwAYGO/t/5Sd3gAAAAASUVORK5CYII=")}
+.t-iron_seeds{background-image:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAmklEQVR4nOWRIQ7CQBBFXwmix0FzFAzJqlV7ChQKKqCGppKDkA1BIXeu0EsMDhI6haWVjJ//8v6H/7ngnQbvdPSzqmpKqRcyy6WJCPfbZTxtSGFuhVi0qm6K73iDNqm89XnZ03kPNBUANteVdm2JLF46wTvdH0+ICIBWdVOYKwB0bQnAYbclxvjsIGuNT7tnKwyRsteY1P4v9wDDrIOnOtoRsAAAAABJRU5ErkJggg==")}
+.t-replay,.t-settings{background-image:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABYAAAAKCAYAAACwoK7bAAABBklEQVR4nI2Sr3LCQBDGv2MyiAwPgIqKQKAQqFMZ3KmKvkAdAgSutdUgMPAOFVVnoyL6AJ1OdGCYzGBDBGYrMtfu5S4ZPnW73+1v9/4I9KhUigBg9PEJABiFQ8F9yiSZtZCZ5Q3aoFIpquo7VfWduMehHNjVKCiVIjNR9fxkbRxr3cDCoRdym6UsTuxm7Sn7Yl5n/K+Z9J4weIlXzeq16a63BHVY/8Vo+ea4t56rEDITA48PvdxDv/scv75l4uSCzt2XPYC1kzavX9UgAJhmqeMBrV/BpQ4u1CjfRXQ+xlbufIyR76L/X3E9/TiF87cFADfPNdkUIkdMVszAwl/2mDhosiks1i8YvJTrgKJ8qQAAAABJRU5ErkJggg==");background-size:200% 100%}
+.t-keys_name{background-image:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAsAAAAKCAYAAABi8KSDAAAAUklEQVR4nGNgIAEwInOevfrwH59iJmIVwk1GVijZugPCMNjEwGD4jCGBYQUDAwMDQ7sUBwMjTKGUmAAjIdOJMrldigOhmCQ3w8CKDfsIaqANAADawyeY1SV3fAAAAABJRU5ErkJggg==")}
+.t-netherite_crop_stage3{background-image:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABLklEQVR4nKVSPUoDQRT+VlJYDSJBZBimGKwkRVhkiyA5wpA6hSdIFYJlDrDFniAHSCl7gGUQsQgSUqQWWZZgkcrKymc1w86ysxF81fve7/d+gH9K1OWUXJDVy0PVGtvrSl4u5gCAwhi8vIHaipydolgYAwAQ17zV7wpILqhOuZ78UX12d5Fc0CrLaKq1V0RyQaM4oVGcUDPexjkGhTFep91kTOWhim7Kd7xuN1E9ebmY4/4uhuSCegCQJwp6swXgb3s9vKXy6xs4Hj3GzWYuOFWKTtmaI3jy0O87424yprrNYmuz2P3BKsuoMAbpfk+SnbuiA8awFldetwFjTg8ucfj07D2NxalSdDmbIf258OmHKLfhqdbutN4rN7cewo957ti5EUKUQzgo9Uv8Bf8CHIik1ZMI0N4AAAAASUVORK5CYII=")}
+.t-netherite_seeds{background-image:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAp0lEQVR4nGNgGDlATkrmv5yUzH90cSZiNdeVFDHYmBgxoBuC1QBstu07cIDhwZMXxNk2p6/vf5SfH4ohuLzAgs0QbLY9evaEkbD1WGzDZTMM4DV1hYHW/y9xKQz7DhxgOHLmHMOjZ08YYYbBXIQzFi4E2P0ve/UJxTvYYgOnC9CdDbPdxsSI4cGTFwxPXjzDHS64YgImhyyGNRYYGHDHO9GxQSj0qQYAvdtlSNIfGGIAAAAASUVORK5CYII=")}
+.t-replay{background-position:left}.t-settings{background-position:right}
+.oreGarden,.namePlate{display:flex;justify-content:center;align-items:center;filter:drop-shadow(0 6px 5px #050a2f70)}
+.oreGarden{width:min(83%,270px);align-items:flex-end}
+.oreGarden .guideTex{width:35%;margin-inline:-5%}
+.oreGarden .t-iron_crop_stage3,.oreGarden .t-netherite_crop_stage3{width:30%;margin-bottom:3%;z-index:-1}
+.oreGarden .t-diamond_crop_stage3{width:44%;margin-bottom:-3%}
+.cropTable{width:100%;margin-top:.8rem;font-size:.93rem;border-spacing:0;line-height:1.45;border:1px solid #2c4264;border-radius:8px;overflow:hidden;text-align:left}
+.cropTable th,.cropTable td{padding:.56rem .65rem;font-weight:500}
+.cropTable thead th{color:#a0f9db;background:#192f4b;font-size:.9em}
+.cropTable tbody th{color:#eef5ff}
+.cropTable tbody tr:nth-child(even){background:#12233e}
+.cropTable .guideTex{width:2.05rem;margin-right:.55rem}
+.cropTable td:nth-last-child(2){white-space:nowrap}
+.cropStages{display:flex;align-items:end;justify-content:space-around;width:min(100%,23rem);margin:.65rem 0 .35rem;background:linear-gradient(transparent 50%,#18433d);border-radius:0 0 6px 6px}
+.cropStages .guideTex{width:20%}
+.oreCraft{display:flex;align-items:center;gap:1rem;margin:.6rem 0 1rem}
+.nineShards{display:grid;flex:none;grid-template-columns:repeat(3,1fr);gap:3px;width:6.7rem}
+.nineShards .guideTex{width:100%;background-color:#1b3152;background-size:78%;border-radius:4px;box-shadow:inset 0 2px #344c70,inset 0 -2px #102136}
+.namePlate{gap:.3em;background:#0a132ce6;box-shadow:0 4px #081020cc;line-height:1.3;font-size:clamp(1.3rem,2.3vw,2.1rem);padding:.32em .65em;clip-path:var(--cut);white-space:nowrap}
+.namePlate .guideTex{width:1.2em}
+.artHead .namePlate{font-size:1.23rem}
+.nameExample b{color:#83e9ff;font-weight:800}
+.nameExample b:nth-child(2){color:#a5cded}.nameExample b:nth-child(3){color:#c7b0da}.nameExample b:last-child{color:#e994c8}
+.nameChat{display:flex;gap:.78rem;align-items:center;background:#09152d;border-radius:6px;padding:.6rem 1rem;margin-top:.8rem}
+.nameChat .nameExample{font-size:1.16rem;line-height:1.2;padding-right:.78rem;border-right:1px solid #536782}
+@media(max-width:760px){
+ .artHead .namePlate{font-size:.93rem}
+ .cropTable th,.cropTable td{padding:.5rem .4rem}
+ .cropTable{font-size:.85rem}
+ .cropTable .guideTex{display:block;margin:0 0 .2rem}
+ .cropTable tbody th{min-width:5.8rem}
+ .oreCraft{gap:.7rem}
+ .nineShards{width:4.7rem}
+}
+@media(max-width:580px){
+ .card .oreGarden{width:100%}
+ .oreGarden .t-iron_crop_stage3,.oreGarden .t-netherite_crop_stage3{display:none}
+ .oreGarden .t-diamond_crop_stage3{width:65%}
+ .oreGarden .t-gold_crop_stage3{width:55%}
+ .card .namePlate{flex-direction:column;font-size:clamp(.84rem,3.7vw,1.15rem);padding:.35em .42em}
+}
+
+/* 파클 예시의 주사위 눈과 일반 돌림판의 배수 칸 */
+.casino-farkle .die{display:inline-block;width:1.65rem;height:1.65rem;background:url("assets/casino/dice.png") var(--face) 0/600% 200% no-repeat;image-rendering:pixelated}
+.casino-farkle .pic .die{transform:rotate(-10deg)}
+.casino-farkle .diceRow{display:grid;grid-template-columns:1fr 1fr 2fr 1fr}
+.casino-farkle .diceRow>span{border:1px solid #427774;background:#193444;color:#adf9df}
+.casino-farkle .diceRow>span:last-child{border:1px dashed #506281;background:#162642;color:#c6d6ed}
+.casino-farkle .diceRow>span>span{display:flex;align-items:center;gap:.15rem}
+.casino-wheel .symbolRow b{display:grid;place-items:center;color:#162036;background:var(--wheel);border-radius:4px;min-width:3rem;font-size:.93rem;padding:.2rem .25rem}
+.casino-wheel .symbolRow .deep{color:#fff}
+.casino-wheel .symbolRow .rainbow{color:#7d1225;background:linear-gradient(90deg,#dc404c 16%,#fdd843 16% 33%,#55b36a 33% 50%,#528ade 50% 66%,#fc9eae 66% 83%,#f4ede9 83%);box-shadow:inset 0 0 0 2px #ffe184}
+.casino-wheel .symbolRow .rainbow span{background:#fff7de;border-radius:3px;padding:0 .25rem}
+@media(max-width:460px){
+ .casino-farkle .die{width:clamp(1rem,5vw,1.5rem);height:clamp(1rem,5vw,1.5rem)}
+ .casino-farkle .pic .die{width:1.4rem;height:1.4rem}
+}
+
+/* Seven categories. Two balanced rows on small screens. */
+@media(min-width:1011px) and (max-width:1150px){
+ .categories a>span{font-size:.91rem;gap:.29rem}
+}
+@media(max-width:1010px){
+ .categories{grid-template-columns:repeat(12,minmax(0,1fr))}
+ .categories a{grid-column:span 3}
+ .categories a:nth-of-type(-n+3){grid-column:span 4}
+}
+@media(min-width:681px) and (max-width:860px){
+ .categories a{flex-direction:column;gap:.35rem;padding:.6rem .1rem}
+ .categories a>span{font-size:.95rem;gap:.35rem}
+}
+@media(max-width:530px){
+ .categories{gap:.4rem}
+ .categories .categoryCount{position:absolute;right:.35rem;top:.35rem}
+ .categories a[aria-current]:after{left:.5rem;right:auto;top:.76rem}
+ .categories a>span{font-size:clamp(.72rem,3.32vw,.94rem);letter-spacing:-.04em}
+}
+@media(max-width:360px){
+ .categories .categoryCount{right:.12rem;top:.12rem}
+ .categories a img{width:1.65rem;height:1.65rem}
+}
+.card .art.wish-photo img{height:75%;width:79%}
+.card .clipTime{position:absolute;top:1rem;left:1.1rem;display:flex;align-items:center;gap:.43rem;color:var(--mint);font-size:.84rem;line-height:1;font-weight:680;font-variant-numeric:tabular-nums;background:#09192ff0;border:1px solid #6cecd14a;border-radius:6px;padding:.45rem .6rem}
+.clipTime svg,.clipCover svg{width:.86em;height:.86em;fill:currentColor}
+.rulesClip{position:relative;margin:1.5rem 2.25rem 0;border-radius:10px;border:1px solid #345466;overflow:hidden;background:#060f1c}
+.rulesClip video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#060f1c}
+.rulesClip video:fullscreen{height:100%}
+.rulesClip video:focus-visible,.clipCover:focus-visible{outline:3px solid var(--mint);outline-offset:-4px}
+.clipCover{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;background:linear-gradient(transparent 71%,#060f1c 78%);width:100%;padding:0 0 3.3%;color:#091c28}
+.clipCover span{display:inline-flex;align-items:center;justify-content:center;gap:.52rem;line-height:1.25;font-size:1rem;font-weight:780;background:var(--mint);padding:.68em 1.2em;border-radius:999px;transition:background-color .15s,transform .2s}
+.clipCover:hover span{background:#acffeb;transform:translateY(-2px)}
+.clipCover small{font-weight:660;font-variant-numeric:tabular-nums}
+.clipCover[hidden]{display:none}
+.clipError{padding:1rem;font-size:.93rem}
+.rulesClip+dl{padding-top:1.5rem}
+.detail:has(.rulesClip) .artHead{padding-block:1.1rem;gap:1.1rem}
+.detail:has(.rulesClip) .artHead .art{height:109px;width:21%}
+@media(max-width:760px){
+ .rulesClip{margin:1.2rem 1.3rem 0}
+ .clipCover span{font-size:clamp(.82rem,2.6vw,1rem)}
+}
+@media(max-width:580px){
+ .card .clipTime{position:static;grid-column:2;justify-self:start;align-self:start;margin-top:.6rem;padding:.34rem .46rem;font-size:.76rem;gap:.33rem}
+ .card:has(.clipTime) .art{grid-row:1/span 3}
+ .rulesClip{margin:0;border:0;border-radius:0;border-bottom:1px solid #345466}
+ .clipCover{padding-bottom:1.7%;background:linear-gradient(transparent 70%,#060f1c 77%)}
+ .clipCover span{font-size:clamp(.74rem,3.4vw,.9rem);padding:.49em 1.03em;gap:.36rem}
+ .detail:has(.rulesClip) .artHead{padding:1.05rem 1.1rem;gap:.8rem}
+ .detail:has(.rulesClip) .artHead .art{height:83px}
+}

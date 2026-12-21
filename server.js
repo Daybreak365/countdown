@@ -96,7 +96,41 @@ function addMenuIndex(){
   });
   menu.before(jump);
 }
+// A <template> holds each poster. Defer the movie request until a deliberate play.
+function releaseMovie() {
+  const movie = pane.querySelector('video');
+  if (!movie || !movie.hasAttribute('src')) return;
+  movie.pause();
+  movie.removeAttribute('src');
+  movie.load();
+}
+function prepareMovie() {
+  const movie = pane.querySelector('video');
+  if (!movie) return;
+  const cover = movie.nextElementSibling;
+  const error = cover.nextElementSibling;
+  const showControls = () => {
+    movie.controls = true;
+    cover.hidden = true;
+    error.hidden = true;
+  };
+  cover.addEventListener('click', async () => {
+    if (!movie.hasAttribute('src')) movie.src = movie.dataset.file;
+    showControls();
+    movie.focus({preventScroll:true});
+    try {
+      await movie.play();
+    } catch (reason) {
+      if (movie.isConnected && reason.name !== 'AbortError') error.hidden = false;
+    }
+  });
+  movie.addEventListener('error', () => {
+    if (movie.hasAttribute('src')) error.hidden = false;
+  });
+}
+
 function renderArticle(item) {
+  releaseMovie();
   selected = item;
   const idx = shown.indexOf(item);
   const template = item.querySelector('template');
@@ -107,6 +141,7 @@ function renderArticle(item) {
   if (!reader.open) reader.showModal();
   reader.scrollTop = 0;
   closeBtn.focus({preventScroll:true});
+  prepareMovie();
   addMenuIndex();
   markMatch();
 }
@@ -122,13 +157,14 @@ function route() {
     renderArticle(item);
     return;
   }
-  if (reader.open) reader.close();
+  if (reader.open) { releaseMovie(); reader.close(); }
   if (groupLinks.some(a=>a.dataset.group === hash)) group = hash;
   else group = 'festival';
   q.value = '';
   filter();
 }
 function hideReader() {
+  releaseMovie();
   history.replaceState(null,'','#'+group);
   reader.close();
   const target=focusTarget && !focusTarget.parentElement.hidden ? focusTarget : selected?.querySelector('a');
@@ -167,9 +203,10 @@ reader.addEventListener('click',e=>{
     const b=reader.getBoundingClientRect();
     if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)hideReader();
   }
-  if(e.target.matches('a[href^="#"]')) {
+  const link=e.target.closest('a[href^="#"]');
+  if(link) {
     e.preventDefault();
-    showOther(items.find(x=>keyOf(x)===e.target.hash.slice(1)));
+    showOther(items.find(x=>keyOf(x)===link.hash.slice(1)));
   }
 });
 reader.addEventListener('cancel',e=>{ e.preventDefault();hideReader(); });
