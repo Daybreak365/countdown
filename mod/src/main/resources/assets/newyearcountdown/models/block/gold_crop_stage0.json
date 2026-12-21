@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/crop",
+  "textures": {
+    "crop": "newyearcountdown:block/gold_crop_stage0"
+  }
+}

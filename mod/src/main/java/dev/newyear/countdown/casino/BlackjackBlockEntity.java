@@ -745,7 +745,7 @@ public class BlackjackBlockEntity extends BlockEntity {
                 p.sendSystemMessage(line.withStyle(net > 0 ? ChatFormatting.GOLD : back > 0 ? ChatFormatting.YELLOW : ChatFormatting.GRAY));
                 if (net > 0) notify(p, Casino.WIN, bj ? 1.0f : 0.8f, bj ? 1.15f : 1.0f);
             }
-            if (net >= 1000) {
+            if (net >= CasinoBank.BIG_WIN) {
                 Component msg = Component.translatable("casino.newyearcountdown.result.big", s.name,
                         Component.translatable("block.newyearcountdown.blackjack_table"), CasinoChips.format(net)).withStyle(ChatFormatting.AQUA);
                 for (ServerPlayer q : nearby(32)) if (q != p) q.sendSystemMessage(msg);   // 딴 사람은 위의 결과 줄로 이미 안다

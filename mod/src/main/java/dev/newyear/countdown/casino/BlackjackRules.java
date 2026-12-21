@@ -202,14 +202,14 @@ public final class BlackjackRules {
             OPT_SPLIT_ACES = 6, OPT_SURRENDER = 7, OPT_INSURANCE = 8, OPT_MIN = 9, OPT_MAX = 10;
     public static final String[] OPT_IDS = {"payout", "decks", "soft17", "double", "split", "das", "split_aces", "surrender", "insurance", "min_bet", "max_bet"};
     public static final int OPTIONS = OPT_IDS.length;
-    /** 선택지 개수와 기본값 (3:2, 6덱, S17, 아무 두 장 더블, 네 손까지 스플릿, 스플릿 뒤 더블, A 스플릿은 한 장, 서렌더 없음, 보험 있음, 1 ~ 10,000). */
+    /** 선택지 개수와 기본값 (3:2, 6덱, S17, 아무 두 장 더블, 네 손까지 스플릿, 스플릿 뒤 더블, A 스플릿은 한 장, 서렌더 없음, 보험 있음, 2 ~ 20,000). */
     public static final int[] OPT_COUNT = {4, 5, 2, 4, 3, 2, 2, 2, 2, 4, 4};
     public static final int[] DEFAULTS = {0, 3, 0, 0, 2, 0, 0, 0, 0, 0, 3};
     public static final int[] PAYOUT_NUM = {3, 6, 1, 2}, PAYOUT_DEN = {2, 5, 1, 1};
     public static final int[] DECKS = {1, 2, 4, 6, 8};
     public static final int[] MAX_HANDS = {1, 2, 4};
-    public static final long[] MIN_BETS = {1, 5, 25, 100};
-    public static final long[] MAX_BETS = {500, 1000, 5000, 10_000};
+    public static final long[] MIN_BETS = {2, 10, 50, 200};
+    public static final long[] MAX_BETS = {1000, 2000, 10_000, 20_000};
 
     /** 테이블 규칙 한 벌 (선택지 번호들). 바꾸지 않는 값으로 다룬다: 바꿀 때는 with(). */
     public static final class Config {

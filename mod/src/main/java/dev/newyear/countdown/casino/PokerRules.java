@@ -547,16 +547,16 @@ public final class PokerRules {
     public static final int OPT_BLINDS = 0, OPT_BUYIN_MIN = 1, OPT_BUYIN_MAX = 2, OPT_TURN = 3, OPT_RAKE = 4, OPT_CASINO = 5, OPT_ANTE_MIN = 6, OPT_ANTE_MAX = 7;
     public static final String[] OPT_IDS = {"blinds", "buyin_min", "buyin_max", "turn", "rake", "casino", "ante_min", "ante_max"};
     public static final int OPTIONS = OPT_IDS.length;
-    /** 블라인드 5 / 10, 바이인 큰 블라인드 20 ~ 100 배, 차례 30초, 수수료 없음, 딜러 상대 허용, 앤티 5 ~ 500. */
+    /** 블라인드 10 / 20, 바이인 큰 블라인드 20 ~ 100 배, 차례 30초, 수수료 없음, 딜러 상대 허용, 앤티 10 ~ 1,000. */
     public static final int[] OPT_COUNT = {5, 3, 3, 5, 4, 2, 4, 4};
     public static final int[] DEFAULTS = {1, 1, 1, 2, 0, 0, 1, 1};
-    public static final long[] SMALL = {1, 5, 25, 50, 100}, BIG = {2, 10, 50, 100, 200};
+    public static final long[] SMALL = {2, 10, 50, 100, 200}, BIG = {4, 20, 100, 200, 400};
     public static final int[] BUYIN_MIN_BB = {10, 20, 40}, BUYIN_MAX_BB = {50, 100, 200};
     public static final int[] TURN_SECS = {15, 20, 30, 45, 60};
     public static final int[] RAKE_PCT = {0, 1, 3, 5};
     /** 수수료 한도: 큰 블라인드의 몇 배. */
     public static final int RAKE_CAP_BB = 5;
-    public static final long[] ANTE_MIN = {1, 5, 25, 100}, ANTE_MAX = {100, 500, 1000, 5000};
+    public static final long[] ANTE_MIN = {2, 10, 50, 200}, ANTE_MAX = {200, 1000, 2000, 10_000};
 
     public static final class Config {
         private final int[] o;

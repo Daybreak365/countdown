@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:wheat_seeds",
+    "minecraft:iron_ingot"
+  ],
+  "result": {
+    "id": "newyearcountdown:iron_seeds",
+    "count": 1
+  }
+}

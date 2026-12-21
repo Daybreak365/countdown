@@ -24,7 +24,8 @@ import net.minecraft.util.Mth;
  * 짠 주문 화면 "오늘의 한 잔". "내 잔" 메뉴와 같은 나무색 판에 직접 그린다 (바닐라 버튼 없음):
  * 위에 분류 탭, 왼쪽에 술 목록(잔 그림과 이름), 오른쪽에 고른 술이 고른 잔에 담긴 모습·도수·설명,
  * 그 아래 상품과 잔을 ◀ ▶ 로 넘기는 줄(잔 이름을 누르면 추천 잔으로), 맨 아래 큰 주문 칸과 취소.
- * 목록을 두 번 누르거나 Enter 를 눌러도 주문한다. 판 바깥을 누르거나 Esc 로 닫는다.
+ * 목록을 두 번 누르거나 Enter 를 눌러도 주문한다. 목록은 휠이나 오른쪽 스크롤바를 끌어 넘긴다.
+ * 판 바깥, 오른쪽 위 "Esc 닫기" 글자를 누르거나 Esc 로 닫는다.
  * 서버가 카탈로그로 다시 검증하며, 주문하면 지금 잔은 버려지고(취기에 들어가지 않음) 새 술이 준비된다. 닫아도 자리는 그대로다.
  */
 public class JjanSelectScreen extends Screen {
@@ -40,6 +41,9 @@ public class JjanSelectScreen extends Screen {
     private JjanCatalog.Variant variant;
     private JjanCatalog.Glass glass;
     private float scroll;
+    /** 스크롤바를 끄는 중이면 true, 손잡이 위 눌린 자리(손잡이 꼭대기에서 떨어진 거리). */
+    private boolean dragBar;
+    private float dragOffset;
     private boolean placed;
     private int left, top, panelW, panelH, tabsY, tabW, listX, listY, listW, listH, infoX, infoW, variantY, glassY, orderY, orderW;
 
@@ -134,6 +138,37 @@ public class JjanSelectScreen extends Screen {
         return !drink.variants().isEmpty();
     }
 
+    // ------------------------------------------------------------------ 스크롤바
+
+    /** 스크롤바를 누를 수 있는 폭: 그려진 막대(3)보다 넉넉하게. */
+    private static final int BAR_HIT = 7;
+
+    private int barH() {
+        return Math.max(12, listH * listH / Math.max(1, cat.drinksIn(category).size() * ROW));
+    }
+
+    private int barY() {
+        float max = maxScroll();
+        return listY + 1 + (max <= 0 ? 0 : Math.round((listH - 2 - barH()) * scroll / max));
+    }
+
+    private boolean overBar(double mx, double my) {
+        return maxScroll() > 0 && JjanUi.inside(mx, my, listX + listW - BAR_HIT, listY, BAR_HIT, listH);
+    }
+
+    /** 손잡이 꼭대기가 (my - dragOffset) 에 오도록 넘긴다. */
+    private void dragBarTo(double my) {
+        int room = listH - 2 - barH();
+        if (room <= 0) return;
+        scroll = Mth.clamp((float) (my - dragOffset - (listY + 1)) / room * maxScroll(), 0f, maxScroll());
+    }
+
+    /** 오른쪽 위 "Esc 닫기" 글자 자리 (누르면 닫는다). */
+    private boolean overEsc(double mx, double my) {
+        int w = font.width(Component.translatable("jjan.newyearcountdown.menu.esc"));
+        return JjanUi.inside(mx, my, left + panelW - 8 - w - 3, top + 3, w + 6, 13);
+    }
+
     // ------------------------------------------------------------------ 입력
 
     private static void click() {
@@ -151,6 +186,20 @@ public class JjanSelectScreen extends Screen {
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         double mx = event.x(), my = event.y();
+        boolean leftButton = event.button() == InputConstants.MOUSE_BUTTON_LEFT;
+        if (leftButton && overEsc(mx, my)) {
+            click();
+            onClose();
+            return true;
+        }
+        // 스크롤바: 손잡이를 잡으면 잡은 자리 그대로, 빈 홈을 누르면 손잡이 가운데가 그리로 온 뒤 끈다
+        if (leftButton && overBar(mx, my)) {
+            int by = barY(), bh = barH();
+            dragOffset = my >= by && my < by + bh ? (float) (my - by) : bh / 2f;
+            dragBar = true;
+            dragBarTo(my);
+            return true;
+        }
         // 분류 탭
         List<JjanCatalog.Category> cats = cat.categories();
         if (my >= tabsY && my < tabsY + 18 && mx >= left + 8) {
@@ -209,6 +258,24 @@ public class JjanSelectScreen extends Screen {
     }
 
     @Override
+    public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
+        if (dragBar) {
+            dragBarTo(event.y());
+            return true;
+        }
+        return super.mouseDragged(event, dx, dy);
+    }
+
+    @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        if (dragBar && event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
+            dragBar = false;
+            return true;
+        }
+        return super.mouseReleased(event);
+    }
+
+    @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double dx, double dy) {
         scroll = Mth.clamp(scroll - (float) dy * ROW, 0f, maxScroll());
         return true;
@@ -261,7 +328,8 @@ public class JjanSelectScreen extends Screen {
         ctx.fill(left + 2, top + 17, left + panelW - 2, top + 18, EDGE);
         ctx.text(font, title, left + 8, top + 6, CREAM, false);
         Component esc = Component.translatable("jjan.newyearcountdown.menu.esc");
-        ctx.text(font, esc, left + panelW - 8 - font.width(esc), top + 6, DIM, false);
+        boolean escHov = overEsc(mouseX, mouseY);
+        ctx.text(font, esc, left + panelW - 8 - font.width(esc), top + 6, escHov ? CREAM : DIM, false);
 
         // 분류 탭: 고른 탭은 밝은 글씨와 호박색 밑줄
         List<JjanCatalog.Category> cats = cat.categories();
@@ -287,7 +355,7 @@ public class JjanSelectScreen extends Screen {
             if (sel) {
                 ctx.fill(listX, y, listX + listW - 4, y + ROW, TILE_HOVER);
                 ctx.fill(listX, y, listX + 2, y + ROW, AMBER);
-            } else if (over && JjanUi.inside(mouseX, mouseY, listX, y, listW - 4, ROW)) {
+            } else if (over && !dragBar && !overBar(mouseX, mouseY) && JjanUi.inside(mouseX, mouseY, listX, y, listW - 4, ROW)) {
                 ctx.fill(listX, y, listX + listW - 4, y + ROW, TILE);
             }
             JjanCatalog.Glass g = cat.glass(d.glass());
@@ -297,10 +365,10 @@ public class JjanSelectScreen extends Screen {
         ctx.disableScissor();
         ctx.outline(listX, listY, listW, listH, BORDER);
         if (maxScroll() > 0) {
-            int barH = Math.max(12, listH * listH / (list.size() * ROW));
-            int barY = listY + 1 + Math.round((listH - 2 - barH) * scroll / maxScroll());
+            int barH = barH(), barY = barY();
+            boolean hot = dragBar || overBar(mouseX, mouseY);
             ctx.fill(listX + listW - 4, listY + 1, listX + listW - 1, listY + listH - 1, 0xFF241A14);
-            ctx.fill(listX + listW - 4, barY, listX + listW - 1, barY + barH, EDGE);
+            ctx.fill(listX + listW - 4, barY, listX + listW - 1, barY + barH, hot ? 0xFFD9A46A : EDGE);
         }
 
         // 오른쪽: 고른 술이 고른 잔에 담긴 모습, 이름, 도수·양, 설명

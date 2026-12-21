@@ -43,6 +43,7 @@ public final class ModItemGroup {
         tab("casino", () -> new ItemStack(Casino.chip(2)), out -> {
             out.accept(Casino.BLACKJACK_ITEM);
             out.accept(Casino.POKER_ITEM);
+            out.accept(Casino.FARKLE_ITEM);
             out.accept(Casino.SLOT_ITEM);
             out.accept(Casino.LOTTERY_ITEM);
             out.accept(Casino.ROULETTE_ITEM);
@@ -56,6 +57,10 @@ public final class ModItemGroup {
         });
         tab("play", () -> new ItemStack(Souvenirs.YUT_SET), out -> {
             out.accept(Souvenirs.YUT_SET);
+        });
+        tab("farm", () -> new ItemStack(dev.newyear.countdown.farm.OreFarm.seed(dev.newyear.countdown.farm.OreFarmRules.Ore.DIAMOND)), out -> {
+            for (net.minecraft.world.item.Item seed : dev.newyear.countdown.farm.OreFarm.SEEDS) out.accept(seed);
+            out.accept(dev.newyear.countdown.farm.OreFarm.DIAMOND_SHARD);
         });
     }
 

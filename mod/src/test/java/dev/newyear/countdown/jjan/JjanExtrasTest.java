@@ -183,7 +183,7 @@ class JjanExtrasTest {
 
     @Test
     void premiumDrinksCostChipsAndRestAreFree() {
-        assertEquals(500, CAT.drink("champagnetower").look().price());
+        assertEquals(1000, CAT.drink("champagnetower").look().price());
         assertTrue(CAT.drink("cognac").look().price() > 0);
         assertTrue(CAT.drink("cognac").variant("louis13").look().price() > CAT.drink("cognac").look().price(), "루이 13세가 더 비싸다");
         assertTrue(CAT.drink("neat").variant("royalsalute21").look().price() > 0);
@@ -199,7 +199,8 @@ class JjanExtrasTest {
         assertTrue(CAT.categories().stream().anyMatch(c -> c.id().equals("winter")));
         assertEquals(3, CAT.drinksIn("winter").size());
         assertEquals("tankard", CAT.drink("eggnog").glass(), "나무 잔을 쓰는 술이 생겼다");
-        assertEquals(96, CAT.drinks().size());
+        assertEquals(97, CAT.drinks().size());
+        assertEquals("cocktail", CAT.drink("midorisour").category(), "미도리 사워");
         for (JjanCatalog.Drink d : CAT.drinks()) {
             assertNotNull(CAT.anjuFor(d), d.id() + ": 곁들이는 안주");
             for (JjanCatalog.Variant v : d.variants()) {

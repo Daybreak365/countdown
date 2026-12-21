@@ -1,6 +1,7 @@
 package dev.newyear.countdown.ai.extension;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -34,5 +35,17 @@ class NativeExtensionsTest {
         assertTrue(compact.contains("p.getTags().toString()"), compact);
         String[] lines = compact.split("\n");
         assertEquals(lines[1].indexOf("getTags"), lines[2].indexOf('^'), compact);
+    }
+
+    @Test
+    void clientCodeAndMixinsAreRejectedBeforeCompiling() {
+        com.google.gson.JsonObject none = new com.google.gson.JsonObject();
+        String server = "package wishai.generated; import net.minecraft.server.level.ServerPlayer; public final class A {}";
+        assertNull(NativeExtensions.unavailableApi(server, none));
+        assertNotNull(NativeExtensions.unavailableApi("import net.minecraft.client.model.geom.ModelPart;" + server, none));
+        assertNotNull(NativeExtensions.unavailableApi("import org.spongepowered.asm.mixin.*;" + server, none));
+        com.google.gson.JsonObject mixins = new com.google.gson.JsonObject();
+        mixins.addProperty("pose.mixins.json", "{}");
+        assertNotNull(NativeExtensions.unavailableApi(server, mixins));
     }
 }

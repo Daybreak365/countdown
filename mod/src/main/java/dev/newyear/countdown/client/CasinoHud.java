@@ -6,7 +6,7 @@ import net.minecraft.world.phys.HitResult;
 
 /**
  * 카지노 화면 표시(오른쪽 위 진행·칩 줄)는 한 번에 테이블 하나만 그린다: 조준점이 가리키는 테이블, 없으면 9블록 안 가장 가까운 테이블.
- * 룰렛·돌림판·블랙잭·포커·슬롯머신이 가까이 모여 있어도 글이 겹치지 않는다. 렌더러가 매 프레임 seen 으로 거리를 알려 준다.
+ * 룰렛·돌림판·블랙잭·포커·파클·슬롯머신이 가까이 모여 있어도 글이 겹치지 않는다. 렌더러가 매 프레임 seen 으로 거리를 알려 준다.
  */
 final class CasinoHud {
     private static BlockPos nearPos;
@@ -38,8 +38,9 @@ final class CasinoHud {
             PokerClient.Hover p = r == null && w == null && b == null ? PokerClient.hover() : null;
             SlotClient.Hover s = r == null && w == null && b == null && p == null ? SlotClient.hover() : null;
             LotteryClient.Hover t = r == null && w == null && b == null && p == null && s == null ? LotteryClient.hover() : null;
+            FarkleClient.Hover f = r == null && w == null && b == null && p == null && s == null && t == null ? FarkleClient.hover() : null;
             lastHover = r != null ? r.pos() : w != null ? w.pos() : b != null ? b.pos() : p != null ? p.pos() : s != null ? s.pos()
-                    : t != null ? t.pos() : null;
+                    : t != null ? t.pos() : f != null ? f.pos() : null;
         }
         return lastHover;
     }

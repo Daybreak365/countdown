@@ -76,12 +76,12 @@ public final class AiConfig {
     public int perPlayerDailyTurns = 60;
     /** 소원 값을 카지노 칩으로 낸다: 대답마다 칩을 맡기고, AI 가 실제로 쓴 비용만큼만 받고 나머지는 돌려준다. */
     public boolean wishChipsEnabled = true;
-    /** 1달러 = 칩 몇 개. */
-    public int wishChipsPerUsd = 1000;
+    /** 1달러 = 칩 몇 개. 보통 소원 하나(대답 1~2번)가 약 0.1달러 = 210칩. */
+    public int wishChipsPerUsd = 2000;
     /** 대답 하나에 맡기는 칩의 최대. 대답은 이 안에서 끝나고, 넘지 않는다. */
-    public int wishChipHold = 600;
+    public int wishChipHold = 1200;
     /** 칩이 이만큼은 있어야 말을 걸 수 있다. */
-    public int wishChipMinimum = 60;
+    public int wishChipMinimum = 120;
     /** 같은 플레이어의 연속 요청 최소 간격 (초). */
     public int perPlayerCooldownSeconds = 4;
     /**
@@ -363,9 +363,10 @@ public final class AiConfig {
      * 기본값이 바뀐 항목을 한 번 옮긴다 — 관리자가 예전 기본값을 그대로 두었을 때만 (직접 바꾼 값은 건드리지 않는다).
      * v2: 원래 세계를 바꾸는 소원을 어느 정도 들어주도록 블록 한도 512→4096, 승인 기준 128→1024, 시간·날씨 승인 요구 → 서버 전체 쿨타임.
      * v3: 정령의 기본 이름 새벽별→첫눈 (연말·크리스마스 콘셉트).
+     * v4: 칩 물가를 두 배로 (다이아몬드 1개 = 칩 200개), 소원 값도 같이: 1달러 1000→2000칩, 맡기는 칩 600→1200, 최소 60→120.
      */
     void migrate() {
-        if (configVersion >= 3) return;
+        if (configVersion >= 4) return;
         List<String> changed = new ArrayList<>();
         if (configVersion < 2) {
             if (scriptMaxBlocks == 512) { scriptMaxBlocks = 4096; changed.add("scriptMaxBlocks 512→4096"); }
@@ -379,7 +380,12 @@ public final class AiConfig {
             spiritName = DEFAULT_SPIRIT_NAME;
             changed.add("spiritName " + LEGACY_SPIRIT_NAME + "→" + DEFAULT_SPIRIT_NAME);
         }
-        configVersion = 3;
+        if (configVersion < 4) {
+            if (wishChipsPerUsd == 1000) { wishChipsPerUsd = 2000; changed.add("wishChipsPerUsd 1000→2000"); }
+            if (wishChipHold == 600) { wishChipHold = 1200; changed.add("wishChipHold 600→1200"); }
+            if (wishChipMinimum == 60) { wishChipMinimum = 120; changed.add("wishChipMinimum 60→120"); }
+        }
+        configVersion = 4;
         if (!changed.isEmpty()) NewYearCountdown.LOGGER.info("[WishAI] AI config defaults updated: {}", String.join(", ", changed));
     }
 

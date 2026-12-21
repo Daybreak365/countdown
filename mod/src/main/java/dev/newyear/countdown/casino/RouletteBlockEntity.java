@@ -49,7 +49,7 @@ public class RouletteBlockEntity extends BlockEntity {
     public static final int OPEN = 0, SPINNING = 1, RESULT = 2;
     public static final int BET_TICKS = 400, VOTE_TICKS = 60, RESULT_TICKS = 110;
     /** 한 사람이 한 판에 걸 수 있는 최대 금액과 자리 수. */
-    public static final long MAX_STAKE = 10_000;
+    public static final long MAX_STAKE = 20_000;
     public static final int MAX_SPOTS = 40;
     public static final int HISTORY = 12;
     private static final SecureRandom RNG = new SecureRandom();
@@ -356,7 +356,7 @@ public class RouletteBlockEntity extends BlockEntity {
                 if (net > 0) notify(p, Casino.WIN, bestPayout >= 17 ? 1.0f : 0.8f, bestPayout >= 17 ? 1.15f : 1.0f);
             }
             // 큰 당첨은 주변에 알린다 (딴 사람은 위의 결과 줄로 이미 안다)
-            if (net >= 1000 || bestPayout == 35) {
+            if (net >= CasinoBank.BIG_WIN || bestPayout == 35) {
                 Component msg = Component.translatable("casino.newyearcountdown.result.big", e.getValue(), number, CasinoChips.format(net)).withStyle(ChatFormatting.AQUA);
                 for (ServerPlayer q : nearby(sl, 32)) if (q != p) q.sendSystemMessage(msg);
                 sl.sendParticles(ParticleTypes.SNOWFLAKE, wheel.x, wheel.y + 0.4, wheel.z, 40, 1.2, 0.4, 0.6, 0.02);

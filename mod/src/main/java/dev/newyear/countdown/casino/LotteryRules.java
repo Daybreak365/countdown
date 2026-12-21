@@ -10,10 +10,10 @@ import java.util.Random;
  *
  * <p>복권은 세 가지다.
  * <ul>
- *   <li>눈꽃 맞추기 (10칩): 은박 칸 아홉. 같은 금액이 세 번 나오면 그 금액.</li>
- *   <li>붉은 양 (50칩, 2027 정미년 띠 복권): 행운 번호 둘과 내 번호 여덟(번호 밑에 상금). 내 번호가 행운 번호와 같으면 그 칸 상금,
+ *   <li>눈꽃 맞추기 (20칩): 은박 칸 아홉. 같은 금액이 세 번 나오면 그 금액.</li>
+ *   <li>붉은 양 (100칩, 2027 정미년 띠 복권): 행운 번호 둘과 내 번호 여덟(번호 밑에 상금). 내 번호가 행운 번호와 같으면 그 칸 상금,
  *       번호 대신 양이 나오면 그 칸 상금의 두 배. 여러 칸이면 더한다.</li>
- *   <li>제야의 종 빙고 (200칩): 보이는 5×5 빙고판(가운데는 종 = 무료 칸)과 은박 밑의 종소리 번호 스물. 번호를 긁으면 판에 도장이 찍히고
+ *   <li>제야의 종 빙고 (400칩): 보이는 5×5 빙고판(가운데는 종 = 무료 칸)과 은박 밑의 종소리 번호 스물. 번호를 긁으면 판에 도장이 찍히고
  *       가로·세로·대각선으로 완성한 줄 수(1~5)만큼 상금.</li>
  * </ul>
  *
@@ -27,14 +27,14 @@ public final class LotteryRules {
     public static final int SNOW = 0, SHEEP = 1, BELL = 2, TYPES = 3;
     public static final String[] IDS = {"snow", "sheep", "bell"};
     /** 한 장 값 (칩). */
-    public static final long[] PRICE = {10, 50, 200};
+    public static final long[] PRICE = {20, 100, 400};
     /** 한 회차에 찍는 장수. */
     public static final int[] SERIES = {150, 100, 60};
     /** 등수(1등부터 5등)별 상금. 5등은 본전. */
     public static final long[][] PRIZE = {
-            {500, 100, 50, 20, 10},
-            {2000, 500, 250, 100, 50},
-            {5000, 1500, 700, 400, 200},
+            {1000, 200, 100, 40, 20},
+            {4000, 1000, 500, 200, 100},
+            {10_000, 3000, 1400, 800, 400},
     };
     /** 한 회차의 등수별 장수. 나머지는 꽝. */
     public static final int[][] COUNT = {
@@ -119,7 +119,7 @@ public final class LotteryRules {
 
     // ---- 눈꽃 맞추기: 배치 = 칸 아홉, 값은 SNOW_AMOUNTS 의 번호
 
-    public static final long[] SNOW_AMOUNTS = {10, 20, 50, 100, 500};
+    public static final long[] SNOW_AMOUNTS = {20, 40, 100, 200, 1000};
 
     static int[] snow(int tier, Random r) {
         List<Integer> cells = new ArrayList<>();
@@ -130,7 +130,7 @@ public final class LotteryRules {
         int top = SNOW_AMOUNTS.length - 1;
         if (win >= 0) {
             for (int i = 0; i < 3; i++) cells.add(win);
-            // 반쯤은 500 두 개를 일부러 넣는다 (아깝게 하나 모자란 칸)
+            // 반쯤은 1,000 두 개를 일부러 넣는다 (아깝게 하나 모자란 칸)
             if (win != top && r.nextInt(2) == 0) {
                 pool.remove(Integer.valueOf(top));
                 pool.remove(Integer.valueOf(top));
@@ -163,7 +163,7 @@ public final class LotteryRules {
 
     // ---- 붉은 양: 배치 = [행운 번호 둘, 내 칸 여덟]. 내 칸 = 번호 << 4 | 상금 번호(SHEEP_AMOUNTS), 번호 0 = 양
 
-    public static final long[] SHEEP_AMOUNTS = {50, 100, 250, 500, 1000, 2000, 5000};
+    public static final long[] SHEEP_AMOUNTS = {100, 200, 500, 1000, 2000, 4000, 10_000};
     public static final int SHEEP_MAX_NUMBER = 30, SHEEP_MY = 8;
     /** 꽝 칸에 적는 상금의 무게 (큰 금액도 자주 보이게). */
     private static final int[] SHEEP_TEASE = {4, 4, 3, 3, 2, 2, 1};

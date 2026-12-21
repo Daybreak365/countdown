@@ -344,7 +344,7 @@ public class ScratchScreen extends Screen {
         autoQueue.clear();
         int tier = data.tier();
         if (tier < LotteryRules.TIERS) {
-            play(tier <= 1 || data.prize() >= 1000 ? Casino.LOTTERY_BIG : Casino.LOTTERY_WIN, 1.0f, 0.9f);
+            play(tier <= 1 || data.prize() >= dev.newyear.countdown.casino.CasinoBank.BIG_WIN ? Casino.LOTTERY_BIG : Casino.LOTTERY_WIN, 1.0f, 0.9f);
             int n = tier <= 1 ? 160 : 70;
             for (int i = 0; i < n; i++) spawnFleck(rng.nextFloat() * w, -4 - rng.nextFloat() * 30, 0, true);
         }
@@ -598,7 +598,10 @@ public class ScratchScreen extends Screen {
             if (shown && count[l[i]] == 3) glow(ctx, c, ms, GOLD);
             float k = shown ? pop(i, ms) : 1f;
             icon(ctx, ICON_FLAKE, c[0] + 3, c[1] + 4, 12, 1f);
-            label(ctx, CasinoChips.format(LotteryRules.SNOW_AMOUNTS[l[i]]), c[0] + c[2] / 2f + 6, c[1] + c[3] / 2f + 1, 1.35f * k, SNOW_COLOR[l[i]], false);
+            // 네 자리 금액(1,000)은 눈꽃 그림과 칸 끝 사이에 들어가게 줄인다
+            String amount = CasinoChips.format(LotteryRules.SNOW_AMOUNTS[l[i]]);
+            float fit = Math.min(1.35f, (c[2] - 18f) / font.width(amount));
+            label(ctx, amount, c[0] + c[2] / 2f + 6.5f, c[1] + c[3] / 2f + 1, fit * k, SNOW_COLOR[l[i]], false);
         }
     }
 

@@ -246,7 +246,7 @@ public final class Lottery {
             playAt(sl, bell, Casino.CHIP, 0.8f, 0.9f);
             Vec3 c = be.world(LotteryBooth.SNOW_X, LotteryBooth.TOP + 0.4, 0.2);
             sl.sendParticles(ParticleTypes.HAPPY_VILLAGER, c.x, c.y, c.z, 6 + wins * 2, 0.4, 0.2, 0.3, 0.02);
-            if (bestTier <= 1 || paid >= 1000) {
+            if (bestTier <= 1 || paid >= CasinoBank.BIG_WIN) {
                 be.cheerAt = now;
                 celebrate(sl, be, bestTier == 0 ? 3 : 1);
             }

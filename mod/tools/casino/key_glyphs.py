@@ -6,6 +6,7 @@
     \\ue9a7 윷가락 (놀이)   \\ue9a8 불꽃 (행사)   \\ue9a9 느낌표 (기본 알림)      … 채팅 시스템 메시지 앞 (SystemChat)
     \\ue9aa 불꽃과 소리 물결 (불꽃놀이 소리)   \\ue9ab 반짝이는 음표 (불꽃놀이 음악)   … '음악 및 소리'의 불꽃 음량 슬라이더
     \\ue9ac 사람 + 초록 더하기 (서버 입장)   \\ue9ad 사람 + 빨강 빼기 (서버 퇴장)   … 채팅 입장·퇴장 메시지 앞 (SystemChat)
+    \\ue9ae 색 글자가 적힌 이름표 (표시 이름)   … ESC 메뉴의 표시 이름 설정 버튼
 글리프 색은 글자색과 곱해지므로 안내 글자는 흰색으로 그린다.
 
     python tools/casino/key_glyphs.py [preview.png]   # assets/newyearcountdown/textures/font/keys_*.png 와 assets/minecraft/font/default.json
@@ -297,6 +298,36 @@ def volume_icon(name):
     return img
 
 
+NAME_ICONS = {
+    # 왼쪽이 뾰족한 이름표: 끈 구멍 + 무지개빛으로 물든 이름 두 줄
+    'name_tag': [
+        "...........",
+        "...wwwwwwww",
+        "..wwwwwwwww",
+        ".wwwpprgaaw",
+        "ww.wwwwwwww",
+        ".wwwpprgaww",
+        "..wwwwwwwww",
+        "...ssssssss",
+        "...........",
+        "...........",
+    ],
+}
+NAME_COL = {
+    'w': (0xE6, 0xEA, 0xF0, 255), 's': (0xA8, 0xB0, 0xBE, 255),
+    'p': (0xFF, 0x6F, 0xA8, 255), 'r': (0xFF, 0x9F, 0x5A, 255), 'g': (0xFF, 0xD0, 0x40, 255), 'a': (0x5F, 0xD0, 0xE8, 255),
+}
+
+
+def name_icon(name):
+    img = Image.new('RGBA', (11, 10), _)
+    for y, row in enumerate(NAME_ICONS[name]):
+        for x, ch in enumerate(row):
+            if ch != '.':
+                img.putpixel((x, y), NAME_COL[ch])
+    return img
+
+
 def people_icon(name):
     img = Image.new('RGBA', (11, 10), _)
     for y, row in enumerate(PEOPLE_ICONS[name]):
@@ -336,6 +367,8 @@ def main():
     for i, g in enumerate(people):
         pp.paste(g, (i * 11, 0))
     pp.save(os.path.join(TEX, 'keys_people.png'))
+    tag = name_icon('name_tag')
+    tag.save(os.path.join(TEX, 'keys_name.png'))
     font = {"providers": [
         {"type": "bitmap", "file": "newyearcountdown:font/keys_mouse.png", "ascent": 8, "height": 10, "chars": ["\ue9a0\ue9a1"]},
         {"type": "bitmap", "file": "newyearcountdown:font/keys_shift.png", "ascent": 8, "height": 10, "chars": ["\ue9a2"]},
@@ -346,6 +379,7 @@ def main():
         {"type": "bitmap", "file": "newyearcountdown:font/keys_notes.png", "ascent": 8, "height": 10, "chars": ["\ue9a7\ue9a8\ue9a9"]},
         {"type": "bitmap", "file": "newyearcountdown:font/keys_volume.png", "ascent": 8, "height": 10, "chars": ["\ue9aa\ue9ab"]},
         {"type": "bitmap", "file": "newyearcountdown:font/keys_people.png", "ascent": 8, "height": 10, "chars": ["\ue9ac\ue9ad"]},
+        {"type": "bitmap", "file": "newyearcountdown:font/keys_name.png", "ascent": 8, "height": 10, "chars": ["\ue9ae"]},
     ]}
     fdir = os.path.join(RES, 'minecraft', 'font')
     os.makedirs(fdir, exist_ok=True)
@@ -355,7 +389,7 @@ def main():
         print('ok', s.size)
         return
     # 미리보기 (8배)
-    row = [mouse('left'), mouse('right'), wheel_mouse(), s, c, wasd, space] + notes + vols + people
+    row = [mouse('left'), mouse('right'), wheel_mouse(), s, c, wasd, space] + notes + vols + people + [tag]
     prev = Image.new('RGBA', (sum(g.width + 4 for g in row) + 2, 14), (60, 64, 72, 255))
     x = 3
     for g in row:

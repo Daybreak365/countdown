@@ -17,7 +17,9 @@ import net.minecraft.world.item.ItemStack;
  * 칩 교환소(ChipExchangeMenu)의 무료 칩 버튼으로 처음 한 번만 받는 시작 칩(STARTER).
  */
 public final class CasinoBank {
-    public static final long STARTER = 1000;
+    public static final long STARTER = 2000;
+    /** 한 번에 이만큼 넘게 벌면 큰 당첨으로 크게 알린다. */
+    public static final long BIG_WIN = 2000;
 
     private CasinoBank() {}
 

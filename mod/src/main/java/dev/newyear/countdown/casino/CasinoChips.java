@@ -18,14 +18,16 @@ public final class CasinoChips {
     public static final int[] SHADE = {0x8A5C33, 0xA9B0B8, 0xC79A22, 0x2F9C96, 0x2F2A2D};
 
     /**
-     * 칩 교환소: 칩 한 개에 드는 재료 개수 [원목, 철 주괴, 금 주괴, 다이아몬드, 네더라이트 주괴].
-     * 재료 t 를 이 개수만큼 넣을 때마다 같은 단계의 칩 한 개가 되고, 모자란 나머지는 칸에 남는다.
+     * 칩 교환소: 한 번 바꾸는 데 드는 재료 개수 [원목, 철 주괴, 금 주괴, 다이아몬드, 네더라이트 주괴]와 그때 받는 같은 단계 칩 개수.
+     * 재료 t 를 COST 개 넣을 때마다 칩 GIVES 개가 되고, 모자란 나머지는 칸에 남는다.
+     * (재료 하나의 값: 원목 0.5 · 철 5 · 금 25 · 다이아몬드 200 · 네더라이트 1,000칩. 2026-12-21 에 전체 물가를 두 배로 올렸다.)
      */
-    public static final int[] EXCHANGE_COST = {4, 2, 2, 1, 1};
+    public static final int[] EXCHANGE_COST = {2, 1, 1, 1, 1};
+    public static final int[] EXCHANGE_GIVES = {1, 1, 1, 2, 2};
 
     /** 재료 count 개를 바꿔 받는 칩 개수. */
     public static int exchangeChips(int tier, int count) {
-        return Math.max(0, count) / EXCHANGE_COST[tier];
+        return Math.max(0, count) / EXCHANGE_COST[tier] * EXCHANGE_GIVES[tier];
     }
 
     /** 단계별 재료 개수를 모두 바꿨을 때 받는 칩 값의 합. */

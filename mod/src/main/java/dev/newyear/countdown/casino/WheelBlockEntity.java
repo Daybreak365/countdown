@@ -51,7 +51,7 @@ public class WheelBlockEntity extends BlockEntity {
     /** 레버가 내려갔다 돌아오기까지(틱). 그동안은 다시 당기지 못한다. */
     public static final int LEVER_TICKS = 16;
     /** 한 사람이 한 판에 걸 수 있는 최대 금액. */
-    public static final long MAX_STAKE = 10_000;
+    public static final long MAX_STAKE = 20_000;
     public static final int HISTORY = 12;
     /** 저장한 베팅 자리의 뜻: 2 부터 일반 돌림판의 자리는 배수 종류 (그전에는 휠 칸 번호). */
     private static final int BET_VERSION = 2;
@@ -373,7 +373,7 @@ public class WheelBlockEntity extends BlockEntity {
                 if (net > 0) notify(p, Casino.WIN, jackpot ? 1.0f : 0.8f, jackpot ? 1.15f : 1.0f);
             }
             // 큰 당첨은 주변에 알린다 (딴 사람은 위의 결과 줄로 이미 안다)
-            if (net >= 1000 || jackpot) {
+            if (net >= CasinoBank.BIG_WIN || jackpot) {
                 Component msg = Component.translatable("casino.newyearcountdown.result.big", e.getValue(), text, CasinoChips.format(net)).withStyle(ChatFormatting.AQUA);
                 for (ServerPlayer q : nearby(sl, 32)) if (q != p) q.sendSystemMessage(msg);
             }

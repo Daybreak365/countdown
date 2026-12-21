@@ -21,12 +21,12 @@ public final class SlotRules {
     /** 호랑가시 열매가 왼쪽 두 칸에 있을 때의 배당. */
     public static final int BERRY2 = 2;
     /** 고를 수 있는 줄 베팅 (한 판 판돈은 × LINES). */
-    public static final int[] LINE_BETS = {1, 2, 5, 10, 25, 50, 100};
+    public static final int[] LINE_BETS = {2, 5, 10, 20, 50, 100, 200};
     public static final int MAX_LINE_BET = LINE_BETS[LINE_BETS.length - 1];
     /** 한 판 판돈 중 잭팟에 쌓이는 비율 (%). 잭팟은 1/100 칩 단위로 쌓는다. */
     public static final int JACKPOT_PERCENT = 2;
     /** 잭팟이 터진 뒤 다시 시작하는 금액 (칩). */
-    public static final long JACKPOT_SEED = 2_000;
+    public static final long JACKPOT_SEED = 4_000;
 
     /** 릴 띠 (위에서 아래로 흐른다): B 열매, M 귤, L 금종, R BAR, S 7, F 눈꽃. 같은 무늬가 이웃하지 않게 흩었다. */
     static final String[] STRIPS = {

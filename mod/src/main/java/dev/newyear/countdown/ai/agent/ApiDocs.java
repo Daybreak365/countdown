@@ -114,9 +114,12 @@ public final class ApiDocs {
             /wishai extension ID approve FULL_SHA256. Only TESTED artifacts with unchanged hashes can install.
             COMPILED and NEEDS_INTEGRATION_TEST are not usable. Poll get_extension on a later turn; don't busy-loop.
             Ordinary NativeExtension modules hot-load and expose extensions.call(id,operation,args).
-            Actual registry types, mixins and client bootstrap code require a fabric.mod.json resource and restart;
+            Server only: the compiler sees the dedicated server's classes alone. net.minecraft.client.* / blaze3d (models, renderers,
+            player poses, screens) and Mixin (@Mixin, *.mixins.json) are rejected at draft time; players' clients never load extensions.
+            Wishes that need new client visuals or animations: use WishScript fx/displays/models, or say it needs a mod update.
+            Server-side registry types or early bootstrap need a fabric.mod.json resource and restart;
             tested/approved modules are staged with /wishai extension ID stage and installed after a coordinated restart.
-            Existing clients need that mod too for client-dependent content. Never promise every change can hot-load.
+            Never promise every change can hot-load.
             Imported factories and installed native modules retain explicit versions/hashes. Restore persistent native
             effects by invoking their setup operation at each script activation, including script.restored.
             """;

@@ -165,8 +165,8 @@ class BlackjackRulesTest {
         assertEquals(4, d.maxHands());
         assertEquals(3, d.payoutNum());
         assertEquals(2, d.payoutDen());
-        assertEquals(1, d.minBet());
-        assertEquals(10_000, d.maxBet());
+        assertEquals(2, d.minBet());
+        assertEquals(20_000, d.maxBet());
         assertTrue(d.insurance());
         assertFalse(d.h17());
         assertEquals(0, d.with(OPT_PAYOUT, 4).get(OPT_PAYOUT));

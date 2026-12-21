@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/crop",
+  "textures": {
+    "crop": "newyearcountdown:block/netherite_crop_stage2"
+  }
+}

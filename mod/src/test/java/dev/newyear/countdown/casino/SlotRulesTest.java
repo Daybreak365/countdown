@@ -69,8 +69,8 @@ class SlotRulesTest {
     void jackpotShareScalesWithLineBet() {
         long pool = 10_000_00;   // 10,000 칩
         assertEquals(10_000, SlotRules.jackpotShare(pool, SlotRules.MAX_LINE_BET));
-        assertEquals(1_000, SlotRules.jackpotShare(pool, 10));
-        assertEquals(100, SlotRules.jackpotShare(pool, 1));
+        assertEquals(500, SlotRules.jackpotShare(pool, 10));
+        assertEquals(100, SlotRules.jackpotShare(pool, 2));
     }
 
     @Test
@@ -84,7 +84,7 @@ class SlotRulesTest {
 
     @Test
     void totalBetCoversFiveLines() {
-        assertArrayEquals(new int[]{1, 2, 5, 10, 25, 50, 100}, SlotRules.LINE_BETS);
+        assertArrayEquals(new int[]{2, 5, 10, 20, 50, 100, 200}, SlotRules.LINE_BETS);
         assertEquals(500, SlotRules.totalBet(100));
     }
 }

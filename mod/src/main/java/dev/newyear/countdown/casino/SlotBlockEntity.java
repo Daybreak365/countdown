@@ -307,7 +307,7 @@ public class SlotBlockEntity extends BlockEntity {
             }
         }
         if (win > staked) sl.playSound(null, c.x, c.y, c.z, SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.BLOCKS, 0.7f, win >= staked * 10 ? 1.2f : 1.0f);
-        if (jackpotLine >= 0 || win - staked >= 1000) {
+        if (jackpotLine >= 0 || win - staked >= CasinoBank.BIG_WIN) {
             Component big = Component.translatable(jackpotLine >= 0 ? "casino.newyearcountdown.slot.big.jackpot" : "casino.newyearcountdown.slot.big",
                     playerName, CasinoChips.format(win)).withStyle(ChatFormatting.AQUA);
             for (ServerPlayer q : nearby(sl, 32)) if (q != p) q.sendSystemMessage(big);

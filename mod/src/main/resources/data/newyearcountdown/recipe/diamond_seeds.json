@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:wheat_seeds",
+    "minecraft:diamond"
+  ],
+  "result": {
+    "id": "newyearcountdown:diamond_seeds",
+    "count": 1
+  }
+}

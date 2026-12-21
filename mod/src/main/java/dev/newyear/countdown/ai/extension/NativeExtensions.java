@@ -36,6 +36,7 @@ public final class NativeExtensions implements AutoCloseable {
         if(owner==null)throw new IllegalArgumentException("An owner is required");
         if(!className.matches("wishai\\.generated\\.[A-Za-z_$][A-Za-z0-9_$]*"))throw new IllegalArgumentException("Class must be wishai.generated.YourClass");
         if(source.length()>64000||resources.toString().length()>32000||resources.size()>16)throw new IllegalArgumentException("Extension source/resources too large");
+        String unavailable=unavailableApi(source,resources);if(unavailable!=null)throw new IllegalArgumentException(unavailable);
         if(eng.state().extensions.values().stream().filter(d->owner.equals(d.owner)).count()>=16)throw new IllegalArgumentException("At most 16 native drafts per player");
         if(busy.size()>=4)throw new IllegalArgumentException("Extension compile queue is full");
         Draft d=new Draft();d.id="ext-"+UUID.randomUUID().toString().substring(0,12);d.owner=owner;d.name=McUtil.clean(name,60);d.className=className;d.source=source;d.description=McUtil.clean(description,600);d.resources=resources.deepCopy();d.restartRequired=resources.has("fabric.mod.json");d.created=System.currentTimeMillis();
@@ -44,6 +45,18 @@ public final class NativeExtensions implements AutoCloseable {
     }
     public JsonObject status(String owner,String id){
         Draft d=eng.state().extensions.get(id);if(d==null||owner!=null&&!owner.equals(d.owner))throw new IllegalArgumentException("Unknown extension");return new Gson().toJsonTree(d).getAsJsonObject();
+    }
+    /**
+     * Code this server can never build or deliver. javac only sees the dedicated server's classes (no net.minecraft.client,
+     * no Mixin library), and players' launchers install only the official mod, so client renderers, models and mixins
+     * failed at compile time only after the player had already waited (a wished-for photo pose did exactly that).
+     */
+    static String unavailableApi(String source,JsonObject resources){
+        if(source.contains("net.minecraft.client.")||source.contains("com.mojang.blaze3d."))
+            return "Native extensions run on the dedicated server only: client classes (net.minecraft.client.*, blaze3d: models, renderers, poses, screens) are not on the compile classpath and players' clients never load extensions. Use WishScript visuals (fx, displays, models) or tell the player this needs a mod update by the server owner.";
+        if(source.contains("org.spongepowered.asm.mixin")||source.contains("@Mixin")||resources.keySet().stream().anyMatch(k->k.endsWith(".mixins.json")))
+            return "Mixins are not available to native extensions (the Mixin library is not on the compile classpath and mixins cannot be applied to a running game). Use events, ExtensionContext hooks or WishScript instead.";
+        return null;
     }
     public static void safeResource(String name){if(!name.matches("[a-zA-Z0-9_./-]+\\.(json|txt|properties)")||name.contains("..")||name.startsWith("/")||name.startsWith("META-INF/"))throw new IllegalArgumentException("Invalid resource path: "+name);}
     private Path directory(Draft d){if(!d.id.matches("ext-[a-f0-9-]{12}"))throw new IllegalArgumentException("Invalid extension id");return root.resolve(d.id);}

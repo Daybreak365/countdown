@@ -32,20 +32,26 @@ class CasinoChipsTest {
 
     @Test
     void exchangeKeepsLeftovers() {
-        // 원목 4 · 철 2 · 금 2 · 다이아몬드 1 · 네더라이트 1 개마다 칩 한 개
+        // 원목 2 → 1개 · 철 1 → 1개 · 금 1 → 1개 · 다이아몬드 1 → 2개 · 네더라이트 1 → 2개
+        assertEquals(CasinoChips.TIERS, CasinoChips.EXCHANGE_GIVES.length);
         assertEquals(CasinoChips.TIERS, CasinoChips.EXCHANGE_COST.length);
-        assertEquals(0, CasinoChips.exchangeChips(0, 3));
-        assertEquals(1, CasinoChips.exchangeChips(0, 7));
-        assertEquals(16, CasinoChips.exchangeChips(0, 64));
-        assertEquals(32, CasinoChips.exchangeChips(1, 65));
-        assertEquals(0, CasinoChips.exchangeChips(2, 1));
-        assertEquals(64, CasinoChips.exchangeChips(4, 64));
+        assertEquals(0, CasinoChips.exchangeChips(0, 1));
+        assertEquals(3, CasinoChips.exchangeChips(0, 7));
+        assertEquals(32, CasinoChips.exchangeChips(0, 64));
+        assertEquals(65, CasinoChips.exchangeChips(1, 65));
+        assertEquals(1, CasinoChips.exchangeChips(2, 1));
+        assertEquals(128, CasinoChips.exchangeChips(4, 64));
         assertEquals(0, CasinoChips.exchangeChips(3, -2));
-        // 원목 9(→2) 철 3(→1) 금 4(→2) 다이아몬드 1 네더라이트 0 = 2 + 5 + 50 + 100
-        assertEquals(157, CasinoChips.exchangeValue(new int[]{9, 3, 4, 1, 0}));
-        assertEquals(0, CasinoChips.exchangeValue(new int[]{3, 1, 1, 0, 0}));
-        // 한 칸(64개)을 다 바꿔도 칩 한 묶음(64)을 넘지 않는다
-        for (int t = 0; t < CasinoChips.TIERS; t++) assertTrue(CasinoChips.exchangeChips(t, 64) <= 64);
+        // 원목 9(→4) 철 3(→3) 금 4(→4) 다이아몬드 1(→2) 네더라이트 0 = 4 + 15 + 100 + 200
+        assertEquals(319, CasinoChips.exchangeValue(new int[]{9, 3, 4, 1, 0}));
+        assertEquals(0, CasinoChips.exchangeValue(new int[]{1, 0, 0, 0, 0}));
+        // 받은 칩 개수를 되돌려 계산한 재료 개수가 실제로 쓴 개수와 같다 (ChipExchangeMenu.exchange)
+        for (int t = 0; t < CasinoChips.TIERS; t++) {
+            for (int c = 0; c <= 64; c++) {
+                int n = CasinoChips.exchangeChips(t, c), used = n / CasinoChips.EXCHANGE_GIVES[t] * CasinoChips.EXCHANGE_COST[t];
+                assertTrue(used <= c && c - used < CasinoChips.EXCHANGE_COST[t], t + " " + c);
+            }
+        }
     }
 
     @Test

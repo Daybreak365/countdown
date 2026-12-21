@@ -43,7 +43,7 @@ public final class AiSettings {
         integer("perPlayerDailyTurns", g, "하루 대화 횟수", "플레이어 한 명의 하루 AI 대화 한도", 1, 100000);
         integer("perPlayerCooldownSeconds", g, "대화 간격 (초)", "같은 플레이어의 연속 메시지 간격", 0, 86400);
         bool("wishChipsEnabled", g, "소원 값을 칩으로", "대답마다 칩을 맡기고 AI가 실제로 쓴 비용만큼만 받습니다 (나머지는 돌려줌)");
-        integer("wishChipsPerUsd", g, "1달러당 칩", "실제 비용 1달러 = 칩 몇 개 (다이아몬드 1개 = 칩 100개)", 1, 1_000_000);
+        integer("wishChipsPerUsd", g, "1달러당 칩", "실제 비용 1달러 = 칩 몇 개 (다이아몬드 1개 = 칩 200개)", 1, 1_000_000);
         integer("wishChipHold", g, "한 번에 맡기는 칩", "대답 하나의 최대 값. 이만큼 쓰면 AI가 하던 일을 마무리하고 대답합니다", 1, 10_000_000);
         integer("wishChipMinimum", g, "최소 칩", "칩이 이만큼은 있어야 말을 걸 수 있습니다", 0, 10_000_000);
         integer("wishCooldownSeconds", g, "새 소원 간격 기준 (초)", "소원 대가 제한 해제 시 0초", 0, 86400);

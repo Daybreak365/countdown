@@ -403,8 +403,9 @@ public class LotteryAssets {
         g.drawString(TITLE[type], tx + 0.6f, ty + 0.8f);
         g.setColor(GOLD_LIGHT);
         g.drawString(TITLE[type], tx, ty);
-        g.setFont(korean(Font.BOLD, 8f));
         String price = String.valueOf(LotteryRules.PRICE[type]);
+        // 세 자리 값은 동전 테두리에 닿지 않게 줄인다 (붉은 양의 동전이 가장 작다)
+        g.setFont(korean(Font.BOLD, price.length() < 3 ? 8f : type == LotteryRules.SHEEP ? 6f : 6.8f));
         double pcx = type == LotteryRules.SNOW ? w - 16 : type == LotteryRules.SHEEP ? 84 : w - 14, pcy = type == LotteryRules.SNOW ? 12.5 : type == LotteryRules.SHEEP ? 10.5 : 10;
         g.setColor(new Color(0x4A3410));
         g.drawString(price, (float) (pcx - g.getFontMetrics().stringWidth(price) / 2.0), (float) pcy + 3f);

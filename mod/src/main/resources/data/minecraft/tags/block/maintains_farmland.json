@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "newyearcountdown:iron_crop",
+    "newyearcountdown:gold_crop",
+    "newyearcountdown:diamond_crop",
+    "newyearcountdown:netherite_crop"
+  ]
+}

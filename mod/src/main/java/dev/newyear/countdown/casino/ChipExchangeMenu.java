@@ -24,7 +24,7 @@ import net.minecraft.world.item.Items;
 /**
  * 칩 교환소: 룰렛 테이블의 칩 받침(돌림판의 칩 받침, 블랙잭 테이블의 딜러 칩 받침)을 우클릭하면 열린다.
  * 위쪽 재료 칸 5개(원목·철 주괴·금 주괴·다이아몬드·네더라이트 주괴)에 재료를 넣고 교환 버튼을 누르면
- * CasinoChips.EXCHANGE_COST 개마다 같은 단계의 칩 한 개가 가방으로 들어온다. 모자란 나머지는 칸에 남는다.
+ * CasinoChips.EXCHANGE_COST 개마다 같은 단계의 칩 EXCHANGE_GIVES 개가 가방으로 들어온다. 모자란 나머지는 칸에 남는다.
  * 무료 칩 버튼은 처음 한 번만 누를 수 있다(받을 수 있는지는 DataSlot 으로 화면에 동기화).
  * 버튼은 바닐라 메뉴 버튼 패킷으로 서버의 clickMenuButton 에 오고, 창을 닫으면 칸에 남은 재료는 가방으로 돌아간다.
  */
@@ -129,7 +129,7 @@ public final class ChipExchangeMenu extends AbstractContainerMenu {
         for (int t = 0; t < INPUTS; t++) {
             int n = chipsIn(t);
             if (n <= 0) continue;
-            input.removeItem(t, n * CasinoChips.EXCHANGE_COST[t]);
+            input.removeItem(t, n / CasinoChips.EXCHANGE_GIVES[t] * CasinoChips.EXCHANGE_COST[t]);
             got[t] = n;
             value += (long) n * CasinoChips.VALUES[t];
         }
@@ -168,7 +168,7 @@ public final class ChipExchangeMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        if (stillValid(access, player, Casino.ROULETTE) || stillValid(access, player, Casino.BLACKJACK) || stillValid(access, player, Casino.POKER)
+        if (stillValid(access, player, Casino.ROULETTE) || stillValid(access, player, Casino.BLACKJACK) || stillValid(access, player, Casino.POKER) || stillValid(access, player, Casino.FARKLE)
                 || stillValid(access, player, Casino.SLOT) || stillValid(access, player, Casino.LOTTERY)) return true;
         for (var wheel : Casino.WHEELS) if (stillValid(access, player, wheel)) return true;
         return false;

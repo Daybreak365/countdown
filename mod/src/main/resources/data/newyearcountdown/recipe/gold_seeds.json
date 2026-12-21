@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:wheat_seeds",
+    "minecraft:gold_ingot"
+  ],
+  "result": {
+    "id": "newyearcountdown:gold_seeds",
+    "count": 1
+  }
+}

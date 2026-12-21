@@ -107,7 +107,7 @@ public final class ChipExchangeScreen extends AbstractContainerScreen<ChipExchan
             ctx.text(font, held, imageWidth - 8 - font.width(held), titleLabelY, INK, false);
         }
         for (int t = 0; t < CasinoChips.TIERS; t++) {
-            String rate = CasinoChips.EXCHANGE_COST[t] + " → 1";
+            String rate = CasinoChips.EXCHANGE_COST[t] + " → " + CasinoChips.EXCHANGE_GIVES[t];
             ctx.centeredText(font, rate, ChipExchangeMenu.slotX(t) + 8, RATE_Y, RATE);
         }
     }
@@ -131,7 +131,7 @@ public final class ChipExchangeScreen extends AbstractContainerScreen<ChipExchan
         if (tier < 0) return;
         List<Component> lines = new ArrayList<>();
         lines.add(Component.translatable("casino.newyearcountdown.exchange.slot", ChipExchangeMenu.materialName(tier),
-                CasinoChips.EXCHANGE_COST[tier], Casino.chipName(tier)));
+                CasinoChips.EXCHANGE_COST[tier], Casino.chipName(tier), CasinoChips.EXCHANGE_GIVES[tier]));
         lines.add(Component.translatable("casino.newyearcountdown.exchange.value", Casino.chipName(tier),
                 CasinoChips.format(CasinoChips.VALUES[tier])).withStyle(ChatFormatting.GRAY));
         int n = menu.chipsIn(tier);

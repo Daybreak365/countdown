@@ -80,6 +80,15 @@
       "chars": [
         "\ue9ac\ue9ad"
       ]
+    },
+    {
+      "type": "bitmap",
+      "file": "newyearcountdown:font/keys_name.png",
+      "ascent": 8,
+      "height": 10,
+      "chars": [
+        "\ue9ae"
+      ]
     }
   ]
 }
