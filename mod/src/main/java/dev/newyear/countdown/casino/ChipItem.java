@@ -92,7 +92,7 @@ public class ChipItem extends Item {
         return InteractionResult.SUCCESS;
     }
 
-    /** 칩을 든 채 웅크리고 테이블을 누른 것: 자리에서 일어나기, 칩 되찾기, 바로 뒤집기. */
+    /** 칩을 든 채 웅크리고 테이블을 누른 것: 자리에서 일어나기, 칩 되찾기. */
     private static InteractionResult sneakOnTable(UseOnContext ctx) {
         Player player = ctx.getPlayer();
         if (player == null || !player.isSecondaryUseActive()) return InteractionResult.PASS;

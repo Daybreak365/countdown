@@ -9,7 +9,7 @@ import dev.newyear.countdown.casino.BaccaratRules;
 import dev.newyear.countdown.casino.BaccaratTable;
 import dev.newyear.countdown.casino.BlackjackRules;
 import dev.newyear.countdown.casino.BlackjackTable;
-import dev.newyear.countdown.casino.CasinoChips;
+import dev.newyear.countdown.casino.Casino;
 import java.util.List;
 import java.util.function.Supplier;
 import net.minecraft.ChatFormatting;
@@ -21,23 +21,20 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 
 /**
- * 바카라 테이블 렌더러: 반달 테이블(BaccaratTable.PARTS)·펠트, 눈사람 딜러, 두 손의 카드(엎어서 날아오고, 가까운 끝부터 말아 올리며 쪼고, 그대로 뒤집힌다),
+ * 바카라 테이블 렌더러: 반달 테이블(BaccaratTable.PARTS)·펠트, 눈사람 딜러, 두 손의 카드(엎어서 날아오고, 가까운 끝부터 말리며 뒤집힌다),
  * 칸마다 사람들의 칩 더미, 가운데 버튼, 전적판(큰길), 손 위의 합.
  */
-public class BaccaratRenderer extends CasinoTableRenderer<BaccaratBlockEntity> {
+public class BaccaratRenderer extends ZoneTableRenderer<BaccaratBlockEntity> {
     static final Identifier FELT = ModReg.id("textures/entity/casino/baccarat_felt.png");
-    /** 쪼는 동안의 카드 앞면: 배치는 cards.png 와 같고, 귀퉁이의 끗수가 없다 (손가락으로 가린 셈: 무늬의 자리로 짐작한다). */
-    static final Identifier SQUEEZE = ModReg.id("textures/entity/casino/cards_squeeze.png");
     /** 전적판의 표시: 동그라미 · 빗금(타이) · 점(페어), 한 칸 16px. */
     private static final Identifier ROAD = ModReg.id("textures/entity/casino/baccarat_road.png");
     static final int[] SIDE_COLOR = {0xFF5B9BF0, 0xFFF0626C, 0xFF5CC98A, 0xFF5B9BF0, 0xFFF0626C};
-    private static final int GOLD = 0xFFE8C46A;
 
     private static final Supplier<GeoBuffers.Mesh> STATIC = Suppliers.memoize(() -> GeoBuffers.Mesh.bake(p -> parts(p, BaccaratTable.PARTS)));
     private static final GeoBuffers.Part SNOW_HEAD = new GeoBuffers.Part(p -> parts(p, BaccaratTable.HEAD));
 
     public BaccaratRenderer(BlockEntityRendererProvider.Context ctx) {
-        super(ctx);
+        super(ctx, BaccaratTable.TOP, 0, BlackjackTable.RACK_Z1);
     }
 
     public static void drawGhost(GeoBuffers buffers, PoseStack m, int argb) {
@@ -51,12 +48,11 @@ public class BaccaratRenderer extends CasinoTableRenderer<BaccaratBlockEntity> {
                 (float) BlackjackTable.FX1, (float) BlackjackTable.FZ1, (float) BaccaratTable.TOP + 0.0005f, 0, 0, 1, 1, 0xFFFFFFFF, f.light());
         drawSnowman(be, f);
         if (f.dist() < 48) {
-            BaccaratClient.Hover h = BaccaratClient.hover();
-            if (h != null && !h.pos().equals(be.getBlockPos())) h = null;
+            ZoneTableClient.Hover h = ZoneTableClient.hover(Casino.BACCARAT, be.getBlockPos());
             drawDiscards(be, f);
             drawZones(be, f, h);
             drawCards(be, f);
-            drawBets(be, f);
+            drawBets(be, f, f.time() - be.settledAt, be.phase == BaccaratBlockEntity.RESULT ? (f.time() - (be.phaseEnd - BaccaratBlockEntity.CLEAR_TICKS)) / BaccaratBlockEntity.CLEAR_TICKS : 0);
             drawButtons(be, f, h);
         }
         if (f.dist() < 24) {
@@ -72,7 +68,6 @@ public class BaccaratRenderer extends CasinoTableRenderer<BaccaratBlockEntity> {
     private static double[] latest(BaccaratBlockEntity be, double time, boolean opened) {
         double[] best = null;
         for (int s = 0; s < 2; s++) {
-            if (opened && be.squeezer[s] != null) continue;
             for (int k = 0; k < be.cards[s].size(); k++) {
                 long t = opened ? be.openAt[s][k] : be.dealtAt[s][k];
                 if (t == BaccaratBlockEntity.NEVER || t > time + 3 || best != null && t <= best[2]) continue;
@@ -131,16 +126,6 @@ public class BaccaratRenderer extends CasinoTableRenderer<BaccaratBlockEntity> {
         card(f.buffers().getBuffer(RenderTypes.entityCutout(BlackjackRenderer.CARDS)), f, BaccaratTable.DISCARD_X, y + h + 0.0006, BaccaratTable.DISCARD_Z, Math.PI / 2, Math.PI, BlackjackRules.HIDDEN);
     }
 
-    /** 쪼은 정도 (0 ~ PEEL): 서버가 알려 준 값까지 네 틱에 걸쳐 부드럽게. */
-    static double peel(BaccaratBlockEntity be, double time) {
-        return be.peel == 0 ? 0 : be.peel - 1 + Mth.clamp((time - be.peelAt) / 4, 0, 1);
-    }
-
-    /** 카드의 가까운 끝에서 말려 올라간 길이 (카드 길이에 대한 비율). */
-    static double curl(double peel) {
-        return peel <= 0 ? 0 : 0.09 * Math.min(1, peel) + peel * 0.078;
-    }
-
     private static void drawCards(BaccaratBlockEntity be, Frame f) {
         VertexConsumer vc = f.buffers().getBuffer(RenderTypes.entityCutout(BlackjackRenderer.CARDS));
         double time = f.time(), clear = be.phase == BaccaratBlockEntity.RESULT ? (time - (be.phaseEnd - BaccaratBlockEntity.CLEAR_TICKS)) / BaccaratBlockEntity.CLEAR_TICKS : 0;
@@ -169,13 +154,10 @@ public class BaccaratRenderer extends CasinoTableRenderer<BaccaratBlockEntity> {
                 if (open >= 1) {
                     card(vc, f, p[0], y, p[1], p[2], 0, c);
                 } else if (open >= 0) {
-                    // 접힌 데서 이어서 끝까지 넘긴다: 다 넘어가면 제자리의 앞면이 된다
-                    double e = FarkleRenderer.smooth(open), from = curl(be.openFrom), r = Mth.lerp(e, 0.02, 0.004), len = side ? BaccaratTable.CARD_W : BaccaratTable.CARD_H;
-                    double full = len + Math.PI * r, c0 = Mth.lerp(e, from * len, full);
+                    // 가까운 끝에서 말아 올려 끝까지 넘긴다: 다 넘어가면 제자리의 앞면이 된다
+                    double e = FarkleRenderer.smooth(open), r = Mth.lerp(e, 0.02, 0.004), len = side ? BaccaratTable.CARD_W : BaccaratTable.CARD_H;
+                    double full = len + Math.PI * r, c0 = full * e;
                     peeled(vc, f, p[0], y + Math.sin(Math.PI * open) * 0.05, p[1] + full * e, side, c, c0, r);
-                } else if (k == be.peeling() && s == be.turn && be.peel > 0) {
-                    double len = side ? BaccaratTable.CARD_W : BaccaratTable.CARD_H;
-                    peeled(f.buffers().getBuffer(RenderTypes.entityCutout(SQUEEZE)), f, p[0], y, p[1], side, c, curl(peel(be, time)) * len, 0.02);
                 } else card(vc, f, p[0], y, p[1], p[2], Math.PI, BlackjackRules.HIDDEN);
             }
         }
@@ -250,68 +232,24 @@ public class BaccaratRenderer extends CasinoTableRenderer<BaccaratBlockEntity> {
         }
     }
 
-    private static void drawZones(BaccaratBlockEntity be, Frame f, BaccaratClient.Hover h) {
-        double wave = 0.5 + 0.5 * Math.sin(f.time() / 4.0);
+    private static void drawZones(BaccaratBlockEntity be, Frame f, ZoneTableClient.Hover h) {
         if (be.phase == BaccaratBlockEntity.RESULT) {
-            for (int z = 0; z < BaccaratRules.ZONES; z++) if (BaccaratClient.won(be, z)) fill(f, z, (int) (50 + 70 * wave) << 24 | 0xFFE9A8);
-        } else if (h != null && be.phase == BaccaratBlockEntity.OPEN && h.zone() == BaccaratBlockEntity.ZONE) fill(f, h.a(), (int) (36 + 30 * wave) << 24 | 0xFFE9A8);
-        int k = be.peeling();
-        if (k >= 0 && BaccaratClient.isMe(be.squeezer[be.turn])) {
-            // 내가 쪼을 카드: 둘레가 빛난다
-            double[] c = BaccaratTable.cardPos(be.turn, k);
-            double hw = (k == 2 ? BaccaratTable.CARD_H : BaccaratTable.CARD_W) / 2 + 0.012, hd = (k == 2 ? BaccaratTable.CARD_W : BaccaratTable.CARD_H) / 2 + 0.012, y = BaccaratTable.TOP + 0.0008;
-            BlackjackRenderer.box(f.glow(), f.m(), c[0] - hw, y, c[1] - hd, c[0] + hw, y + 0.0003, c[1] + hd, (int) (90 + 110 * wave) << 24 | 0xFFE9A8, FULL_BRIGHT);
-        }
-    }
-
-    private static int[] order(long value) {
-        return RouletteRenderer.stackOrder(CasinoChips.breakdown(value), 14);
-    }
-
-    private void drawBets(BaccaratBlockEntity be, Frame f) {
-        boolean result = be.phase == BaccaratBlockEntity.RESULT;
-        double since = f.time() - be.settledAt, clear = result ? (f.time() - (be.phaseEnd - BaccaratBlockEntity.CLEAR_TICKS)) / BaccaratBlockEntity.CLEAR_TICKS : 0;
-        if (clear >= 1) return;
-        for (BaccaratBlockEntity.Bet b : be.bets) {
-            int owner = 0xFF000000 | RouletteRenderer.ownerColor(b.player);
-            int[] order = RouletteRenderer.stackOrder(b.chips, 14);
-            long value = b.value(), back = result ? BaccaratRules.returned(b.zone, value, be.cards[0], be.cards[1]) : value;
-            if (back == 0) {
-                // 진 칩은 딜러의 칩 받침 쪽으로 쓸려 간다
-                double u = Mth.clamp((since - 6) / 18.0, 0, 1);
-                if (u >= 1) continue;
-                double e = BlackjackRenderer.ease(u);
-                int alpha = (int) (255 * (1 - u));
-                BlackjackRenderer.stack(alpha < 255 ? f.glow() : f.solid(), f.m(), Mth.lerp(e * 0.85, b.x, 0), Mth.lerp(e * 0.85, b.z, BlackjackTable.RACK_Z1), order, null, owner, f.light(), alpha);
-                continue;
-            }
-            double[] lift = null;
-            double drop = f.time() - b.at;
-            if (drop >= 0 && drop < 5 && order.length > 0) {
-                lift = new double[order.length];
-                lift[order.length - 1] = Math.pow(1 - drop / 5.0, 2) * 0.35;
-            }
-            BlackjackRenderer.stack(f.solid(), f.m(), b.x, b.z, order, lift, owner, f.light(), 255);
-            if (back > value && since > 6) {
-                // 딴 칩: 딜러의 칩 받침에서 미끄러져 와 앞에 놓인다
-                double u = BlackjackRenderer.ease((since - 6) / 14.0);
-                BlackjackRenderer.stack(f.solid(), f.m(), Mth.lerp(u, 0, b.x + 0.03), Mth.lerp(u, BlackjackTable.RACK_Z1, b.z + 0.1), order(back - value), null, 0, f.light(), 255);
-            }
-        }
+            for (int z = 0; z < BaccaratRules.ZONES; z++) if (BaccaratClient.won(be, z)) fill(f, z, shine(f, true));
+        } else if (h != null && be.phase == BaccaratBlockEntity.OPEN && h.zone() == BaccaratBlockEntity.ZONE) fill(f, h.a(), shine(f, false));
     }
 
     // ------------------------------------------------------------------ 버튼·글
 
-    private void drawButtons(BaccaratBlockEntity be, Frame f, BaccaratClient.Hover h) {
+    private void drawButtons(BaccaratBlockEntity be, Frame f, ZoneTableClient.Hover h) {
         if (be.phase != BaccaratBlockEntity.OPEN) return;
         int hot = h != null && h.zone() == BaccaratBlockEntity.BUTTON ? h.a() : -1;
-        boolean staked = BaccaratClient.myStake(be) > 0, voted = BaccaratClient.voted(be);
+        boolean staked = ZoneTableClient.stake(be) > 0, voted = ZoneTableClient.voted(be);
         int n = be.bettors().size();
         Component deal = n > 1 ? Component.translatable("casino.newyearcountdown.baccarat.btn.deal_n", be.voted(), n) : Component.translatable("casino.newyearcountdown.baccarat.btn.deal");
         button(f, 0, BaccaratTable.TOP, BaccaratTable.BTN_Z[0], 0, BaccaratTable.BTN_W, BaccaratTable.BTN_D, deal, 0xFF2F8A55, 0xFFFFFFFF, hot == 0, !staked || voted, staked);
-        long again = BaccaratClient.myAgain(be);
+        long again = ZoneTableClient.again(be);
         if (again > 0 && !staked) button(f, 0, BaccaratTable.TOP, BaccaratTable.BTN_Z[1], 0, BaccaratTable.BTN_W, BaccaratTable.BTN_D,
-                Component.translatable("casino.newyearcountdown.baccarat.btn.again"), 0xFF3A6EB2, 0xFFFFFFFF, hot == 1, false, false);
+                Component.translatable(ZoneTableClient.K + "btn.again"), 0xFF3A6EB2, 0xFFFFFFFF, hot == 1, false, false);
     }
 
     private void drawFeltText(Frame f) {
@@ -319,7 +257,7 @@ public class BaccaratRenderer extends CasinoTableRenderer<BaccaratBlockEntity> {
         for (int z = 0; z < BaccaratRules.ZONES; z++) {
             double[] p = BaccaratTable.zoneLabel(z);
             boolean big = z < BaccaratRules.TIE;
-            Component name = BaccaratBlockEntity.zoneName(z).copy().withStyle(ChatFormatting.BOLD), odds = Component.literal(BaccaratRules.PAYOUT[z] + " : 1");
+            Component name = BaccaratBlockEntity.name(z).copy().withStyle(ChatFormatting.BOLD), odds = Component.literal(BaccaratRules.PAYOUT[z] + " : 1");
             if (big) {
                 flat(f, name, p[0], y, p[1], 0, 0.0115f, 0xFFFFFFFF, 0.9, 1.8f);
                 flat(f, z == BaccaratRules.BANKER ? Component.translatable("casino.newyearcountdown.baccarat.felt.six") : odds, p[0], y, p[1] + 0.155, 0, 0.0062f, GOLD, 0.9, 1.8f);
@@ -330,7 +268,7 @@ public class BaccaratRenderer extends CasinoTableRenderer<BaccaratBlockEntity> {
         }
         // 카드 자리 앞의 이름
         for (int s = 0; s < 2; s++)
-            flat(f, BaccaratBlockEntity.zoneName(s), (s == 0 ? -1 : 1) * (BaccaratTable.HAND_X0 + BaccaratTable.HAND_X1) / 2, y, BaccaratTable.HAND_Z1 + 0.034, 0, 0.0056f, SIDE_COLOR[s], 0.7, 1.5f);
+            flat(f, BaccaratBlockEntity.name(s), (s == 0 ? -1 : 1) * (BaccaratTable.HAND_X0 + BaccaratTable.HAND_X1) / 2, y, BaccaratTable.HAND_Z1 + 0.034, 0, 0.0056f, SIDE_COLOR[s], 0.7, 1.5f);
     }
 
     static final int ROAD_ROWS = 6, ROAD_COLS = 20;
@@ -389,15 +327,7 @@ public class BaccaratRenderer extends CasinoTableRenderer<BaccaratBlockEntity> {
             boolean won = result && BaccaratClient.won(be, s);
             label(f, t, (s == 0 ? -1 : 1) * BaccaratTable.CARD_X0, BaccaratTable.TOP + 0.27, BaccaratTable.CARD_Z, won ? 0.0155f : 0.0135f, won ? 0xFFFFD54F : SIDE_COLOR[s], s == 0 ? 1 : -1);
         }
-        if (f.dist() < 11 && be.bets.size() <= 16) {
-            for (BaccaratBlockEntity.Bet b : be.bets) {
-                double y = BaccaratTable.TOP + 0.075 + Math.min(14, RouletteRenderer.stackOrder(b.chips, 14).length) * RouletteRenderer.CT * 0.78;
-                long value = b.value(), back = result ? BaccaratRules.returned(b.zone, value, be.cards[0], be.cards[1]) : value;
-                if (result && back == 0) continue;
-                label(f, Component.literal(back > value ? "+" + CasinoChips.format(back - value) : CasinoChips.format(value)), b.x, y, b.z, back > value ? 0.0085f : 0.0065f,
-                        back > value ? 0xFFFFD54F : 0xFF000000 | RouletteRenderer.ownerColor(b.player));
-            }
-        }
+        drawBetLabels(be, f);
         label(f, BaccaratClient.shortStatus(be, (long) f.time()), BaccaratTable.SNOW_X, BlackjackTable.HAT_TOP + 0.22, BaccaratTable.SNOW_Z, result ? 0.018f : 0.015f,
                 result ? 0xFFFFD54F : be.phase == BaccaratBlockEntity.OPEN ? 0xFFFFE9A8 : 0xFFFFFFFF);
     }

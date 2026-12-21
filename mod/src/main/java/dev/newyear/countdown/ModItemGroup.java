@@ -48,6 +48,8 @@ public final class ModItemGroup {
             out.accept(Casino.BLACKJACK_ITEM);
             out.accept(Casino.POKER_ITEM);
             out.accept(Casino.BACCARAT.item);
+            out.accept(Casino.SICBO.item);
+            out.accept(Casino.CRAPS.item);
             out.accept(Casino.FARKLE_ITEM);
             out.accept(Casino.CHINCHIRO.item);
             out.accept(Casino.SLOT_ITEM);

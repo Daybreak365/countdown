@@ -1,5 +1,6 @@
 {
  "parent": "minecraft:block/block",
+ "display": {"gui": {"rotation": [35, 20, 0], "translation": [0, 2.5, 0], "scale": [0.86, 0.86, 0.86]}},
  "textures": {
   "t": "newyearcountdown:item/baccarat_table",
   "top": "newyearcountdown:item/baccarat_table_top",

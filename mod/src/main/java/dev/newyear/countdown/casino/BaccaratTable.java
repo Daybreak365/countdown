@@ -162,8 +162,7 @@ public final class BaccaratTable {
         // 상판·난간·다리·눈사람·슈·칩 받침은 블랙잭과 같고(규칙 안내판은 없다), 전적판이 뒤에 선다
         List<double[]> l = new ArrayList<>();
         for (double[] b : BlackjackTable.SOLID) if (!(b[0] == BlackjackTable.SIGN_X0 && b[1] == TOP)) l.add(b);
-        l.add(new double[]{BOARD_X0, BOARD_Y0, BOARD_Z - BOARD_T, BOARD_X1, BOARD_Y1, BOARD_Z});
-        for (double x : new double[]{BOARD_X0 + 0.16, BOARD_X1 - 0.16}) l.add(new double[]{x - 0.03, 0, BOARD_Z - BOARD_T - 0.05, x + 0.03, BOARD_Y0, BOARD_Z});
+        boardSolid(l, BOARD_X0, BOARD_X1, BOARD_Y0, BOARD_Y1, BOARD_Z);
         return l;
     }
 
@@ -172,16 +171,26 @@ public final class BaccaratTable {
         // 블랙잭의 규칙 안내판은 뺀다
         l.removeIf(p -> p.x0() >= BlackjackTable.SIGN_X0 - 0.001 && p.x1() <= BlackjackTable.SIGN_X1 + 0.001 && p.z0() >= BlackjackTable.SIGN_Z0 - 0.001
                 && p.z1() <= BlackjackTable.SIGN_Z1 + 0.001 && p.y0() >= TOP - 0.005);
-        double x0 = BOARD_X0, x1 = BOARD_X1, z = BOARD_Z;
+        board(l, BOARD_X0, BOARD_X1, BOARD_Y0, BOARD_Y1, BOARD_Z);
+        return l;
+    }
+
+    /** 이젤에 세운 검은 판 (다이사이·크랩스의 전광판도 같은 것): 두 다리, 금 테, 화면, 호랑가시와 눈. z 가 앞면. */
+    static void board(List<RouletteTable.Part> l, double x0, double x1, double y0, double y1, double z) {
         for (double lx : new double[]{x0 + 0.16, x1 - 0.16}) {
-            CasinoStyle.p(l, lx - 0.024, 0.04, z - BOARD_T - 0.052, lx + 0.024, BOARD_Y0 + 0.02, z - BOARD_T - 0.006, "jjan_plank", CasinoStyle.WALNUT);
+            CasinoStyle.p(l, lx - 0.024, 0.04, z - BOARD_T - 0.052, lx + 0.024, y0 + 0.02, z - BOARD_T - 0.006, "jjan_plank", CasinoStyle.WALNUT);
             CasinoStyle.p(l, lx - 0.034, 0, z - BOARD_T - 0.064, lx + 0.034, 0.04, z - BOARD_T + 0.004, "jjan_wood", CasinoStyle.WALNUT_DARK);
         }
-        CasinoStyle.p(l, x0 + 0.05, BOARD_Y0 - 0.03, z - BOARD_T - 0.01, x1 - 0.05, BOARD_Y0 + 0.002, z - 0.004, "jjan_plank", CasinoStyle.WALNUT_EDGE);
-        CasinoStyle.p(l, x0, BOARD_Y0, z - BOARD_T, x1, BOARD_Y1, z - 0.008, "jjan_metal", CasinoStyle.GOLD);
-        CasinoStyle.p(l, x0 + 0.018, BOARD_Y0 + 0.018, z - 0.009, x1 - 0.018, BOARD_Y1 - 0.018, z, "jjan_white", CasinoStyle.SCREEN);
-        CasinoStyle.holly(l, x0 + 0.12, BOARD_Y1, z - 0.02, 1);
-        CasinoStyle.snow(l, x1 - 0.62, BOARD_Y1, z - 0.038, x1 - 0.05, z - 0.01, 0.02);
-        return l;
+        CasinoStyle.p(l, x0 + 0.05, y0 - 0.03, z - BOARD_T - 0.01, x1 - 0.05, y0 + 0.002, z - 0.004, "jjan_plank", CasinoStyle.WALNUT_EDGE);
+        CasinoStyle.p(l, x0, y0, z - BOARD_T, x1, y1, z - 0.008, "jjan_metal", CasinoStyle.GOLD);
+        CasinoStyle.p(l, x0 + 0.018, y0 + 0.018, z - 0.009, x1 - 0.018, y1 - 0.018, z, "jjan_white", CasinoStyle.SCREEN);
+        CasinoStyle.holly(l, x0 + 0.12, y1, z - 0.02, 1);
+        CasinoStyle.snow(l, x1 - 0.62, y1, z - 0.038, x1 - 0.05, z - 0.01, 0.02);
+    }
+
+    /** 그 판의 충돌 상자: 판과 두 다리. */
+    static void boardSolid(List<double[]> l, double x0, double x1, double y0, double y1, double z) {
+        l.add(new double[]{x0, y0, z - BOARD_T, x1, y1, z});
+        for (double x : new double[]{x0 + 0.16, x1 - 0.16}) l.add(new double[]{x - 0.03, 0, z - BOARD_T - 0.05, x + 0.03, y0, z});
     }
 }

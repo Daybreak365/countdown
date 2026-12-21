@@ -64,7 +64,6 @@ public final class OmikujiModel {
         drawShrineFrame(p);
         drawAltar(p);
         drawOffering(p);
-        drawAdminButton(p);
         drawEma(p);
         // 앞 보에 건 금줄 (시메나와)
         p.use(T_ROPE, WHITE);
@@ -234,16 +233,6 @@ public final class OmikujiModel {
             p.box(-0.045f, yy, -0.092f, 0.045f, yy + 0.03f, 0.092f);
         }
         p.m.popPose();
-    }
-
-    /** 뒤편 가운데의 작은 관리자 버튼 (OmikujiAdmin.BUTTON_Y/Z 와 같은 위치). */
-    private static void drawAdminButton(BellModel.Painter p) {
-        p.use(T_BLACK, WHITE);
-        p.box(-0.09f, 0.32f, -1.44f, 0.09f, 0.66f, -1.36f);                             // 받침 기둥
-        p.use(T_STONE, tint(0.85f, 0.85f, 0.88f));
-        p.box(-0.07f, 0.46f, -1.455f, 0.07f, 0.60f, -1.44f);                            // 판
-        p.use(T_PILLAR, tint(1.0f, 0.55f, 0.5f));
-        p.box(-0.035f, 0.495f, -1.47f, 0.035f, 0.565f, -1.455f);                        // 붉은 버튼
     }
 
     // ---------------------------------------------------------------- 앞쪽 장식

@@ -78,7 +78,7 @@ public class CasinoTableBlock extends BaseEntityBlock {
         if (!stack.isEmpty() && Casino.tierOf(stack) < 0) return InteractionResult.TRY_WITH_EMPTY_HAND;
         CasinoTableEntity be = kind.tableAt(world, clicked);
         if (be == null) return InteractionResult.PASS;
-        // 누르고 있는 동작(카드 쪼기·주사위 흔들기)에서는 팔을 휘두르지 않는다
+        // 누르고 있는 동작(주사위 흔들기)에서는 팔을 휘두르지 않는다
         if (world.isClientSide()) return be.holding() ? InteractionResult.CONSUME : InteractionResult.SUCCESS;
         if (player instanceof ServerPlayer sp) be.use(sp, stack, hit.getLocation());
         return be.holding() ? InteractionResult.CONSUME : InteractionResult.SUCCESS;

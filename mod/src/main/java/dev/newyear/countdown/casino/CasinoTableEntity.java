@@ -31,7 +31,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * 카지노 테이블(TableKind) 블록 엔티티의 공통 부분: 좌표 변환, 소리, 사람 찾기, 정산 알림, 동기화.
- * 판의 규칙과 진행은 각 게임(BaccaratBlockEntity·ChinchiroBlockEntity)이 갖는다.
+ * 판의 규칙과 진행은 각 게임이 갖는다. 자리 없이 같은 칸에 거는 게임은 ZoneTableEntity 를 이어받는다.
  */
 public abstract class CasinoTableEntity extends BlockEntity {
     /** "아직 일어나지 않음" 을 뜻하는 시각. */
@@ -116,9 +116,14 @@ public abstract class CasinoTableEntity extends BlockEntity {
 
     /** 한 사람의 정산: 칩을 주고, 기록하고, 결과 한 줄과 소리, 크게 땄으면 둘레에 알린다. text = 결과 줄의 앞부분, back = 돌려받는 칩 (건 것 포함). */
     protected void settle(UUID id, String name, long staked, long back, Component text) {
+        settle(id, name, staked, back, 0, text);
+    }
+
+    /** keep = 돌려받는 칩 가운데 손에 주지 않고 테이블에 그대로 남겨 두는 만큼. */
+    protected void settle(UUID id, String name, long staked, long back, long keep, Component text) {
         MinecraftServer server = level == null ? null : level.getServer();
         if (server == null) return;
-        CasinoBank.credit(server, id, name, back);
+        CasinoBank.credit(server, id, name, back - keep);
         CasinoBank.record(server, id, name, staked, back);
         long net = back - staked;
         ServerPlayer p = player(id);

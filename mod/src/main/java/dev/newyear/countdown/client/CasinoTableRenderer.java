@@ -26,7 +26,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * TableKind 로 만든 카지노 테이블(바카라·친치로)의 렌더러가 함께 쓰는 틀: 매 프레임의 준비(거리, 시야, 테이블 로컬 좌표로 옮기기),
+ * TableKind 로 만든 카지노 테이블(바카라·다이사이·크랩스·친치로)의 렌더러가 함께 쓰는 틀: 매 프레임의 준비(거리, 시야, 테이블 로컬 좌표로 옮기기),
  * 눈사람 머리와 팔, 펠트의 글, 판에 쓰는 글, 버튼, 공중에 뜬 글. 게임마다 draw 만 채운다.
  */
 abstract class CasinoTableRenderer<T extends CasinoTableEntity> implements BlockEntityRenderer<T, BeState<T>> {

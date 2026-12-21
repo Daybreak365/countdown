@@ -79,9 +79,17 @@ public final class Casino {
     public static final BlockEntityType<FarkleBlockEntity> FARKLE_BE = ModReg.blockEntity("farkle_table", FarkleBlockEntity::new, FARKLE);
     public static final Item FARKLE_ITEM = ModReg.blockItem("farkle_table", p -> new FarkleTableItem(FARKLE, p), new Item.Properties().stacksTo(1));
 
-    /** 바카라 테이블 (자리 없이 모두가 같은 칸에 건다, 눈사람 딜러): 가장 많이 건 사람이 카드를 쪼아 본다. */
+    /** 바카라 테이블 (자리 없이 모두가 같은 칸에 건다, 눈사람 딜러). */
     public static final TableKind<BaccaratBlockEntity> BACCARAT = new TableKind<>("baccarat_table", BaccaratTable.SHAPE, BaccaratBlockEntity.class, BaccaratBlockEntity::new,
             () -> tableSettings().mapColor(MapColor.COLOR_LIGHT_BLUE));
+
+    /** 다이사이 테이블 (자리 없이 모두가 같은 칸에 건다): 눈사람이 통을 흔들어 연 주사위 셋을 맞힌다. */
+    public static final TableKind<SicboBlockEntity> SICBO = new TableKind<>("sicbo_table", SicboTable.SHAPE, SicboBlockEntity.class, SicboBlockEntity::new,
+            () -> tableSettings().mapColor(MapColor.TERRACOTTA_MAGENTA));
+
+    /** 크랩스 테이블 (자리 없이 모두가 같은 칸에 건다): 한 사람이 벽에 튕겨 던진 주사위 둘에 모두가 건다. */
+    public static final TableKind<CrapsBlockEntity> CRAPS = new TableKind<>("craps_table", CrapsTable.SHAPE, CrapsBlockEntity.class, CrapsBlockEntity::new,
+            () -> tableSettings().mapColor(MapColor.COLOR_BLUE));
 
     /** 친치로 테이블 (둥근 6 자리): 주사위 셋을 사발에 던져 부모(눈사람이나 사람)와 겨룬다. */
     public static final TableKind<ChinchiroBlockEntity> CHINCHIRO = new TableKind<>("chinchiro_table", ChinchiroTable.SHAPE, ChinchiroBlockEntity.class, ChinchiroBlockEntity::new,
@@ -143,8 +151,11 @@ public final class Casino {
     public static final SoundEvent DICE_SET = sound("dice_set");
     public static final SoundEvent DICE_FARKLE = sound("dice_farkle");
     public static final SoundEvent DICE_HOT = sound("dice_hot");
-    /** 바카라: 엎은 카드를 조금씩 쪼아 올릴 때의 뻣뻣한 종이 소리. */
-    public static final SoundEvent CARD_SQUEEZE = sound("card_squeeze");
+    /** 다이사이: 옻칠한 통을 흔드는 소리 (SHAKE_TICKS 동안), 뚜껑을 드는 소리. */
+    public static final SoundEvent SICBO_SHAKE = sound("sicbo_shake");
+    public static final SoundEvent SICBO_LID = sound("sicbo_lid");
+    /** 크랩스: 던진 주사위 둘이 펠트에 튀고 벽을 때리고 되돌아와 멈추는 소리 (ROLL_TICKS 동안). */
+    public static final SoundEvent CRAPS_ROLL = sound("craps_roll");
     /** 친치로: 손안에서 주사위를 흔드는 소리, 사발에 던져 도는 소리 (친치로링), 한 개가 사발 밖으로 튀어나가는 소리. */
     public static final SoundEvent CHINCHIRO_SHAKE = sound("chinchiro_shake");
     public static final SoundEvent CHINCHIRO_ROLL = sound("chinchiro_roll");

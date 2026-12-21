@@ -3,9 +3,13 @@ import dev.newyear.countdown.casino.BaccaratTable;
 import dev.newyear.countdown.casino.BlackjackTable;
 import dev.newyear.countdown.casino.CasinoStyle;
 import dev.newyear.countdown.casino.ChinchiroTable;
+import dev.newyear.countdown.casino.CrapsRules;
+import dev.newyear.countdown.casino.CrapsTable;
 import dev.newyear.countdown.casino.FarkleTable;
 import dev.newyear.countdown.casino.PokerTable;
 import dev.newyear.countdown.casino.RouletteTable;
+import dev.newyear.countdown.casino.SicboRules;
+import dev.newyear.countdown.casino.SicboTable;
 import java.awt.image.BufferedImage;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -19,10 +23,11 @@ import java.util.Random;
 import javax.imageio.ImageIO;
 
 /**
- * TableKind 테이블(바카라·친치로) 에셋 생성기 (모드 클래스와 마인크래프트를 클래스패스에 두고 실행):
+ * TableKind 테이블(바카라·다이사이·크랩스·친치로) 에셋 생성기 (모드 클래스와 마인크래프트를 클래스패스에 두고 실행):
  *   textures/entity/casino/baccarat_felt.png     반달 펠트 (1px = 1/64 블록): 다 함께 거는 칸 다섯(파랑·빨강·초록)과 두 손의 카드 자리
  *   textures/entity/casino/baccarat_road.png     전적판의 표시 셋: 동그라미 · 빗금 · 점 (흰색, 렌더러가 물들인다)
  *   textures/entity/casino/chinchiro_felt.png    둥근 다다미: 반 장짜리 돗자리를 엇갈려 깔고, 사발 밑에 붉은 방석, 자리마다 칩·주사위 자리
+ *   textures/entity/casino/sicbo_felt.png, craps_felt.png   칸이 가득한 펠트 (1px = 1/128 블록): 숫자·배수·주사위 눈까지 그린다 (말은 렌더러가 쓴다)
  *   textures/item/<id>(_top, _board).png, models/item, items, models/block, blockstates(+ _part)
  * 주사위 그림은 FarkleAssets, 카드 그림은 cards.py 가 만든다.
  */
@@ -41,6 +46,16 @@ public class TableAssets {
         write(ImageIO.read(ASSETS.resolve("textures/entity/casino/dice.png").toFile()), "textures/item/chinchiro_table_dice.png");
         model("baccarat_table", baccaratBoxes(), "top", "board");
         model("chinchiro_table", chinchiroBoxes(), "top", "dice");
+        BufferedImage sicbo = sicboFelt(), craps = crapsFelt();
+        write(sicbo, "textures/entity/casino/sicbo_felt.png");
+        write(scale(scale(sicbo, 192, 80), 96, 40), "textures/item/sicbo_table_top.png");
+        write(scale(diceBoard(3, 0), 96, 48), "textures/item/sicbo_table_board.png");
+        write(craps, "textures/entity/casino/craps_felt.png");
+        write(scale(scale(craps, 192, 80), 96, 40), "textures/item/craps_table_top.png");
+        write(scale(diceBoard(2, 1), 96, 48), "textures/item/craps_table_board.png");
+        write(ImageIO.read(ASSETS.resolve("textures/entity/casino/dice.png").toFile()), "textures/item/craps_table_dice.png");
+        model("sicbo_table", sicboBoxes(), "top", "board");
+        model("craps_table", crapsBoxes(), "top", "board", "dice");
         System.out.println("felt " + baccarat.getWidth() + "x" + baccarat.getHeight() + " / " + chinchiro.getWidth() + "x" + chinchiro.getHeight()
                 + ", parts " + BaccaratTable.PARTS.size() + " / " + ChinchiroTable.PARTS.size()
                 + ", cells " + BaccaratTable.SHAPE.partCells().size() + " / " + ChinchiroTable.SHAPE.partCells().size());
@@ -86,6 +101,188 @@ public class TableAssets {
             }
             img.setRGB(i, j, 0xFF000000 | c);
         }
+        return img;
+    }
+
+    // ------------------------------------------------------------------ 다이사이·크랩스 펠트
+
+    /** 5×7 숫자 (0 ~ 9), 곱하기, 점, 물결. */
+    static final String[][] DIGIT = {
+            {"01110", "10001", "10001", "10001", "10001", "10001", "01110"}, {"00100", "01100", "00100", "00100", "00100", "00100", "01110"},
+            {"01110", "10001", "00001", "00110", "01000", "10000", "11111"}, {"01110", "10001", "00001", "00110", "00001", "10001", "01110"},
+            {"00010", "00110", "01010", "10010", "11111", "00010", "00010"}, {"11111", "10000", "11110", "00001", "00001", "10001", "01110"},
+            {"01110", "10000", "10000", "11110", "10001", "10001", "01110"}, {"11111", "00001", "00010", "00100", "00100", "01000", "01000"},
+            {"01110", "10001", "10001", "01110", "10001", "10001", "01110"}, {"01110", "10001", "10001", "01111", "00001", "00001", "01110"},
+            {"00000", "10001", "01010", "00100", "01010", "10001", "00000"}, {"0", "0", "0", "0", "0", "0", "1"}, {"00000", "00000", "01001", "10110", "00000", "00000", "00000"}};
+
+    static String[] glyph(char c) {
+        return DIGIT[c == '×' ? 10 : c == '.' ? 11 : c == '~' ? 12 : c - '0'];
+    }
+
+    /** 한 칸(1/ppb)짜리 점으로 그리는 펠트: 바탕 잡음, 칸, 숫자, 주사위 눈. */
+    static final class Felt {
+        final BufferedImage img;
+        final double x0, z0;
+        final int ppb;
+        final Random rng;
+
+        Felt(int w, int h, double x0, double z0, int ppb, int seed) {
+            img = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+            this.x0 = x0;
+            this.z0 = z0;
+            this.ppb = ppb;
+            rng = new Random(seed);
+        }
+
+        double x(int i) {
+            return x0 + (i + 0.5) / ppb;
+        }
+
+        double z(int j) {
+            return z0 + (j + 0.5) / ppb;
+        }
+
+        void set(int i, int j, int rgb) {
+            if (i >= 0 && j >= 0 && i < img.getWidth() && j < img.getHeight()) img.setRGB(i, j, 0xFF000000 | rgb & 0xFFFFFF);
+        }
+
+        /** 천의 결: 블랙잭 펠트(1/64)와 같은 굵기로 두 점씩. */
+        int grain(int rgb, int i, int j) {
+            long h = (i / 2) * 73856093L ^ (j / 2) * 19349663L;
+            h ^= h >>> 13;
+            h *= 0x5bd1e995L;
+            return shade(rgb, 1 + ((h >>> 8 & 255) / 255.0 - 0.5) * 0.07);
+        }
+
+        /** 가운데 (x, z), 점 하나가 k 칸인 글. */
+        void text(String s, double x, double z, int k, int rgb) {
+            int w = -1;
+            for (char c : s.toCharArray()) w += glyph(c)[0].length() + 1;
+            int i = (int) Math.round((x - x0) * ppb - w * k / 2.0), j = (int) Math.round((z - z0) * ppb - 7 * k / 2.0);
+            for (char c : s.toCharArray()) {
+                String[] g = glyph(c);
+                for (int b = 0; b < 7; b++) for (int a = 0; a < g[b].length(); a++) if (g[b].charAt(a) == '1')
+                    for (int q = 0; q < k * k; q++) set(i + a * k + q % k, j + b * k + q / k, rgb);
+                i += (g[0].length() + 1) * k;
+            }
+        }
+
+        /** 가운데 (x, z) 의 주사위 한 면: 7×7 점, 점 하나가 k 칸. */
+        void die(double x, double z, int face, int k) {
+            String[] pips = {"", "4", "26", "246", "0268", "02468", "023568"};
+            int i = (int) Math.round((x - x0) * ppb - 3.5 * k), j = (int) Math.round((z - z0) * ppb - 3.5 * k);
+            for (int b = 0; b < 7 * k; b++) for (int a = 0; a < 7 * k; a++) {
+                boolean corner = (a == 0 || a == 7 * k - 1) && (b == 0 || b == 7 * k - 1);
+                if (!corner) set(i + a, j + b, b == 7 * k - 1 ? 0xC9BFA8 : 0xF4ECD8);
+            }
+            for (char c : pips[face].toCharArray()) {
+                int p = c - '0', a = 1 + p % 3 * 2, b = 1 + p / 3 * 2;
+                for (int q = 0; q < k * k; q++) set(i + a * k + q % k, j + b * k + q / k, face == 1 ? 0xC0303A : 0x241A22);
+            }
+        }
+    }
+
+    interface Zones {
+        int at(double x, double z);
+    }
+
+    /** 칸을 칠하고 금 테를 두른다 (안쪽에 옅은 테 하나 더). */
+    static void zones(Felt f, int felt, Zones at, java.util.function.IntUnaryOperator color, java.util.function.BiPredicate<Double, Double> inside) {
+        double px = 1.0 / f.ppb;
+        for (int j = 0; j < f.img.getHeight(); j++) for (int i = 0; i < f.img.getWidth(); i++) {
+            double x = f.x(i), z = f.z(j);
+            if (!inside.test(x, z)) continue;
+            int zone = at.at(x, z), c = f.grain(zone < 0 ? felt : color.applyAsInt(zone), i, j);
+            if (zone >= 0) {
+                double near = 9;
+                for (int d = 1; d <= 6 && near == 9; d++) for (int[] v : new int[][]{{d, 0}, {-d, 0}, {0, d}, {0, -d}, {d, d}, {-d, d}, {d, -d}, {-d, -d}})
+                    if (at.at(x + v[0] * px, z + v[1] * px) != zone) near = Math.min(near, d);
+                if (near <= 1.5) c = GOLD;
+                else if (near == 5) c = f.grain(shade(color.applyAsInt(zone), 1.35), i, j);
+            }
+            f.set(i, j, c);
+        }
+    }
+
+    static final int CREAM = 0xF4EFE3;
+
+    static BufferedImage sicboFelt() {
+        Felt f = new Felt(SicboTable.FELT_W, SicboTable.FELT_H, BlackjackTable.FX0, BlackjackTable.FZ0, SicboTable.FELT_PPB, 2033);
+        double px = 1.0 / f.ppb, margin = 4 * px;
+        zones(f, SicboTable.FELT, SicboTable::zoneAt, SicboTable::color, (x, z) -> BlackjackTable.inD(x, z, BlackjackTable.A_IN + margin, BlackjackTable.B_IN + margin));
+        for (int j = 0; j < f.img.getHeight(); j++) for (int i = 0; i < f.img.getWidth(); i++) {
+            double x = f.x(i), z = f.z(j), u = x / (BlackjackTable.A_IN - 0.05), v = (z - SicboTable.ZB) / (BlackjackTable.B_IN - 0.05);
+            if (z > SicboTable.ZB && Math.abs(Math.sqrt(u * u + v * v) - 1) < 0.9 * px / 1.9) f.set(i, j, GOLD_DIM);
+            // 주사위 통의 자리
+            double d = Math.hypot(x - SicboTable.CUP_X, z - SicboTable.CUP_Z);
+            if (SicboTable.zoneAt(x, z) < 0 && Math.abs(d - SicboTable.CUP_R - 0.02) < 1.2 * px) f.set(i, j, GOLD);
+        }
+        for (int s = -1; s <= 1; s += 2) {
+            f.text(s < 0 ? "4~10" : "11~17", s * 1.42 - 0.13, -0.045, 1, CREAM);
+            f.text("×2", s * 1.42 + 0.16, -0.045, 1, GOLD);
+        }
+        for (int i = 0; i < 6; i++) {
+            double[] r = SicboTable.rect(SicboRules.TRIPLE + i);
+            double x = (r[0] + r[2]) / 2;
+            for (int k = -1; k <= 1; k++) f.die(x + k * 0.0665, -0.25, i + 1, 1);
+            f.text(SicboRules.mult(SicboRules.tenths(SicboRules.TRIPLE)), x, -0.18, 1, GOLD);
+            r = SicboTable.rect(SicboRules.SINGLE + i);
+            f.die(r[0] + 0.08, 0.755, i + 1, 2);
+            f.text("×2~4", r[0] + 0.115, 0.855, 1, GOLD);
+        }
+        for (int i = 0; i < 14; i++) {
+            double[] r = SicboTable.rect(SicboRules.TOTAL + i);
+            double x = (r[0] + r[2]) / 2;
+            f.text(Integer.toString(i + 4), x, 0.345, 2, CREAM);
+            f.text(SicboRules.mult(SicboRules.tenths(SicboRules.TOTAL + i)), x, 0.45, 1, GOLD);
+        }
+        return f.img;
+    }
+
+    static BufferedImage crapsFelt() {
+        Felt f = new Felt(CrapsTable.FELT_W, CrapsTable.FELT_H, CrapsTable.FX0, CrapsTable.FZ0, CrapsTable.FELT_PPB, 2034);
+        double px = 1.0 / f.ppb;
+        zones(f, CrapsTable.FELT, CrapsTable::zoneAt, CrapsTable::color, (x, z) -> true);
+        // 던지는 곳: 짙은 매트에 점선 테
+        for (int j = 0; j < f.img.getHeight(); j++) for (int i = 0; i < f.img.getWidth(); i++) {
+            double x = f.x(i), z = f.z(j);
+            if (x < CrapsTable.MAT_X0 || x > CrapsTable.MAT_X1 || z < CrapsTable.MAT_Z0 || z > CrapsTable.MAT_Z1) continue;
+            double e = Math.min(Math.min(x - CrapsTable.MAT_X0, CrapsTable.MAT_X1 - x), Math.min(z - CrapsTable.MAT_Z0, CrapsTable.MAT_Z1 - z));
+            boolean dash = e > 3 * px && e < 5 * px && (i + j) / 6 % 2 == 0;
+            f.set(i, j, dash ? 0x9FB6DA : f.grain(CrapsTable.MAT, i, j));
+        }
+        for (int i = 0; i < 6; i++) {
+            double[] r = CrapsTable.rect(CrapsRules.NUMBER + i);
+            double x = (r[0] + r[2]) / 2;
+            f.text(Integer.toString(CrapsRules.NUMBERS[i]), x + 0.075, -0.69, 3, GOLD);
+            f.text(CrapsRules.mult(CrapsRules.NUMBER + i), x, -0.53, 2, CREAM);
+        }
+        int[] field = {2, 3, 4, 9, 10, 11, 12};
+        for (int i = 0; i < field.length; i++) {
+            double x = -0.80 + i * 0.35;
+            boolean more = CrapsRules.field(field[i]) > 2;
+            f.text(Integer.toString(field[i]), x, -0.068, 2, more ? GOLD : CREAM);
+            f.text("×" + CrapsRules.field(field[i]), x, 0.026, 1, more ? GOLD : 0xB9D8C6);
+        }
+        return f.img;
+    }
+
+    /** 아이템 모델에 붙이는 전광판 그림: 글 대신 줄 하나와 주사위 줄. */
+    static BufferedImage diceBoard(int dice, int row) throws Exception {
+        BufferedImage img = new BufferedImage(192, 96, BufferedImage.TYPE_INT_ARGB), src = ImageIO.read(ASSETS.resolve("textures/entity/casino/dice.png").toFile());
+        java.awt.Graphics2D g = img.createGraphics();
+        g.setColor(new java.awt.Color(CasinoStyle.SCREEN & 0xFFFFFF));
+        g.fillRect(0, 0, 192, 96);
+        g.setColor(new java.awt.Color(GOLD));
+        g.fillRect(8, 7, 66, 6);
+        g.setColor(new java.awt.Color(0x27704E));
+        g.fillRect(8, 80, 176, 11);
+        int[][] v = {{1, 2, 4}, {3, 5, 6}, {2, 2, 2}, {6, 4, 3}, {1, 1, 5}, {5, 5, 4}, {2, 3, 4}, {6, 5, 1}};
+        for (int i = 0; i < 8; i++) for (int k = 0; k < dice; k++) {
+            int f = v[i][k] - 1, x = 10 + i * 22, y = (dice == 3 ? 19 : 29) + k * 20;
+            g.drawImage(src, x, y, x + 18, y + 18, f * 16, row * 16, f * 16 + 16, row * 16 + 16, null);
+        }
+        g.dispose();
         return img;
     }
 
@@ -166,7 +363,7 @@ public class TableAssets {
 
     // ------------------------------------------------------------------ 아이템 모델 (굵게 줄인 모양)
 
-    /** tex = 그림을 붙이는 면이 있으면 그 그림 (top 은 윗면, board 는 앞면, dice 는 여섯 면). */
+    /** tex = 그림을 붙이는 면이 있으면 그 그림 (top 은 윗면, board 는 앞면, dice 는 여섯 면, dice_ice 는 얼음 주사위). */
     record Box(double[] b, int color, String tex) {}
 
     static double volume(RouletteTable.Part p) {
@@ -200,6 +397,47 @@ public class TableAssets {
         l.add(new Box(new double[]{x0 + 0.03, BaccaratTable.BOARD_Y0 + 0.03, z - 0.02, x1 - 0.03, BaccaratTable.BOARD_Y1 - 0.03, z + 0.012}, CasinoStyle.SCREEN, "board"));
         for (double lx : new double[]{x0 + 0.16, x1 - 0.16}) l.add(new Box(new double[]{lx - 0.035, 0, z - 0.09, lx + 0.035, BaccaratTable.BOARD_Y0, z - 0.03}, CasinoStyle.WALNUT, null));
         for (RouletteTable.Part p : BaccaratTable.HEAD) if (volume(p) > 0.00005) l.add(box(p));
+        return l;
+    }
+
+    static List<Box> sicboBoxes() {
+        List<Box> l = new ArrayList<>();
+        double top = SicboTable.TOP;
+        for (Box b : baccaratBoxes()) {
+            boolean shoe = b.b[0] >= BlackjackTable.SHOE_X0 - 0.01 && b.b[3] <= BlackjackTable.SHOE_X1 + 0.01 && b.b[1] >= top - 0.01 && b.b[2] >= SicboTable.ZB - 0.01;
+            if (!shoe) l.add("top".equals(b.tex) ? new Box(b.b, SicboTable.FELT, "top") : b);
+        }
+        // 알아보기 쉽게 크게 키운 주사위 통
+        double[] r = {0.40, 0.36, 0.36, 0.33, 0.25, 0.13}, h = {0.07, 0.05, 0.14, 0.11, 0.09, 0.06};
+        int[] c = {CasinoStyle.WALNUT, CasinoStyle.GOLD, 0xFF8E1F2B, 0xFF8E1F2B, 0xFFA52B36, 0xFFA52B36};
+        double y = top;
+        for (int i = 0; i < r.length; i++) {
+            for (double[] q : PokerTable.eRows(r[i], r[i], 0, 0, 1.0 / 14)) l.add(new Box(new double[]{q[0] + SicboTable.CUP_X, y, q[1] + SicboTable.CUP_Z + 0.05, q[2] + SicboTable.CUP_X, y + h[i], q[3] + SicboTable.CUP_Z + 0.05}, c[i], null));
+            y += h[i];
+        }
+        l.add(new Box(new double[]{-0.05, y, SicboTable.CUP_Z, 0.05, y + 0.09, SicboTable.CUP_Z + 0.1}, CasinoStyle.GOLD, null));
+        return l;
+    }
+
+    static List<Box> crapsBoxes() {
+        List<Box> l = new ArrayList<>();
+        double s = 1.0 / 8, top = CrapsTable.TOP;
+        for (double[] r : CrapsTable.bodyRows(s)) l.add(new Box(new double[]{r[0], CrapsTable.APRON_Y, r[1], r[2], top - 0.06, r[3]}, CasinoStyle.WALNUT_DARK, null));
+        for (double[] r : CrapsTable.railRows(s)) l.add(new Box(new double[]{r[0], top - 0.06, r[1], r[2], CrapsTable.RAIL_TOP, r[3]}, CasinoStyle.LEATHER, null));
+        l.add(new Box(new double[]{CrapsTable.FX0, top - 0.06, CrapsTable.FZ0, CrapsTable.FX1, top, CrapsTable.FZ1}, CrapsTable.FELT, "top"));
+        for (int k = 0; k < 4; k++) {
+            double[] g = CrapsTable.LEGS[k];
+            double d = CrapsTable.LEG;
+            l.add(new Box(new double[]{g[0] - d, 0, g[1] - d, g[0] + d, CrapsTable.APRON_Y, g[1] + d}, CasinoStyle.WALNUT, null));
+        }
+        for (RouletteTable.Part p : CrapsTable.PARTS) if (p.x0() > CrapsTable.SNOW_X - 0.5 && p.x1() < CrapsTable.SNOW_X + 0.5 && p.z1() < -1.1 && volume(p) > 0.0002) l.add(box(p));
+        for (RouletteTable.Part p : CrapsTable.HEAD) if (volume(p) > 0.00005) l.add(box(p));
+        double x0 = CrapsTable.BOARD_X0, x1 = CrapsTable.BOARD_X1, z = CrapsTable.BOARD_Z;
+        l.add(new Box(new double[]{x0, CrapsTable.BOARD_Y0, z - 0.06, x1, CrapsTable.BOARD_Y1, z - 0.01}, CasinoStyle.GOLD, null));
+        l.add(new Box(new double[]{x0 + 0.03, CrapsTable.BOARD_Y0 + 0.03, z - 0.02, x1 - 0.03, CrapsTable.BOARD_Y1 - 0.03, z + 0.012}, CasinoStyle.SCREEN, "board"));
+        for (double lx : new double[]{x0 + 0.16, x1 - 0.16}) l.add(new Box(new double[]{lx - 0.035, 0, z - 0.09, lx + 0.035, CrapsTable.BOARD_Y0, z - 0.03}, CasinoStyle.WALNUT, null));
+        // 크게 키운 얼음 주사위 둘
+        for (double[] d : new double[][]{{0.55, 0.35}, {1.05, 0.0}}) l.add(new Box(new double[]{d[0] - 0.17, top, d[1] - 0.17, d[0] + 0.17, top + 0.34, d[1] + 0.17}, 0xFFBFE6FF, "dice_ice"));
         return l;
     }
 
@@ -251,9 +489,9 @@ public class TableAssets {
             String uv = String.format(Locale.ROOT, "[%.2f,%.2f,%.2f,%.2f]", slot % 16 + 0.25, slot / 16 + 0.25, slot % 16 + 0.75, slot / 16 + 0.75);
             for (int a = 0; a < 6; a++) {
                 el.append(a > 0 ? "," : "").append('"').append(faces[a]).append("\":{");
-                if ("dice".equals(b.tex)) {
+                if (b.tex != null && b.tex.startsWith("dice")) {
                     int face = new int[]{5, 3, 2, 4, 1, 6}[a];
-                    el.append("\"texture\":\"#dice\",\"uv\":").append(String.format(Locale.ROOT, "[%.3f,0,%.3f,8]}", (face - 1) * 16 / 6.0, face * 16 / 6.0));
+                    el.append("\"texture\":\"#dice\",\"uv\":").append(String.format(Locale.ROOT, "[%.3f,%d,%.3f,%d]}", (face - 1) * 16 / 6.0, b.tex.equals("dice_ice") ? 8 : 0, face * 16 / 6.0, b.tex.equals("dice_ice") ? 16 : 8));
                 } else if ("top".equals(b.tex) && a == 4 || "board".equals(b.tex) && a == 2) el.append("\"texture\":\"#").append(b.tex).append("\",\"uv\":[0,0,16,16]}");
                 else el.append("\"texture\":\"#t\",\"uv\":").append(uv).append("}");
             }
@@ -265,7 +503,9 @@ public class TableAssets {
         write(img, "textures/item/" + id + ".png");
         StringBuilder tex = new StringBuilder("  \"t\": \"newyearcountdown:item/" + id + "\",\n");
         for (String t : textures) tex.append("  \"").append(t).append("\": \"newyearcountdown:item/").append(id).append('_').append(t).append("\",\n");
-        text("models/item/" + id + ".json", "{\n \"parent\": \"minecraft:block/block\",\n \"textures\": {\n" + tex + "  \"particle\": \"minecraft:block/dark_oak_planks\"\n },\n \"elements\": [\n" + el + "\n ]\n}\n");
+        text("models/item/" + id + ".json", "{\n \"parent\": \"minecraft:block/block\",\n"
+                // 인벤토리에서는 손님 쪽에서 본 모습으로, 칸을 채우게 크게
+                + " \"display\": {\"gui\": {\"rotation\": [35, 20, 0], \"translation\": [0, 2.5, 0], \"scale\": [0.86, 0.86, 0.86]}},\n \"textures\": {\n" + tex + "  \"particle\": \"minecraft:block/dark_oak_planks\"\n },\n \"elements\": [\n" + el + "\n ]\n}\n");
         text("items/" + id + ".json", "{\n \"model\": {\n  \"type\": \"minecraft:model\",\n  \"model\": \"newyearcountdown:item/" + id + "\"\n }\n}\n");
         text("models/block/" + id + ".json", "{ \"textures\": { \"particle\": \"minecraft:block/dark_oak_planks\" } }\n");
         String state = "{ \"variants\": { \"\": { \"model\": \"newyearcountdown:block/" + id + "\" } } }\n";

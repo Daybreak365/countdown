@@ -1,15 +1,15 @@
-"""친치로 소리(손안에서 흔들기, 사발에 던져 도는 소리, 쇼벤)와 바카라의 카드 쪼는 소리.
+"""친치로 소리(손안에서 흔들기, 사발에 던져 도는 소리, 쇼벤).
 
 chinchiro_roll / chinchiro_out 은 ChinchiroRenderer.rolling 의 시간표와 같은 식을 쓴다: ROLL_TICKS(28틱) 가운데 앞 15% 는 손에서 날아가고,
 그 뒤 사발 벽을 타고 돌며 (1 - v)^2.1 로 느려진다. 네모난 주사위라 한 면씩 넘어갈 때마다 사발을 '칭' 하고 때린다 (그래서 이름이 친치로링).
 chinchiro_shake 는 서버가 흔드는 동안 5틱마다 하나씩 튼다.
 
-    python tools/sounds/chinchiro.py   # src/main/resources/assets/newyearcountdown/sounds/{chinchiro_*,card_squeeze_*}.ogg (ffmpeg 필요)
+    python tools/sounds/chinchiro.py   # src/main/resources/assets/newyearcountdown/sounds/chinchiro_*.ogg (ffmpeg 필요)
 """
 import os
 import numpy as np
 from clock import SR, OUT, bandnoise, write_ogg
-from casino import norm, tap
+from casino import norm
 from farkle import bone, land
 from wheel import ring
 
@@ -76,26 +76,10 @@ def roll(seed, out=False):
     return norm(y, 0.8)
 
 
-def squeeze(seed):
-    """뻣뻣한 카드가 손끝에서 조금 휘며 나는 '스윽, 틱': 잔 알갱이의 마찰과 끝의 작은 튕김."""
-    rng = np.random.default_rng(seed)
-    n = int(0.2 * SR)
-    t = np.arange(n) / SR
-    y = np.zeros(n)
-    at = 0.006
-    while at < 0.135:
-        y += tap(n, at, 0.5 * np.sin(np.pi * min(1, at / 0.15)) * rng.uniform(0.4, 1.0), [(1350 * rng.uniform(0.9, 1.1), 0.004, 0.5), (2900, 0.002, 0.3)], (1500, 6500), 0.0028, rng, 1.0)
-        at += rng.exponential(0.0035) + 0.0012
-    y += 0.2 * norm(bandnoise(n, 900, 4200, rng), 1.0) * np.clip(t / 0.03, 0, 1) * np.exp(-np.clip(t - 0.08, 0, None) / 0.03)
-    y += tap(n, 0.142, 0.7, [(980, 0.006, 0.8), (2250, 0.004, 0.5)], (900, 5200), 0.003, rng, 0.7)
-    return norm(y * np.clip((t[-1] - t) / 0.02, 0, 1), 0.6)
-
-
 if __name__ == '__main__':
     out = {f'chinchiro_shake_{k + 1}': shake(90 + k) for k in range(3)}
     out |= {f'chinchiro_roll_{k + 1}': roll(100 + k) for k in range(3)}
     out |= {'chinchiro_out': roll(110, True)}
-    out |= {f'card_squeeze_{k + 1}': squeeze(120 + k) for k in range(3)}
     for name, y in out.items():
         write_ogg(y, os.path.join(OUT, name + '.ogg'))
         e = np.abs(y)

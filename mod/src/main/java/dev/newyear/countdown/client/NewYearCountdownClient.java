@@ -138,7 +138,9 @@ public class NewYearCountdownClient implements ClientModInitializer {
         SlotClient.init();   // 카지노 슬롯머신: 렌더러(캐비닛·릴·전광판·잭팟 간판·레버), 화면 표시
         PokerClient.init();  // 카지노 포커: 렌더러(타원 테이블·카드·칩·눈사람 딜러), 규칙 화면, 금액 창, 내 카드, 화면 표시
         FarkleClient.init();  // 카지노 파클: 렌더러(둥근 테이블·주사위·컵·눈사람), 화면 표시
-        BaccaratClient.init();   // 카지노 바카라: 렌더러(테이블·카드 쪼기·전적판·눈사람 딜러), 화면 표시
+        BaccaratClient.init();   // 카지노 바카라: 렌더러(테이블·카드·전적판·눈사람 딜러), 화면 표시
+        SicboClient.init();      // 카지노 다이사이: 렌더러(테이블·주사위 통·전광판·눈사람), 화면 표시
+        CrapsClient.init();      // 카지노 크랩스: 렌더러(테이블·던진 주사위·포인트 표시·전광판·눈사람), 화면 표시
         ChinchiroClient.init();  // 카지노 친치로: 렌더러(둥근 테이블·사발·주사위·눈사람), 화면 표시
         dev.newyear.countdown.client.fishing.FishingClient.init();   // 겨울 낚시: 낚싯대·찌·물고기 모양, 조작과 줄다리기, 어판장
         LotteryClient.init(); // 카지노 복권: 판매대 렌더러(눈사람 점원·진열장·전광판·간판), 긁는 화면, 화면 표시
@@ -166,10 +168,8 @@ public class NewYearCountdownClient implements ClientModInitializer {
             OmikujiHud.sync();
         });
         // 오미쿠지 관리자 콘솔 (뽑기대 뒤편 버튼)
-        ClientPlayNetworking.registerGlobalReceiver(dev.newyear.countdown.omikuji.OmikujiAdmin.OpenS2C.ID,
-                (payload, context) -> context.client().gui.setScreen(new OmikujiAdminScreen()));
         ClientPlayNetworking.registerGlobalReceiver(dev.newyear.countdown.omikuji.OmikujiAdmin.ListS2C.ID,
-                (payload, context) -> OmikujiAdminScreen.onList(payload));
+                (payload, context) -> context.client().gui.setScreen(new OmikujiAdminScreen(context.client().gui.screen() instanceof AdminToolsScreen t ? t : null, payload.users())));
         // 소원 연등
         EntityRendererRegistry.register(WishEntities.LANTERN, WishLanternRenderer::new);
         ClientPlayNetworking.registerGlobalReceiver(WishPackets.OpenS2C.ID, (payload, context) -> context.client().gui.setScreen(new WishScreen()));
