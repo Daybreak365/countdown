@@ -46,7 +46,7 @@ byId('mac').addEventListener('click',()=>chips.showModal());
 chips.querySelector('.close').addEventListener('click',()=>chips.close());
 chips.addEventListener('click', e => {if(e.target === chips) chips.close()});
 
-const descriptions = {win:'Windows 10/11 64비트 · EXE 118 MB', mac:'macOS 13 이상 · Apple 칩 / Intel'};
+const descriptions = {win:'Windows 10/11 64비트 · EXE', mac:'macOS 13 이상 · Apple 칩 / Intel'};
 const hint = document.querySelector('.hint');
 const firstLink = document.querySelector('.hint a');
 let guideOS = current;
@@ -65,11 +65,11 @@ let lastChoice;
 try{lastChoice=sessionStorage.getItem(sessionKey)}catch{}
 if(lastChoice==='mac'||lastChoice==='win')showGuide(lastChoice,true);
 else showGuide(current,false);
-for(const key of ['win','arm','intel']){
-  const link=document.querySelector('[data-package="'+key+'"]');
+const packages = document.querySelectorAll('a[data-package]');
+for(const link of packages){
   link.addEventListener('click',e=>{
-    if(e.defaultPrevented)return;
-    const os=key==='win'?'win':'mac';
+    if(e.defaultPrevented || link.dataset.unavailable)return;
+    const os=link.dataset.package==='win'?'win':'mac';
     if(chips.open)chips.close();
     showGuide(os,true);
     try{sessionStorage.setItem(sessionKey,os)}catch{}
@@ -77,34 +77,37 @@ for(const key of ['win','arm','intel']){
   });
 }
 
-// Validate each package separately. A mod-only release must leave earlier packages usable.
-const repo = 'Daybreak365/countdown';
-const filenames = {
-  win:'2027-Launcher-Portable.exe', arm:'2027-Launcher-mac-AppleSilicon.zip', intel:'2027-Launcher-mac-Intel.zip'
-};
-function updatePackages(releases) {
-  if (!Array.isArray(releases)) return;
-  for (const [key,filename] of Object.entries(filenames)) {
-    for (const r of releases) {
-      if (!r || r.draft || r.prerelease || !/^[\w.-]+$/.test(r.tag_name) || !Array.isArray(r.assets)) continue;
-      const expected = 'https://github.com/' + repo + '/releases/download/' + r.tag_name + '/' + filename;
-      const a = r.assets.find(v=> v.name === filename && v.state === 'uploaded' && v.size > 0 && v.browser_download_url === expected);
-      if (!a) continue;
-      const link = document.querySelector('[data-package="'+key+'"]');
-      link.href = expected;
-      const size = Math.round(a.size / 1e6) + ' MB';
-      if (key !== 'win') link.querySelector('span').textContent = 'ZIP · '+size;
-      else {
-        descriptions.win='Windows 10/11 64비트 · EXE '+size;
-        if(guideOS==='win')byId('spec').textContent=descriptions.win;
-      }
-      break;
+// Keep GitHub's /latest/download/ URLs even after metadata loads. GitHub
+// chooses the release at click time, including on tabs left open during a build.
+function updatePackages(release) {
+  if (!release || release.draft || release.prerelease || !Array.isArray(release.assets)) return;
+  for (const link of packages) {
+    const filename = link.pathname.split('/').pop();
+    const asset = release.assets.find(a => a.name === filename && a.state === 'uploaded' && a.size > 0);
+    const windows = link.dataset.package === 'win';
+    if (!asset) {
+      // The workflow can publish the mod even when a launcher build fails.
+      link.dataset.unavailable = 'true';
+      link.href = 'https://github.com/Daybreak365/countdown/releases/latest';
+      link.querySelector('span').textContent = windows ? 'Windows 파일 없음 · 릴리스 보기' : '파일 없음 · 릴리스 보기';
+      link.classList.remove('mint');
+      continue;
+    }
+    const size = Math.round(asset.size / 1e6) + ' MB';
+    if (windows) {
+      descriptions.win = 'Windows 10/11 64비트 · EXE ' + size;
+      if (guideOS === 'win') byId('spec').textContent = descriptions.win;
+    } else {
+      link.querySelector('span').textContent = 'ZIP · ' + size;
     }
   }
 }
-// Links in the HTML point to verified build 3 even offline or when GitHub rate-limits a visitor.
+
+// The links in the HTML work immediately, even if the API is rate-limited.
 const controller = new AbortController();
-const deadline = setTimeout(()=>controller.abort(), 5000);
-fetch('https://api.github.com/repos/'+repo+'/releases?per_page=20',{signal:controller.signal,credentials:'omit'})
-  .then(response=>response.ok ? response.json() : [])
-  .then(updatePackages).catch(()=>{}).finally(()=>clearTimeout(deadline));
+const deadline = setTimeout(() => controller.abort(), 5000);
+fetch('https://api.github.com/repos/Daybreak365/countdown/releases/latest', {
+  signal:controller.signal, credentials:'omit', cache:'no-store'
+})
+  .then(response => response.ok ? response.json() : null)
+  .then(updatePackages).catch(() => {}).finally(() => clearTimeout(deadline));
