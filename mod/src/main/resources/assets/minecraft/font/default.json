@@ -89,6 +89,15 @@
       "chars": [
         "\ue9ae"
       ]
+    },
+    {
+      "type": "bitmap",
+      "file": "newyearcountdown:font/keys_menu.png",
+      "ascent": 8,
+      "height": 10,
+      "chars": [
+        "\ue9af\ue9b0"
+      ]
     }
   ]
 }

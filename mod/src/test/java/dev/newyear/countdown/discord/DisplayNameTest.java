@@ -26,6 +26,41 @@ class DisplayNameTest {
             }
         } finally { DiscordConfig.get().showAvatarInChat = before; }
     }
+    /** 자기 이름은 누구나, 대상을 적는 것(남의 이름)은 관리자만. 짧은 이름 /표시이름 도 같다. */
+    @Test void everyoneEditsTheirOwnNameButOnlyAdminsEditOthers() throws Exception {
+        net.minecraft.SharedConstants.tryDetectVersion();
+        net.minecraft.server.Bootstrap.bootStrap();
+        var dispatcher = new com.mojang.brigadier.CommandDispatcher<net.minecraft.commands.CommandSourceStack>();
+        DisplayNames.commands(dispatcher);
+        var player = source(net.minecraft.server.permissions.LevelBasedPermissionSet.ALL);
+        var moderator = source(net.minecraft.server.permissions.LevelBasedPermissionSet.GAMEMASTER);
+        var admin = source(net.minecraft.server.permissions.LevelBasedPermissionSet.ADMIN);
+        for (String name : new String[]{"displayname", "표시이름"}) {
+            for (var s : java.util.List.of(player, moderator, admin)) assertTrue(runs(dispatcher, s, name), name);
+            assertFalse(runs(dispatcher, player, name + " Steve"), name);
+            assertFalse(runs(dispatcher, moderator, name + " Steve"), name);
+            assertTrue(runs(dispatcher, admin, name + " Steve"), name);
+            // 접속자의 디스코드 닉네임이 담긴 자동 완성도 관리자에게만 보인다
+            assertTrue(dispatcher.getCompletionSuggestions(dispatcher.parse(name + " ", player)).get().isEmpty());
+        }
+        UUID me = UUID.randomUUID(), other = UUID.randomUUID();
+        assertTrue(DisplayNames.mayEdit(me, me, false));
+        assertFalse(DisplayNames.mayEdit(me, other, false));
+        assertTrue(DisplayNames.mayEdit(me, other, true));
+    }
+
+    private static net.minecraft.commands.CommandSourceStack source(net.minecraft.server.permissions.PermissionSet permissions) {
+        return new net.minecraft.commands.CommandSourceStack(net.minecraft.commands.CommandSource.NULL, net.minecraft.world.phys.Vec3.ZERO,
+                net.minecraft.world.phys.Vec2.ZERO, null, permissions, Component.literal("test"), null);
+    }
+
+    /** 끝까지 읽혀 실행할 수 있는 명령인지. */
+    private static boolean runs(com.mojang.brigadier.CommandDispatcher<net.minecraft.commands.CommandSourceStack> dispatcher,
+                                net.minecraft.commands.CommandSourceStack source, String command) {
+        var parsed = dispatcher.parse(command, source);
+        return !parsed.getReader().canRead() && parsed.getContext().build(command).getLastChild().getCommand() != null;
+    }
+
     @TempDir Path dir;
 
     @Test void koreanNamesAreNormalizedAndPersistWithTheirStyle() throws Exception {

@@ -1,5 +1,6 @@
 package dev.newyear.countdown.discord;
 
+import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.newyear.countdown.NewYearCountdown;
@@ -53,27 +54,36 @@ public final class DisplayNames {
         });
         ServerPlayNetworking.registerGlobalReceiver(DisplayNamePackets.SaveC2S.ID,
                 (payload, context) -> save(context.player(), payload));
-        CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> {
-            var command = dispatcher.register(Commands.literal("displayname")
-                    .requires(Commands.hasPermission(Commands.LEVEL_ADMINS))
-                    .executes(c -> open(c.getSource(), c.getSource().getPlayerOrException()))
-                    .then(Commands.argument("대상", StringArgumentType.greedyString())
-                            .suggests((c, builder) -> {
-                                Set<String> names = new LinkedHashSet<>();
-                                for (ServerPlayer p : c.getSource().getServer().getPlayerList().getPlayers()) {
-                                    names.add(p.getScoreboardName());
-                                    DisplayNameStyle style = get(p.getUUID());
-                                    if (style != null) names.add(style.text());
-                                    var link = DiscordBot.links() == null ? null : DiscordBot.links().get(p.getUUID());
-                                    if (link != null) names.add(link.shownName());
-                                }
-                                return SharedSuggestionProvider.suggest(names, builder);
-                            })
-                            .executes(c -> openTarget(c.getSource(), StringArgumentType.getString(c, "대상")))));
-            dispatcher.register(Commands.literal("표시이름")
-                    .requires(Commands.hasPermission(Commands.LEVEL_ADMINS))
-                    .executes(c -> open(c.getSource(), c.getSource().getPlayerOrException())).redirect(command));
-        });
+        CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> commands(dispatcher));
+    }
+
+    /** 자기 이름은 누구나, 대상을 적어 남의 이름을 고치는 것은 관리자만. */
+    static void commands(CommandDispatcher<CommandSourceStack> dispatcher) {
+        var command = dispatcher.register(Commands.literal("displayname")
+                .executes(c -> open(c.getSource(), c.getSource().getPlayerOrException()))
+                .then(Commands.argument("대상", StringArgumentType.greedyString())
+                        .requires(Commands.hasPermission(Commands.LEVEL_ADMINS))
+                        .suggests((c, builder) -> {
+                            // 자동 완성은 requires 를 보지 않으므로 직접 막는다 (디스코드 닉네임이 들어 있다)
+                            if (!Commands.hasPermission(Commands.LEVEL_ADMINS).test(c.getSource())) return builder.buildFuture();
+                            Set<String> names = new LinkedHashSet<>();
+                            for (ServerPlayer p : c.getSource().getServer().getPlayerList().getPlayers()) {
+                                names.add(p.getScoreboardName());
+                                DisplayNameStyle style = get(p.getUUID());
+                                if (style != null) names.add(style.text());
+                                var link = DiscordBot.links() == null ? null : DiscordBot.links().get(p.getUUID());
+                                if (link != null) names.add(link.shownName());
+                            }
+                            return SharedSuggestionProvider.suggest(names, builder);
+                        })
+                        .executes(c -> openTarget(c.getSource(), StringArgumentType.getString(c, "대상")))));
+        dispatcher.register(Commands.literal("표시이름")
+                .executes(c -> open(c.getSource(), c.getSource().getPlayerOrException())).redirect(command));
+    }
+
+    /** 저장 패킷도 명령과 같은 기준으로 막는다 (편집기를 연 뒤 권한을 잃었거나 패킷을 꾸며 보낸 경우). */
+    static boolean mayEdit(UUID editor, UUID target, boolean admin) {
+        return admin || editor.equals(target);
     }
 
     public static DisplayNameStyle get(UUID id) { return store == null ? null : store.get(id); }
@@ -128,8 +138,8 @@ public final class DisplayNames {
 
     private static void save(ServerPlayer editor, DisplayNamePackets.SaveC2S payload) {
         String error = null;
-        if (!Commands.hasPermission(Commands.LEVEL_ADMINS).test(editor.createCommandSourceStack()))
-            error = "표시 이름 변경은 OP만 할 수 있습니다.";
+        if (!mayEdit(editor.getUUID(), payload.target(), Commands.hasPermission(Commands.LEVEL_ADMINS).test(editor.createCommandSourceStack())))
+            error = "다른 사람의 표시 이름은 관리자만 바꿀 수 있습니다.";
         else if (!payload.target().equals(EDITING.get(editor.getUUID())))
             error = "/displayname 명령으로 편집기를 다시 열어 주세요.";
         else if (store == null) error = "서버의 표시 이름 저장소가 준비되지 않았습니다.";

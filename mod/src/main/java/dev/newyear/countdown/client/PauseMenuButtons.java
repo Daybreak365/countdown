@@ -15,7 +15,7 @@ import net.minecraft.network.chat.Component;
 
 /**
  * ESC 메뉴: 설정 줄과 연결 끊기 사이에 [하이라이트 영상] [카운트다운 설정] 한 줄,
- * OP 라면 그 아래 [표시 이름 설정] 한 줄을 끼운다.
+ * 그 아래 [표시 이름 설정] 한 줄을 끼운다 (이 모드가 없는 서버에서는 표시 이름 줄을 뺀다).
  * 바닐라 메뉴는 두 칸 격자(반 칸 98, 한 줄 204, 줄 간격 24)를 화면 위아래 여백의 1:3 자리에 둔다.
  * 그 배치를 그대로 따르도록, 늘어난 높이의 1/4 만큼 위 줄들을 올리고 나머지만큼 연결 끊기부터 아래를 내린다.
  */
@@ -68,7 +68,7 @@ final class PauseMenuButtons {
         widgets.addAll(added);
     }
 
-    /** 서버는 쓸 수 있는 명령만 보내 주므로, 받은 명령 목록에 /displayname 이 있으면 OP 다. */
+    /** 서버는 쓸 수 있는 명령만 보내 주므로, 받은 명령 목록에 /displayname 이 있으면 자기 이름을 바꿀 수 있다 (이 모드가 있는 서버면 누구나). */
     private static boolean canEditDisplayName(Minecraft mc) {
         var connection = mc.getConnection();
         return connection != null && connection.getCommands().getRoot().getChild("displayname") != null;

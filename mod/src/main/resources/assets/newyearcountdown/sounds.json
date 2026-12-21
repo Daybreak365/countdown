@@ -687,15 +687,6 @@
       }
     ]
   },
-  "fish_cast": {
-    "sounds": [
-      {
-        "name": "newyearcountdown:fish_cast",
-        "stream": false,
-        "attenuation_distance": 12
-      }
-    ]
-  },
   "fish_plop": {
     "sounds": [
       {
@@ -739,15 +730,6 @@
         "name": "newyearcountdown:fish_hook",
         "stream": false,
         "attenuation_distance": 14
-      }
-    ]
-  },
-  "fish_reel": {
-    "sounds": [
-      {
-        "name": "newyearcountdown:fish_reel",
-        "stream": false,
-        "attenuation_distance": 8
       }
     ]
   },
@@ -829,6 +811,52 @@
         "name": "newyearcountdown:fish_sell",
         "stream": false,
         "attenuation_distance": 14
+      }
+    ]
+  },
+  "fish_heave": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:fish_heave_1",
+        "stream": false,
+        "attenuation_distance": 10
+      },
+      {
+        "name": "newyearcountdown:fish_heave_2",
+        "stream": false,
+        "attenuation_distance": 10
+      },
+      {
+        "name": "newyearcountdown:fish_heave_3",
+        "stream": false,
+        "attenuation_distance": 10
+      }
+    ]
+  },
+  "fish_tick": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:fish_tick",
+        "stream": false,
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "fish_yank": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:fish_yank",
+        "stream": false,
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "fish_shake": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:fish_shake",
+        "stream": false,
+        "attenuation_distance": 10
       }
     ]
   }

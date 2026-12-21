@@ -3,14 +3,14 @@ package dev.newyear.countdown.client.fishing;
 import dev.newyear.countdown.casino.CasinoChips;
 import dev.newyear.countdown.fishing.Catch;
 import dev.newyear.countdown.fishing.FishFight;
+import dev.newyear.countdown.fishing.FishFight.Heave;
+import dev.newyear.countdown.fishing.FishFight.Move;
 import dev.newyear.countdown.fishing.FishItem;
 import dev.newyear.countdown.fishing.FishPackets.CaughtS2C;
 import dev.newyear.countdown.fishing.FishPackets.SoldS2C;
 import dev.newyear.countdown.fishing.FishMarketLayout;
 import dev.newyear.countdown.fishing.FishRules;
 import dev.newyear.countdown.fishing.FishRules.Kind;
-import dev.newyear.countdown.fishing.FloatEntity;
-import dev.newyear.countdown.fishing.WinterRodItem;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.DeltaTracker;
@@ -23,12 +23,10 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
-import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * 낚시 화면 표시. 던질 때: 조준점 아래 힘 막대(조준한 물까지 필요한 힘에 눈금). 줄다리기: 줄 팽팽함 막대, 남은 거리, 고개를 돌릴 쪽 화살표.
- * 낚으면 잠깐 뜨는 카드. 놓치면 까닭 한 줄.
+ * 낚시 화면 표시. 줄다리기: 줄 팽팽함 막대(초록에 두면 된다), 남은 거리(m), 버틸 쪽 화살표. 낚으면 잠깐 뜨는 카드. 놓치면 까닭 한 줄.
  */
 final class FishingHud {
     private static final String K = "fishing.newyearcountdown.";
@@ -83,13 +81,12 @@ final class FishingHud {
         Font font = mc.font;
         FishFight f = FishingClient.fight;
         if (f != null && f.result() == FishFight.Result.GOING) fight(ctx, font, f, cx, cy, pt);
-        else if (p.isUsingItem() && p.getUseItem().getItem() instanceof WinterRodItem rod) charge(ctx, p, rod, cx, cy, pt);
         else if (FishingClient.bite != null) bite(ctx, cx, cy, pt);
         else if (line == null) market(ctx, mc, p, cx, cy);
         if (card != null && cardTicks >= 0) card(ctx, font, card, cx, pt);
         if (line != null) {
             float t = lineTicks + pt, a = Mth.clamp(Math.min((LINE - t) / 8, 1), 0.05f, 1);
-            tag(ctx, font, line, cx, f != null ? cy - 36 : cy + 20, lineColor, a);
+            tag(ctx, font, line, cx, f != null ? cy - 40 : cy + 20, lineColor, a);
         }
     }
 
@@ -110,25 +107,17 @@ final class FishingHud {
         tag(ctx, mc.font, hint, cx, cy + 14, 0xFFFFFFFF, 1);
     }
 
-    /** 힘 막대. 조준한 물에 닿는 힘에 금 눈금을 그려서, 거기까지 모았다 놓으면 그 자리에 떨어진다는 것을 알게 한다. */
-    private static void charge(GuiGraphicsExtractor ctx, LocalPlayer p, WinterRodItem rod, int cx, int cy, float pt) {
-        float power = Math.min(1, (p.getTicksUsingItem() + pt) / WinterRodItem.FULL);
-        int w = 80, x = cx - w / 2, y = cy + 14;
-        ctx.fill(x - 1, y - 1, x + w + 1, y + 5, 0xC0101216);
-        ctx.fillGradient(x, y, x + Math.round(w * power), y + 4, 0xFFBFE6FF, 0xFF6EB8F0);
-        Vec3 aim = FloatEntity.aimed(p, rod.rod.cast + 6);
-        if (aim == null) return;
-        double d = aim.subtract(p.getEyePosition()).horizontalDistance(), low = FloatEntity.range(rod.rod, 0), high = FloatEntity.range(rod.rod, 1);
-        if (d > high) return;
-        int tx = x + (int) Math.round(w * Mth.clamp((d - low) / (high - low), 0, 1));
-        boolean enough = FloatEntity.range(rod.rod, power) >= d;
-        ctx.fill(tx - 1, y - 3, tx + 1, y + 7, enough ? 0xFFFFE08A : 0xFFFFFFFF);
-    }
-
     /** 물었다: 조준점 둘레에 조여드는 네 귀퉁이. */
     private static void bite(GuiGraphicsExtractor ctx, int cx, int cy, float pt) {
         float u = Mth.clamp((FishingClient.biteTicks + pt) / FishingClient.bite.window(), 0, 1);
-        int r = Math.round(26 - 14 * u), c = FishingClient.biteTicks <= FishRules.PERFECT ? 0xFFFFE08A : 0xFFFF9A7A, n = 6;
+        int c = FishingClient.biteTicks <= FishRules.PERFECT ? 0xFFFFE08A : 0xFFFF9A7A;
+        corners(ctx, cx, cy, Math.round(26 - 14 * u), c);
+        ctx.fill(cx - 1, cy - 16, cx + 1, cy - 9, c);
+        ctx.fill(cx - 1, cy - 7, cx + 1, cy - 5, c);
+    }
+
+    private static void corners(GuiGraphicsExtractor ctx, int cx, int cy, int r, int c) {
+        int n = 6;
         for (int sx = -1; sx <= 1; sx += 2) {
             for (int sy = -1; sy <= 1; sy += 2) {
                 int x = cx + sx * r, y = cy + sy * r;
@@ -136,49 +125,75 @@ final class FishingHud {
                 ctx.fill(x - 1, Math.min(y, y - sy * n), x + 1, Math.max(y, y - sy * n), c);
             }
         }
-        ctx.fill(cx - 1, cy - 16, cx + 1, cy - 9, c);
-        ctx.fill(cx - 1, cy - 7, cx + 1, cy - 5, c);
     }
 
     /** 막대의 오른쪽 끝에 해당하는 팽팽함. */
-    private static final float SCALE = 1.25f;
+    private static final float SCALE = 1.2f;
+    /** 화면에 보이는 바늘 (팽팽함을 부드럽게 따라간다). */
+    private static float needle;
+    private static double needleAt;
+
+    private static int at(int x, int w, float tension) {
+        return x + Math.round(w * Mth.clamp(tension / SCALE, 0, 1));
+    }
 
     private static void fight(GuiGraphicsExtractor ctx, Font font, FishFight f, int cx, int cy, float pt) {
-        int w = 116, x = cx - w / 2, y = cy + 26;
-        // 줄 팽팽함: 왼쪽 파랑(느슨), 초록, 주황, 오른쪽 빨강(끊어짐)
-        int slack = x + Math.round(w * 0.12f / SCALE), warm = x + Math.round(w * 0.78f / SCALE), red = x + Math.round(w / SCALE);
-        ctx.fill(x - 2, y - 2, x + w + 2, y + 8, 0xC0101216);
-        ctx.fill(x, y, slack, y + 6, 0xFF4A7FB8);
-        ctx.fill(slack, y, warm, y + 6, 0xFF4FA864);
-        ctx.fill(warm, y, red, y + 6, 0xFFE0A03A);
-        ctx.fill(red, y, x + w, y + 6, 0xFFD64545);
-        float t = Mth.clamp(f.tension() / SCALE, 0, 1);
-        int mx = x + Math.round(w * t);
-        ctx.fill(mx - 2, y - 4, mx + 2, y + 10, 0xFF101216);
-        ctx.fill(mx - 1, y - 3, mx + 1, y + 9, 0xFFFFFFFF);
+        int w = 132, x = cx - w / 2, y = cy + 50;   // 찌가 보이는 조준점 둘레는 비워 둔다
+        double now = FishingAnim.now(), dt = Mth.clamp(now - needleAt, 0, 20);
+        needleAt = now;
+        needle += (f.tension() - needle) * (1 - (float) Math.exp(-dt * 0.9));
+        float since = FishingClient.heaveTicks + pt;
+        Heave h = FishingClient.lastHeave;
+        boolean hot = f.tension() > 1, good = f.tension() >= FishFight.LOW && f.tension() <= FishFight.HIGH;
+        // 줄 팽팽함: 왼쪽 파랑(느슨: 바늘이 빠진다), 가운데 초록(알맞다), 오른쪽 빨강(끊어진다)
+        int slack = at(x, w, FishFight.SLACK), low = at(x, w, FishFight.LOW), high = at(x, w, FishFight.HIGH), red = at(x, w, 1);
+        ctx.fill(x - 2, y - 2, x + w + 2, y + 10, 0xD0101216);
+        ctx.fill(x, y, slack, y + 8, 0xFF3F6FA8);
+        ctx.fill(slack, y, low, y + 8, 0xFF3A4A52);
+        ctx.fill(low, y, high, y + 8, good ? 0xFF5FD07A : 0xFF3F8A54);
+        ctx.fill(high, y, red, y + 8, 0xFF7A6436);
+        ctx.fill(red, y, x + w, y + 8, hot && ((int) (now * 0.7) & 1) == 0 ? 0xFFFF6A5A : 0xFFC03A3A);
+        // 제대로 당기면 초록이 번쩍인다
+        if ((h == Heave.GOOD || h == Heave.CATCH) && since < 5) ctx.fill(low, y - 2, high, y + 10, Math.round(200 * (1 - since / 5)) << 24 | 0xE8FFE0);
+        else if ((h == Heave.HARD || h == Heave.TORN) && since < 5) ctx.fill(x - 2, y - 2, x + w + 2, y + 10, Math.round(130 * (1 - since / 5)) << 24 | 0xFF4030);
+        // 이어 당긴 박자: 초록 밑의 점
+        for (int i = 0; i < f.combo(); i++) ctx.fill(low + 2 + i * 7, y + 11, low + 7 + i * 7, y + 13, 0xFFBFFFC8);
+        int mx = at(x, w, needle);
+        ctx.fill(mx - 2, y - 5, mx + 2, y + 13, 0xFF101216);
+        ctx.fill(mx - 1, y - 4, mx + 1, y + 12, 0xFFFFFFFF);
         // 끊어지기까지, 바늘이 빠지기까지 남은 여유
         float danger = Math.max(f.strain(), f.looseness());
-        if (danger > 0.02f) {
-            int c = f.strain() > f.looseness() ? 0xFFFF5A5A : 0xFF7FC4FF;
-            ctx.fill(x, y + 10, x + Math.round(w * Math.min(1, danger)), y + 12, c);
+        if (danger > 0.05f) ctx.fill(x, y + 14, x + Math.round(w * Math.min(1, danger)), y + 16, f.strain() >= f.looseness() ? 0xFFFF5A5A : 0xFF7FC4FF);
+        // 남은 거리: 당길 때마다 줄어드는 숫자
+        Component far = Component.translatable(K + "meters", String.format(java.util.Locale.ROOT, "%.1f", f.dist() * FishingClient.reach()));
+        int fw = font.width(far) + 13, fx = cx - fw / 2, fy = y - 15;
+        ctx.fill(fx - 4, fy - 3, fx + fw + 4, fy + 10, 0xB0101216);
+        fish(ctx, fx, fy, f.running() || f.airborne() ? 0xFFFFB08A : 0xFFEAF4FF);
+        ctx.text(font, far, fx + 13, fy, since < 5 && (h == Heave.GOOD || h == Heave.CATCH) ? 0xFFBFFFC8 : 0xFFFFFFFF, true);
+
+        // 버틸 쪽: 물고기가 끌고 가는 쪽의 반대. 몸을 틀면(예고) 흐리게 먼저 보인다
+        Move m = f.move();
+        boolean pulls = m == Move.LEFT || m == Move.RIGHT || m == Move.DIVE;
+        if (pulls) {
+            int c = f.warning() ? 0x90FFFFFF : f.tension() > 0.9f ? 0xFFFFB04A : f.resist() > 0.7f ? 0xFF7CF08A : 0xFFFF7A6A;
+            int shift = f.tension() > 0.9f ? 0 : (int) (now * 0.6 % 4);
+            for (int i = 0; i < 3; i++) {
+                int o = 28 + i * 9 + shift;
+                if (m == Move.DIVE) lift(ctx, cx, cy - o + 6, c);
+                else chevron(ctx, cx + (m == Move.LEFT ? o : -o), cy, m == Move.LEFT ? 1 : -1, c);
+            }
         }
-        // 남은 거리: 왼쪽 끝이 나, 물고기가 왼쪽에 닿으면 낚는다
-        int dy = y - 9;
-        ctx.fill(x, dy, x + w, dy + 1, 0x90FFFFFF);
-        ctx.fill(x - 1, dy - 2, x + 1, dy + 3, 0xFFFFE08A);
-        int fx = x + Math.round((w - 9) * Mth.clamp(f.dist() / FishFight.SPOOL, 0, 1));
-        fish(ctx, fx, dy - 3, f.running() ? 0xFFFFB08A : 0xFFEAF4FF);
-        // 고개를 돌릴 쪽: 물고기가 달아나는 쪽의 반대
-        if (f.running() && f.dir() != 0) {
-            int want = -f.dir(), lean = FishingClient.lean();
-            int c = lean == want ? 0xFF7CF08A : lean == f.dir() ? 0xFFFF7A6A : 0xFFFFFFFF;
-            int shift = (int) (System.currentTimeMillis() / 90 % 4);
-            for (int i = 0; i < 3; i++) chevron(ctx, cx + want * (30 + i * 9 + shift), cy, want, c);
-        }
+        // 뛰어올랐다 떨어진 직후: 지금 당기면 크게 끌려온다
+        if (f.ripe()) corners(ctx, cx, cy, 18, 0xFFFFE08A);
         if (FishingClient.fights <= HINTS) {
-            Component how = Component.translatable(f.running() ? f.dir() != 0 ? K + "how.lean" : K + "how.wait" : K + "how.reel");
-            tag(ctx, font, how, cx, y + 18, 0xFFFFFFFF, 1);
+            String how = f.ripe() ? "now" : m == Move.JUMP ? "jump" : pulls ? f.tension() > 0.95f ? "give" : "hold" : f.tension() > 1 ? "easy" : "pull";
+            tag(ctx, font, Component.translatable(K + "how." + how), cx, y + 21, 0xFFFFFFFF, 1);
         }
+    }
+
+    /** 위를 가리키는 꺾쇠 (11 × 5). */
+    private static void lift(GuiGraphicsExtractor ctx, int x, int y, int color) {
+        for (int r = -5; r <= 5; r++) ctx.fill(x + r, y + Math.abs(r) - 1, x + r + 1, y + Math.abs(r) + 1, color);
     }
 
     /** dir 쪽을 가리키는 꺾쇠 (5 × 11). */

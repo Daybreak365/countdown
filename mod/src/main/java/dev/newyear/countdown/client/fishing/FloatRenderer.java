@@ -3,7 +3,6 @@ package dev.newyear.countdown.client.fishing;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import dev.newyear.countdown.client.JjanGlassMesh;
 import dev.newyear.countdown.fishing.FishRules.Kind;
 import dev.newyear.countdown.fishing.FloatEntity;
 import net.minecraft.client.Minecraft;
@@ -13,14 +12,17 @@ import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * 찌와 줄, 그리고 그 밑의 물고기. 물고기는 다가올 때부터 진짜 그 물고기의 그림자로 보이고, 빛나는 물고기는 물속에서도 은은하게 빛난다.
+ * 바닐라 찌와 줄, 그리고 그 밑의 물고기. 물고기는 다가올 때부터 진짜 그 물고기의 그림자로 보이고, 빛나는 물고기는 물속에서도 은은하게 빛난다.
  * 줄은 늘어질수록 처지고, 팽팽해질수록 곧아지며 흰색에서 주황·빨강으로 바뀐다.
  */
 public class FloatRenderer extends EntityRenderer<FloatEntity, FloatRenderer.State> {
@@ -29,6 +31,7 @@ public class FloatRenderer extends EntityRenderer<FloatEntity, FloatRenderer.Sta
         float pt;
     }
 
+    private static final RenderType HOOK = RenderTypes.entityCutoutCull(Identifier.withDefaultNamespace("textures/entity/fishing/fishing_hook.png"));
     /** 물속 그림자의 색과 남기는 원래 색. */
     private static final int DEEP = 0x14304A;
     private static final float SHADE = 0.34f;
@@ -61,30 +64,31 @@ public class FloatRenderer extends EntityRenderer<FloatEntity, FloatRenderer.Sta
     public void submit(State state, PoseStack m, SubmitNodeCollector collector, CameraRenderState camera) {
         FloatEntity e = state.entity;
         float pt = state.pt, t = e.phaseTicks + pt, age = e.tickCount + pt;
-        Player owner = e.level().getEntity(e.ownerId()) instanceof Player p ? p : null;
+        Player owner = e.getPlayerOwner();
         Vec3 base = e.getPosition(pt);
         byte phase = e.phase();
         float tension = 0;
         // 찌의 자리: 물결에 까딱이고, 건드리면 톡 잠기고, 물면 쑥 끌려 들어간다
         Vec3 at = base;
-        float tilt = 0.10f * Mth.sin(age * 0.11f);
-        double bob = 0.02 * Math.sin(age * 0.13);
+        double bob = 0.02 * Math.sin(age * 0.13), water = 0;
+        boolean air = false;
         switch (phase) {
-            case FloatEntity.FLY -> {
-                bob = 0;
-                tilt = age * 0.5f;
-            }
+            case FloatEntity.FLY -> bob = 0;
             case FloatEntity.APPROACH -> bob -= 0.11 * pulse(e.nibbleTicks + pt, 6);
             case FloatEntity.BITE -> {
-                bob = -0.26 * Math.min(1, t / 2) + 0.04 * Math.sin(t * 2.6);
-                tilt = 0.3f * Mth.sin(t * 1.9f);
+                bob = -0.34 * Math.min(1, t / 2) + 0.05 * Math.sin(t * 2.6);
                 tension = 0.5f;
             }
             case FloatEntity.FIGHT -> {
                 Vec3 mine = FishingClient.mine(e, pt);
                 if (mine != null) at = mine;
-                tension = owner == null ? 0.4f : FishingClient.tug(e, owner).tension();
+                FishingClient.Tug g = FishingClient.tug(e, pt);
+                tension = g.tension();
                 bob = -0.12 + 0.05 * Math.sin(t * 1.3);
+                water = at.y - base.y;
+                air = g.leap() >= 0;
+                // 뛰어오르면 줄도 함께 떠오른다
+                if (air) at = at.add(0, jump(FishModels.shown(e.length()), g.leap()), 0);
             }
             default -> {
             }
@@ -95,24 +99,24 @@ public class FloatRenderer extends EntityRenderer<FloatEntity, FloatRenderer.Sta
         m.pushPose();
         m.translate(at.x - base.x, at.y - base.y, at.z - base.z);
         fish(e, owner, phase, t, at, m, collector, state.lightCoords, pt, camera.pos.y > at.y);
-        if (phase < FloatEntity.LAND) {
+        if (phase < FloatEntity.LAND && !air) {
             m.pushPose();
-            m.translate(0, bob, 0);
-            m.rotate(Axis.ZP.rotation(tilt));
-            m.scale(big, big, big);
-            floater(m, collector, state.lightCoords);
+            m.translate(0, bob + 0.1 * big, 0);
+            m.scale(0.5f * big, 0.5f * big, 0.5f * big);
+            m.rotate(camera.orientation);
+            hook(m, collector, state.lightCoords);
             m.popPose();
         }
         m.popPose();
         if (owner != null && phase < FloatEntity.LAND) {
-            Vec3 from = FishingAnim.tipOf(owner, camera, pt), to = at.add(0, bob + (phase == FloatEntity.FLY ? 0 : 0.12 * big), 0);
+            Vec3 from = FishingAnim.tipOf(owner, camera, pt), to = air ? at.add(0, 0.15, 0) : at.add(0, bob + 0.22 * big, 0);
             float sag = switch (phase) {
                 case FloatEntity.FLY -> 0.25f;
                 case FloatEntity.BITE -> 0.1f;
                 case FloatEntity.FIGHT -> Math.max(0, 0.45f - tension);
                 default -> 0.55f;
             };
-            line(m, collector, from.subtract(base), to.subtract(base), sag, phase == FloatEntity.FIGHT ? tension : 0, phase == FloatEntity.FLY ? -1000 : at.y - base.y + 0.02);
+            line(m, collector, from.subtract(base), to.subtract(base), sag, phase == FloatEntity.FIGHT ? tension : 0, phase == FloatEntity.FLY ? -1000 : water + 0.02);
         }
         super.submit(state, m, collector, camera);
     }
@@ -122,19 +126,23 @@ public class FloatRenderer extends EntityRenderer<FloatEntity, FloatRenderer.Sta
         return t < 0 || t > n ? 0 : Math.sin(Math.PI * Math.sqrt(t / n));
     }
 
-    private static void floater(PoseStack m, SubmitNodeCollector collector, int light) {
-        collector.submitCustomGeometry(m, RenderTypes.entityCutout(FishModels.WHITE), (p, vc) -> {
-            box(vc, p, 0.012f, -0.13f, -0.05f, 0xFF3A3A40, light);
-            box(vc, p, 0.042f, -0.05f, 0.012f, 0xFFF6F8FA, light);
-            box(vc, p, 0.052f, -0.03f, -0.002f, 0xFFF6F8FA, light);
-            box(vc, p, 0.044f, 0.012f, 0.055f, 0xFFE23B3B, light);
-            box(vc, p, 0.030f, 0.055f, 0.075f, 0xFFE23B3B, light);
-            box(vc, p, 0.009f, 0.075f, 0.16f, 0xFFFFD25A, light);
+    /** 바닐라 찌 그림. */
+    private static void hook(PoseStack m, SubmitNodeCollector collector, int light) {
+        collector.submitCustomGeometry(m, HOOK, (p, vc) -> {
+            corner(vc, p, light, 0, 0, 0, 1);
+            corner(vc, p, light, 1, 0, 1, 1);
+            corner(vc, p, light, 1, 1, 1, 0);
+            corner(vc, p, light, 0, 1, 0, 0);
         });
     }
 
-    private static void box(VertexConsumer vc, PoseStack.Pose p, float r, float y0, float y1, int color, int light) {
-        JjanGlassMesh.box(vc, p, -r, y0, -r, r, y1, r, color, light);
+    private static void corner(VertexConsumer vc, PoseStack.Pose p, int light, float x, float y, float u, float v) {
+        vc.addVertex(p, x - 0.5f, y - 0.5f, 0).setColor(-1).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(p, 0, 1, 0);
+    }
+
+    /** 뛰어오른 높이(칸). */
+    private static double jump(float size, float leap) {
+        return (0.9 + size * 0.8) * 4 * leap * (1 - leap);
     }
 
     // ------------------------------------------------------------------ 물고기
@@ -165,18 +173,22 @@ public class FloatRenderer extends EntityRenderer<FloatEntity, FloatRenderer.Sta
                 amp = 0.14f;
             }
             case FloatEntity.FIGHT -> {
-                FishingClient.Tug g = owner == null ? null : FishingClient.tug(e, owner);
+                FishingClient.Tug g = FishingClient.tug(e, pt);
                 Vec3 away = owner == null ? new Vec3(hx, 0, hz) : at.subtract(owner.getPosition(pt)).multiply(1, 0, 1);
                 if (away.lengthSqr() < 1e-4) away = new Vec3(hx, 0, hz);
                 away = away.normalize();
-                double turn = g == null ? 0 : g.side() * 0.9;
+                double turn = g.side() * 0.9;
                 hx = away.x * Math.cos(turn) - away.z * Math.sin(turn);
                 hz = away.x * Math.sin(turn) + away.z * Math.cos(turn);
-                boolean run = g != null && g.running();
+                boolean run = g.running();
+                if (g.leap() >= 0) {
+                    airborne(k, size, g.leap(), t, away, m, collector, light);
+                    return;
+                }
                 off = new Vec3(hx * size * 0.4, -depth * (run ? 0.9 : 0.55), hz * size * 0.4);
                 phi = t * (run ? 1.9f : 0.9f);
                 amp = run ? 0.16f : 0.10f;
-                curve = g == null ? 0 : -g.side() * 0.12f;
+                curve = -g.side() * 0.12f;
             }
             case FloatEntity.LAND -> {
                 leap(e, owner, k, size, t, at, m, collector, light, pt);
@@ -198,6 +210,20 @@ public class FloatRenderer extends EntityRenderer<FloatEntity, FloatRenderer.Sta
         m.rotate(Axis.YP.rotation((float) Math.atan2(hz, -hx)));
         m.scale(scale, above ? 1 : scale, scale);
         shadow(k, m, collector, light, phi, amp, curve, above);
+        m.popPose();
+    }
+
+    /** 바늘을 털려고 뛰어오른 물고기: 물 밖이라 진짜 모습이 다 보인다. */
+    private static void airborne(Kind k, float size, float leap, float t, Vec3 away, PoseStack m, SubmitNodeCollector collector, int light) {
+        m.pushPose();
+        m.translate(0, 0.1, 0);
+        m.rotate(Axis.YP.rotation((float) Math.atan2(away.z, -away.x) + 1.1f));
+        m.rotate(Axis.ZP.rotation(1.15f - 2.3f * leap));
+        m.rotate(Axis.XP.rotation(0.45f * Mth.sin(t * 1.9f)));
+        m.scale(size, size, size);
+        FishModels.Model model = FishModels.get(k);
+        FishModels.Look look = new FishModels.Look(t * 2.6f, k.junk() ? 0 : 0.26f, 0, 1, 0);
+        collector.submitCustomGeometry(m, RenderTypes.entityCutout(FishModels.WHITE), (p, vc) -> FishModels.draw(vc, p, model, light, look));
         m.popPose();
     }
 

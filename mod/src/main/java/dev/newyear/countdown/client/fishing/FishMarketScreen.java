@@ -8,12 +8,12 @@ import dev.newyear.countdown.fishing.Catch;
 import dev.newyear.countdown.fishing.FishItem;
 import dev.newyear.countdown.fishing.FishMarket;
 import dev.newyear.countdown.fishing.FishMarket.Held;
+import dev.newyear.countdown.fishing.FishMarket.Ware;
 import dev.newyear.countdown.fishing.FishPackets.BookS2C;
 import dev.newyear.countdown.fishing.FishPackets.MarketC2S;
 import dev.newyear.countdown.fishing.FishPackets.Page;
 import dev.newyear.countdown.fishing.FishRules;
 import dev.newyear.countdown.fishing.FishRules.Kind;
-import dev.newyear.countdown.fishing.FishRules.Rod;
 import dev.newyear.countdown.fishing.Fishing;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -29,8 +29,8 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -43,7 +43,7 @@ public final class FishMarketScreen extends Screen {
     private static final int W = 292, H = 204, CELL = 25, COLS = 10, ROWS = 5, BOOK_COLS = 7, BOOK_CELL = 23;
     private static final int INK = 0xFF2E3B4F, SHADE = 0xFF6F7E92, SEA = 0xFF1B4A66, SEA_DARK = 0xFF12364C, SEA_LIGHT = 0xFF2A6484, GOLD = 0xFFE8C46A,
             TEXT = 0xFFEFF5F8, MUTED = 0xFFA9C0CE;
-    private static final int SELL = 0, RODS = 1, BOOK = 2;
+    private static final int SELL = 0, GEAR = 1, BOOK = 2;
 
     private final BookS2C data;
     private final Set<Integer> keep = new HashSet<>();
@@ -56,9 +56,9 @@ public final class FishMarketScreen extends Screen {
     private @Nullable Button sellAll;
 
     public FishMarketScreen(BookS2C data) {
-        super(Component.translatable(data.market() ? K + "title" : K + "tab.book"));
+        super(Component.translatable(K + "title"));
         this.data = data;
-        this.tab = data.market() ? SELL : BOOK;
+        this.tab = SELL;
     }
 
     @Override
@@ -73,21 +73,19 @@ public final class FishMarketScreen extends Screen {
         buys.clear();
         sellAll = null;
         refresh();
-        if (data.market()) {
-            for (int t = 0; t < 3; t++) {
-                int to = t;
-                Button b = Button.builder(Component.translatable(K + "tab." + (t == SELL ? "sell" : t == RODS ? "rods" : "book")), x -> {
-                    tab = to;
-                    scroll = 0;
-                    rebuildWidgets();
-                }).bounds(left + 8 + t * 66, top + 5, 64, 16).build();
-                b.active = tab != t;
-                addRenderableWidget(b);
-            }
+        for (int t = 0; t < 3; t++) {
+            int to = t;
+            Button b = Button.builder(Component.translatable(K + "tab." + (t == SELL ? "sell" : t == GEAR ? "gear" : "book")), x -> {
+                tab = to;
+                scroll = 0;
+                rebuildWidgets();
+            }).bounds(left + 8 + t * 66, top + 5, 64, 16).build();
+            b.active = tab != t;
+            addRenderableWidget(b);
         }
         if (tab == SELL) {
             sellAll = addRenderableWidget(Button.builder(Component.empty(), b -> sellAll()).bounds(left + W - 158, top + H - 26, 150, 20).build());
-        } else if (tab == RODS) {
+        } else if (tab == GEAR) {
             for (int i = 0; i < 4; i++) {
                 int k = i;
                 buys.add(addRenderableWidget(Button.builder(Component.empty(), b -> buy(k)).bounds(left + W - 92, top + 32 + i * 42, 78, 20).build()));
@@ -132,17 +130,14 @@ public final class FishMarketScreen extends Screen {
         if (minecraft == null || minecraft.player == null) return;
         long money = CasinoBank.chipValue(minecraft.player);
         for (int i = 0; i < buys.size(); i++) {
-            Item item = item(i);
-            boolean owned = FishMarket.has(minecraft.player, item);
-            long price = i < 3 ? FishRules.RODS[i].price : owned ? FishMarket.KEEPNET_PRICE : 0;
+            Ware w = FishMarket.WARES[i];
+            long price = FishMarket.price(minecraft.player, w);
             Button b = buys.get(i);
-            b.active = price == 0 ? !owned : money >= price;
-            b.setMessage(price == 0 ? Component.translatable(owned ? K + "owned" : K + "free") : Component.translatable(K + "buy", CasinoChips.format(price)));
+            b.active = price >= 0 && money >= price;
+            boolean charm = w == Ware.LURE || w == Ware.LUCK;
+            b.setMessage(price == 0 ? Component.translatable(K + "free") : price > 0 ? Component.translatable(K + "buy", CasinoChips.format(price))
+                    : Component.translatable(!charm ? K + "owned" : FishMarket.rod(minecraft.player).isEmpty() ? K + "norod" : K + "full"));
         }
-    }
-
-    private static Item item(int i) {
-        return i < 3 ? Fishing.RODS[i] : Fishing.KEEPNET;
     }
 
     private void sellAll() {
@@ -152,7 +147,7 @@ public final class FishMarketScreen extends Screen {
     }
 
     private void buy(int i) {
-        ClientPlayNetworking.send(new MarketC2S(data.pos(), i < 3 ? MarketC2S.BUY : MarketC2S.KEEPNET, i, 0, List.of()));
+        ClientPlayNetworking.send(new MarketC2S(data.pos(), MarketC2S.BUY, i, 0, List.of()));
     }
 
     // ------------------------------------------------------------------ 누르기
@@ -233,18 +228,15 @@ public final class FishMarketScreen extends Screen {
         ctx.fill(left + 7, top + 24, left + W - 7, y1, SEA);
         ctx.fill(left + 9, top + 26, left + W - 9, top + 27, GOLD);
         ctx.fill(left + 9, y1 - 3, left + W - 9, y1 - 2, GOLD);
-        if (tab == RODS) drawRods(ctx);   // 단추보다 뒤에
+        if (tab == GEAR) drawGear(ctx);   // 단추보다 뒤에
     }
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor ctx, int mouseX, int mouseY, float delta) {
         super.extractRenderState(ctx, mouseX, mouseY, delta);
         if (minecraft == null || minecraft.player == null) return;
-        if (!data.market()) ctx.text(font, title, left + 10, top + 9, INK, false);
-        if (data.market()) {
-            Component money = Component.translatable("casino.newyearcountdown.exchange.balance", CasinoChips.format(CasinoBank.chipValue(minecraft.player)));
-            ctx.text(font, money, left + W - 10 - font.width(money), top + 9, INK, false);
-        }
+        Component money = Component.translatable("casino.newyearcountdown.exchange.balance", CasinoChips.format(CasinoBank.chipValue(minecraft.player)));
+        ctx.text(font, money, left + W - 10 - font.width(money), top + 9, INK, false);
         switch (tab) {
             case SELL -> drawSell(ctx, mouseX, mouseY);
             case BOOK -> drawBook(ctx, mouseX, mouseY);
@@ -301,27 +293,22 @@ public final class FishMarketScreen extends Screen {
         ctx.fill(cx - 1, cy + 2, cx + 1, cy + 4, 0xFF5A4216);
     }
 
-    private void drawRods(GuiGraphicsExtractor ctx) {
-        for (int i = 0; i < 4; i++) {
-            int x = left + 12, y = top + 30 + i * 42;
+    private void drawGear(GuiGraphicsExtractor ctx) {
+        if (minecraft == null || minecraft.player == null) return;
+        for (int i = 0; i < FishMarket.WARES.length; i++) {
+            Ware ware = FishMarket.WARES[i];
+            int x = left + 12, y = top + 30 + i * 42, w = W - 24 - 42 - 86;
             ctx.fill(x, y, left + W - 12, y + 39, i % 2 == 0 ? SEA_DARK : 0xFF163F58);
-            item(ctx, new ItemStack(item(i)), x + 20, y + 19, 1.8f);
-            Component name = new ItemStack(item(i)).getHoverName();
-            ctx.text(font, name, x + 42, y + 5, i == 2 ? GOLD : TEXT, true);
-            int w = W - 24 - 42 - 86;
-            if (i < 3) {
-                Rod r = FishRules.RODS[i];
-                Component line = Component.translatable(K + "rod.grace", seconds(r.grace));
-                if (r.bite > 0) line = Component.empty().append(line).append(" · ").append(Component.translatable(K + "rod.bite", seconds(r.bite)));
-                wrap(ctx, Component.translatable(K + "rod.stats", r.cast, Math.round(r.reel / Rod.WINTER.reel * 100)), x + 42, y + 17, w, MUTED, 1);
-                wrap(ctx, line, x + 42, y + 27, w, MUTED, 1);
-            } else wrap(ctx, Component.translatable("item.newyearcountdown.keepnet.desc"), x + 42, y + 17, w, MUTED, 2);
+            ItemStack icon = new ItemStack(ware == Ware.ROD ? Items.FISHING_ROD : ware == Ware.KEEPNET ? Fishing.KEEPNET : Items.ENCHANTED_BOOK);
+            item(ctx, icon, x + 20, y + 19, 1.8f);
+            Component name = icon.getHoverName(), desc = Component.translatable(K + "gear." + ware.name().toLowerCase(java.util.Locale.ROOT));
+            if (ware == Ware.LURE || ware == Ware.LUCK) {
+                int l = FishMarket.level(minecraft.player, ware);
+                name = Component.empty().append(FishMarket.charm(minecraft.player, ware).value().description()).append("  " + "◆".repeat(l) + "◇".repeat(3 - l));
+            }
+            ctx.text(font, name, x + 42, y + 5, TEXT, true);
+            wrap(ctx, desc, x + 42, y + 17, w, MUTED, 2);
         }
-    }
-
-    /** 틱을 초로. */
-    private static String seconds(int ticks) {
-        return String.format(java.util.Locale.ROOT, "%.2f", ticks / 20f);
     }
 
     private void drawBook(GuiGraphicsExtractor ctx, int mx, int my) {
@@ -364,13 +351,14 @@ public final class FishMarketScreen extends Screen {
         if (p.record() > 0) wrap(ctx, Component.translatable(K + "book.record", FishRules.cm(p.record()), p.holder()), px + 6, ty, pw - 12, GOLD, 2);
     }
 
-    /** "강 · 얼음 구멍 (밤에만)" */
+    /** 잘 나오는 곳과 때. */
     private static Component where(Kind k) {
         List<Component> places = new ArrayList<>();
         for (FishRules.Place p : FishRules.Place.values()) if (k.lives(p)) places.add(Component.translatable(K + "place." + p.id));
-        Component all = places.size() == 3 ? Component.translatable(K + "place.any") : places.size() == 1 ? places.getFirst()
-                : Component.empty().append(places.get(0)).append(" · ").append(places.get(1));
-        return k.nightOnly() ? Component.translatable(K + "place.night", all) : k.dayOnly() ? Component.translatable(K + "place.day", all) : all;
+        if (places.size() == 3) places.set(0, Component.translatable(K + "place.any"));
+        else places.set(0, Component.translatable(K + "place.home", places.size() == 1 ? places.getFirst() : Component.empty().append(places.get(0)).append(" · ").append(places.get(1))));
+        Component home = places.getFirst();
+        return k.nightOnly() || k.dayOnly() ? Component.empty().append(home).append(". ").append(Component.translatable(K + (k.nightOnly() ? "place.night" : "place.day"))) : home;
     }
 
     private int wrap(GuiGraphicsExtractor ctx, Component t, int x, int y, int w, int color, int max) {

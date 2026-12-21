@@ -4,6 +4,7 @@
   "package": "dev.newyear.countdown.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
+    "FishingRodItemMixin",
     "TicketStorageMixin",
     "PhantomSpawnerMixin"
   ],
@@ -12,7 +13,6 @@
     "HandledScreenAccessor",
     "EntityMixin",
     "HumanoidModelMixin",
-    "LocalPlayerMixin",
     "PlayerModelMixin",
     "AvatarRendererMixin",
     "FirstPersonHandsMixin",

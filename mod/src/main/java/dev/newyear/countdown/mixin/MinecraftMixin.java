@@ -15,6 +15,14 @@ public abstract class MinecraftMixin {
     @Inject(method = "renderFrame", at = @At("HEAD"))
     private void newyearcountdown$reuseBuffers(CallbackInfo ci) {
         GeoBuffers.beginFrame();
+        dev.newyear.countdown.client.fishing.FishingClient.frame();
+    }
+
+    /** 찌가 물에 있는 동안의 우클릭은 낚시가 맡는다 (챔질·당기기·거두기). */
+    @Inject(method = "startUseItem", at = @At("HEAD"), cancellable = true)
+    private void newyearcountdown$fish(CallbackInfo ci) {
+        Minecraft mc = (Minecraft) (Object) this;
+        if (mc.player != null && dev.newyear.countdown.client.fishing.FishingClient.onUse(mc.player)) ci.cancel();
     }
 
     @Inject(method = "startAttack", at = @At("HEAD"), cancellable = true)

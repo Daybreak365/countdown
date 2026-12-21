@@ -7,6 +7,7 @@
     \\ue9aa 불꽃과 소리 물결 (불꽃놀이 소리)   \\ue9ab 반짝이는 음표 (불꽃놀이 음악)   … '음악 및 소리'의 불꽃 음량 슬라이더
     \\ue9ac 사람 + 초록 더하기 (서버 입장)   \\ue9ad 사람 + 빨강 빼기 (서버 퇴장)   … 채팅 입장·퇴장 메시지 앞 (SystemChat)
     \\ue9ae 색 글자가 적힌 이름표 (표시 이름)   … ESC 메뉴의 표시 이름 설정 버튼
+    \\ue9af 재생 표시가 있는 슬레이트 (하이라이트 영상)   \\ue9b0 톱니 시계 (카운트다운 설정)   … ESC 메뉴의 두 버튼
 글리프 색은 글자색과 곱해지므로 안내 글자는 흰색으로 그린다.
 
     python tools/casino/key_glyphs.py [preview.png]   # assets/newyearcountdown/textures/font/keys_*.png 와 assets/minecraft/font/default.json
@@ -328,6 +329,50 @@ def name_icon(name):
     return img
 
 
+MENU_ICONS = {
+    # 줄무늬 막대를 연 촬영 슬레이트 + 재생 세모
+    'clapper': [
+        ".......rrww",
+        "...rrwwrrw.",
+        "rwwrrww....",
+        "rrwwrrwwrrw",
+        "bbbbpbbbbbb",
+        "bbbbpphbbbb",
+        "bbbbpppbbbb",
+        "bbbbppbbbbb",
+        "ddddpdddddd",
+        "...........",
+    ],
+    # 톱니가 달린 시계: 카운트다운 + 설정
+    'gear_clock': [
+        "....ggg....",
+        "..g.ggg.g..",
+        "..ggwwwgg..",
+        "...wwkww...",
+        ".ggwwkwwgg.",
+        ".ggwwkkwgg.",
+        "...wwwww...",
+        "..oowwwoo..",
+        "..o.ooo.o..",
+        "....ooo....",
+    ],
+}
+MENU_COL = {
+    'r': (0xE8, 0x4B, 0x4B, 255), 'w': (0xF4, 0xF6, 0xFA, 255), 'b': (0x4A, 0x6F, 0xB8, 255), 'd': (0x35, 0x52, 0x8E, 255),
+    'p': (0xFF, 0xD8, 0x4A, 255), 'h': (0xFF, 0xF2, 0xB8, 255),
+    'g': (0xFF, 0xC4, 0x3C, 255), 'o': (0xD8, 0x8E, 0x1E, 255), 'k': (0xC8, 0x32, 0x3C, 255),
+}
+
+
+def menu_icon(name):
+    img = Image.new('RGBA', (11, 10), _)
+    for y, row in enumerate(MENU_ICONS[name]):
+        for x, ch in enumerate(row):
+            if ch != '.':
+                img.putpixel((x, y), MENU_COL[ch])
+    return img
+
+
 def people_icon(name):
     img = Image.new('RGBA', (11, 10), _)
     for y, row in enumerate(PEOPLE_ICONS[name]):
@@ -369,6 +414,11 @@ def main():
     pp.save(os.path.join(TEX, 'keys_people.png'))
     tag = name_icon('name_tag')
     tag.save(os.path.join(TEX, 'keys_name.png'))
+    menu = [menu_icon(n) for n in MENU_ICONS]
+    mm = Image.new('RGBA', (11 * len(menu), 10), _)
+    for i, g in enumerate(menu):
+        mm.paste(g, (i * 11, 0))
+    mm.save(os.path.join(TEX, 'keys_menu.png'))
     font = {"providers": [
         {"type": "bitmap", "file": "newyearcountdown:font/keys_mouse.png", "ascent": 8, "height": 10, "chars": ["\ue9a0\ue9a1"]},
         {"type": "bitmap", "file": "newyearcountdown:font/keys_shift.png", "ascent": 8, "height": 10, "chars": ["\ue9a2"]},
@@ -380,6 +430,7 @@ def main():
         {"type": "bitmap", "file": "newyearcountdown:font/keys_volume.png", "ascent": 8, "height": 10, "chars": ["\ue9aa\ue9ab"]},
         {"type": "bitmap", "file": "newyearcountdown:font/keys_people.png", "ascent": 8, "height": 10, "chars": ["\ue9ac\ue9ad"]},
         {"type": "bitmap", "file": "newyearcountdown:font/keys_name.png", "ascent": 8, "height": 10, "chars": ["\ue9ae"]},
+        {"type": "bitmap", "file": "newyearcountdown:font/keys_menu.png", "ascent": 8, "height": 10, "chars": ["\ue9af\ue9b0"]},
     ]}
     fdir = os.path.join(RES, 'minecraft', 'font')
     os.makedirs(fdir, exist_ok=True)
@@ -389,7 +440,7 @@ def main():
         print('ok', s.size)
         return
     # 미리보기 (8배)
-    row = [mouse('left'), mouse('right'), wheel_mouse(), s, c, wasd, space] + notes + vols + people + [tag]
+    row = [mouse('left'), mouse('right'), wheel_mouse(), s, c, wasd, space] + notes + vols + people + [tag] + menu
     prev = Image.new('RGBA', (sum(g.width + 4 for g in row) + 2, 14), (60, 64, 72, 255))
     x = 3
     for g in row:

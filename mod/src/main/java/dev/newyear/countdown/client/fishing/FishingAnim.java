@@ -1,7 +1,8 @@
 package dev.newyear.countdown.client.fishing;
 
+import dev.newyear.countdown.fishing.Angling;
+import dev.newyear.countdown.fishing.FishFight.Move;
 import dev.newyear.countdown.fishing.FloatEntity;
-import dev.newyear.countdown.fishing.WinterRodItem;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
@@ -16,19 +17,16 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-/** 낚시꾼마다 낚싯대의 자세(든 각도·눕힘·휨·릴)와, 그려진 낚싯대 끝의 자리. */
+/** 낚시꾼마다 낚싯대의 자세(치켜듦·눕힘·휨)와, 그려진 낚싯대 끝의 자리. */
 public final class FishingAnim {
     /**
-     * @param pitch 수평에서 든 각도(도), yaw 왼쪽으로 돌린 각도(도), bend 휨 (0 곧음 ~ 1 활처럼, 음수는 뒤로), side 끝이 끌려가는 쪽(도, + 오른쪽), reel 릴 손잡이 각
+     * @param lift 바닐라 자세보다 치켜든 각도(도), yaw 옆으로 눕힌 각도(도, + 왼쪽), bend 휨 (0 곧음 ~ 1 활처럼, 음수는 뒤로), side 끝이 끌려가는 쪽(도, + 오른쪽)
      */
-    public record Pose(float pitch, float yaw, float bend, float side, float reel) {}
+    public record Pose(float lift, float yaw, float bend, float side) {}
 
     private static final class State {
-        float pitch = 40, yaw, bend, side, reel;
+        float lift, yaw, bend, side;
         double time = Double.NaN;
-        /** 마지막으로 힘을 모으던 때와 그때의 힘. */
-        double chargedAt = -100;
-        float power;
         // 그려진 끝 자리: 1인칭이면 카메라 축 기준, 아니면 월드 좌표
         double tx, ty, tz;
         boolean hand;
@@ -37,6 +35,8 @@ public final class FishingAnim {
 
     private static final Map<Integer, State> STATES = new HashMap<>();
     private static final Quaternionf INV = new Quaternionf();
+    /** 당긴 뒤 낚싯대가 채여 올라갔다 돌아오는 틱. */
+    private static final float WHIP = 7;
 
     private FishingAnim() {}
 
@@ -54,69 +54,83 @@ public final class FishingAnim {
         return STATES.computeIfAbsent(id, k -> new State());
     }
 
+    /** 휘는 모형을 쓸 때: 줄을 던져 두었거나 방금 낚아 올렸을 때. */
+    static boolean bends(Player p) {
+        return Angling.hand(p) != null && (FloatEntity.of(p) != null || FishingClient.lifting(p.getId()));
+    }
+
+    static InteractionHand hand(Player p) {
+        InteractionHand h = Angling.hand(p);
+        return h == null ? InteractionHand.MAIN_HAND : h;
+    }
+
+    /** 당긴 뒤 t 틱: 0 → 1 (두 틱 만에) → 0. */
+    static float whip(float t) {
+        if (t < 0 || t > WHIP) return 0;
+        return t < 1.6f ? Mth.sin(t / 1.6f * Mth.HALF_PI) : 0.5f + 0.5f * Mth.cos((t - 1.6f) / (WHIP - 1.6f) * Mth.PI);
+    }
+
     /** 지금 자세. 부를 때마다 흐른 시간만큼 목표 자세로 다가간다. */
     static Pose pose(int holder) {
+        return pose(holder, false);
+    }
+
+    /** @param first 1인칭: 대가 앞으로 휘면 눈에 잘 띄지 않으므로 가운데 쪽으로 비스듬히 눕혀 휜 모양이 보이게 한다. */
+    static Pose pose(int holder, boolean first) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null || !(mc.level.getEntity(holder) instanceof Player p)) return new Pose(40, 0, 0.05f, 0, 0);
+        if (mc.level == null || !(mc.level.getEntity(holder) instanceof Player p)) return new Pose(0, 0, 0, 0);
         State s = state(holder);
-        double now = now(), dt = Double.isNaN(s.time) ? 100 : Mth.clamp(now - s.time, 0, 10);
+        double now = now(), dt = Double.isNaN(s.time) || now - s.time > 20 ? 100 : Mth.clamp(now - s.time, 0, 10);
         s.time = now;
-        float pitch = 38, yaw = 0, bend = 0.06f, side = 0, rate = 0.28f, spin = 0;
+        float lift = 0, yaw = 0, bend = 0, side = 0, rate = 0.4f, whip = 0, shiver = 0;
         FloatEntity f = FloatEntity.of(p);
-        boolean charging = p.isUsingItem() && p.getUseItem().getItem() instanceof WinterRodItem;
-        double t = now;
-        if (charging) {
-            s.power = WinterRodItem.power(p.getTicksUsingItem());
-            s.chargedAt = now;
-            pitch = 44 + 62 * s.power;
-            yaw = -4 * s.power;
-            bend = -0.18f * s.power;
-            rate = 0.35f;
-        } else if (now - s.chargedAt < 4.5) {
-            // 휘두름: 앞으로 확 숙이고 대는 뒤로 휘었다 펴진다
-            pitch = 6;
-            bend = now - s.chargedAt < 1.8 ? -0.75f : 0.35f;
-            rate = 0.75f;
-        } else if (f != null) {
-            float into = f.phaseTicks + (float) (now - Math.floor(now));
+        if (f != null) {
+            float pt = (float) (now - Math.floor(now));
             switch (f.phase()) {
                 case FloatEntity.APPROACH -> {
-                    pitch = 34;
-                    float k = Math.max(0, 1 - f.nibbleTicks / 5f);
-                    bend = 0.08f + 0.34f * k;
-                    rate = 0.6f;
+                    float k = Math.max(0, 1 - (f.nibbleTicks + pt) / 5f);
+                    bend = 0.05f + 0.45f * k;
+                    lift = -5 * k;
+                    rate = 0.9f;
                 }
                 case FloatEntity.BITE -> {
-                    pitch = 26;
-                    bend = 0.55f + 0.18f * (float) Math.sin(t * 2.4);
-                    rate = 0.7f;
+                    bend = 0.75f;
+                    lift = -14;
+                    shiver = 0.12f;
+                    rate = 0.9f;
                 }
                 case FloatEntity.FIGHT -> {
-                    FishingClient.Tug g = FishingClient.tug(f, p);
-                    pitch = into < 4 ? 78 : 58 - 8 * Math.min(1, g.tension());
-                    yaw = -24 * g.lean();
-                    side = 34 * g.side();
-                    bend = 0.22f + 0.62f * Math.min(1.15f, g.tension()) + (g.tension() > 0.9f ? 0.05f * (float) Math.sin(t * 5.1) : 0);
-                    spin = g.reeling() ? 0.85f : g.running() ? -0.5f : 0;
-                    rate = 0.45f;
+                    FishingClient.Tug g = FishingClient.tug(f, pt);
+                    float in = f.phaseTicks + pt, t = Math.min(1.2f, g.tension());
+                    whip = whip(g.heave());
+                    lift = in < 4 ? 30 : 8 - 10 * t;
+                    bend = 0.10f + 0.85f * t;
+                    if (g.running()) {
+                        // 달아나는 쪽으로 끝이 끌려가고, 버티는 만큼 대를 반대로 눕힌다
+                        int d = g.move() == Move.LEFT ? -1 : g.move() == Move.RIGHT ? 1 : 0;
+                        side = 48 * d;
+                        yaw = 22 * d * Math.min(1.3f, g.resist());
+                        lift += g.move() == Move.DIVE ? -16 + 20 * Math.min(1.3f, g.resist()) : 4;
+                        shiver = 0.05f;
+                    }
+                    if (g.tension() > 0.85f) shiver = 0.10f;
+                    rate = 0.55f;
                 }
-                default -> {
-                    pitch = 32;
-                    bend = 0.07f + 0.015f * (float) Math.sin(t * 0.09);
-                }
+                default -> bend = 0.03f + 0.02f * (float) Math.sin(now * 0.09);
             }
         } else if (FishingClient.lifting(holder)) {
-            pitch = 82;
-            bend = 0.30f;
-            rate = 0.4f;
+            lift = 34;
+            bend = 0.35f;
+            rate = 0.6f;
         }
         float k = 1 - (float) Math.exp(-dt * rate);
-        s.pitch += (pitch - s.pitch) * k;
+        s.lift += (lift - s.lift) * k;
         s.yaw += (yaw - s.yaw) * k;
         s.bend += (bend - s.bend) * k;
         s.side += (side - s.side) * k;
-        s.reel = (float) ((s.reel + spin * Math.min(dt, 2)) % (Math.PI * 2));
-        return new Pose(s.pitch, s.yaw, s.bend, s.side, s.reel);
+        float tremble = shiver * (float) (Math.sin(now * 4.3) + 0.6 * Math.sin(now * 7.1));
+        float tilt = first ? Mth.clamp(s.bend, 0, 1) : 0;
+        return new Pose(s.lift + 24 * whip + 14 * tilt, s.yaw + 20 * tilt, s.bend + 0.30f * whip + tremble, s.side - 50 * tilt);
     }
 
     // ------------------------------------------------------------------ 대 끝
@@ -154,31 +168,30 @@ public final class FishingAnim {
         }
         float yaw = Mth.rotLerp(pt, p.yBodyRotO, p.yBodyRot) * Mth.DEG_TO_RAD;
         double fx = -Mth.sin(yaw), fz = Mth.cos(yaw), side = arm(p) == HumanoidArm.RIGHT ? 0.35 : -0.35;
-        return p.getPosition(pt).add(-fz * side + fx * 1.35, p.isCrouching() ? 2.0 : 2.3, fx * side + fz * 1.35);
+        return p.getEyePosition(pt).add(-fz * side + fx * 0.8, p.isCrouching() ? -0.64 : -0.45, fx * side + fz * 0.8);
     }
 
     static HumanoidArm arm(Player p) {
-        InteractionHand h = WinterRodItem.hand(p);
-        return h == InteractionHand.OFF_HAND ? p.getMainArm().getOpposite() : p.getMainArm();
+        return hand(p) == InteractionHand.OFF_HAND ? p.getMainArm().getOpposite() : p.getMainArm();
     }
 
     // ------------------------------------------------------------------ 3인칭 팔
 
-    /** 낚싯대를 든 팔을 든 각도만큼 올리고, 줄다리기 때는 다른 손으로 릴을 돌린다. */
+    /** 줄다리기 때는 바닐라 자세에서 낚싯대를 든 팔을 들어 올리고 다른 손으로 받친다. */
     public static void applyPose(HumanoidModel<?> model, Player p) {
-        if (WinterRodItem.hand(p) == null || p.isSwimming() || p.isSleeping()) return;
+        FloatEntity f = FloatEntity.of(p);
+        boolean fight = f != null && f.phase() == FloatEntity.FIGHT, up = FishingClient.lifting(p.getId());
+        if (!fight && !up || Angling.hand(p) == null || p.isSwimming() || p.isSleeping()) return;
         Pose a = pose(p.getId());
         boolean right = arm(p) == HumanoidArm.RIGHT;
         ModelPart rod = right ? model.rightArm : model.leftArm, other = right ? model.leftArm : model.rightArm;
         float sign = right ? 1 : -1;
-        rod.xRot = -(a.pitch() + 5) * Mth.DEG_TO_RAD;
-        rod.yRot = -0.12f * sign - a.yaw() * Mth.DEG_TO_RAD;
+        rod.xRot = -0.85f - a.lift() * 0.6f * Mth.DEG_TO_RAD;
+        rod.yRot = -0.12f * sign + a.yaw() * Mth.DEG_TO_RAD;
         rod.zRot = 0;
-        FloatEntity f = FloatEntity.of(p);
-        if (f != null && f.phase() == FloatEntity.FIGHT) {
-            other.xRot = -0.95f + 0.10f * Mth.sin(a.reel());
-            other.yRot = 0.62f * sign + 0.08f * Mth.cos(a.reel());
-            other.zRot = 0;
-        }
+        if (!fight) return;
+        other.xRot = -0.95f - a.lift() * 0.4f * Mth.DEG_TO_RAD;
+        other.yRot = 0.62f * sign;
+        other.zRot = 0;
     }
 }

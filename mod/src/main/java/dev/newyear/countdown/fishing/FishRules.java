@@ -1,6 +1,5 @@
 package dev.newyear.countdown.fishing;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.random.RandomGenerator;
@@ -8,8 +7,9 @@ import java.util.random.RandomGenerator;
 /**
  * 겨울 낚시 규칙: 물고기 종류, 사는 곳과 때, 크기와 값 (서버·클라이언트·테스트 공용, 마인크래프트에 기대지 않는다).
  *
- * <p>한 번 낚는 데 15초쯤 걸리고, 등급은 {@link #TIER_WEIGHT} 대로 나온다. 어디서 언제 낚아도 시간당 벌이가 비슷하도록 곳·때마다
- * 모든 등급에 물고기가 있다(FishRulesTest 가 확인한다). 값은 길이를 따라 0.4 ~ 2.4배로 달라진다.
+ * <p>등급은 {@link #TIER_WEIGHT} 대로 나온다. 어느 물에서나 모든 종류가 물지만 제 고장·제때의 물고기가 더 잘 물고({@link #weight}),
+ * 방금 낚은 종류는 한동안 덜 문다. 그래서 한자리에서 낚아도 여러 종류가 나오고, 시간당 벌이는 어디서나 비슷하다(FishRulesTest 가 확인한다).
+ * 값은 길이를 따라 0.4 ~ 2.4배로 달라진다.
  */
 public final class FishRules {
     private FishRules() {}
@@ -40,7 +40,7 @@ public final class FishRules {
     }
 
     /** 등급이 나올 확률 (COMMON, NORMAL, FINE, RARE, LEGEND, JUNK). */
-    public static final double[] TIER_WEIGHT = {0.60, 0.25, 0.10, 0.026, 0.004, 0.02};
+    public static final double[] TIER_WEIGHT = {0.47, 0.31, 0.145, 0.045, 0.008, 0.022};
 
     private static final int F = Place.FRESH.bit, S = Place.SEA.bit, I = Place.ICE.bit, ALL = F | S | I;
     /** 때: 낮 · 밤. */
@@ -49,48 +49,48 @@ public final class FishRules {
     /** 물고기 종류. 순서는 도감 순서다. 저장은 id 로 하므로 순서를 바꿔도 된다. */
     public enum Kind {
         // 흔함
-        SMELT(Tier.COMMON, F | I, DN, 120, 6, 0.20, false),
-        CHUB(Tier.COMMON, F, DN, 130, 6, 0.22, false),
-        CRUCIAN(Tier.COMMON, F | I, DN, 220, 6, 0.32, false),
-        SAURY(Tier.COMMON, S, DN, 300, 6, 0.30, false),
-        SANDFISH(Tier.COMMON, S, DN, 200, 6, 0.26, false),
-        SNOWFLAKE(Tier.COMMON, ALL, DN, 140, 6, 0.22, true),
-        HOPPANG(Tier.COMMON, S | I, DN, 160, 6, 0.28, true),
-        ICICLE(Tier.COMMON, F | I, DN, 260, 6, 0.30, true),
+        SMELT(Tier.COMMON, F | I, DN, 120, 8, 0.20, false),
+        CHUB(Tier.COMMON, F, DN, 130, 8, 0.22, false),
+        CRUCIAN(Tier.COMMON, F | I, DN, 220, 8, 0.32, false),
+        SAURY(Tier.COMMON, S, DN, 300, 8, 0.30, false),
+        SANDFISH(Tier.COMMON, S, DN, 200, 8, 0.26, false),
+        SNOWFLAKE(Tier.COMMON, ALL, DN, 140, 8, 0.22, true),
+        HOPPANG(Tier.COMMON, S | I, DN, 160, 8, 0.28, true),
+        ICICLE(Tier.COMMON, F | I, DN, 260, 8, 0.30, true),
         // 보통
-        TROUT(Tier.NORMAL, F | I, DN, 400, 12, 0.62, false),
-        CATFISH(Tier.NORMAL, F, DN, 520, 13, 0.66, false),
-        MACKEREL(Tier.NORMAL, S, DN, 350, 12, 0.62, false),
-        POLLOCK(Tier.NORMAL, S, DN, 480, 12, 0.62, false),
-        SQUID(Tier.NORMAL, S, DN, 340, 12, 0.60, false),
-        INJEOLMI(Tier.NORMAL, F | I, DN, 580, 12, 0.64, true),
-        STAR_SMELT(Tier.NORMAL, ALL, N, 180, 12, 0.58, true),
+        TROUT(Tier.NORMAL, F | I, DN, 400, 16, 0.62, false),
+        CATFISH(Tier.NORMAL, F, DN, 520, 17, 0.66, false),
+        MACKEREL(Tier.NORMAL, S, DN, 350, 16, 0.62, false),
+        POLLOCK(Tier.NORMAL, S, DN, 480, 16, 0.62, false),
+        SQUID(Tier.NORMAL, S, DN, 340, 16, 0.60, false),
+        INJEOLMI(Tier.NORMAL, F | I, DN, 580, 16, 0.64, true),
+        STAR_SMELT(Tier.NORMAL, ALL, N, 180, 16, 0.58, true),
         // 귀함
-        MASU(Tier.FINE, F | I, DN, 360, 30, 0.72, false),
-        MANDARIN(Tier.FINE, F, DN, 450, 32, 0.74, false),
-        COD(Tier.FINE, S, DN, 760, 32, 0.74, false),
-        FLOUNDER(Tier.FINE, S, DN, 600, 30, 0.72, false),
-        SNOW_CRAB(Tier.FINE, S, DN, 420, 33, 0.70, false),
-        BELL_PUFFER(Tier.FINE, ALL, DN, 300, 32, 0.73, true),
-        MOON_SQUID(Tier.FINE, S | I, N, 380, 33, 0.72, true),
-        CLOUD_RAY(Tier.FINE, F | S, D, 700, 32, 0.75, true),
+        MASU(Tier.FINE, F | I, DN, 360, 39, 0.72, false),
+        MANDARIN(Tier.FINE, F, DN, 450, 41, 0.74, false),
+        COD(Tier.FINE, S, DN, 760, 41, 0.74, false),
+        FLOUNDER(Tier.FINE, S, DN, 600, 39, 0.72, false),
+        SNOW_CRAB(Tier.FINE, S, DN, 420, 43, 0.70, false),
+        BELL_PUFFER(Tier.FINE, ALL, DN, 300, 41, 0.73, true),
+        MOON_SQUID(Tier.FINE, S | I, N, 380, 43, 0.72, true),
+        CLOUD_RAY(Tier.FINE, F | S, D, 700, 41, 0.75, true),
         // 희귀
-        YELLOWTAIL(Tier.RARE, S, DN, 1100, 95, 0.86, false),
-        STURGEON(Tier.RARE, F | I, DN, 1300, 95, 0.87, false),
-        LANTERN_ANGLER(Tier.RARE, ALL, N, 640, 95, 0.84, true),
-        TTEOKGUK_WHALE(Tier.RARE, ALL, DN, 900, 100, 0.87, true),
-        AURORA(Tier.RARE, ALL, N, 1400, 100, 0.85, true),
-        MOON_SUNFISH(Tier.RARE, S, N, 1200, 100, 0.86, true),
+        YELLOWTAIL(Tier.RARE, S, DN, 1100, 124, 0.86, false),
+        STURGEON(Tier.RARE, F | I, DN, 1300, 124, 0.87, false),
+        LANTERN_ANGLER(Tier.RARE, ALL, N, 640, 124, 0.84, true),
+        TTEOKGUK_WHALE(Tier.RARE, ALL, DN, 900, 130, 0.87, true),
+        AURORA(Tier.RARE, ALL, N, 1400, 130, 0.85, true),
+        MOON_SUNFISH(Tier.RARE, S, N, 1200, 130, 0.86, true),
         // 전설
-        GOLDEN_CARP(Tier.LEGEND, F | I, DN, 850, 500, 0.93, true),
-        SUNRISE_BREAM(Tier.LEGEND, S, DN, 900, 500, 0.93, true),
-        FIREWORK_GOLDFISH(Tier.LEGEND, ALL, N, 620, 520, 0.93, true),
-        IMUGI(Tier.LEGEND, ALL, DN, 1700, 550, 0.96, true),
-        RED_SHEEP(Tier.LEGEND, ALL, DN, 700, 520, 0.94, true),
+        GOLDEN_CARP(Tier.LEGEND, F | I, DN, 850, 660, 0.93, true),
+        SUNRISE_BREAM(Tier.LEGEND, S, DN, 900, 660, 0.93, true),
+        FIREWORK_GOLDFISH(Tier.LEGEND, ALL, N, 620, 680, 0.93, true),
+        IMUGI(Tier.LEGEND, ALL, DN, 1700, 720, 0.96, true),
+        RED_SHEEP(Tier.LEGEND, ALL, DN, 700, 680, 0.94, true),
         // 물건
         BOOT(Tier.JUNK, ALL, DN, 280, 2, 0.25, false),
         BOTTLE(Tier.JUNK, ALL, DN, 240, 25, 0.22, false),
-        CHIP_BOX(Tier.JUNK, ALL, DN, 340, 90, 0.62, false);
+        CHIP_BOX(Tier.JUNK, ALL, DN, 340, 120, 0.62, false);
 
         public final Tier tier;
         /** 평균 길이(mm)와 그 길이일 때 값(칩). */
@@ -116,8 +116,9 @@ public final class FishRules {
             return (places & place.bit) != 0;
         }
 
-        public boolean lives(Place place, boolean night) {
-            return lives(place) && (times & (night ? N : D)) != 0;
+        /** 제때인지 (밤에 잘 무는 물고기가 있다). */
+        public boolean awake(boolean night) {
+            return (times & (night ? N : D)) != 0;
         }
 
         public boolean nightOnly() {
@@ -178,10 +179,10 @@ public final class FishRules {
 
     // ------------------------------------------------------------------ 무엇이 무는가
 
-    /** 이 물의 등급별 확률 (합 1). 운이 좋아지면 흔함이 줄고 귀함 이상이 는다. */
-    public static double[] tierOdds(Water water) {
+    /** 이 물의 등급별 확률 (합 1). 운이 좋아지면 흔함이 줄고 귀함 이상이 는다. charm = 바다의 행운 단계. */
+    public static double[] tierOdds(Water water, int charm) {
         double[] w = TIER_WEIGHT.clone();
-        double luck = water.luck();
+        double luck = water.luck() * (1 + 0.12 * Math.max(0, Math.min(3, charm)));
         for (Tier t : new Tier[] {Tier.FINE, Tier.RARE, Tier.LEGEND}) w[t.ordinal()] *= luck;
         if (water.puddle()) w[Tier.NORMAL.ordinal()] *= 0.3;
         double sum = 0;
@@ -190,15 +191,17 @@ public final class FishRules {
         return w;
     }
 
-    /** 이 물에서 이 등급으로 물 수 있는 종류들. */
-    public static List<Kind> kinds(Tier tier, Place place, boolean night) {
-        List<Kind> out = new ArrayList<>();
-        for (Kind k : KINDS) if (k.tier == tier && k.lives(place, night)) out.add(k);
-        return out;
+    /** 같은 등급 안에서 이 종류가 물 무게: 제 고장·제때면 2.5, 고장이 다르면 1, 때가 다르면 그 절반. */
+    public static double weight(Kind k, Place place, boolean night) {
+        return (k.lives(place) ? 2.5 : 1) * (k.awake(night) ? 1 : 0.5);
     }
 
-    public static Kind pickKind(Water water, RandomGenerator r) {
-        double[] odds = tierOdds(water);
+    /** 요즘 낚은 종류를 이만큼 기억한다. */
+    public static final int RECENT = 6;
+
+    /** @param recent 요즘 낚은 종류들 (최근 것이 앞). 여기 있는 종류는 덜 문다. */
+    public static Kind pickKind(Water water, int charm, List<Kind> recent, RandomGenerator r) {
+        double[] odds = tierOdds(water, charm);
         double x = r.nextDouble();
         Tier tier = Tier.COMMON;
         for (Tier t : Tier.values()) {
@@ -213,8 +216,21 @@ public final class FishRules {
             double j = r.nextDouble();
             return j < 0.5 ? Kind.BOOT : j < 0.83 ? Kind.BOTTLE : Kind.CHIP_BOX;
         }
-        List<Kind> list = kinds(tier, water.place(), water.night());
-        return list.get(r.nextInt(list.size()));
+        double[] w = new double[KINDS.length];
+        double sum = 0;
+        for (Kind k : KINDS) {
+            if (k.tier != tier) continue;
+            int ago = recent.indexOf(k);
+            sum += w[k.ordinal()] = weight(k, water.place(), water.night()) * (ago < 0 ? 1 : ago < 2 ? 0.12 : 0.4);
+        }
+        double y = r.nextDouble() * sum;
+        Kind last = null;
+        for (Kind k : KINDS) {
+            if (w[k.ordinal()] <= 0) continue;
+            last = k;
+            if ((y -= w[k.ordinal()]) < 0) break;
+        }
+        return last;
     }
 
     // ------------------------------------------------------------------ 크기와 값
@@ -252,40 +268,17 @@ public final class FishRules {
 
     // ------------------------------------------------------------------ 시간
 
-    /** 던지고 나서 물 때까지(틱). 물고기 그림자는 물기 {@link #APPROACH} 틱 전에 나타난다. */
-    public static int pickWait(Water water, RandomGenerator r) {
-        return (int) Math.round((APPROACH + 6 + r.nextInt(84)) * water.patience());
+    /** 물에 떨어지고 나서 물 때까지(틱). 물고기 그림자는 물기 {@link #APPROACH} 틱 전에 나타난다. lure = 미끼 단계. */
+    public static int pickWait(Water water, int lure, RandomGenerator r) {
+        return APPROACH + (int) Math.round((6 + r.nextInt(84)) * water.patience() * (1 - 0.2 * Math.max(0, Math.min(3, lure))));
     }
 
     public static final int APPROACH = 38;
-    /** 챔질할 수 있는 시간(틱)과, 이 안에 채면 완벽. */
-    public static final int BITE = 13, PERFECT = 7;
+    /** 이 틱 안에 채면 완벽. */
+    public static final int PERFECT = 5;
 
-    // ------------------------------------------------------------------ 낚싯대
-
-    /** 낚싯대. cast 는 가장 멀리 던지는 거리(칸), reel 은 감는 빠르기, load 는 감을 때 줄에 걸리는 힘, grace 는 줄이 붉어지고 버티는 틱. */
-    public enum Rod {
-        WINTER("winter_rod", 0, 17, 1.0f, 0.54f, 8, 0),
-        STURDY("sturdy_rod", 600, 20, 1.08f, 0.50f, 11, 0),
-        MASTER("master_rod", 3000, 26, 1.16f, 0.48f, 13, 3);
-
-        public final String id;
-        public final long price;
-        public final int cast, grace;
-        /** 챔질 여유에 더하는 틱. */
-        public final int bite;
-        public final float reel, load;
-
-        Rod(String id, long price, int cast, float reel, float load, int grace, int bite) {
-            this.id = id;
-            this.price = price;
-            this.cast = cast;
-            this.reel = reel;
-            this.load = load;
-            this.grace = grace;
-            this.bite = bite;
-        }
+    /** 챌 수 있는 시간(틱): 힘센 물고기일수록 미끼만 빨리 먹고 간다. */
+    public static int window(float power) {
+        return 13 - Math.round(4.5f * power);
     }
-
-    public static final Rod[] RODS = Rod.values();
 }

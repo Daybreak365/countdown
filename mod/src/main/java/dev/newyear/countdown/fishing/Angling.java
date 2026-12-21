@@ -6,7 +6,11 @@ import dev.newyear.countdown.fishing.FishPackets.CaughtS2C;
 import dev.newyear.countdown.fishing.FishRules.Kind;
 import dev.newyear.countdown.fishing.FishRules.Tier;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
@@ -16,20 +20,69 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.stats.Stats;
 import net.minecraft.util.Prediction;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.ExperienceOrb;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.FireworkRocketEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.FireworkExplosion;
 import net.minecraft.world.item.component.Fireworks;
+import net.minecraft.world.level.storage.loot.BuiltInLootTables;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /** 낚은 순간의 일: 살림망(가방)에 넣기, 기록, 소리와 볼거리, 귀한 물고기 알림. */
-final class Angling {
+public final class Angling {
+    /** 낚시꾼마다 요즘 낚은 종류 (최근 것이 앞): 한자리에서 같은 물고기만 나오지 않게 한다. */
+    private static final Map<UUID, List<Kind>> RECENT = new HashMap<>();
+
     private Angling() {}
 
-    static void caught(ServerLevel level, ServerPlayer p, FloatEntity f, Catch c) {
+    static List<Kind> recent(Player p) {
+        return RECENT.getOrDefault(p.getUUID(), List.of());
+    }
+
+    private static void remember(Player p, Kind k) {
+        if (k.junk()) return;
+        List<Kind> l = new ArrayList<>(recent(p));
+        l.add(0, k);
+        while (l.size() > FishRules.RECENT) l.removeLast();
+        RECENT.put(p.getUUID(), l);
+    }
+
+    /** 바닐라 낚싯대를 든 손. 없으면 null. */
+    public static @Nullable InteractionHand hand(Player p) {
+        return p.getMainHandItem().is(Items.FISHING_ROD) ? InteractionHand.MAIN_HAND : p.getOffhandItem().is(Items.FISHING_ROD) ? InteractionHand.OFF_HAND : null;
+    }
+
+    /** 바닐라 낚시처럼 경험치를 주고, 가끔(5%, 바다의 행운마다 +2%) 바닐라 보물이 딸려 온다. */
+    private static void extras(ServerLevel level, ServerPlayer p, FloatEntity f, Kind k, int charm) {
+        level.addFreshEntity(new ExperienceOrb(level, p.getX(), p.getY() + 0.5, p.getZ() + 0.5, 1 + level.getRandom().nextInt(6)));
+        if (!k.junk()) p.awardStat(Stats.FISH_CAUGHT, 1);
+        InteractionHand hand = hand(p);
+        if (hand == null || level.getRandom().nextFloat() >= 0.05f + 0.02f * charm) return;
+        LootParams params = new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, f.position()).withParameter(LootContextParams.TOOL, p.getItemInHand(hand))
+                .withParameter(LootContextParams.THIS_ENTITY, f).withLuck(charm + p.getLuck()).create(LootContextParamSets.FISHING);
+        for (ItemStack s : level.getServer().reloadableRegistries().getLootTable(BuiltInLootTables.FISHING_TREASURE).getRandomItems(params)) {
+            ItemEntity e = new ItemEntity(level, f.getX(), f.getY() + 0.2, f.getZ(), s);
+            Vec3 d = p.position().subtract(f.position());
+            e.setDeltaMovement(d.x * 0.1, d.y * 0.1 + Math.sqrt(d.length()) * 0.08, d.z * 0.1);
+            level.addFreshEntity(e);
+        }
+    }
+
+    static void caught(ServerLevel level, ServerPlayer p, FloatEntity f, Catch c, int charm) {
         Kind k = c.kind();
         if (k == null) return;
+        remember(p, k);
+        extras(level, p, f, k, charm);
         int flags = 0;
         if (KeepnetItem.store(p, c)) flags |= CaughtS2C.NETTED;
         else p.getInventory().placeItemBackInInventory(FishItem.of(c), Prediction.SERVER_ONLY);

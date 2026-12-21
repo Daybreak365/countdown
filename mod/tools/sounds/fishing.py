@@ -3,7 +3,7 @@
 
     python tools/sounds/fishing.py   # src/main/resources/assets/newyearcountdown/sounds/fish_*.ogg 와 sounds.json 의 fish_* 항목 (ffmpeg 필요)
 
-fish_reel · fish_drag · fish_creak 는 되풀이해서 트는 소리라 앞뒤가 이어진다.
+fish_drag · fish_creak 는 되풀이해서 트는 소리라 앞뒤가 이어진다.
 """
 import json
 import os
@@ -60,19 +60,6 @@ def whoosh(n, at, dur, lo, hi, amp, rng):
         w = np.exp(-((u * 3.4 - k) / 0.9) ** 2)
         y += w * bandnoise(n, bands[k], bands[k + 1] + 700, rng)
     return amp * env * y
-
-
-def cast():
-    rng = np.random.default_rng(1)
-    n = int(0.75 * SR)
-    y = whoosh(n, 0.0, 0.26, 350, 2600, 1.0, rng)
-    # 줄이 풀려 나가는 스르륵: 점점 느려진다
-    at, gap = 0.12, 0.007
-    while at < 0.66:
-        y += burst(n, at, 0.16 * (1 - at), (2600, 8200), 0.0016, rng)
-        at += gap
-        gap *= 1.018
-    return norm(fade(y), 0.6)
 
 
 def plop(seed):
@@ -152,10 +139,54 @@ def ratchet(rate, count, modes, noise, wob, seed):
     return y[:n] + y[n:]
 
 
-def reel():
-    """감기: 또르르르 — 가벼운 놋쇠 릴."""
-    y = ratchet(26, 26, [(1650, 0.006, 1.0), (2980, 0.004, 0.7), (640, 0.010, 0.5)], 0.45, 3, 11)
-    return norm(y, 0.5)
+def heave(seed):
+    """한 번 당기기: 낚싯대가 휙 올라가고, 릴이 드르륵 감기고, 물고기 무게가 손에 턱 걸린다."""
+    rng = np.random.default_rng(seed)
+    n = int(0.42 * SR)
+    y = whoosh(n, 0.0, 0.14, 420, 2300, 0.55, rng)
+    y += ring(n, 0.012, 0.75, [(92, 0.05, 1.0), (171, 0.03, 0.55), (318, 0.018, 0.3)], rng, attack=0.002)
+    at, gap = 0.035, 0.017
+    for k in range(9):   # 멈춤쇠가 톱니를 넘는다: 빨리 시작해 느려진다
+        f = rng.uniform(0.96, 1.04)
+        y += ring(n, at, 0.55 * (1 - 0.07 * k), [(1650 * f, 0.007, 1.0), (2980 * f, 0.004, 0.7), (640 * f, 0.012, 0.6)], rng, attack=0.0002)
+        y += burst(n, at, 0.3 * (1 - 0.07 * k), (2500, 9500), 0.0018, rng)
+        at += gap
+        gap *= 1.13
+    return norm(fade(y), 0.7)
+
+
+def tick():
+    """박자가 맞았다: 짧고 맑은 나무 막대 하나. 이어서 맞으면 음을 올려서 튼다."""
+    rng = np.random.default_rng(43)
+    n = int(0.22 * SR)
+    return norm(fade(ring(n, 0.0, 1, [(1046.5, 0.055, 1.0), (2.76 * 1046.5, 0.02, 0.35), (3140 * 1.9, 0.007, 0.2)], rng, attack=0.0005)), 0.5)
+
+
+def yank():
+    """물고기가 확 달아난다: 줄이 물을 가르고, 릴이 점점 빨리 풀린다."""
+    rng = np.random.default_rng(47)
+    n = int(0.75 * SR)
+    y = whoosh(n, 0.0, 0.32, 300, 3400, 0.8, rng) + burst(n, 0.0, 0.7, (200, 3000), 0.05, rng, 0.004)
+    y += ring(n, 0.0, 0.8, [(74, 0.09, 1.0), (139, 0.05, 0.5)], rng, attack=0.004)
+    at, rate = 0.02, 42.0
+    while at < 0.6:
+        a = 0.5 * min(1, at / 0.08) * min(1, (0.66 - at) / 0.2)
+        y += ring(n, at, a, [(2350, 0.004, 1.0), (3900, 0.003, 0.7), (980, 0.006, 0.4)], rng, attack=0.0002)
+        rate = min(105, rate * 1.05)
+        at += 1 / rate
+    y += fizz(n, 0.03, 0.45, 40, 0.3, rng, 0.7, 5)
+    return norm(fade(y, 0.12), 0.8)
+
+
+def shake():
+    """머리를 턴다: 투둑! 줄이 두 번 팽팽하게 뜯긴다."""
+    rng = np.random.default_rng(53)
+    n = int(0.4 * SR)
+    y = np.zeros(n)
+    for at, a in ((0.0, 1.0), (0.075, 0.75)):
+        y += ring(n, at, a, [(118, 0.035, 1.0), (236, 0.02, 0.5), (880, 0.006, 0.35)], rng, attack=0.001)
+        y += pluck(n, at, 147, 0.16, 0.5 * a, rng, 0.6) + burst(n, at, 0.35 * a, (900, 6000), 0.006, rng)
+    return norm(fade(y), 0.75)
 
 
 def drag():
@@ -260,8 +291,9 @@ def sell():
 
 # 이름: (만드는 함수들, 들리는 거리)
 SOUNDS = {
-    'fish_cast': ([cast], 12), 'fish_plop': ([lambda: plop(3), lambda: plop(4)], 14), 'fish_nibble': ([lambda: nibble(8), lambda: nibble(9)], 14),
-    'fish_bite': ([bite], 20), 'fish_hook': ([hook], 14), 'fish_reel': ([reel], 8), 'fish_drag': ([drag], 8), 'fish_creak': ([creak], 8),
+    'fish_plop': ([lambda: plop(3), lambda: plop(4)], 14), 'fish_nibble': ([lambda: nibble(8), lambda: nibble(9)], 14),
+    'fish_bite': ([bite], 20), 'fish_hook': ([hook], 14), 'fish_heave': ([lambda: heave(61), lambda: heave(62), lambda: heave(63)], 10), 'fish_tick': ([tick], 8),
+    'fish_yank': ([yank], 12), 'fish_shake': ([shake], 10), 'fish_drag': ([drag], 8), 'fish_creak': ([creak], 8),
     'fish_snap': ([snap], 16), 'fish_splash': ([splash], 20), 'fish_flop': ([flop], 12), 'fish_catch': ([catch], 12),
     'fish_catch_fine': ([catch_fine], 16), 'fish_catch_legend': ([catch_legend], 32), 'fish_sell': ([sell], 14),
 }
@@ -270,6 +302,8 @@ if __name__ == '__main__':
     path = os.path.join(os.path.dirname(OUT), 'sounds.json')
     with open(path, encoding='utf8') as f:
         table = json.load(f)
+    for name in [k for k in table if k.startswith('fish_') and k not in SOUNDS]:
+        del table[name]
     for name, (makers, far) in SOUNDS.items():
         files = [name if len(makers) == 1 else f'{name}_{i + 1}' for i in range(len(makers))]
         for file, make in zip(files, makers):

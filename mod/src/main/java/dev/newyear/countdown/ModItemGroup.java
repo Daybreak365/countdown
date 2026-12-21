@@ -62,9 +62,9 @@ public final class ModItemGroup {
         tab("play", () -> new ItemStack(Souvenirs.YUT_SET), out -> {
             out.accept(Souvenirs.YUT_SET);
         });
-        tab("fishing", () -> new ItemStack(Fishing.RODS[0]), out -> {
+        tab("fishing", () -> new ItemStack(net.minecraft.world.item.Items.FISHING_ROD), out -> {
             out.accept(Fishing.MARKET_ITEM);
-            for (Item rod : Fishing.RODS) out.accept(rod);
+            out.accept(net.minecraft.world.item.Items.FISHING_ROD);
             out.accept(Fishing.KEEPNET);
             for (FishRules.Kind k : FishRules.KINDS) out.accept(FishItem.of(Catch.of(k, k.length)));
         });

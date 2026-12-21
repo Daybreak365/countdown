@@ -17,28 +17,6 @@ public final class FishPackets {
         return new CustomPacketPayload.Type<>(ModReg.id(name));
     }
 
-    /** 던지려고 힘을 모으기 시작했다. */
-    public record ChargeC2S() implements CustomPacketPayload {
-        public static final Type<ChargeC2S> ID = named("fishing_charge");
-        public static final StreamCodec<ByteBuf, ChargeC2S> CODEC = StreamCodec.unit(new ChargeC2S());
-
-        @Override
-        public Type<ChargeC2S> type() {
-            return ID;
-        }
-    }
-
-    /** 놓았다: 모은 힘 0 ~ 1. */
-    public record CastC2S(float power) implements CustomPacketPayload {
-        public static final Type<CastC2S> ID = named("fishing_cast");
-        public static final StreamCodec<ByteBuf, CastC2S> CODEC = ByteBufCodecs.FLOAT.map(CastC2S::new, CastC2S::power);
-
-        @Override
-        public Type<CastC2S> type() {
-            return ID;
-        }
-    }
-
     /** 낚싯대를 챘다. reaction = 입질을 보고 걸린 틱, 입질이 아니면 -1 (줄을 거두거나 너무 일찍 챈 것). */
     public record StrikeC2S(int reaction) implements CustomPacketPayload {
         public static final Type<StrikeC2S> ID = named("fishing_strike");
@@ -50,37 +28,15 @@ public final class FishPackets {
         }
     }
 
-    /** 줄다리기 입력: 한 바이트가 한 틱 (1 = 감기, 나머지 비트 = 눕힌 쪽 + 1). */
+    /** 줄다리기 입력: 한 틱이 세 바이트 (당김 0·1, 오른쪽으로 돌아간 각도, 아래로 숙인 각도). */
     public record InputC2S(int floatId, byte[] input) implements CustomPacketPayload {
+        public static final int BYTES = 3;
         public static final Type<InputC2S> ID = named("fishing_input");
         public static final StreamCodec<ByteBuf, InputC2S> CODEC = StreamCodec.composite(
-                ByteBufCodecs.VAR_INT, InputC2S::floatId, ByteBufCodecs.byteArray(64), InputC2S::input, InputC2S::new);
+                ByteBufCodecs.VAR_INT, InputC2S::floatId, ByteBufCodecs.byteArray(96), InputC2S::input, InputC2S::new);
 
         @Override
         public Type<InputC2S> type() {
-            return ID;
-        }
-
-        public static byte pack(boolean reel, int lean) {
-            return (byte) ((reel ? 1 : 0) | (lean + 1) << 1);
-        }
-
-        public static boolean reel(byte b) {
-            return (b & 1) != 0;
-        }
-
-        public static int lean(byte b) {
-            return Math.max(-1, Math.min(1, (b >> 1 & 3) - 1));
-        }
-    }
-
-    /** 도감 보기. */
-    public record BookC2S() implements CustomPacketPayload {
-        public static final Type<BookC2S> ID = named("fishing_book");
-        public static final StreamCodec<ByteBuf, BookC2S> CODEC = StreamCodec.unit(new BookC2S());
-
-        @Override
-        public Type<BookC2S> type() {
             return ID;
         }
     }
@@ -88,11 +44,11 @@ public final class FishPackets {
     /**
      * 어판장에서 하는 일.
      *
-     * @param action SELL_ALL, SELL_ONE(slot 가방 칸, index 살림망 안 순서 또는 -1), BUY(slot 낚싯대 번호), KEEPNET
+     * @param action SELL_ALL, SELL_ONE(slot 가방 칸, index 살림망 안 순서 또는 -1), BUY(slot 물건 번호, FishMarket.Ware)
      * @param keep   SELL_ALL 에서 팔지 않고 남길 것: 가방 칸 << 16 | (살림망 안 순서 + 1)
      */
     public record MarketC2S(BlockPos pos, int action, int slot, int index, List<Integer> keep) implements CustomPacketPayload {
-        public static final int SELL_ALL = 0, SELL_ONE = 1, BUY = 2, KEEPNET = 3;
+        public static final int SELL_ALL = 0, SELL_ONE = 1, BUY = 2;
         public static final Type<MarketC2S> ID = named("fish_market");
         public static final StreamCodec<ByteBuf, MarketC2S> CODEC = StreamCodec.composite(
                 BlockPos.STREAM_CODEC, MarketC2S::pos, ByteBufCodecs.VAR_INT, MarketC2S::action, ByteBufCodecs.VAR_INT, MarketC2S::slot,
@@ -154,11 +110,11 @@ public final class FishPackets {
                 ByteBufCodecs.VAR_INT, Page::record, ByteBufCodecs.stringUtf8(64), Page::holder, Page::new);
     }
 
-    /** 어판장(또는 도감) 화면을 연다. market 이 false 면 도감만. */
-    public record BookS2C(BlockPos pos, boolean market, List<Page> pages) implements CustomPacketPayload {
+    /** 어판장 화면을 연다 (도감 포함). */
+    public record BookS2C(BlockPos pos, List<Page> pages) implements CustomPacketPayload {
         public static final Type<BookS2C> ID = named("fishing_book_open");
         public static final StreamCodec<RegistryFriendlyByteBuf, BookS2C> CODEC = StreamCodec.composite(
-                BlockPos.STREAM_CODEC, BookS2C::pos, ByteBufCodecs.BOOL, BookS2C::market, Page.CODEC.apply(ByteBufCodecs.list(256)), BookS2C::pages, BookS2C::new);
+                BlockPos.STREAM_CODEC, BookS2C::pos, Page.CODEC.apply(ByteBufCodecs.list(256)), BookS2C::pages, BookS2C::new);
 
         @Override
         public Type<BookS2C> type() {
