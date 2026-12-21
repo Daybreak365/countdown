@@ -3,7 +3,7 @@ package dev.newyear.countdown.casino;
 import java.util.List;
 
 /**
- * 겨울 카지노의 공통 생김새. 모든 카지노 블록(룰렛·돌림판·블랙잭·포커·파클·슬롯머신)이 이 팔레트와 장식을 쓴다.
+ * 겨울 카지노의 공통 생김새. 모든 카지노 블록(룰렛·돌림판·블랙잭·포커·바카라·파클·친치로·슬롯머신)이 이 팔레트와 장식을 쓴다.
  *
  * <ul>
  *   <li>몸체: 짙은 호두나무 (밝은 결 / 기본 / 어두운 받침)</li>
@@ -11,7 +11,7 @@ import java.util.List;
  *   <li>장식 선·테두리·발판: 금 (그늘진 곳은 짙은 금, 축·나사 머리는 놋쇠)</li>
  *   <li>안내판·전광판 화면: 검푸른 판</li>
  *   <li>겨울 표시: 위에 쌓인 눈, 호랑가시 잎과 빨간 열매, 금 상감 눈송이</li>
- *   <li>펠트: 게임마다 다르되 같은 깊이의 차가운 색 (룰렛 겨울밤 파랑, 블랙잭 상록, 포커 청록, 파클 남보라)</li>
+ *   <li>펠트: 게임마다 다르되 같은 깊이의 차가운 색 (룰렛 겨울밤 파랑, 블랙잭 상록, 포커 청록, 파클 남보라, 바카라 눈구름 회청). 친치로만 다다미</li>
  * </ul>
  */
 public final class CasinoStyle {
@@ -23,7 +23,8 @@ public final class CasinoStyle {
     public static final int SNOW = 0xFFF4F8FC, SNOW_SHADE = 0xFFDDE7F1, ICE = 0xB8BFE6FF;
     public static final int HOLLY = 0xFF2F7A3A, BERRY = 0xFFD7263A;
     public static final int SCREEN = 0xFF141A22;
-    public static final int FELT_ROULETTE = 0xFF1D4F73, FELT_BLACKJACK = 0xFF1E5A3F, FELT_POKER = 0xFF17505A, FELT_FARKLE = 0xFF372E63;
+    public static final int FELT_ROULETTE = 0xFF1D4F73, FELT_BLACKJACK = 0xFF1E5A3F, FELT_POKER = 0xFF17505A, FELT_FARKLE = 0xFF372E63,
+            FELT_BACCARAT = 0xFF2B3A50, FELT_CHINCHIRO = 0xFF56603A;
 
     public static void p(List<RouletteTable.Part> l, double xa, double ya, double za, double xb, double yb, double zb, String tex, int color) {
         l.add(new RouletteTable.Part((float) Math.min(xa, xb), (float) Math.min(ya, yb), (float) Math.min(za, zb),

@@ -1,0 +1,216 @@
+package dev.newyear.countdown.client;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
+import dev.newyear.countdown.casino.BlackjackTable;
+import dev.newyear.countdown.casino.CasinoTableEntity;
+import dev.newyear.countdown.casino.RouletteTable;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * TableKind 로 만든 카지노 테이블(바카라·친치로)의 렌더러가 함께 쓰는 틀: 매 프레임의 준비(거리, 시야, 테이블 로컬 좌표로 옮기기),
+ * 눈사람 머리와 팔, 펠트의 글, 판에 쓰는 글, 버튼, 공중에 뜬 글. 게임마다 draw 만 채운다.
+ */
+abstract class CasinoTableRenderer<T extends CasinoTableEntity> implements BlockEntityRenderer<T, BeState<T>> {
+    static final Identifier WHITE = JjanTableRenderer.WHITE;
+    static final int FULL_BRIGHT = 0xF000F0;
+    /** 눈사람 머리가 보는 방향 (부드럽게 돌린다). */
+    private static final Map<BlockPos, float[]> HEAD = new HashMap<>();
+
+    protected final Font font;
+
+    CasinoTableRenderer(BlockEntityRendererProvider.Context ctx) {
+        font = ctx.font();
+    }
+
+    /** 한 프레임에 필요한 것들. */
+    record Frame(GeoBuffers buffers, PoseStack m, CameraRenderState camera, Vec3 cam, int light, float yaw, double time, double dist) {
+        VertexConsumer solid() {
+            return buffers.getBuffer(RenderTypes.entityCutout(WHITE));
+        }
+
+        VertexConsumer glow() {
+            return buffers.getBuffer(RenderTypes.entityTranslucent(WHITE));
+        }
+    }
+
+    /** 테이블 로컬 좌표에서 그린다 (cam = 카메라의 로컬 좌표). */
+    abstract void draw(T be, Frame f);
+
+    @Override
+    public boolean shouldRenderOffScreen() {
+        return true;
+    }
+
+    @Override
+    public int getViewDistance() {
+        return 80;
+    }
+
+    @Override
+    public BeState<T> createRenderState() {
+        return new BeState<>();
+    }
+
+    @Override
+    public void extractRenderState(T be, BeState<T> state, float partialTicks, Vec3 camera, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
+        BlockEntityRenderer.super.extractRenderState(be, state, partialTicks, camera, breakProgress);
+        state.be = be;
+        state.partialTicks = partialTicks;
+    }
+
+    @Override
+    public void submit(BeState<T> state, PoseStack m, SubmitNodeCollector collector, CameraRenderState camera) {
+        T be = state.be;
+        Level world = be == null ? null : be.getLevel();
+        if (world == null) return;
+        double dist = camera.pos.distanceTo(Vec3.atCenterOf(be.getBlockPos()));
+        CasinoHud.seen(be.getBlockPos(), dist);
+        if (!GeoBuffers.inView(camera, be.getBlockPos())) return;
+        GeoBuffers buffers = new GeoBuffers();
+        float yaw = be.facing().toYRot();
+        m.pushPose();
+        m.translate(0.5, 0, 0.5);
+        m.rotate(Axis.YP.rotationDegrees(-yaw));
+        draw(be, new Frame(buffers, m, camera, be.local(camera.pos), LightCoordsUtil.getLightCoords(world, be.getBlockPos().above()), yaw,
+                world.getGameTime() + state.partialTicks, dist));
+        m.popPose();
+        buffers.flush(collector);
+    }
+
+    // ------------------------------------------------------------------ 모양
+
+    static void parts(BellModel.Painter p, List<RouletteTable.Part> list) {
+        for (RouletteTable.Part part : list) {
+            p.setTranslucent(part.translucent());
+            p.use(RouletteRenderer.tex(part.texture()), part.color());
+            p.box(part.x0(), part.y0(), part.z0(), part.x1(), part.y1(), part.z1());
+        }
+        p.setTranslucent(false);
+    }
+
+    /** 설치 홀로그램. */
+    static void ghost(GeoBuffers buffers, PoseStack m, int argb, List<RouletteTable.Part> table, List<RouletteTable.Part> head) {
+        BellModel.Painter p = new BellModel.Painter(buffers, m, FULL_BRIGHT, argb);
+        parts(p, table);
+        parts(p, head);
+    }
+
+    // ------------------------------------------------------------------ 눈사람
+
+    /** 볼 곳 {x, z} 이 없을 때: 가까이 있는 사람을 보거나 천천히 두리번거린다. */
+    static double[] idleLook(Frame f, double snowX, double snowZ) {
+        if (f.cam.distanceToSqr(snowX, f.cam.y, snowZ) < 64) return new double[]{f.cam.x, f.cam.z};
+        double s = Math.sin(f.time / 90.0) * 0.9;
+        return new double[]{snowX + Math.sin(s) * 2, snowZ + Math.cos(s) * 2};
+    }
+
+    /** 머리를 look 쪽으로 부드럽게 돌려 그린다. shake = 고개 젓기(라디안), up = 까닥이는 높이. */
+    static void snowHead(CasinoTableEntity be, Frame f, GeoBuffers.Part head, double x, double z, double[] look, double shake, double up) {
+        float target = (float) Mth.clamp(Math.atan2(look[0] - x, look[1] - z), -1.35, 1.35);
+        if (HEAD.size() > 64) HEAD.clear();
+        float[] h = HEAD.computeIfAbsent(be.getBlockPos().immutable(), k -> new float[]{target, (float) f.time});
+        float dt = (float) Mth.clamp(f.time - h[1], 0, 5);
+        h[1] = (float) f.time;
+        h[0] += (target - h[0]) * (1 - (float) Math.exp(-dt * 0.35));
+        f.m.pushPose();
+        f.m.translate(x, BlackjackTable.NECK_Y + Math.sin(f.time / 22.0) * 0.006 + up, z);
+        f.m.rotate(Axis.YP.rotation((float) (h[0] + shake)));
+        f.m.translate(-x, -BlackjackTable.NECK_Y, -z);
+        head.draw(new BellModel.Painter(f.buffers, f.m, f.light, 0));
+        f.m.popPose();
+    }
+
+    // ------------------------------------------------------------------ 버튼
+
+    /** 펠트에 놓인 버튼 하나 (가운데 (x, z), 글이 yaw 쪽에서 바로 읽힌다). active = 지금 누를 만한 버튼이라 테가 숨 쉰다. */
+    void button(Frame f, double x, double y, double z, double yaw, double w, double d, Component t, int color, int ink, boolean hot, boolean off, boolean active) {
+        if (off) color = 0xFF4A5560;
+        else if (hot) color = BlackjackRenderer.mix(color, 0xFFFFFFFF, 0.28);
+        PoseStack m = f.m;
+        m.pushPose();
+        m.translate(x, y, z);
+        m.rotate(Axis.YP.rotation((float) yaw));
+        double hw = w / 2, hd = d / 2, up = hot ? 0.004 : 0.008;
+        BlackjackRenderer.box(f.solid(), m, -hw, 0.0008, -hd, hw, 0.003, hd, 0xFF120E1E, FULL_BRIGHT);
+        BlackjackRenderer.box(f.solid(), m, -hw + 0.006, 0.003, -hd + 0.006, hw - 0.006, 0.003 + up, hd - 0.006, color, FULL_BRIGHT);
+        if (active && !off) {
+            int a = (int) (95 + 35 * Math.sin(f.time / 4.0));
+            BlackjackRenderer.box(f.glow(), m, -hw - 0.006, 0.0014, -hd - 0.006, hw + 0.006, 0.0018, hd + 0.006, a << 24 | 0xFFE9A8, FULL_BRIGHT);
+        }
+        m.popPose();
+        flat(f, t, x, y + 0.0036 + up, z, yaw, 0.0052f, off ? 0xFFB0B8C0 : ink, w - 0.024);
+    }
+
+    // ------------------------------------------------------------------ 글
+
+    /** 판판하게 눕힌 글 (가운데 (x, z), 글 위쪽이 자리의 안쪽). room 보다 길면 줄인다. */
+    void flat(Frame f, Component t, double x, double y, double z, double yaw, float scale, int color, double room) {
+        flat(f, t, x, y, z, yaw, scale, color, room, 1);
+    }
+
+    /** tall: 낮은 눈높이에서 비스듬히 보아도 납작해 보이지 않게 앞뒤로 늘이는 배수 (길바닥 글씨처럼). */
+    void flat(Frame f, Component t, double x, double y, double z, double yaw, float scale, int color, double room, float tall) {
+        float w = GeoBuffers.width(font, t) * scale;
+        if (w > room) scale *= (float) (room / w);
+        PoseStack m = f.m;
+        m.pushPose();
+        m.translate(x, y, z);
+        m.rotate(Axis.YP.rotation((float) yaw));
+        m.translate(0, 0, -4 * scale);
+        m.rotate(Axis.XP.rotationDegrees(90));
+        m.scale(scale, scale * tall, scale);
+        f.buffers.text(m, t, -GeoBuffers.width(font, t) / 2f, 0, color, false, 0, FULL_BRIGHT);
+        m.popPose();
+    }
+
+    /** 서 있는 판의 글 한 줄 (y = 글 윗변). align -1 = 왼쪽, 0 = 가운데, 1 = 오른쪽 맞춤. */
+    void upright(Frame f, Component t, double x, double y, double z, float scale, int color, int align, double room) {
+        float w = GeoBuffers.width(font, t) * scale;
+        if (w > room) {
+            y -= 4 * scale * (1 - room / w);
+            scale *= (float) (room / w);
+        }
+        PoseStack m = f.m;
+        m.pushPose();
+        m.translate(x, y, z);
+        m.scale(scale, -scale, scale);
+        f.buffers.text(m, t, -GeoBuffers.width(font, t) * (align + 1) / 2f, 0, color, false, 0, FULL_BRIGHT);
+        m.popPose();
+    }
+
+    /** 공중에 떠서 늘 카메라를 보는 글. */
+    void label(Frame f, Component t, double x, double y, double z, float scale, int color) {
+        label(f, t, x, y, z, scale, color, 0);
+    }
+
+    /** align -1 = 그 자리에서 오른쪽으로, 0 = 가운데, 1 = 그 자리까지 왼쪽에서. */
+    void label(Frame f, Component t, double x, double y, double z, float scale, int color, int align) {
+        PoseStack m = f.m;
+        m.pushPose();
+        m.translate(x, y, z);
+        m.rotate(Axis.YP.rotationDegrees(f.yaw));
+        m.rotate(f.camera.orientation);
+        m.scale(scale, -scale, scale);
+        f.buffers.text(m, t, -GeoBuffers.width(font, t) * (align + 1) / 2f, 0f, color, false, 0x60000000, FULL_BRIGHT);
+        m.popPose();
+    }
+}

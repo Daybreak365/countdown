@@ -244,7 +244,7 @@ public final class FarkleClient {
         if (t != null) ctx.text(font, t, x, y - 12, be.phase == FarkleBlockEntity.FARKLE ? 0xFFFF7A6E : 0xFFFFE9A8, true);
     }
 
-    private static void die(GuiGraphicsExtractor ctx, int x, int y, int size, int face, int row, int frame, boolean dim) {
+    static void die(GuiGraphicsExtractor ctx, int x, int y, int size, int face, int row, int frame, boolean dim) {
         int b = frame == 0xC0000000 ? 1 : 2;
         ctx.fill(x - b, y - b, x + size + b, y + size + b, frame);
         ctx.blit(RenderPipelines.GUI_TEXTURED, FarkleRenderer.DICE, x, y, (face - 1) * FarkleRenderer.DIE_PX, row * FarkleRenderer.DIE_PX, size, size,

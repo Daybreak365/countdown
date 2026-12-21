@@ -47,7 +47,9 @@ public final class ModItemGroup {
         tab("casino", () -> new ItemStack(Casino.chip(2)), out -> {
             out.accept(Casino.BLACKJACK_ITEM);
             out.accept(Casino.POKER_ITEM);
+            out.accept(Casino.BACCARAT.item);
             out.accept(Casino.FARKLE_ITEM);
+            out.accept(Casino.CHINCHIRO.item);
             out.accept(Casino.SLOT_ITEM);
             out.accept(Casino.LOTTERY_ITEM);
             out.accept(Casino.ROULETTE_ITEM);

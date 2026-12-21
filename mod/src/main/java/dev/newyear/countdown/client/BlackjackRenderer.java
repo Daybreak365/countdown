@@ -292,11 +292,15 @@ public class BlackjackRenderer implements BlockEntityRenderer<BlackjackBlockEnti
      * 앞면은 위를, 뒷면은 아래를 보는 사각형 두 장이라 뒤집으면 뒷면이 보인다.
      */
     static void card(VertexConsumer vc, PoseStack m, double x, double y, double z, double yaw, double flip, int card, int light) {
+        card(vc, m, x, y, z, yaw, flip, card, light, BlackjackTable.CARD_W, BlackjackTable.CARD_H);
+    }
+
+    static void card(VertexConsumer vc, PoseStack m, double x, double y, double z, double yaw, double flip, int card, int light, double w, double h) {
         m.pushPose();
         m.translate(x, y, z);
         m.rotate(Axis.YP.rotation((float) yaw));
         if (flip != 0) m.rotate(Axis.ZP.rotation((float) flip));
-        float hw = (float) BlackjackTable.CARD_W / 2, hh = (float) BlackjackTable.CARD_H / 2;
+        float hw = (float) w / 2, hh = (float) h / 2;
         float[] f = uv(card), b = uv(BlackjackRules.HIDDEN);
         PoseStack.Pose e = m.last();
         float y0 = 0.0004f;

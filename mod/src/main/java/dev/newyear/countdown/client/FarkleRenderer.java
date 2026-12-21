@@ -269,13 +269,13 @@ public class FarkleRenderer implements BlockEntityRenderer<FarkleBlockEntity, Be
     // ------------------------------------------------------------------ 주사위
 
     /** 눈 f 가 위(+Y)로 오는 회전. 그림의 배치: +Y 1, −Y 6, +Z 2, −Z 5, +X 3, −X 4 (마주 보는 눈의 합은 7). */
-    private static final Quaternionf[] FACE_UP = {null, new Quaternionf(), new Quaternionf().rotateX(Mth.HALF_PI * -1), new Quaternionf().rotateZ(Mth.HALF_PI),
+    static final Quaternionf[] FACE_UP = {null, new Quaternionf(), new Quaternionf().rotateX(Mth.HALF_PI * -1), new Quaternionf().rotateZ(Mth.HALF_PI),
             new Quaternionf().rotateZ(-Mth.HALF_PI), new Quaternionf().rotateX(Mth.HALF_PI), new Quaternionf().rotateX(Mth.PI)};
     /** 면마다 {눈, 법선, 가로축} (세로축 = 법선 × 가로축). */
     private static final float[][] SIDES = {{1, 0, 1, 0, 1, 0, 0}, {6, 0, -1, 0, 1, 0, 0}, {2, 0, 0, 1, 1, 0, 0}, {5, 0, 0, -1, -1, 0, 0}, {3, 1, 0, 0, 0, 0, -1}, {4, -1, 0, 0, 0, 0, 1}};
 
     /** 가운데 (x, y, z) 에 q 만큼 돈 주사위 한 개. row = 0 상아, 1 얼음. */
-    private static void die(VertexConsumer vc, PoseStack m, double x, double y, double z, Quaternionf q, int row, int argb, float size, int light) {
+    static void die(VertexConsumer vc, PoseStack m, double x, double y, double z, Quaternionf q, int row, int argb, float size, int light) {
         m.pushPose();
         m.translate(x, y, z);
         m.rotate(q);
@@ -293,7 +293,7 @@ public class FarkleRenderer implements BlockEntityRenderer<FarkleBlockEntity, Be
         m.popPose();
     }
 
-    private static void corner(VertexConsumer vc, PoseStack.Pose e, float x, float y, float z, float u, float v, int argb, int light, float nx, float ny, float nz) {
+    static void corner(VertexConsumer vc, PoseStack.Pose e, float x, float y, float z, float u, float v, int argb, int light, float nx, float ny, float nz) {
         vc.addVertex(e, x, y, z).setColor(argb).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(e, nx, ny, nz);
     }
 
@@ -316,17 +316,17 @@ public class FarkleRenderer implements BlockEntityRenderer<FarkleBlockEntity, Be
         return 0;
     }
 
-    private static double sq(double v) {
+    static double sq(double v) {
         return v * v;
     }
 
-    private static double smooth(double u) {
+    static double smooth(double u) {
         u = Mth.clamp(u, 0, 1);
         return u * u * (3 - 2 * u);
     }
 
     /** 돈 주사위의 가장 낮은 모서리가 바닥에 닿는 가운데 높이. */
-    private static double rest(Quaternionf q, double size) {
+    static double rest(Quaternionf q, double size) {
         Vector3f a = q.transform(new Vector3f(1, 0, 0)), b = q.transform(new Vector3f(0, 1, 0)), c = q.transform(new Vector3f(0, 0, 1));
         return size / 2 * (Math.abs(a.y) + Math.abs(b.y) + Math.abs(c.y));
     }
@@ -420,7 +420,7 @@ public class FarkleRenderer implements BlockEntityRenderer<FarkleBlockEntity, Be
     }
 
     /** 주사위 둘레의 네모 테 (펠트 위). */
-    private static void frame(VertexConsumer vc, PoseStack m, double x, double z, double yaw, double size, int argb) {
+    static void frame(VertexConsumer vc, PoseStack m, double x, double z, double yaw, double size, int argb) {
         m.pushPose();
         m.translate(x, FarkleTable.TOP + 0.0014, z);
         m.rotate(Axis.YP.rotation((float) yaw));

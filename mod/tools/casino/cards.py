@@ -1,4 +1,5 @@
-"""블랙잭 카드 그림 묶음 (픽셀아트): textures/entity/casino/cards.png (512 x 256).
+"""블랙잭·포커·바카라 카드 그림 묶음 (픽셀아트): textures/entity/casino/cards.png (512 x 256).
+cards_squeeze.png 는 배치가 같고 귀퉁이의 끗수가 없다: 바카라에서 카드를 쪼는 동안 쓴다 (무늬의 자리로 끗수를 짐작한다).
 
 한 칸 32 x 48, 카드는 칸 위쪽 32 x 44. 13 열 = 끗수 (A, 2 … 10, J, Q, K), 4 줄 = 무늬 (♠ ♥ ♦ ♣), 다섯째 줄 첫 칸 = 뒷면.
 BlackjackRenderer.uv 와 같은 배치를 쓴다.
@@ -106,17 +107,18 @@ LAYOUT = {
 }
 
 
-def face(rank, suit):
+def face(rank, suit, corners=True):
     img = blank()
     color = RED if suit in (1, 2) else BLACK
     label = RANKS[rank]
     g = GLYPH[label]
     gw = len(g[0])
     # 모서리: 끗수와 작은 무늬 (오른쪽 아래는 거꾸로)
-    put(img, 2 if gw == 5 else 1, 2, g, color)
-    put(img, 2, 10, SUIT5[suit], color)
-    put(img, CW - 2 - gw if gw == 5 else CW - 1 - gw, CH - 2 - 7, g, color, flip=True)
-    put(img, CW - 7, CH - 10 - 5, SUIT5[suit], color, flip=True)
+    if corners:
+        put(img, 2 if gw == 5 else 1, 2, g, color)
+        put(img, 2, 10, SUIT5[suit], color)
+        put(img, CW - 2 - gw if gw == 5 else CW - 1 - gw, CH - 2 - 7, g, color, flip=True)
+        put(img, CW - 7, CH - 10 - 5, SUIT5[suit], color, flip=True)
     if rank == 0:
         put(img, 16 - 7, 22 - 7, SUIT7[suit], color, scale=2)
     elif rank <= 9:
@@ -169,15 +171,20 @@ def back():
     return img
 
 
-def main():
+def make(path, corners):
     atlas = Image.new("RGBA", (512, 256), (0, 0, 0, 0))
     for suit in range(4):
         for rank in range(13):
-            atlas.paste(face(rank, suit), (rank * CW, suit * CELL_H))
+            atlas.paste(face(rank, suit, corners), (rank * CW, suit * CELL_H))
     atlas.paste(back(), (0, 4 * CELL_H))
-    os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    atlas.save(OUT)
-    print("cards:", os.path.abspath(OUT))
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    atlas.save(path)
+    print("cards:", os.path.abspath(path))
+
+
+def main():
+    make(OUT, True)
+    make(OUT.replace("cards.png", "cards_squeeze.png"), False)
 
 
 if __name__ == "__main__":

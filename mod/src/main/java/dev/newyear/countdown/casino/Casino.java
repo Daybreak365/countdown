@@ -21,11 +21,11 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 
 /**
- * 카지노(온라인 도박장): 가상의 칩과 게임 테이블. 룰렛 테이블, 바닥에 세우는 돌림판(일반·복불복 셋), 눈사람 딜러의 블랙잭·포커 테이블, 주사위 파클 테이블, 슬롯머신,
+ * 카지노(온라인 도박장): 가상의 칩과 게임 테이블. 룰렛 테이블, 바닥에 세우는 돌림판(일반·복불복 셋), 눈사람 딜러의 블랙잭·포커·바카라 테이블, 주사위 파클·친치로 테이블, 슬롯머신,
  * 긁는 복권 판매대가 있다.
  * 칩은 아이템이지만 조합법이 없는 가상의 돈이다. 테이블의 칩 받침을 누르면 칩 교환소(ChipExchangeMenu)가 열려
  * 처음 한 번 무료 칩을 받거나 원목·철·금·다이아몬드·네더라이트를 칩으로 바꾼다.
- * 게임 진행·정산은 모두 서버(RouletteBlockEntity·WheelBlockEntity·BlackjackBlockEntity·PokerBlockEntity·FarkleBlockEntity·SlotBlockEntity)가 확정하고, 클라이언트는 동기화된 상태로 휠·카드·칩을 그린다.
+ * 게임 진행·정산은 모두 서버(RouletteBlockEntity·WheelBlockEntity·BlackjackBlockEntity·PokerBlockEntity·FarkleBlockEntity·BaccaratBlockEntity·ChinchiroBlockEntity·SlotBlockEntity)가 확정하고, 클라이언트는 동기화된 상태로 휠·카드·칩을 그린다.
  */
 public final class Casino {
     private static BlockBehaviour.Properties tableSettings() {
@@ -78,6 +78,14 @@ public final class Casino {
     public static final Block FARKLE_PART = ModReg.block("farkle_table_part", FarklePartBlock::new, tableSettings().mapColor(MapColor.COLOR_PURPLE));
     public static final BlockEntityType<FarkleBlockEntity> FARKLE_BE = ModReg.blockEntity("farkle_table", FarkleBlockEntity::new, FARKLE);
     public static final Item FARKLE_ITEM = ModReg.blockItem("farkle_table", p -> new FarkleTableItem(FARKLE, p), new Item.Properties().stacksTo(1));
+
+    /** 바카라 테이블 (자리 없이 모두가 같은 칸에 건다, 눈사람 딜러): 가장 많이 건 사람이 카드를 쪼아 본다. */
+    public static final TableKind<BaccaratBlockEntity> BACCARAT = new TableKind<>("baccarat_table", BaccaratTable.SHAPE, BaccaratBlockEntity.class, BaccaratBlockEntity::new,
+            () -> tableSettings().mapColor(MapColor.COLOR_LIGHT_BLUE));
+
+    /** 친치로 테이블 (둥근 6 자리): 주사위 셋을 사발에 던져 부모(눈사람이나 사람)와 겨룬다. */
+    public static final TableKind<ChinchiroBlockEntity> CHINCHIRO = new TableKind<>("chinchiro_table", ChinchiroTable.SHAPE, ChinchiroBlockEntity.class, ChinchiroBlockEntity::new,
+            () -> tableSettings().mapColor(MapColor.TERRACOTTA_GREEN));
 
     /** 슬롯머신 (1칸 폭·높이 3): 릴 셋·당첨 줄 다섯, 서버 전체가 함께 쌓는 잭팟. 한 번에 한 사람이 돌린다. */
     public static final Block SLOT = ModReg.block("slot_machine", SlotBlock::new, tableSettings().mapColor(MapColor.COLOR_RED));
@@ -135,6 +143,12 @@ public final class Casino {
     public static final SoundEvent DICE_SET = sound("dice_set");
     public static final SoundEvent DICE_FARKLE = sound("dice_farkle");
     public static final SoundEvent DICE_HOT = sound("dice_hot");
+    /** 바카라: 엎은 카드를 조금씩 쪼아 올릴 때의 뻣뻣한 종이 소리. */
+    public static final SoundEvent CARD_SQUEEZE = sound("card_squeeze");
+    /** 친치로: 손안에서 주사위를 흔드는 소리, 사발에 던져 도는 소리 (친치로링), 한 개가 사발 밖으로 튀어나가는 소리. */
+    public static final SoundEvent CHINCHIRO_SHAKE = sound("chinchiro_shake");
+    public static final SoundEvent CHINCHIRO_ROLL = sound("chinchiro_roll");
+    public static final SoundEvent CHINCHIRO_OUT = sound("chinchiro_out");
     /** 슬롯머신: 릴 셋이 도는 소리 (멈출 때마다 한 릴씩 끊긴다), 릴 하나가 멈추는 철컥. */
     public static final SoundEvent SLOT_SPIN = sound("slot_spin");
     public static final SoundEvent SLOT_STOP = sound("slot_stop");

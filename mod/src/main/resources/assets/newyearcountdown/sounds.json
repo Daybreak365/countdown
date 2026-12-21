@@ -859,5 +859,71 @@
         "attenuation_distance": 10
       }
     ]
+  },
+  "card_squeeze": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:card_squeeze_1",
+        "stream": false,
+        "attenuation_distance": 16
+      },
+      {
+        "name": "newyearcountdown:card_squeeze_2",
+        "stream": false,
+        "attenuation_distance": 16
+      },
+      {
+        "name": "newyearcountdown:card_squeeze_3",
+        "stream": false,
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "chinchiro_shake": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:chinchiro_shake_1",
+        "stream": false,
+        "attenuation_distance": 16
+      },
+      {
+        "name": "newyearcountdown:chinchiro_shake_2",
+        "stream": false,
+        "attenuation_distance": 16
+      },
+      {
+        "name": "newyearcountdown:chinchiro_shake_3",
+        "stream": false,
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "chinchiro_roll": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:chinchiro_roll_1",
+        "stream": false,
+        "attenuation_distance": 16
+      },
+      {
+        "name": "newyearcountdown:chinchiro_roll_2",
+        "stream": false,
+        "attenuation_distance": 16
+      },
+      {
+        "name": "newyearcountdown:chinchiro_roll_3",
+        "stream": false,
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "chinchiro_out": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:chinchiro_out",
+        "stream": false,
+        "attenuation_distance": 16
+      }
+    ]
   }
 }
