@@ -686,5 +686,150 @@
         "attenuation_distance": 8
       }
     ]
+  },
+  "fish_cast": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:fish_cast",
+        "stream": false,
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "fish_plop": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:fish_plop_1",
+        "stream": false,
+        "attenuation_distance": 14
+      },
+      {
+        "name": "newyearcountdown:fish_plop_2",
+        "stream": false,
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "fish_nibble": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:fish_nibble_1",
+        "stream": false,
+        "attenuation_distance": 14
+      },
+      {
+        "name": "newyearcountdown:fish_nibble_2",
+        "stream": false,
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "fish_bite": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:fish_bite",
+        "stream": false,
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "fish_hook": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:fish_hook",
+        "stream": false,
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "fish_reel": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:fish_reel",
+        "stream": false,
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "fish_drag": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:fish_drag",
+        "stream": false,
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "fish_creak": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:fish_creak",
+        "stream": false,
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "fish_snap": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:fish_snap",
+        "stream": false,
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "fish_splash": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:fish_splash",
+        "stream": false,
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "fish_flop": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:fish_flop",
+        "stream": false,
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "fish_catch": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:fish_catch",
+        "stream": false,
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "fish_catch_fine": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:fish_catch_fine",
+        "stream": false,
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "fish_catch_legend": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:fish_catch_legend",
+        "stream": false,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "fish_sell": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:fish_sell",
+        "stream": false,
+        "attenuation_distance": 14
+      }
+    ]
   }
 }

@@ -145,7 +145,7 @@ public final class RouletteTable {
     }
 
     /** 칸 안 (x, z) 구간을 칸 중심 기준으로 facing 에 맞춰 돌린다 (BellLayout.cell 과 같은 규칙). */
-    static double[] rotate(double x0, double x1, double z0, double z1, Direction f) {
+    public static double[] rotate(double x0, double x1, double z0, double z1, Direction f) {
         double cx0 = x0 - 0.5, cx1 = x1 - 0.5, cz0 = z0 - 0.5, cz1 = z1 - 0.5;
         double a0, a1, c0, c1;
         switch (f) {

@@ -25,7 +25,7 @@ public final class CasinoStyle {
     public static final int SCREEN = 0xFF141A22;
     public static final int FELT_ROULETTE = 0xFF1D4F73, FELT_BLACKJACK = 0xFF1E5A3F, FELT_POKER = 0xFF17505A, FELT_FARKLE = 0xFF372E63;
 
-    static void p(List<RouletteTable.Part> l, double xa, double ya, double za, double xb, double yb, double zb, String tex, int color) {
+    public static void p(List<RouletteTable.Part> l, double xa, double ya, double za, double xb, double yb, double zb, String tex, int color) {
         l.add(new RouletteTable.Part((float) Math.min(xa, xb), (float) Math.min(ya, yb), (float) Math.min(za, zb),
                 (float) Math.max(xa, xb), (float) Math.max(ya, yb), (float) Math.max(za, zb), tex, color, false));
     }

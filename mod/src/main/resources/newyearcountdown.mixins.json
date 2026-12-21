@@ -12,6 +12,7 @@
     "HandledScreenAccessor",
     "EntityMixin",
     "HumanoidModelMixin",
+    "LocalPlayerMixin",
     "PlayerModelMixin",
     "AvatarRendererMixin",
     "FirstPersonHandsMixin",

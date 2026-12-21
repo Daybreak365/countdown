@@ -30,11 +30,11 @@ public final class BellPreview {
     private static boolean cacheValid;
     private static int cacheKind;
 
-    private static final int BLACKJACK = 99, POKER = 98, SLOT = 97, LOTTERY = 96, FARKLE = 95;
+    private static final int BLACKJACK = 99, POKER = 98, SLOT = 97, LOTTERY = 96, FARKLE = 95, FISH_MARKET = 94;
 
     private BellPreview() {}
 
-    /** 들고 있는 설치 아이템: 0 없음, 1 보신각, 2 오미쿠지 뽑기대, 3 가챠 머신, 4 포토부스, 5 룰렛 테이블, 6~9 돌림판(WheelGame 순서), 10~ 짠 테이블, BLACKJACK 블랙잭 테이블, POKER 포커 테이블, SLOT 슬롯머신, LOTTERY 복권 판매대, FARKLE 파클 테이블. */
+    /** 들고 있는 설치 아이템: 0 없음, 1 보신각, 2 오미쿠지 뽑기대, 3 가챠 머신, 4 포토부스, 5 룰렛 테이블, 6~9 돌림판(WheelGame 순서), 10~ 짠 테이블, BLACKJACK 블랙잭 테이블, POKER 포커 테이블, SLOT 슬롯머신, LOTTERY 복권 판매대, FARKLE 파클 테이블, FISH_MARKET 어판장. */
     private static int holding(Minecraft mc) {
         for (InteractionHand h : InteractionHand.values()) {
             ItemStack s = mc.player.getItemInHand(h);
@@ -49,6 +49,7 @@ public final class BellPreview {
             if (s.is(dev.newyear.countdown.casino.Casino.FARKLE_ITEM)) return FARKLE;   // 파클 테이블
             if (s.is(dev.newyear.countdown.casino.Casino.SLOT_ITEM)) return SLOT;   // 슬롯머신
             if (s.is(dev.newyear.countdown.casino.Casino.LOTTERY_ITEM)) return LOTTERY;   // 복권 판매대
+            if (s.is(dev.newyear.countdown.fishing.Fishing.MARKET_ITEM)) return FISH_MARKET;   // 어판장
             if (s.getItem() instanceof dev.newyear.countdown.casino.WheelItem w) return 6 + w.game().ordinal();   // 돌림판 넷
         }
         return 0;
@@ -72,6 +73,7 @@ public final class BellPreview {
                     : kind == FARKLE ? dev.newyear.countdown.casino.FarkleLayout.canPlace(mc.level, place, facing)
                     : kind == SLOT ? dev.newyear.countdown.casino.SlotLayout.canPlace(mc.level, place, facing)
                     : kind == LOTTERY ? dev.newyear.countdown.casino.LotteryLayout.canPlace(mc.level, place, facing)
+                    : kind == FISH_MARKET ? dev.newyear.countdown.fishing.FishMarketLayout.canPlace(mc.level, place, facing)
                     : kind == 1 ? BellLayout.canPlace(mc.level, place, facing)
                     : kind == 2 ? OmikujiLayout.canPlace(mc.level, place, facing)
                     : kind == 4 ? dev.newyear.countdown.photo.PhotoBoothLayout.canPlace(mc.level, place, facing)
@@ -103,6 +105,7 @@ public final class BellPreview {
         else if (kind == FARKLE) FarkleRenderer.drawGhost(providers, m, argb);
         else if (kind == SLOT) SlotRenderer.drawGhost(providers, m, argb);
         else if (kind == LOTTERY) LotteryRenderer.drawGhost(providers, m, argb);
+        else if (kind == FISH_MARKET) FishMarketRenderer.drawGhost(providers, m, argb);
         else if (kind >= 10) JjanTableRenderer.drawGhost(providers, m, argb, dev.newyear.countdown.jjan.JjanTables.ALL.get(kind - 10));
         else GachaRenderer.drawGhost(providers, m, argb);
         m.popPose();

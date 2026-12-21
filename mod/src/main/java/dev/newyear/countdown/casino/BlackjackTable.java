@@ -429,7 +429,7 @@ public final class BlackjackTable {
     }
 
     /** 눈사람 몸 (아래 공·몸통·석탄 단추·나비넥타이·금 이름표). 포커 테이블 딜러도 같은 눈사람이다. */
-    static void snowmanBody(List<RouletteTable.Part> l, double sx, double sz) {
+    public static void snowmanBody(List<RouletteTable.Part> l, double sx, double sz) {
         // 눈사람 몸: 아래 공(테이블 뒤로 거의 가린다), 몸통, 석탄 단추, 붉은 나비넥타이
         ball(l, sx, BALL1_Y, sz, BALL1_R, 1.0 / 20, 0);
         ball(l, sx, BALL2_Y, sz, BALL2_R, 1.0 / 24, BALL1_Y + BALL1_R - 0.06);
@@ -447,7 +447,7 @@ public final class BlackjackTable {
     }
 
     /** 눈사람 머리 (모자·얼굴 포함, 목 높이 NECK_Y 를 축으로 돈다). 포커 테이블 딜러도 같은 눈사람이다. */
-    static List<RouletteTable.Part> snowmanHead(double sx, double sz) {
+    public static List<RouletteTable.Part> snowmanHead(double sx, double sz) {
         List<RouletteTable.Part> l = new ArrayList<>();
         ball(l, sx, HEAD_Y, sz, HEAD_R, 1.0 / 28, NECK_Y - 0.02);
         double fz = sz + HEAD_R;

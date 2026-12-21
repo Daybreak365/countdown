@@ -32,6 +32,10 @@
     "newyearcountdown:farkle_table",
     "newyearcountdown:farkle_table_part",
     "newyearcountdown:slot_machine",
-    "newyearcountdown:slot_machine_part"
+    "newyearcountdown:slot_machine_part",
+    "newyearcountdown:lottery_booth",
+    "newyearcountdown:lottery_booth_part",
+    "newyearcountdown:fish_market",
+    "newyearcountdown:fish_market_part"
   ]
 }

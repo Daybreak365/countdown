@@ -142,7 +142,7 @@ public final class ChipExchangeScreen extends AbstractContainerScreen<ChipExchan
     }
 
     /** 바닐라 창처럼 모서리를 한 칸 깎은 테두리, 위·왼쪽 밝은 띠, 아래·오른쪽 그늘. */
-    private static void panel(GuiGraphicsExtractor ctx, int x, int y, int w, int h) {
+    public static void panel(GuiGraphicsExtractor ctx, int x, int y, int w, int h) {
         int r = x + w, b = y + h;
         ctx.fill(x + 2, y, r - 2, b, EDGE);
         ctx.fill(x, y + 2, r, b - 2, EDGE);
@@ -156,7 +156,7 @@ public final class ChipExchangeScreen extends AbstractContainerScreen<ChipExchan
      * 창 윗변에 쌓인 눈: 4픽셀마다 높이(0~3픽셀)가 다른 눈더미가 테두리 위로 솟고, 테두리 선이 눈더미를 따라 계단처럼 올라간다.
      * 모서리 두 칸은 비워 둔다. 먼저 모든 더미의 윤곽(한 칸 큰 사각형)을 칠하고 그 위에 눈을 칠해 이웃 더미와의 턱만 선으로 남긴다.
      */
-    private static void snowCap(GuiGraphicsExtractor ctx, int x, int y, int w) {
+    public static void snowCap(GuiGraphicsExtractor ctx, int x, int y, int w) {
         int n = (w - 6 + 3) / 4;
         for (int pass = 0; pass < 2; pass++) {
             for (int i = 0; i < n; i++) {
@@ -188,7 +188,7 @@ public final class ChipExchangeScreen extends AbstractContainerScreen<ChipExchan
     }
 
     /** 바닐라 칸 모양 (18 x 18, 위·왼쪽 그늘, 아래·오른쪽 빛). */
-    private static void slot(GuiGraphicsExtractor ctx, int x, int y) {
+    public static void slot(GuiGraphicsExtractor ctx, int x, int y) {
         ctx.fill(x, y, x + 18, y + 18, SLOT_IN);
         ctx.fill(x, y, x + 17, y + 1, SLOT_DARK);
         ctx.fill(x, y, x + 1, y + 17, SLOT_DARK);

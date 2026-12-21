@@ -86,7 +86,7 @@ public final class SystemChat {
             if (dot < 0 || !key.startsWith("newyearcountdown.", dot + 1)) return Kind.NOTICE;
             return switch (key.substring(0, dot)) {
                 case "casino" -> Kind.CASINO;
-                case "yut", "gacha", "item", "farm" -> Kind.PLAY;
+                case "yut", "gacha", "item", "farm", "fishing" -> Kind.PLAY;
                 case "bell", "omikuji", "sebae", "jjan", "photobooth", "wish" -> Kind.EVENT;
                 default -> Kind.NOTICE;
             };

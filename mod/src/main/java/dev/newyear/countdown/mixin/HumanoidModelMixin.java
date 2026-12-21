@@ -37,6 +37,7 @@ public abstract class HumanoidModelMixin {
         dev.newyear.countdown.client.PhotoPose.apply(model, player);
         SebaePose.apply(model, player);
         dev.newyear.countdown.client.JjanClient.applyPose(model, player);
+        dev.newyear.countdown.client.fishing.FishingAnim.applyPose(model, player);
     }
 
     /** 팔꿈치를 굽히면 손에 든 아이템도 아래팔 끝을 따라간다. */

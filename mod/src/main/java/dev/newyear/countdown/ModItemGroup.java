@@ -3,6 +3,10 @@ package dev.newyear.countdown;
 import dev.newyear.countdown.bell.ModBlocks;
 import dev.newyear.countdown.casino.Casino;
 import dev.newyear.countdown.casino.CasinoChips;
+import dev.newyear.countdown.fishing.Catch;
+import dev.newyear.countdown.fishing.FishItem;
+import dev.newyear.countdown.fishing.FishRules;
+import dev.newyear.countdown.fishing.Fishing;
 import dev.newyear.countdown.gacha.CapsuleItem;
 import dev.newyear.countdown.gacha.GachaBlocks;
 import dev.newyear.countdown.gacha.Souvenirs;
@@ -23,7 +27,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * 이 모드의 크리에이티브 탭 다섯 개 (분류별): 새해 행사 · 짠 테이블 · 겨울 카지노 · 가챠·기념품 · 겨울 놀이.
+ * 이 모드의 크리에이티브 탭 (분류별): 새해 행사 · 짠 테이블 · 겨울 카지노 · 가챠·기념품 · 겨울 놀이 · 광석 농사 · 겨울 낚시.
  * 탭 이름은 itemGroup.newyearcountdown.<이름> 번역 키.
  */
 public final class ModItemGroup {
@@ -57,6 +61,12 @@ public final class ModItemGroup {
         });
         tab("play", () -> new ItemStack(Souvenirs.YUT_SET), out -> {
             out.accept(Souvenirs.YUT_SET);
+        });
+        tab("fishing", () -> new ItemStack(Fishing.RODS[0]), out -> {
+            out.accept(Fishing.MARKET_ITEM);
+            for (Item rod : Fishing.RODS) out.accept(rod);
+            out.accept(Fishing.KEEPNET);
+            for (FishRules.Kind k : FishRules.KINDS) out.accept(FishItem.of(Catch.of(k, k.length)));
         });
         tab("farm", () -> new ItemStack(dev.newyear.countdown.farm.OreFarm.seed(dev.newyear.countdown.farm.OreFarmRules.Ore.DIAMOND)), out -> {
             for (net.minecraft.world.item.Item seed : dev.newyear.countdown.farm.OreFarm.SEEDS) out.accept(seed);

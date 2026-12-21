@@ -138,6 +138,7 @@ public class NewYearCountdownClient implements ClientModInitializer {
         SlotClient.init();   // 카지노 슬롯머신: 렌더러(캐비닛·릴·전광판·잭팟 간판·레버), 화면 표시
         PokerClient.init();  // 카지노 포커: 렌더러(타원 테이블·카드·칩·눈사람 딜러), 규칙 화면, 금액 창, 내 카드, 화면 표시
         FarkleClient.init();  // 카지노 파클: 렌더러(둥근 테이블·주사위·컵·눈사람), 화면 표시
+        dev.newyear.countdown.client.fishing.FishingClient.init();   // 겨울 낚시: 낚싯대·찌·물고기 모양, 조작과 줄다리기, 어판장
         LotteryClient.init(); // 카지노 복권: 판매대 렌더러(눈사람 점원·진열장·전광판·간판), 긁는 화면, 화면 표시
         JjanClient.init(CATEGORY);   // 짠: 테이블 렌더러, 스냅숏 수신, 잔 들기·메뉴 키, 좌클릭 한 모금
         ItemAnim.register();   // 캡슐/기념품 모델 상태 전환 (흔들림·열림·불꽃…)
