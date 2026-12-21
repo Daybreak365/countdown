@@ -1,0 +1,16 @@
+/* Bar and wish costs. Prices shown are for one order outside happy hour. */
+.jjan-menu .piece .drinkCost,.drinkVariants .drinkCost{color:#ffdc94;white-space:nowrap;font-weight:660;font-variant-numeric:tabular-nums}
+.jjan-menu .piece .drinkCost{font-size:.9em;padding-top:.19rem;margin-top:auto}
+.jjan-menu .piece .freeDrink{color:var(--mint)}
+.drinkVariants>span{display:flex;align-items:baseline;justify-content:space-between;gap:.6rem;padding:.26rem 0}
+.drinkVariants>span+span{border-top:1px solid var(--line)}
+.jjan-table .happyTools{font-size:.92em;color:#c7d7ef}
+.jjan-table .happyTools summary{color:var(--mint);margin-top:.64rem;font-weight:620;cursor:pointer}
+.wish-firstsnow .wishRates{border-collapse:collapse;margin-top:.88rem;font-size:.91em;width:100%;font-variant-numeric:tabular-nums}
+.wishRates th,.wishRates td{padding:.37rem .65rem;text-align:right;white-space:nowrap}
+.wishRates th{font-weight:590}
+.wishRates tr>:first-child{text-align:left}
+.wishRates thead{background:#172946;color:#e7edf8}
+.wishRates tbody tr{border-bottom:1px solid var(--line)}
+.wishRates tr>:last-child{color:var(--mint);font-weight:660}
+@media(max-width:430px){.wishRates th,.wishRates td{padding:.38rem .24rem}}

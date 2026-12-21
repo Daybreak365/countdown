@@ -1,0 +1,42 @@
+.tableRules .tgBlue{color:#9ecaff}
+.tableRules .tgPink{color:#ff9b9e}
+.tableRules .tgGreen{color:#8bf0be}
+.tableRules .tgTip{display:block;padding-left:.8rem;border-left:2px solid #4c7198;margin-top:.62rem;color:#c6d8f1;font-size:.945em}
+.tableRules .tgExtra{border-top:1px solid var(--line);margin-top:.75rem}
+.tableRules .tgExtra summary{color:var(--mint);font-weight:600;padding:.65rem 0 .12rem;cursor:pointer}
+.tableRules .tgExtra[open] summary{padding-bottom:.65rem}
+.tableRules .tgExtra ul{padding-left:1.3rem;margin:.55rem 0 0}
+.tableRules .tgExtra li::marker{color:var(--mint)}
+.tableRules .tgTable{width:100%;margin:.9rem 0;border-collapse:collapse;font-size:.93rem;line-height:1.45;font-variant-numeric:tabular-nums;text-align:left}
+.tableRules .tgTable th,.tableRules .tgTable td{padding:.62rem .48rem;border-bottom:1px solid var(--line)}
+.tableRules .tgTable thead th{background:#192b48;color:#c2d4ed;font-size:.88rem;font-weight:550}
+.tableRules .tgTable th[scope=row]{color:#f3f7ff;font-weight:620}
+.tableRules .tgTable tr>:last-child{text-align:right;width:23%;min-width:5rem}
+.tableRules .tgTable tr>:first-child{width:26%;min-width:5.4rem}
+.tableRules .tgTable td:last-child{color:var(--mint);font-weight:640}
+.tableRules .tgRanks tbody tr:last-child td:last-child{color:#ffa8ab}
+.tableRules .tgMatch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem;margin:.8rem 0}
+.tableRules .tgHand{display:grid;justify-items:center;gap:.6rem;background:#172745;border:1px solid #324768;border-radius:7px;text-align:center;padding:.7rem .15rem .8rem;line-height:1.55;font-size:.94rem}
+.tableRules .tgHand.tgPink{background:#311f36;border-color:#68405a}
+.tableRules .tgHand.tgGreen{background:#102d36;border-color:#2e6768}
+.tableRules .tgHand strong{color:inherit;font-size:1rem}
+.tableRules .tgHand>span:last-child{color:#e7efff}
+.tableRules .tgCards,.tableRules .tgDice{display:inline-flex;align-items:center;gap:.18rem;vertical-align:middle}
+.tableRules .tgCards i{width:32px;height:46px;background-image:url(../items/cards.png);image-rendering:pixelated}
+.tableRules .tgDice i{width:1.44rem;height:1.44rem;background:url(../casino/dice.png) var(--face) 0/600% 200% no-repeat;image-rendering:pixelated}
+.tableRules .pic .tgDice i{width:1.68rem;height:1.68rem;transform:rotate(-10deg)}
+.tableRules .tgHand .tgDice i{width:1.73rem;height:1.73rem}
+@media(max-width:560px){
+ .tableRules .tgMatch{gap:.45rem}
+ .tableRules .tgHand{font-size:.88rem}
+ .tableRules .tgHand strong{font-size:.95rem}
+ .tableRules .tgTable{font-size:.87rem}
+ .tableRules .tgTable thead th{font-size:.82rem}
+ .tableRules .tgTable th,.tableRules .tgTable td{padding:.58rem .18rem}
+ .tableRules .tgTable tr>:last-child{width:24%;min-width:3.7rem}
+ .tableRules .tgTable tr>:first-child{width:29%;min-width:4rem}
+ .tableRules .tgTable .tgDice{gap:.12rem}
+ .tableRules .tgTable .tgDice i{width:clamp(1.15rem,5vw,1.38rem);height:clamp(1.15rem,5vw,1.38rem)}
+}
+@media(max-width:365px){.tableRules .tgCards{gap:.055rem}.tableRules .tgHand{font-size:.82rem}}
+

@@ -61,8 +61,7 @@ function markMatch() {
       const tag=document.createElement('mark');
       hit.replaceWith(tag);
       tag.append(hit);
-      const options=el.closest('details');
-      if(options) options.open=true;
+      for(let node=tag.closest('details'); node; node=node.parentElement.closest('details'))node.open=true;
       if (tag.getBoundingClientRect().bottom > reader.getBoundingClientRect().bottom-50) {
         reader.scrollTop=tag.getBoundingClientRect().top-reader.getBoundingClientRect().top-115;
       }
