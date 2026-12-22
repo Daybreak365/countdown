@@ -37,6 +37,7 @@ public final class ModItemGroup {
         tab("events", () -> new ItemStack(ModBlocks.BOSINGAK_BELL_ITEM), out -> {
             out.accept(ModBlocks.BOSINGAK_BELL_ITEM);
             out.accept(OmikujiBlocks.OMIKUJI_ITEM);
+            out.accept(dev.newyear.countdown.protect.ZoneItems.TOOL);
             out.accept(WishEntities.WISH_LANTERN_ITEM);
             out.accept(PhotoBooth.BOOTH_ITEM);
             out.accept(Sparkler.ITEM);
@@ -77,7 +78,7 @@ public final class ModItemGroup {
             out.accept(dev.newyear.countdown.farm.OreFarm.DIAMOND_SHARD);
         });
         // 꾸미기 블록: 갈래마다 한 탭 (아이콘은 그 갈래의 대표 블록)
-        for (String[] t : new String[][]{{"decor_lights", "chandelier"}, {"decor_casino", "casino_carpet"}, {"decor_bar", "liquor_shelf"},
+        for (String[] t : new String[][]{{"decor_lights", "chandelier"}, {"decor_arch", "classical_column"}, {"decor_casino", "casino_carpet"}, {"decor_bar", "liquor_shelf"},
                 {"decor_christmas", "wreath"}, {"decor_korean", "cheongsachorong"}, {"decor_outdoor", "fire_pit"}}) {
             tab(t[0], () -> dev.newyear.countdown.decor.Decor.stacks(dev.newyear.countdown.decor.Decor.block(t[1])).getFirst(),
                     out -> dev.newyear.countdown.decor.Decor.fill(t[0], out));

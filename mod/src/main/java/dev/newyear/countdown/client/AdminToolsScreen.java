@@ -32,7 +32,7 @@ final class AdminToolsScreen extends Screen {
 
     /** 관리자 도구에서 쓸 수 있는 것이 하나라도 있는지. */
     static boolean allowed(Minecraft mc) {
-        return happyAllowed(mc) || omikujiAllowed(mc);
+        return happyAllowed(mc) || omikujiAllowed(mc) || ZoneClient.manage;
     }
 
     /** 서버는 쓸 수 있는 명령만 보내 주므로, 받은 명령 목록에 /jjan happy 가 있으면 관리자다. */
@@ -62,7 +62,7 @@ final class AdminToolsScreen extends Screen {
         canHappy = happyAllowed(minecraft);
         canOmikuji = omikujiAllowed(minecraft);
         left = (width - W) / 2;
-        top = Math.max(34, height / 2 - (canOmikuji ? 88 : 62));
+        top = Math.max(26, height / 2 - (canOmikuji ? 88 : 62) - (ZoneClient.manage ? 24 : 0));
         int y = top + 50;
         length = addRenderableWidget(Button.builder(Component.empty(), b -> {
             int i = 0;
@@ -75,6 +75,12 @@ final class AdminToolsScreen extends Screen {
         if (canOmikuji) {
             addRenderableWidget(Button.builder(t("omikuji_open"), b -> ClientPlayNetworking.send(new OmikujiAdmin.RequestC2S())).bounds(left, y + 58, W, 20).build());
             y += 56;
+        }
+        if (ZoneClient.manage) {
+            addRenderableWidget(Button.builder(Component.translatable("zone.newyearcountdown.title"), b -> minecraft.gui.setScreen(new ZoneScreen(this))).bounds(left, y + 32, W, 20).build());
+            y += 24;
+            addRenderableWidget(Button.builder(Component.translatable("lights.newyearcountdown.title"), b -> minecraft.gui.setScreen(new dev.newyear.countdown.client.decor.LightGroupScreen(this))).bounds(left, y + 32, W, 20).build());
+            y += 24;
         }
         addRenderableWidget(Button.builder(Component.translatable("screen.newyearcountdown.done"), b -> onClose())
                 .bounds(left, y + 32, W, 20).build());

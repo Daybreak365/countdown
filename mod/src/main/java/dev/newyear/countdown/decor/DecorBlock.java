@@ -107,8 +107,15 @@ public class DecorBlock extends Block {
     }
 
     public static boolean matches(BlockState s, Map<String, String> when) {
-        for (Map.Entry<String, String> e : when.entrySet()) if (!get(s, e.getKey()).equals(e.getValue())) return false;
+        for (Map.Entry<String, String> e : when.entrySet()) if (!any(get(s, e.getKey()), e.getValue())) return false;
         return true;
+    }
+
+    /** want 는 | 로 이은 값들. */
+    private static boolean any(String v, String want) {
+        if (want.indexOf('|') < 0) return v.equals(want);
+        for (String w : want.split("\\|")) if (w.equals(v)) return true;
+        return false;
     }
 
     /** 북쪽에서 시계 방향으로 몇 번 돌았는지. */
@@ -196,7 +203,14 @@ public class DecorBlock extends Block {
 
     @Override
     protected BlockState mirror(BlockState state, Mirror mirror) {
-        return rotate(state, mirror.getRotation(facing(state)));
+        if (mirror == Mirror.NONE) return state;
+        BlockState s = state;
+        if (def.props.containsKey("flip")) s = with(s, "flip", String.valueOf(!get(s, "flip").equals("true")));
+        if (!def.props.containsKey("turn")) return rotate(s, mirror.getRotation(facing(s)));
+        // 16방향: 북쪽에서 시계로 a×22.5°. 앞뒤(동서) 반전이면 -a, 좌우(남북) 반전이면 180° - a
+        int a = turns(facing(s)) * 4 + Integer.parseInt(get(s, "turn"));
+        a = Math.floorMod(mirror == Mirror.FRONT_BACK ? -a : 8 - a, 16);
+        return with(with(s, "facing", List.of("north", "east", "south", "west").get(a / 4)), "turn", String.valueOf(a % 4));
     }
 
     // ------------------------------------------------------------------ 놓기
@@ -247,6 +261,7 @@ public class DecorBlock extends Block {
     void change(Level world, BlockPos pos, BlockState now, BlockState to) {
         if (def.parts.isEmpty()) {
             if (to != now) world.setBlock(pos, to, Block.UPDATE_ALL);
+            if (!def.hasEntity(to)) world.removeBlockEntity(pos);
             return;
         }
         BlockPos master = master(pos, now);
@@ -260,6 +275,7 @@ public class DecorBlock extends Block {
     @Override
     protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel world, BlockPos pos, boolean moved) {
         super.affectNeighborsAfterRemoval(state, world, pos, moved);
+        if (def.isLight() && def.field("Group") == null && !world.getBlockState(pos).is(this)) DecorLights.removed(world, pos);
         if (def.parts.isEmpty()) return;
         BlockPos master = master(pos, state);
         for (int i = 0; i < def.parts.size(); i++) {

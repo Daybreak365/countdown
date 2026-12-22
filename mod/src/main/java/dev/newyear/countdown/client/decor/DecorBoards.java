@@ -20,7 +20,7 @@ final class DecorBoards {
 
     // ------------------------------------------------------------------ 카운트다운
 
-    private static int year() {
+    static int year() {
         // 목표 시각 바로 뒤의 해: 2026-12-31 밤을 목표로 적었어도 새해로 읽는다
         return Instant.ofEpochMilli(ClientCountdown.targetMs() + 3_600_000).atZone(ClientCountdown.zone()).getYear();
     }

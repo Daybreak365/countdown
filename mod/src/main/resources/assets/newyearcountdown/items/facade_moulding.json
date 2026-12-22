@@ -1,0 +1,48 @@
+{
+ "model": {
+  "type": "minecraft:select",
+  "property": "minecraft:block_state",
+  "block_state_property": "style",
+  "cases": [
+   {
+    "when": "cornice",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:item/decor/facade_moulding_0"
+    }
+   },
+   {
+    "when": "band",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:item/decor/facade_moulding_1"
+    }
+   },
+   {
+    "when": "sill",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:item/decor/facade_moulding_2"
+    }
+   },
+   {
+    "when": "pilaster",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:item/decor/facade_moulding_3"
+    }
+   },
+   {
+    "when": "casing",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:item/decor/facade_moulding_4"
+    }
+   }
+  ],
+  "fallback": {
+   "type": "minecraft:model",
+   "model": "newyearcountdown:item/decor/facade_moulding_0"
+  }
+ }
+}

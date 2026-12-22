@@ -19,6 +19,7 @@ public class DecorEntityBlock extends DecorBlock implements EntityBlock {
 
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        if (!def.hasEntity(state)) return null;
         return switch (def.kind) {
             case "link" -> new DecorLinkEntity(pos, state);
             case "storage" -> new DecorStorageEntity(pos, state);
@@ -44,6 +45,7 @@ public class DecorEntityBlock extends DecorBlock implements EntityBlock {
     @Override
     protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel world, BlockPos pos, boolean moved) {
         super.affectNeighborsAfterRemoval(state, world, pos, moved);
+        DecorFill.broken(world, pos, state);
         if (def.kind.equals("link") && !(world.getBlockState(pos).getBlock() instanceof DecorEntityBlock)) DecorLinks.endRemoved(world, pos);
         if (def.kind.equals("storage")) world.updateNeighbourForOutputSignal(pos, this);
     }

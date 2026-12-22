@@ -127,7 +127,7 @@ final class DecorScreen extends Screen {
         for (DecorField f : def.data) {
             if (!shown(f)) continue;
             String k = f.key();
-            Component label = Component.translatable("decor.newyearcountdown.field." + k);
+            Component label = own("field", k);
             switch (f.type()) {
                 case INT -> row(label, ROW, new Slider(cx, cw, f.min(), f.max(), data.getIntOr(k, (Integer) f.def()), v -> {
                     data.putInt(k, v);
@@ -138,7 +138,7 @@ final class DecorScreen extends Screen {
                             data.putBoolean(k, v.equals("true"));
                             changed(k);
                         }));
-                case ENUM -> row(label, ROW, CycleButton.<String>builder(v -> DecorItem.value(k, v), data.getStringOr(k, (String) f.def())).withValues(f.values()).displayOnlyValue()
+                case ENUM -> row(label, ROW, CycleButton.<String>builder(v -> own(k, v), data.getStringOr(k, (String) f.def())).withValues(f.values()).displayOnlyValue()
                         .create(cx, 0, cw, 20, label, (b, v) -> {
                             data.putString(k, v);
                             changed(k);
@@ -177,11 +177,50 @@ final class DecorScreen extends Screen {
                 }
             }
         }
+        // 블록 엔티티가 없는 조명의 그룹: 서버의 조명 명단에 적힌다
+        if (!item && def.field("Group") == null && data.contains("Group")) {
+            EditBox box = new EditBox(font, cx, 1, cw, 18, Component.empty());
+            box.setMaxLength(24);
+            box.setValue(data.getStringOr("Group", ""));
+            box.setResponder(s -> {
+                data.putString("Group", s);
+                dirty = true;
+            });
+            row(Component.translatable("decor.newyearcountdown.field.Group"), ROW, box);
+            row(Component.translatable("decor.newyearcountdown.field.Order"), ROW, new Slider(cx, cw, 0, 127, data.getIntOr("Order", 0), v -> {
+                data.putInt("Order", v);
+                dirty = true;
+            }));
+        }
+        if (data.contains("Group")) row(Component.empty(), ROW, Button.builder(Component.translatable("decor.newyearcountdown.gui.next_group"), b -> {
+            // 있는 그룹을 차례로 고른다
+            List<String> names = new ArrayList<>(ClientLights.groups().keySet());
+            names.add("");
+            data.putString("Group", names.get((names.indexOf(data.getStringOr("Group", "")) + 1) % names.size()));
+            dirty = true;
+            rebuildWidgets();
+        }).bounds(x0() + 8, 0, (W - 20) / 2, 20).build(), Button.builder(Component.translatable("decor.newyearcountdown.gui.groups"), b -> {
+            send();
+            minecraft.gui.setScreen(new LightGroupScreen(this, data.getStringOr("Group", "")));
+        }).bounds(x0() + 10 + (W - 20) / 2, 0, (W - 20) / 2, 20).build());
         content = rows.stream().mapToInt(Row::height).sum();
         int y = height - 28, bw = (W - 12) / 3;
+        int y2 = y - 22, hw = (W - 8) / 2;
+        addRenderableWidget(Button.builder(Component.translatable("decor.newyearcountdown.gui.reset"), b -> {
+            if (!item) for (String k : def.props.keySet()) if (!DecorTool.FIXED.contains(k) && !DecorTool.PLACE.contains(k)) props.putString(k, DecorBlock.get(state.getBlock().defaultBlockState(), k));
+            CompoundTag fresh = DecorEntity.clean(def, new CompoundTag());
+            for (String k : List.of("Group", "Order")) fresh.remove(k);   // 소속은 남긴다
+            data.merge(fresh);
+            dirty = true;
+            rebuildWidgets();
+        }).bounds(x0() + 2, y2, item ? W - 4 : hw, 20).build());
+        if (!item) addRenderableWidget(Button.builder(Component.translatable("decor.newyearcountdown.gui.all"), b -> {
+            dirty = false;
+            ClientPlayNetworking.send(new DecorPackets.EditC2S(pos, props.copy(), data.copy(), true));
+        }).tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("decor.newyearcountdown.gui.all_tip"))).bounds(x0() + 6 + hw, y2, hw, 20).build());
         addRenderableWidget(Button.builder(Component.translatable("decor.newyearcountdown.gui.copy"), b -> {
             clipState = new CompoundTag();
-            if (!item) for (String k : def.props.keySet()) if (!DecorTool.FIXED.contains(k) && !k.equals("facing") && !k.equals("mount")) clipState.putString(k, prop(k));
+            if (!item) for (String k : def.props.keySet()) if (!DecorTool.FIXED.contains(k) && !DecorTool.PLACE.contains(k)) clipState.putString(k, prop(k));
             clipData = data.copy();
         }).bounds(x0() + 2, y, bw, 20).build());
         addRenderableWidget(Button.builder(Component.translatable("decor.newyearcountdown.gui.paste"), b -> {
@@ -260,7 +299,7 @@ final class DecorScreen extends Screen {
     }
 
     private int room() {
-        return height - 34 - top();
+        return height - 56 - top();
     }
 
     private void layout() {
@@ -293,7 +332,15 @@ final class DecorScreen extends Screen {
     private void send() {
         dirty = false;
         if (item) ClientPlayNetworking.send(new DecorPackets.ItemC2S(data.copy()));
-        else ClientPlayNetworking.send(new DecorPackets.EditC2S(pos, props.copy(), data.copy()));
+        else ClientPlayNetworking.send(new DecorPackets.EditC2S(pos, props.copy(), data.copy(), false));
+    }
+
+    /** 지금 설정으로 그려질 범위. */
+    void preview() {
+        if (item || minecraft.level == null || !(minecraft.level.getBlockState(pos).getBlock() instanceof DecorBlock)) return;
+        BlockState s = state;
+        for (String k : props.keySet()) s = DecorBlock.with(s, k, props.getStringOr(k, ""));
+        RangePreview.show(minecraft, pos, s, data);
     }
 
     @Override
@@ -328,7 +375,14 @@ final class DecorScreen extends Screen {
 
     // ------------------------------------------------------------------ 위젯
 
-    private static final class Slider extends AbstractSliderButton {
+    /** 이 블록에만 쓰는 이름이 있으면 그것, 없으면 함께 쓰는 이름. */
+    private Component own(String kind, String v) {
+        String key = "decor.newyearcountdown." + def.id + "." + kind + "." + v;
+        if (net.minecraft.locale.Language.getInstance().has(key)) return Component.translatable(key);
+        return kind.equals("field") ? Component.translatable("decor.newyearcountdown.field." + v) : DecorItem.value(kind, v);
+    }
+
+    static final class Slider extends AbstractSliderButton {
         private final int min, max;
         private final IntConsumer set;
 

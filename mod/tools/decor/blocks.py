@@ -26,6 +26,8 @@ class Block:
         self.icon = kw.pop("icon", "")            # 평면 아이템 그림
         self.model = kw.pop("model", None)        # 코드로 그리는 모델: (종류, 설정)
         self.particle = kw.pop("particle", "mat/walnut")
+        self.tex = kw.pop("tex", {})              # mesh 모델의 재질 자리: {"$m": ("material", {값: 텍스처})}
+        self.tiles = []                           # mesh 모델의 조각: (Mesh, when, near, pick, of)
         self.opt = kw                             # sound map collision light light_prop light_when toggle full support
         self.parts = []                           # (모델 이름, when, near, pick, of, turn)
         self.models = {}
@@ -37,6 +39,15 @@ class Block:
             self.models[name] = model
         self.parts.append(dict(model=name, when=when or {}, near=near, pick=pick, of=of, turn=turn))
         return self
+
+    def tile(self, mesh, when=None, near="", pick=0, of=1):
+        """mesh 모델의 조각. when = 상태 조건, near = 이웃 조건식 (tiles.py)."""
+        if mesh.polys:
+            self.tiles.append(dict(mesh=mesh, when=when or {}, near=near, pick=pick, of=of))
+        return self
+
+    def textures(self, state):
+        return {k: m[state.get(p, self.defaults[p])] for k, (p, m) in self.tex.items()}
 
     def split(self, name, model, when=None):
         """여러 칸 모델을 칸마다 나눠 단다."""

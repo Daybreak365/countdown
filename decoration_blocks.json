@@ -13,6 +13,343 @@
   "max_length": 48,
   "max_links_per_end": 16
  },
+ "protected_zones": {
+  "command": "/zone",
+  "tool": "newyearcountdown:zone_tool",
+  "permission": "gamemaster (level 2)",
+  "saved_data": "newyearcountdown:zones",
+  "max": 64,
+  "flags": [
+   {
+    "key": "break",
+    "name": "블록 부수기",
+    "default": false,
+    "means": "막으면 좌클릭이 아예 듣지 않습니다 (금도 가지 않음)"
+   },
+   {
+    "key": "place",
+    "name": "블록 놓기",
+    "default": false,
+    "means": "블록·물·불 놓기, 괭이·도끼·뼛가루로 바꾸기"
+   },
+   {
+    "key": "change",
+    "name": "자연 변화·폭발",
+    "default": false,
+    "means": "폭발, 불, 물 흐름, 눈, 성장, 피스톤, 모래 낙하, 몹, 소원이 블록을 바꾸는 일"
+   },
+   {
+    "key": "doors",
+    "name": "문",
+    "default": true,
+    "means": "문·다락문·울타리 문"
+   },
+   {
+    "key": "buttons",
+    "name": "버튼·레버",
+    "default": true,
+    "means": "버튼과 레버"
+   },
+   {
+    "key": "containers",
+    "name": "상자·보관함",
+    "default": false,
+    "means": "상자·통·화로·선물 보관함 열기"
+   },
+   {
+    "key": "lights",
+    "name": "조명 조절",
+    "default": false,
+    "means": "촛불·모닥불·꾸미기 조명을 켜고 끄기, 도구로 조명 설정 바꾸기"
+   },
+   {
+    "key": "seats",
+    "name": "앉기",
+    "default": true,
+    "means": "소파·벤치·의자에 앉기"
+   },
+   {
+    "key": "games",
+    "name": "놀이·상점",
+    "default": true,
+    "means": "카지노, 짠 테이블, 보신각, 오미쿠지, 사진 부스, 어판장, 칩 교환 창구"
+   },
+   {
+    "key": "stations",
+    "name": "작업대",
+    "default": true,
+    "means": "작업대·석재 절단기처럼 화면만 여는 블록, 엔더 상자"
+   },
+   {
+    "key": "decor",
+    "name": "꾸미기 설정",
+    "default": false,
+    "means": "조명이 아닌 꾸미기 블록을 도구로 바꾸기"
+   },
+   {
+    "key": "other",
+    "name": "그 밖의 우클릭",
+    "default": false,
+    "means": "표지판, 소리 블록, 케이크, 화분, 침대처럼 블록이 달라지는 우클릭"
+   },
+   {
+    "key": "entities",
+    "name": "액자·거치대",
+    "default": false,
+    "means": "액자·그림·갑옷 거치대를 건드리거나 부수기"
+   }
+  ],
+  "commands": [
+   {
+    "command": "/zone tool",
+    "does": "구역 도구 받기 (아이템 `newyearcountdown:zone_tool`)"
+   },
+   {
+    "command": "/zone create 26 60 -48 70 95 22 스폰",
+    "does": "두 모서리와 이름으로 만들기. 이름에는 한글도 쓸 수 있다 (빈칸은 _ 가 된다)"
+   },
+   {
+    "command": "/zone resize 26 60 -48 70 95 22 스폰",
+    "does": "허용 목록은 그대로 두고 범위만 바꾸기"
+   },
+   {
+    "command": "/zone allow lights true 스폰",
+    "does": "조명 조절을 허용. 막으려면 false"
+   },
+   {
+    "command": "/zone list",
+    "does": "모든 구역과 허용 상태"
+   },
+   {
+    "command": "/zone info 스폰",
+    "does": "구역 하나"
+   },
+   {
+    "command": "/zone edit",
+    "does": "내 편집 모드 켜고 끄기. 켜 둔 동안 나만 구역 안을 고칠 수 있다. 접속을 끊으면 꺼진다"
+   },
+   {
+    "command": "/zone remove 스폰",
+    "does": "구역 지우기"
+   }
+  ],
+  "nbt": {
+   "Zones": [
+    {
+     "Name": "string",
+     "Dim": "string",
+     "Min": "int[3]",
+     "Max": "int[3] (inclusive)",
+     "Allow": {
+      "<flag>": "byte 0/1"
+     }
+    }
+   ]
+  }
+ },
+ "light_groups": {
+  "file": "data/newyearcountdown/decor_lights.dat",
+  "keys": {
+   "enabled": "bool",
+   "preset": [
+    "gold",
+    "christmas",
+    "winter",
+    "rainbow",
+    "elegant",
+    "custom"
+   ],
+   "color_a": "color",
+   "color_b": "color",
+   "normal": "color|none",
+   "start": [
+    60,
+    3600
+   ],
+   "end": [
+    10,
+    3600
+   ],
+   "sequence": "bool",
+   "delay": [
+    0,
+    140
+   ],
+   "step": [
+    0,
+    50
+   ],
+   "strength": [
+    0,
+    100
+   ],
+   "speed": [
+    1,
+    7
+   ],
+   "restore": "bool"
+  },
+  "member_with_block_entity": "NBT Group (string), Order (int 0-127)",
+  "member_without_block_entity": "lights.<dimension>[].{group, at (BlockPos.asLong), order}"
+ },
+ "rotation": {
+  "clockwise_90": "(x,z) -> (-z,x); facing north>east>south>west",
+  "mirror_left_right": "z -> -z; facing north<>south; slope up_left<>up_right; a = facing*4+turn -> (24-a)%16; flip toggles",
+  "mirror_front_back": "x -> -x; facing east<>west; slope, flip as above; a -> (16-a)%16"
+ },
+ "assemblies": [
+  {
+   "title": "지름 11 로마 시계 (13칸 폭 탑의 남쪽 면. 놓는 칸 = 시계 가운데)",
+   "commands": [
+    "/setblock ~ ~ ~ newyearcountdown:tower_clock[facing=south,light=12]{Size:11,Style:\"classic\",Frame:\"brass\",Rings:3,Backlight:80,BackColor:\"#ffdf9e\",Event:1b,Group:\"시계탑\"}"
+   ]
+  },
+  {
+   "title": "지름 15 천문시계",
+   "commands": [
+    "/setblock ~ ~ ~ newyearcountdown:tower_clock[facing=south,light=14]{Size:15,Style:\"astro\",Frame:\"gold\",FaceColor:\"#17224a\",NumeralColor:\"#e8c36a\",TickColor:\"#e8c36a\",HandColor:\"#ffe7a8\",Smooth:1b,Group:\"시계탑\"}"
+   ]
+  },
+  {
+   "title": "폭 7 아치 문 (두께 2, 금색 장식과 간접조명)",
+   "commands": [
+    "/setblock ~ ~ ~ newyearcountdown:arched_doorway[facing=south]{Width:7,Height:8,Arch:\"round\",Material:\"limestone\",Depth:2,Keystone:1b,Gold:1b,Lit:1b}"
+   ]
+  },
+  {
+   "title": "지붕 외각과 내각 (보통 경사. 외각은 두 방향이 바깥에서, 내각은 안에서 만난다)",
+   "commands": [
+    "/fill ~ ~ ~ ~4 ~ ~ newyearcountdown:sloped_roof[facing=south,piece=slope,pitch=normal,material=slate,snow=thin]",
+    "/fill ~5 ~ ~ ~5 ~ ~-4 newyearcountdown:sloped_roof[facing=east,piece=slope,pitch=normal,material=slate,snow=thin]",
+    "/fill ~ ~ ~-8 ~4 ~ ~-8 newyearcountdown:sloped_roof[facing=south,piece=slope,pitch=normal,material=slate]",
+    "/fill ~-1 ~ ~-7 ~-1 ~ ~-4 newyearcountdown:sloped_roof[facing=east,piece=slope,pitch=normal,material=slate]"
+   ]
+  },
+  {
+   "title": "트리 꼭대기 별",
+   "commands": [
+    "/setblock ~ ~ ~ newyearcountdown:tree_topper[facing=south]{Size:3,Style:\"star8\",Finish:\"gold\",Turn:0,Mode:\"breathe\",Particles:1b,Group:\"광장\",Order:20}"
+   ]
+  },
+  {
+   "title": "이어 단 커튼 조명 24칸 (폭 8 세 장, 순번대로 켜짐)",
+   "commands": [
+    "/setblock ~ ~ ~ newyearcountdown:curtain_lights[facing=south,mount=wall]{Width:8,Length:6,Mode:\"flow\",Tint:\"warm\",Group:\"광장\",Order:0}",
+    "/setblock ~8 ~ ~ newyearcountdown:curtain_lights[facing=south,mount=wall]{Width:8,Length:6,Mode:\"flow\",Tint:\"warm\",Group:\"광장\",Order:1}",
+    "/setblock ~16 ~ ~ newyearcountdown:curtain_lights[facing=south,mount=wall]{Width:8,Length:6,Mode:\"flow\",Tint:\"warm\",Group:\"광장\",Order:2}"
+   ]
+  },
+  {
+   "title": "방향과 크기를 정한 조각상 (금색 사자, 3칸, 남서쪽)",
+   "commands": [
+    "/setblock ~ ~ ~ newyearcountdown:decorative_statue[facing=south]{Kind:\"lion_sitting\",Tall:6,Material:\"gold\",Pedestal:\"high\",Base:\"black_marble\",Glow:40}"
+   ]
+  },
+  {
+   "title": "이은 거울 12×4칸",
+   "commands": [
+    "/setblock ~ ~ ~ newyearcountdown:mirror[facing=south]{Width:4,Height:4,Frame:\"gold\",JoinLeft:0b,JoinRight:1b}",
+    "/setblock ~4 ~ ~ newyearcountdown:mirror[facing=south]{Width:4,Height:4,Frame:\"gold\",JoinLeft:1b,JoinRight:1b}",
+    "/setblock ~8 ~ ~ newyearcountdown:mirror[facing=south]{Width:4,Height:4,Frame:\"gold\",JoinLeft:1b,JoinRight:0b}"
+   ]
+  },
+  {
+   "title": "천장 패널과 샹들리에",
+   "commands": [
+    "/fill ~-7 ~ ~-7 ~7 ~ ~7 newyearcountdown:ceiling_panel[design=coffered,lit=false]",
+    "/fill ~ ~ ~ ~ ~ ~ newyearcountdown:ceiling_panel[design=rosette,lit=true]",
+    "/setblock ~ ~-1 ~ newyearcountdown:chandelier[light=15]{Size:7,Design:\"classic\",Length:32}"
+   ]
+  },
+  {
+   "title": "층간 8칸, 보행 폭 5칸 대계단 (양옆 난간 한 칸씩, 동쪽으로 오름, 11칸) — `mod/examples/grand_casino/data/gala/function/stair.mcfunction`",
+   "commands": [
+    "/setblock ~ ~ ~ newyearcountdown:grand_stair[facing=west,piece=stair,runner=none,lit=true,rods=true]",
+    "/fill ~1 ~ ~ ~10 ~ ~6 minecraft:polished_blackstone",
+    "/fill ~ ~ ~1 ~ ~ ~5 newyearcountdown:grand_stair[facing=west,piece=stair,runner=burgundy,lit=true,rods=true]",
+    "/setblock ~ ~ ~6 newyearcountdown:grand_stair[facing=west,piece=stair,runner=none,lit=true,rods=true]",
+    "/setblock ~ ~1 ~ newyearcountdown:balcony_railing[facing=north,design=gold,slope=up_left]",
+    "/setblock ~1 ~1 ~ newyearcountdown:grand_stair[facing=west,piece=stair,runner=none,lit=true,rods=true]",
+    "/fill ~2 ~1 ~ ~10 ~1 ~6 minecraft:polished_blackstone",
+    "/fill ~1 ~1 ~1 ~1 ~1 ~5 newyearcountdown:grand_stair[facing=west,piece=stair,runner=burgundy,lit=true,rods=true]",
+    "/setblock ~ ~1 ~6 newyearcountdown:balcony_railing[facing=south,design=gold,slope=up_right]",
+    "/setblock ~1 ~1 ~6 newyearcountdown:grand_stair[facing=west,piece=stair,runner=none,lit=true,rods=true]",
+    "/setblock ~1 ~2 ~ newyearcountdown:balcony_railing[facing=north,design=gold,slope=up_left]",
+    "/setblock ~2 ~2 ~ newyearcountdown:grand_stair[facing=west,piece=stair,runner=none,lit=true,rods=true]",
+    "/fill ~3 ~2 ~ ~10 ~2 ~6 minecraft:polished_blackstone",
+    "/fill ~2 ~2 ~1 ~2 ~2 ~5 newyearcountdown:grand_stair[facing=west,piece=stair,runner=burgundy,lit=true,rods=true]",
+    "/setblock ~1 ~2 ~6 newyearcountdown:balcony_railing[facing=south,design=gold,slope=up_right]",
+    "/setblock ~2 ~2 ~6 newyearcountdown:grand_stair[facing=west,piece=stair,runner=none,lit=true,rods=true]",
+    "/setblock ~2 ~3 ~ newyearcountdown:balcony_railing[facing=north,design=gold,slope=up_left]",
+    "/setblock ~3 ~3 ~ newyearcountdown:grand_stair[facing=west,piece=stair,runner=none,lit=true,rods=true]",
+    "/fill ~4 ~3 ~ ~6 ~3 ~ newyearcountdown:grand_stair[facing=west,piece=landing,runner=none,lit=false,rods=true]",
+    "/fill ~7 ~3 ~ ~10 ~3 ~6 minecraft:polished_blackstone",
+    "/fill ~3 ~3 ~1 ~3 ~3 ~5 newyearcountdown:grand_stair[facing=west,piece=stair,runner=burgundy,lit=true,rods=true]",
+    "/fill ~4 ~3 ~1 ~6 ~3 ~5 newyearcountdown:grand_stair[facing=west,piece=landing,runner=burgundy,lit=false,rods=true]",
+    "/setblock ~2 ~3 ~6 newyearcountdown:balcony_railing[facing=south,design=gold,slope=up_right]",
+    "/setblock ~3 ~3 ~6 newyearcountdown:grand_stair[facing=west,piece=stair,runner=none,lit=true,rods=true]",
+    "/fill ~4 ~3 ~6 ~6 ~3 ~6 newyearcountdown:grand_stair[facing=west,piece=landing,runner=none,lit=false,rods=true]",
+    "/setblock ~3 ~4 ~ newyearcountdown:balcony_railing[facing=north,design=gold,slope=up_left]",
+    "/fill ~4 ~4 ~ ~6 ~4 ~ newyearcountdown:balcony_railing[facing=north,design=gold,slope=flat]",
+    "/setblock ~7 ~4 ~ newyearcountdown:grand_stair[facing=west,piece=stair,runner=none,lit=true,rods=true]",
+    "/fill ~8 ~4 ~ ~10 ~4 ~6 minecraft:polished_blackstone",
+    "/fill ~7 ~4 ~1 ~7 ~4 ~5 newyearcountdown:grand_stair[facing=west,piece=stair,runner=burgundy,lit=true,rods=true]",
+    "/setblock ~3 ~4 ~6 newyearcountdown:balcony_railing[facing=south,design=gold,slope=up_right]",
+    "/fill ~4 ~4 ~6 ~6 ~4 ~6 newyearcountdown:balcony_railing[facing=south,design=gold,slope=flat]",
+    "/setblock ~7 ~4 ~6 newyearcountdown:grand_stair[facing=west,piece=stair,runner=none,lit=true,rods=true]",
+    "/setblock ~7 ~5 ~ newyearcountdown:balcony_railing[facing=north,design=gold,slope=up_left]",
+    "/setblock ~8 ~5 ~ newyearcountdown:grand_stair[facing=west,piece=stair,runner=none,lit=true,rods=true]",
+    "/fill ~9 ~5 ~ ~10 ~5 ~6 minecraft:polished_blackstone",
+    "/fill ~8 ~5 ~1 ~8 ~5 ~5 newyearcountdown:grand_stair[facing=west,piece=stair,runner=burgundy,lit=true,rods=true]",
+    "/setblock ~7 ~5 ~6 newyearcountdown:balcony_railing[facing=south,design=gold,slope=up_right]",
+    "/setblock ~8 ~5 ~6 newyearcountdown:grand_stair[facing=west,piece=stair,runner=none,lit=true,rods=true]",
+    "/setblock ~8 ~6 ~ newyearcountdown:balcony_railing[facing=north,design=gold,slope=up_left]",
+    "/setblock ~9 ~6 ~ newyearcountdown:grand_stair[facing=west,piece=stair,runner=none,lit=true,rods=true]",
+    "/fill ~10 ~6 ~ ~10 ~6 ~6 minecraft:polished_blackstone",
+    "/fill ~9 ~6 ~1 ~9 ~6 ~5 newyearcountdown:grand_stair[facing=west,piece=stair,runner=burgundy,lit=true,rods=true]",
+    "/setblock ~8 ~6 ~6 newyearcountdown:balcony_railing[facing=south,design=gold,slope=up_right]",
+    "/setblock ~9 ~6 ~6 newyearcountdown:grand_stair[facing=west,piece=stair,runner=none,lit=true,rods=true]",
+    "/setblock ~9 ~7 ~ newyearcountdown:balcony_railing[facing=north,design=gold,slope=up_left]",
+    "/setblock ~10 ~7 ~ newyearcountdown:grand_stair[facing=west,piece=stair,runner=none,lit=true,rods=true]",
+    "/fill ~10 ~7 ~1 ~10 ~7 ~5 newyearcountdown:grand_stair[facing=west,piece=stair,runner=burgundy,lit=true,rods=true]",
+    "/setblock ~9 ~7 ~6 newyearcountdown:balcony_railing[facing=south,design=gold,slope=up_right]",
+    "/setblock ~10 ~7 ~6 newyearcountdown:grand_stair[facing=west,piece=stair,runner=none,lit=true,rods=true]",
+    "/setblock ~10 ~8 ~ newyearcountdown:balcony_railing[facing=north,design=gold,slope=up_left]",
+    "/setblock ~10 ~8 ~6 newyearcountdown:balcony_railing[facing=south,design=gold,slope=up_right]"
+   ]
+  },
+  {
+   "title": "ㄷ자 회랑의 안쪽 모서리 (가운데가 빈 쪽이 남동쪽) — `mod/examples/grand_casino/data/gala/function/corner.mcfunction`",
+   "commands": [
+    "/fill ~ ~ ~ ~7 ~ ~3 minecraft:polished_blackstone",
+    "/fill ~ ~ ~4 ~3 ~ ~7 minecraft:polished_blackstone",
+    "/fill ~4 ~ ~4 ~7 ~ ~4 newyearcountdown:gallery_fascia[facing=south,piece=band]",
+    "/fill ~4 ~ ~5 ~4 ~ ~7 newyearcountdown:gallery_fascia[facing=east,piece=band]",
+    "/fill ~4 ~1 ~3 ~7 ~1 ~3 newyearcountdown:balcony_railing[facing=south,design=gold]",
+    "/fill ~3 ~1 ~4 ~3 ~1 ~7 newyearcountdown:balcony_railing[facing=east,design=gold]"
+   ]
+  },
+  {
+   "title": "13×21 유리 천장, 가운데 장미 장식과 지름 13 샹들리에 — `mod/examples/grand_casino/data/gala/function/skylight.mcfunction`",
+   "commands": [
+    "/setblock ~6 ~-1 ~10 newyearcountdown:chandelier[light=15]{Size:13,Design:\"grand\",Length:56,Raise:8,Tiers:3,Body:5,SideChains:1b,Group:\"홀\"}",
+    "/fill ~ ~ ~ ~12 ~ ~9 newyearcountdown:luminous_skylight[glass=champagne,lit=true,facing=north,piece=panel]",
+    "/fill ~ ~ ~10 ~5 ~ ~20 newyearcountdown:luminous_skylight[glass=champagne,lit=true,facing=north,piece=panel]",
+    "/setblock ~6 ~ ~10 newyearcountdown:luminous_skylight[glass=champagne,lit=true,facing=north,piece=rosette]{Width:13,Length:21,Pattern:\"deco_fan\",Metal:\"brass\"}",
+    "/fill ~7 ~ ~10 ~12 ~ ~20 newyearcountdown:luminous_skylight[glass=champagne,lit=true,facing=north,piece=panel]",
+    "/fill ~6 ~ ~11 ~12 ~ ~11 newyearcountdown:luminous_skylight[glass=champagne,lit=true,facing=north,piece=panel]",
+    "/fill ~6 ~ ~12 ~12 ~ ~12 newyearcountdown:luminous_skylight[glass=champagne,lit=true,facing=north,piece=panel]",
+    "/fill ~6 ~ ~13 ~12 ~ ~13 newyearcountdown:luminous_skylight[glass=champagne,lit=true,facing=north,piece=panel]",
+    "/fill ~6 ~ ~14 ~12 ~ ~14 newyearcountdown:luminous_skylight[glass=champagne,lit=true,facing=north,piece=panel]",
+    "/fill ~6 ~ ~15 ~12 ~ ~15 newyearcountdown:luminous_skylight[glass=champagne,lit=true,facing=north,piece=panel]",
+    "/fill ~6 ~ ~16 ~12 ~ ~16 newyearcountdown:luminous_skylight[glass=champagne,lit=true,facing=north,piece=panel]",
+    "/fill ~6 ~ ~17 ~12 ~ ~17 newyearcountdown:luminous_skylight[glass=champagne,lit=true,facing=north,piece=panel]",
+    "/fill ~6 ~ ~18 ~12 ~ ~18 newyearcountdown:luminous_skylight[glass=champagne,lit=true,facing=north,piece=panel]",
+    "/fill ~6 ~ ~19 ~12 ~ ~19 newyearcountdown:luminous_skylight[glass=champagne,lit=true,facing=north,piece=panel]",
+    "/fill ~6 ~ ~20 ~12 ~ ~20 newyearcountdown:luminous_skylight[glass=champagne,lit=true,facing=north,piece=panel]"
+   ]
+  }
+ ],
  "blocks": [
   {
    "id": "newyearcountdown:light_hook",
@@ -142,6 +479,19 @@
       "green",
       "white"
      ]
+    },
+    {
+     "key": "Group",
+     "type": "string",
+     "default": "",
+     "max": 24
+    },
+    {
+     "key": "Order",
+     "type": "int",
+     "default": 0,
+     "min": 0,
+     "max": 127
     }
    ],
    "nbt_example": "{Links:[{To:[I;12,0,5],Kind:\"lights\",Color:\"warm\",Bulb:\"globe\",Mode:\"steady\",Speed:3,Bright:80,Spacing:10,Sag:6,Wire:\"black\"}]}",
@@ -349,6 +699,19 @@
      "min": 0,
      "max": 80,
      "when": "mount=ceiling|floor"
+    },
+    {
+     "key": "Group",
+     "type": "string",
+     "default": "",
+     "max": 24
+    },
+    {
+     "key": "Order",
+     "type": "int",
+     "default": 0,
+     "min": 0,
+     "max": 127
     }
    ],
    "nbt_example": "{Text:\"HAPPY\\nNEW YEAR\",Color:\"#ffd694\",BorderColor:\"#ff3b30\",Width:5,Height:3}",
@@ -567,7 +930,7 @@
      "type": "int",
      "default": 5,
      "min": 3,
-     "max": 9
+     "max": 15
     },
     {
      "key": "Design",
@@ -578,7 +941,8 @@
       "tiered",
       "art_deco",
       "modern",
-      "vintage"
+      "vintage",
+      "grand"
      ]
     },
     {
@@ -616,6 +980,41 @@
       "breathe",
       "twinkle"
      ]
+    },
+    {
+     "key": "Body",
+     "type": "int",
+     "default": 0,
+     "min": 0,
+     "max": 12,
+     "when": "Design=grand"
+    },
+    {
+     "key": "Tiers",
+     "type": "int",
+     "default": 3,
+     "min": 2,
+     "max": 3,
+     "when": "Design=grand"
+    },
+    {
+     "key": "SideChains",
+     "type": "bool",
+     "default": true,
+     "when": "Design=grand"
+    },
+    {
+     "key": "Group",
+     "type": "string",
+     "default": "",
+     "max": 24
+    },
+    {
+     "key": "Order",
+     "type": "int",
+     "default": 0,
+     "min": 0,
+     "max": 127
     }
    ],
    "nbt_example": "{Size:7,Design:\"classic\",Length:40}",
@@ -640,7 +1039,7 @@
    ],
    "light": "light 속성 값 그대로 (0–15)",
    "seats": [],
-   "note": "천장 아래 한 칸에만 블록이 있고 모양은 그 칸을 중심으로 Size 칸 지름, Length(1/16 칸) 아래로 늘어진다. 천장이 반 블록 등으로 떠 있으면 Raise 로 받침을 올려 붙인다. 충돌 없음. 빛은 천장 쪽 기준 칸에서 나오므로 천장이 11~12칸이면 바닥은 어둡다: 바닥까지 밝히려면 벽등·바 무드등이나 minecraft:light 를 함께 쓸 것."
+   "note": "천장 아래 한 칸에만 블록이 있고 모양은 그 칸을 중심으로 Size 칸 지름, Length(1/16 칸) 아래로 늘어진다. 천장이 반 블록 등으로 떠 있으면 Raise 로 받침을 올려 붙인다. 충돌 없음. 빛은 천장 쪽 기준 칸에서 나오므로 천장이 11~12칸이면 바닥은 어둡다: 바닥까지 밝히려면 벽등·바 무드등이나 minecraft:light 를 함께 쓸 것. 그랜드(Design=grand)는 지름 11·13·15 를 위한 2~3단 대형이다. Length 는 천장에서 장식 꼭대기까지의 사슬, Body 는 장식 몸통의 높이(칸, 0 = 지름에 맞춰 자동 = 지름의 약 0.55배)이고, 최하단은 천장에서 Length/16 + Body 칸 아래다. 다른 디자인은 Size 를 9 까지만 쓴다."
   },
   {
    "id": "newyearcountdown:wall_sconce",
@@ -1881,6 +2280,19 @@
      "min": 0,
      "max": 80,
      "when": "mount=ceiling|floor"
+    },
+    {
+     "key": "Group",
+     "type": "string",
+     "default": "",
+     "max": 24
+    },
+    {
+     "key": "Order",
+     "type": "int",
+     "default": 0,
+     "min": 0,
+     "max": 127
     }
    ],
    "nbt_example": "{Width:7,Height:3}",
@@ -3262,6 +3674,19 @@
      "min": 0,
      "max": 80,
      "when": "mount=ceiling|floor"
+    },
+    {
+     "key": "Group",
+     "type": "string",
+     "default": "",
+     "max": 24
+    },
+    {
+     "key": "Order",
+     "type": "int",
+     "default": 0,
+     "min": 0,
+     "max": 127
     }
    ],
    "nbt_example": "{Style:\"led\",Width:9,Height:4}",
@@ -5444,6 +5869,4534 @@
     }
    ],
    "light": "0",
+   "seats": [],
+   "note": ""
+  },
+  {
+   "id": "newyearcountdown:facade_moulding",
+   "name_ko": "외벽 장식 몰딩",
+   "name_en": "Facade Moulding",
+   "category": "decor_arch",
+   "cells": [
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "model_min": [
+    0.0,
+    0.0,
+    0.5
+   ],
+   "model_max": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "placement": "wall",
+   "properties": {
+    "facing": [
+     "north",
+     "east",
+     "south",
+     "west"
+    ],
+    "style": [
+     "band",
+     "cornice",
+     "sill",
+     "pilaster",
+     "casing"
+    ],
+    "material": [
+     "limestone",
+     "sandstone",
+     "marble",
+     "walnut",
+     "brass",
+     "black_stone"
+    ],
+    "depth": [
+     "1",
+     "2",
+     "3"
+    ],
+    "lit": [
+     "true",
+     "false"
+    ]
+   },
+   "defaults": {
+    "facing": "north",
+    "style": "cornice",
+    "material": "limestone",
+    "depth": "2",
+    "lit": "false"
+   },
+   "block_entity": null,
+   "data": [],
+   "nbt_example": "",
+   "commands": [
+    "/setblock ~ ~ ~ newyearcountdown:facade_moulding[facing=north,style=cornice,material=limestone,depth=2,lit=false]"
+   ],
+   "connects": "같은 material·depth·style 끼리 이어지고, 뒤나 앞 이웃이 옆을 보면 안쪽·바깥쪽 모서리가 된다. pilaster 는 위아래로 이어져 받침과 머리가 끝에만 생긴다.",
+   "collision": "none",
+   "shapes": [
+    {
+     "when": {
+      "style": "pilaster"
+     },
+     "boxes": [
+      [
+       2,
+       0,
+       10,
+       14,
+       16,
+       16
+      ]
+     ]
+    },
+    {
+     "when": {
+      "style": "band"
+     },
+     "boxes": [
+      [
+       0,
+       4,
+       10,
+       16,
+       12,
+       16
+      ]
+     ]
+    },
+    {
+     "when": {
+      "style": "sill"
+     },
+     "boxes": [
+      [
+       0,
+       8,
+       8,
+       16,
+       16,
+       16
+      ]
+     ]
+    },
+    {
+     "when": {
+      "style": "casing"
+     },
+     "boxes": [
+      [
+       0,
+       0,
+       12,
+       16,
+       16,
+       16
+      ]
+     ]
+    },
+    {
+     "boxes": [
+      [
+       0,
+       3,
+       8,
+       16,
+       16,
+       16
+      ]
+     ]
+    }
+   ],
+   "light": "lit=true 일 때 9, 아니면 0",
+   "seats": [],
+   "note": ""
+  },
+  {
+   "id": "newyearcountdown:sloped_roof",
+   "name_ko": "유럽식 경사지붕",
+   "name_en": "Sloped Roof",
+   "category": "decor_arch",
+   "cells": [
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "model_min": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "model_max": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "placement": "floor",
+   "properties": {
+    "facing": [
+     "north",
+     "east",
+     "south",
+     "west"
+    ],
+    "piece": [
+     "slope",
+     "gable",
+     "ridge",
+     "flat"
+    ],
+    "pitch": [
+     "gentle_low",
+     "gentle_high",
+     "normal",
+     "steep_low",
+     "steep_high"
+    ],
+    "material": [
+     "red_tile",
+     "slate",
+     "gray_stone",
+     "copper",
+     "oxidized",
+     "green_metal",
+     "wood"
+    ],
+    "snow": [
+     "none",
+     "thin",
+     "thick",
+     "natural"
+    ]
+   },
+   "defaults": {
+    "facing": "north",
+    "piece": "slope",
+    "pitch": "normal",
+    "material": "red_tile",
+    "snow": "none"
+   },
+   "block_entity": null,
+   "data": [],
+   "nbt_example": "",
+   "commands": [
+    "/setblock ~ ~ ~ newyearcountdown:sloped_roof[facing=north,piece=slope,pitch=normal,material=red_tile,snow=none]"
+   ],
+   "connects": "이웃 slope 의 방향으로 외각·내각·끝단을 정하고, 옆이 끊기면 측면 삼각 마감이 생긴다. 완만(gentle_low→gentle_high, 두 칸에 한 칸)과 급경사(steep_low 위에 steep_high, 한 칸에 두 칸)는 낮은 조각과 높은 조각을 짝지어 놓는다. 두 비탈이 만나는 꼭대기는 piece=ridge.",
+   "collision": "shape",
+   "shapes": [
+    {
+     "when": {
+      "piece": "flat"
+     },
+     "boxes": [
+      [
+       0,
+       0,
+       0,
+       16,
+       4,
+       16
+      ]
+     ]
+    },
+    {
+     "when": {
+      "piece": "ridge",
+      "pitch": "gentle_low"
+     },
+     "boxes": [
+      [
+       0,
+       0,
+       0,
+       16,
+       1.0,
+       16
+      ],
+      [
+       0,
+       1.0,
+       3,
+       16,
+       2.5,
+       13
+      ],
+      [
+       0,
+       2.5,
+       6,
+       16,
+       4.0,
+       10
+      ]
+     ]
+    },
+    {
+     "when": {
+      "piece": "gable",
+      "pitch": "gentle_low"
+     },
+     "boxes": [
+      [
+       0,
+       0,
+       0.0,
+       16,
+       1.5,
+       4.0
+      ],
+      [
+       0,
+       0,
+       4.0,
+       16,
+       3.5,
+       8.0
+      ],
+      [
+       0,
+       0,
+       8.0,
+       16,
+       5.5,
+       12.0
+      ],
+      [
+       0,
+       0,
+       12.0,
+       16,
+       7.5,
+       16.0
+      ]
+     ]
+    },
+    {
+     "when": {
+      "pitch": "gentle_low"
+     },
+     "boxes": [
+      [
+       0,
+       0,
+       0.0,
+       16,
+       1.5,
+       4.0
+      ],
+      [
+       0,
+       0,
+       4.0,
+       16,
+       3.5,
+       8.0
+      ],
+      [
+       0,
+       0,
+       8.0,
+       16,
+       5.5,
+       12.0
+      ],
+      [
+       0,
+       2.0,
+       12.0,
+       16,
+       7.5,
+       16.0
+      ]
+     ]
+    },
+    {
+     "when": {
+      "piece": "ridge",
+      "pitch": "gentle_high"
+     },
+     "boxes": [
+      [
+       0,
+       0,
+       0,
+       16,
+       9.0,
+       16
+      ],
+      [
+       0,
+       9.0,
+       3,
+       16,
+       10.5,
+       13
+      ],
+      [
+       0,
+       10.5,
+       6,
+       16,
+       12.0,
+       10
+      ]
+     ]
+    },
+    {
+     "when": {
+      "piece": "gable",
+      "pitch": "gentle_high"
+     },
+     "boxes": [
+      [
+       0,
+       0,
+       0.0,
+       16,
+       9.5,
+       4.0
+      ],
+      [
+       0,
+       0,
+       4.0,
+       16,
+       11.5,
+       8.0
+      ],
+      [
+       0,
+       0,
+       8.0,
+       16,
+       13.5,
+       12.0
+      ],
+      [
+       0,
+       0,
+       12.0,
+       16,
+       15.5,
+       16.0
+      ]
+     ]
+    },
+    {
+     "when": {
+      "pitch": "gentle_high"
+     },
+     "boxes": [
+      [
+       0,
+       4.0,
+       0.0,
+       16,
+       9.5,
+       4.0
+      ],
+      [
+       0,
+       6.0,
+       4.0,
+       16,
+       11.5,
+       8.0
+      ],
+      [
+       0,
+       8.0,
+       8.0,
+       16,
+       13.5,
+       12.0
+      ],
+      [
+       0,
+       10.0,
+       12.0,
+       16,
+       15.5,
+       16.0
+      ]
+     ]
+    },
+    {
+     "when": {
+      "piece": "ridge",
+      "pitch": "normal"
+     },
+     "boxes": [
+      [
+       0,
+       0,
+       0,
+       16,
+       2,
+       16
+      ],
+      [
+       0,
+       2,
+       3,
+       16,
+       5,
+       13
+      ],
+      [
+       0,
+       5,
+       6,
+       16,
+       8,
+       10
+      ]
+     ]
+    },
+    {
+     "when": {
+      "piece": "gable",
+      "pitch": "normal"
+     },
+     "boxes": [
+      [
+       0,
+       0,
+       0.0,
+       16,
+       3.0,
+       4.0
+      ],
+      [
+       0,
+       0,
+       4.0,
+       16,
+       7.0,
+       8.0
+      ],
+      [
+       0,
+       0,
+       8.0,
+       16,
+       11.0,
+       12.0
+      ],
+      [
+       0,
+       0,
+       12.0,
+       16,
+       15.0,
+       16.0
+      ]
+     ]
+    },
+    {
+     "when": {
+      "pitch": "normal"
+     },
+     "boxes": [
+      [
+       0,
+       0,
+       0.0,
+       16,
+       3.0,
+       4.0
+      ],
+      [
+       0,
+       0,
+       4.0,
+       16,
+       7.0,
+       8.0
+      ],
+      [
+       0,
+       3.0,
+       8.0,
+       16,
+       11.0,
+       12.0
+      ],
+      [
+       0,
+       7.0,
+       12.0,
+       16,
+       15.0,
+       16.0
+      ]
+     ]
+    },
+    {
+     "when": {
+      "piece": "ridge",
+      "pitch": "steep_low"
+     },
+     "boxes": [
+      [
+       0,
+       0,
+       0,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       3,
+       16,
+       10,
+       13
+      ],
+      [
+       0,
+       10,
+       6,
+       16,
+       16,
+       10
+      ]
+     ]
+    },
+    {
+     "when": {
+      "piece": "gable",
+      "pitch": "steep_low"
+     },
+     "boxes": [
+      [
+       0,
+       0,
+       0.0,
+       16,
+       3.0,
+       2.0
+      ],
+      [
+       0,
+       0,
+       2.0,
+       16,
+       7.0,
+       4.0
+      ],
+      [
+       0,
+       0,
+       4.0,
+       16,
+       11.0,
+       6.0
+      ],
+      [
+       0,
+       0,
+       6.0,
+       16,
+       15.0,
+       8.0
+      ],
+      [
+       0,
+       0,
+       8,
+       16,
+       16,
+       16
+      ]
+     ]
+    },
+    {
+     "when": {
+      "pitch": "steep_low"
+     },
+     "boxes": [
+      [
+       0,
+       0,
+       0.0,
+       16,
+       3.0,
+       2.0
+      ],
+      [
+       0,
+       0,
+       2.0,
+       16,
+       7.0,
+       4.0
+      ],
+      [
+       0,
+       0,
+       4.0,
+       16,
+       11.0,
+       6.0
+      ],
+      [
+       0,
+       4.0,
+       6.0,
+       16,
+       15.0,
+       8.0
+      ]
+     ]
+    },
+    {
+     "when": {
+      "piece": "ridge",
+      "pitch": "steep_high"
+     },
+     "boxes": [
+      [
+       0,
+       0,
+       0,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       3,
+       16,
+       10,
+       13
+      ],
+      [
+       0,
+       10,
+       6,
+       16,
+       16,
+       10
+      ]
+     ]
+    },
+    {
+     "when": {
+      "piece": "gable",
+      "pitch": "steep_high"
+     },
+     "boxes": [
+      [
+       0,
+       0,
+       8.0,
+       16,
+       3.0,
+       10.0
+      ],
+      [
+       0,
+       0,
+       10.0,
+       16,
+       7.0,
+       12.0
+      ],
+      [
+       0,
+       0,
+       12.0,
+       16,
+       11.0,
+       14.0
+      ],
+      [
+       0,
+       0,
+       14.0,
+       16,
+       15.0,
+       16.0
+      ]
+     ]
+    },
+    {
+     "when": {
+      "pitch": "steep_high"
+     },
+     "boxes": [
+      [
+       0,
+       0,
+       8.0,
+       16,
+       3.0,
+       10.0
+      ],
+      [
+       0,
+       0,
+       10.0,
+       16,
+       7.0,
+       12.0
+      ],
+      [
+       0,
+       0,
+       12.0,
+       16,
+       11.0,
+       14.0
+      ],
+      [
+       0,
+       4.0,
+       14.0,
+       16,
+       15.0,
+       16.0
+      ]
+     ]
+    }
+   ],
+   "light": "0",
+   "seats": [],
+   "note": ""
+  },
+  {
+   "id": "newyearcountdown:classical_column",
+   "name_ko": "고전 기둥",
+   "name_en": "Classical Column",
+   "category": "decor_arch",
+   "cells": [
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "model_min": [
+    0.12,
+    0.0,
+    0.12
+   ],
+   "model_max": [
+    0.88,
+    1.0,
+    0.88
+   ],
+   "placement": "floor",
+   "properties": {
+    "shape": [
+     "round",
+     "fluted",
+     "square"
+    ],
+    "material": [
+     "marble",
+     "sandstone",
+     "limestone",
+     "black_stone",
+     "walnut"
+    ],
+    "gold": [
+     "true",
+     "false"
+    ],
+    "piece": [
+     "auto",
+     "shaft",
+     "base",
+     "capital"
+    ]
+   },
+   "defaults": {
+    "shape": "fluted",
+    "material": "marble",
+    "gold": "true",
+    "piece": "auto"
+   },
+   "block_entity": null,
+   "data": [],
+   "nbt_example": "",
+   "commands": [
+    "/setblock ~ ~ ~ newyearcountdown:classical_column[shape=fluted,material=marble,gold=true,piece=auto]"
+   ],
+   "connects": "위아래의 같은 블록과 한 기둥이 된다. piece=auto 면 받침은 맨 아래, 기둥머리는 맨 위에만 생긴다.",
+   "collision": "shape",
+   "shapes": [
+    {
+     "boxes": [
+      [
+       2,
+       0,
+       2,
+       14,
+       16,
+       14
+      ]
+     ]
+    }
+   ],
+   "light": "0",
+   "seats": [],
+   "note": ""
+  },
+  {
+   "id": "newyearcountdown:balcony_railing",
+   "name_ko": "발코니·계단 난간",
+   "name_en": "Balcony Railing",
+   "category": "decor_arch",
+   "cells": [
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "model_min": [
+    0.0,
+    0.0,
+    0.03
+   ],
+   "model_max": [
+    1.0,
+    1.0,
+    0.22
+   ],
+   "placement": "floor",
+   "properties": {
+    "facing": [
+     "north",
+     "east",
+     "south",
+     "west"
+    ],
+    "slope": [
+     "flat",
+     "up_left",
+     "up_right"
+    ],
+    "design": [
+     "iron",
+     "gold",
+     "stone",
+     "wood",
+     "brass_bars",
+     "deco",
+     "glass"
+    ],
+    "snowy": [
+     "true",
+     "false"
+    ]
+   },
+   "defaults": {
+    "facing": "north",
+    "slope": "flat",
+    "design": "brass_bars",
+    "snowy": "false"
+   },
+   "block_entity": null,
+   "data": [],
+   "nbt_example": "",
+   "commands": [
+    "/setblock ~ ~ ~ newyearcountdown:balcony_railing[facing=north,slope=flat,design=brass_bars,snowy=false]"
+   ],
+   "connects": "앞면(facing)이 바깥. 좌우로 이어지고, 뒤 이웃이 옆을 보면 모서리, 끊긴 곳에는 끝 기둥. 비탈(slope)은 앞면을 등지고 섰을 때가 아니라 **안쪽에서 바깥을 볼 때** 오른손 쪽(facing 의 시계 방향)으로 오르면 up_left, 왼손 쪽으로 오르면 up_right. 비탈 난간은 오르는 다음 칸(한 칸 위)이나 같은 높이의 평평한 난간과 이어진다. 막는 높이는 발판에서 1.5칸.",
+   "collision": "shape",
+   "shapes": [
+    {
+     "boxes": [
+      [
+       0,
+       0,
+       0.5,
+       16,
+       16,
+       3.5
+      ]
+     ],
+     "collision": [
+      [
+       0,
+       0,
+       0.5,
+       16,
+       24,
+       3.5
+      ]
+     ]
+    }
+   ],
+   "light": "0",
+   "seats": [],
+   "note": ""
+  },
+  {
+   "id": "newyearcountdown:grand_stair",
+   "name_ko": "대계단",
+   "name_en": "Grand Stair",
+   "category": "decor_casino",
+   "cells": [
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "model_min": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "model_max": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "placement": "floor",
+   "properties": {
+    "facing": [
+     "north",
+     "east",
+     "south",
+     "west"
+    ],
+    "piece": [
+     "stair",
+     "landing"
+    ],
+    "material": [
+     "black_marble",
+     "ivory_marble",
+     "walnut"
+    ],
+    "runner": [
+     "none",
+     "burgundy",
+     "emerald",
+     "navy"
+    ],
+    "rods": [
+     "true",
+     "false"
+    ],
+    "lit": [
+     "true",
+     "false"
+    ]
+   },
+   "defaults": {
+    "facing": "north",
+    "piece": "stair",
+    "material": "black_marble",
+    "runner": "burgundy",
+    "rods": "true",
+    "lit": "false"
+   },
+   "block_entity": null,
+   "data": [],
+   "nbt_example": "",
+   "commands": [
+    "/setblock ~ ~ ~ newyearcountdown:grand_stair[facing=north,piece=stair,material=black_marble,runner=burgundy,rods=true,lit=false]"
+   ],
+   "connects": "facing 은 낮은 쪽(내려다보는 쪽), 오르는 쪽은 그 반대. 좌우의 같은 높이·같은 방향 칸과 한 단이 되고, runner 가 같은 칸끼리 이어져 금색 테두리는 카펫 전체의 양끝에만 생긴다. 중간참(piece=landing)은 앞뒤 계단과 카펫이 이어진다.",
+   "collision": "shape",
+   "shapes": [
+    {
+     "when": {
+      "piece": "stair"
+     },
+     "boxes": [
+      [
+       0,
+       0,
+       0,
+       16,
+       8,
+       16
+      ],
+      [
+       0,
+       8,
+       8,
+       16,
+       16,
+       16
+      ]
+     ]
+    },
+    {
+     "boxes": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ]
+    }
+   ],
+   "light": "lit=true 일 때 6, 아니면 0",
+   "seats": [],
+   "note": ""
+  },
+  {
+   "id": "newyearcountdown:gallery_fascia",
+   "name_ko": "회랑 앞면 마감",
+   "name_en": "Gallery Fascia",
+   "category": "decor_casino",
+   "cells": [
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "model_min": [
+    0.0,
+    0.0,
+    0.75
+   ],
+   "model_max": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "placement": "wall",
+   "properties": {
+    "facing": [
+     "north",
+     "east",
+     "south",
+     "west"
+    ],
+    "material": [
+     "walnut",
+     "black_marble",
+     "burgundy"
+    ],
+    "piece": [
+     "band",
+     "mount"
+    ],
+    "lit": [
+     "true",
+     "false"
+    ]
+   },
+   "defaults": {
+    "facing": "north",
+    "material": "walnut",
+    "piece": "band",
+    "lit": "true"
+   },
+   "block_entity": null,
+   "data": [],
+   "nbt_example": "",
+   "commands": [
+    "/setblock ~ ~ ~ newyearcountdown:gallery_fascia[facing=north,material=walnut,piece=band,lit=true]"
+   ],
+   "connects": "facing 은 빈 홀 쪽. 바닥의 잘린 면에 붙는 칸에 놓는다. 좌우로 이어지고 안쪽·바깥쪽 모서리를 이웃 방향으로 정하며 끝에는 마감이 생긴다.",
+   "collision": "none",
+   "shapes": [
+    {
+     "boxes": [
+      [
+       0,
+       0,
+       12,
+       16,
+       16,
+       16
+      ]
+     ]
+    }
+   ],
+   "light": "lit=true 일 때 9, 아니면 0",
+   "seats": [],
+   "note": ""
+  },
+  {
+   "id": "newyearcountdown:gallery_bracket",
+   "name_ko": "회랑 하부 받침",
+   "name_en": "Gallery Bracket",
+   "category": "decor_casino",
+   "cells": [
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "model_min": [
+    0.25,
+    0.0,
+    0.0
+   ],
+   "model_max": [
+    0.75,
+    1.0,
+    1.0
+   ],
+   "placement": "wall",
+   "properties": {
+    "facing": [
+     "north",
+     "east",
+     "south",
+     "west"
+    ],
+    "style": [
+     "scroll",
+     "deco"
+    ],
+    "material": [
+     "marble",
+     "black_marble",
+     "walnut",
+     "brass"
+    ],
+    "reach": [
+     "1",
+     "2",
+     "3"
+    ],
+    "drop": [
+     "1",
+     "2",
+     "3"
+    ],
+    "gold": [
+     "true",
+     "false"
+    ]
+   },
+   "defaults": {
+    "facing": "north",
+    "style": "scroll",
+    "material": "walnut",
+    "reach": "2",
+    "drop": "2",
+    "gold": "true"
+   },
+   "block_entity": null,
+   "data": [],
+   "nbt_example": "",
+   "commands": [
+    "/setblock ~ ~ ~ newyearcountdown:gallery_bracket[facing=north,style=scroll,material=walnut,reach=2,drop=2,gold=true]"
+   ],
+   "connects": "놓은 칸이 맨 위 안쪽. 앞으로 reach, 아래로 drop 칸 뻗어 그려진다 (충돌 없음).",
+   "collision": "none",
+   "shapes": [
+    {
+     "boxes": [
+      [
+       4,
+       0,
+       0,
+       12,
+       16,
+       16
+      ]
+     ]
+    }
+   ],
+   "light": "0",
+   "seats": [],
+   "note": ""
+  },
+  {
+   "id": "newyearcountdown:tower_clock",
+   "name_ko": "대형 아날로그 시계판",
+   "name_en": "Tower Clock",
+   "category": "decor_arch",
+   "cells": [
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "model_min": [
+    0.06,
+    0.06,
+    0.88
+   ],
+   "model_max": [
+    0.94,
+    0.94,
+    1.0
+   ],
+   "placement": "wall",
+   "properties": {
+    "facing": [
+     "north",
+     "east",
+     "south",
+     "west"
+    ],
+    "light": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "10",
+     "11",
+     "12",
+     "13",
+     "14",
+     "15"
+    ]
+   },
+   "defaults": {
+    "facing": "north",
+    "light": "12"
+   },
+   "block_entity": "newyearcountdown:decor",
+   "data": [
+    {
+     "key": "Size",
+     "type": "int",
+     "default": 11,
+     "min": 3,
+     "max": 15
+    },
+    {
+     "key": "Style",
+     "type": "enum",
+     "default": "classic",
+     "values": [
+      "classic",
+      "arabic",
+      "modern_dial",
+      "astro"
+     ]
+    },
+    {
+     "key": "Frame",
+     "type": "enum",
+     "default": "brass",
+     "values": [
+      "brass",
+      "gold",
+      "copper",
+      "oxidized",
+      "black",
+      "silver"
+     ]
+    },
+    {
+     "key": "Rings",
+     "type": "int",
+     "default": 3,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "key": "Depth",
+     "type": "int",
+     "default": 8,
+     "min": 2,
+     "max": 24
+    },
+    {
+     "key": "FaceColor",
+     "type": "color",
+     "default": "#f4ead2"
+    },
+    {
+     "key": "NumeralColor",
+     "type": "color",
+     "default": "#2a2018"
+    },
+    {
+     "key": "TickColor",
+     "type": "color",
+     "default": "#4a3a24"
+    },
+    {
+     "key": "HandColor",
+     "type": "color",
+     "default": "#1c1814"
+    },
+    {
+     "key": "SecondColor",
+     "type": "color",
+     "default": "#b3202c"
+    },
+    {
+     "key": "Backlight",
+     "type": "int",
+     "default": 70,
+     "min": 0,
+     "max": 100
+    },
+    {
+     "key": "BackColor",
+     "type": "color",
+     "default": "#ffdf9e"
+    },
+    {
+     "key": "Second",
+     "type": "bool",
+     "default": true
+    },
+    {
+     "key": "Smooth",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "key": "Event",
+     "type": "bool",
+     "default": true
+    },
+    {
+     "key": "Group",
+     "type": "string",
+     "default": "",
+     "max": 24
+    },
+    {
+     "key": "Order",
+     "type": "int",
+     "default": 0,
+     "min": 0,
+     "max": 127
+    }
+   ],
+   "nbt_example": "{Size:11,Style:\"classic\",Frame:\"brass\",Rings:3,Backlight:80,Event:1b,Group:\"시계탑\"}",
+   "commands": [
+    "/setblock ~ ~ ~ newyearcountdown:tower_clock[facing=north,light=12]{Size:11,Style:\"classic\",Frame:\"brass\",Rings:3,Backlight:80,Event:1b,Group:\"시계탑\"}"
+   ],
+   "connects": "",
+   "collision": "none",
+   "shapes": [
+    {
+     "boxes": [
+      [
+       1,
+       1,
+       14,
+       15,
+       15,
+       16
+      ]
+     ]
+    }
+   ],
+   "light": "light 속성 값 그대로 (0–15)",
+   "seats": [],
+   "note": "시각은 클라이언트가 카운트다운의 now()·zone()·targetMs() 로 계산하므로 저장하거나 전송하지 않는다. 지름 11 이면 13칸 폭 벽에서 좌우로 한 칸씩 남는다. 짝수 지름은 칸 가운데에 걸친다.",
+   "extent": [
+    {
+     "state": {},
+     "right_up_front": [
+      "0.5-Size/2",
+      "0.5-Size/2",
+      "0",
+      "0.5+Size/2",
+      "0.5+Size/2",
+      "Depth/16+0.05+Size*0.02"
+     ]
+    }
+   ],
+   "extent_samples": [
+    {
+     "state": {},
+     "nbt": "{Size:11,Depth:8}",
+     "box": [
+      -5.0,
+      -5.0,
+      0.23,
+      6.0,
+      6.0,
+      1
+     ]
+    },
+    {
+     "state": {},
+     "nbt": "{Size:3,Depth:2}",
+     "box": [
+      -1.0,
+      -1.0,
+      0.765,
+      2.0,
+      2.0,
+      1
+     ]
+    },
+    {
+     "state": {},
+     "nbt": "{Size:15,Depth:24}",
+     "box": [
+      -7.0,
+      -7.0,
+      -0.85,
+      8.0,
+      8.0,
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "id": "newyearcountdown:arched_window",
+   "name_ko": "아치형 창문",
+   "name_en": "Arched Window",
+   "category": "decor_arch",
+   "cells": [
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "model_min": [
+    0.0,
+    0.0,
+    0.38
+   ],
+   "model_max": [
+    1.0,
+    1.0,
+    0.62
+   ],
+   "placement": "floor",
+   "properties": {
+    "facing": [
+     "north",
+     "east",
+     "south",
+     "west"
+    ],
+    "piece": [
+     "main",
+     "fill"
+    ],
+    "light": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "10",
+     "11",
+     "12",
+     "13",
+     "14",
+     "15"
+    ]
+   },
+   "defaults": {
+    "facing": "north",
+    "piece": "main",
+    "light": "0"
+   },
+   "block_entity": "newyearcountdown:decor",
+   "data": [
+    {
+     "key": "Width",
+     "type": "int",
+     "default": 3,
+     "min": 1,
+     "max": 9
+    },
+    {
+     "key": "Height",
+     "type": "int",
+     "default": 5,
+     "min": 1,
+     "max": 12
+    },
+    {
+     "key": "Arch",
+     "type": "enum",
+     "default": "round",
+     "values": [
+      "round",
+      "gothic",
+      "segmental"
+     ]
+    },
+    {
+     "key": "Frame",
+     "type": "enum",
+     "default": "walnut",
+     "values": [
+      "walnut",
+      "limestone",
+      "marble",
+      "brass",
+      "black"
+     ]
+    },
+    {
+     "key": "Glass",
+     "type": "enum",
+     "default": "clear",
+     "values": [
+      "clear",
+      "frosted",
+      "amber",
+      "blue",
+      "red",
+      "green",
+      "stained"
+     ]
+    },
+    {
+     "key": "Lattice",
+     "type": "enum",
+     "default": "grid",
+     "values": [
+      "none",
+      "cross",
+      "grid",
+      "diamond"
+     ]
+    },
+    {
+     "key": "Count",
+     "type": "int",
+     "default": 1,
+     "min": 1,
+     "max": 7
+    },
+    {
+     "key": "Sill",
+     "type": "bool",
+     "default": true
+    },
+    {
+     "key": "Hood",
+     "type": "bool",
+     "default": true
+    },
+    {
+     "key": "Glow",
+     "type": "int",
+     "default": 0,
+     "min": 0,
+     "max": 100
+    },
+    {
+     "key": "GlowColor",
+     "type": "color",
+     "default": "#ffd694"
+    },
+    {
+     "key": "Group",
+     "type": "string",
+     "default": "",
+     "max": 24
+    },
+    {
+     "key": "Order",
+     "type": "int",
+     "default": 0,
+     "min": 0,
+     "max": 127
+    }
+   ],
+   "nbt_example": "{Width:3,Height:6,Arch:\"gothic\",Glass:\"stained\",Count:3}",
+   "commands": [
+    "/setblock ~ ~ ~ newyearcountdown:arched_window[facing=north,piece=main,light=0]{Width:3,Height:6,Arch:\"gothic\",Glass:\"stained\",Count:3}"
+   ],
+   "connects": "본체(piece=main) 한 칸이 전부 그리고, 나머지 칸은 부딪히기만 하는 piece=fill 로 저절로 채워진다. 여러 창은 Count.",
+   "collision": "same",
+   "shapes": [
+    {
+     "boxes": [
+      [
+       0,
+       0,
+       6,
+       16,
+       16,
+       10
+      ]
+     ]
+    }
+   ],
+   "light": "light 속성 값 그대로 (0–15)",
+   "seats": [],
+   "note": "Width×Height 칸의 빈자리에 piece=fill 칸이 저절로 놓여 통과를 막는다 (보이지 않고 블록 엔티티 없음). 크기를 줄이거나 창을 없애면 함께 사라진다. 짝수 폭은 오른쪽(마주 볼 때)으로 반 칸 치우친다.",
+   "extent": [
+    {
+     "state": {},
+     "right_up_front": [
+      "-floor((Width*Count-1)/2)-0.2",
+      "-0.15*Sill",
+      "0.3",
+      "-floor((Width*Count-1)/2)+Width*Count+0.2",
+      "Height+0.05+0.25*Hood",
+      "0.95"
+     ]
+    }
+   ],
+   "extent_samples": [
+    {
+     "state": {},
+     "nbt": "{Width:3,Height:5,Count:1}",
+     "box": [
+      -1.2,
+      -0.15,
+      0.05,
+      2.2,
+      5.3,
+      0.7
+     ]
+    },
+    {
+     "state": {},
+     "nbt": "{Width:1,Height:1,Count:1}",
+     "box": [
+      -0.2,
+      -0.15,
+      0.05,
+      1.2,
+      1.3,
+      0.7
+     ]
+    },
+    {
+     "state": {},
+     "nbt": "{Width:9,Height:12,Count:7}",
+     "box": [
+      -31.2,
+      -0.15,
+      0.05,
+      32.2,
+      12.3,
+      0.7
+     ]
+    }
+   ]
+  },
+  {
+   "id": "newyearcountdown:arched_doorway",
+   "name_ko": "아치형 문틀",
+   "name_en": "Arched Doorway",
+   "category": "decor_arch",
+   "cells": [
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "model_min": [
+    0.0,
+    0.0,
+    0.25
+   ],
+   "model_max": [
+    1.0,
+    0.06,
+    0.75
+   ],
+   "placement": "floor",
+   "properties": {
+    "facing": [
+     "north",
+     "east",
+     "south",
+     "west"
+    ],
+    "light": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "10",
+     "11",
+     "12",
+     "13",
+     "14",
+     "15"
+    ]
+   },
+   "defaults": {
+    "facing": "north",
+    "light": "0"
+   },
+   "block_entity": "newyearcountdown:decor",
+   "data": [
+    {
+     "key": "Width",
+     "type": "int",
+     "default": 5,
+     "min": 3,
+     "max": 11
+    },
+    {
+     "key": "Height",
+     "type": "int",
+     "default": 6,
+     "min": 3,
+     "max": 14
+    },
+    {
+     "key": "Arch",
+     "type": "enum",
+     "default": "round",
+     "values": [
+      "round",
+      "gothic",
+      "lintel"
+     ]
+    },
+    {
+     "key": "Material",
+     "type": "enum",
+     "default": "limestone",
+     "values": [
+      "limestone",
+      "marble",
+      "brick",
+      "walnut",
+      "black_stone"
+     ]
+    },
+    {
+     "key": "Depth",
+     "type": "int",
+     "default": 1,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "key": "Band",
+     "type": "int",
+     "default": 14,
+     "min": 6,
+     "max": 24
+    },
+    {
+     "key": "Keystone",
+     "type": "bool",
+     "default": true
+    },
+    {
+     "key": "Gold",
+     "type": "bool",
+     "default": true
+    },
+    {
+     "key": "Lit",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "key": "GlowColor",
+     "type": "color",
+     "default": "#ffd694"
+    },
+    {
+     "key": "Group",
+     "type": "string",
+     "default": "",
+     "max": 24
+    },
+    {
+     "key": "Order",
+     "type": "int",
+     "default": 0,
+     "min": 0,
+     "max": 127
+    }
+   ],
+   "nbt_example": "{Width:7,Height:8,Arch:\"round\",Material:\"limestone\",Gold:1b,Lit:1b}",
+   "commands": [
+    "/setblock ~ ~ ~ newyearcountdown:arched_doorway[facing=north,light=0]{Width:7,Height:8,Arch:\"round\",Material:\"limestone\",Gold:1b,Lit:1b}"
+   ],
+   "connects": "한 칸이 전부 그린다. 통로는 비어 있어 그대로 지나간다. 기준 칸은 문턱 가운데.",
+   "collision": "none",
+   "shapes": [
+    {
+     "boxes": [
+      [
+       0,
+       0,
+       4,
+       16,
+       1,
+       12
+      ]
+     ]
+    }
+   ],
+   "light": "light 속성 값 그대로 (0–15)",
+   "seats": [],
+   "note": "Width×Height 는 비워 둔 통로의 크기이고 문틀은 그 바깥 벽면에 그려진다. 통로 안에는 충돌이 없다. Depth 는 벽 두께(칸), Band 는 틀의 폭(1/16칸).",
+   "extent": [
+    {
+     "state": {},
+     "right_up_front": [
+      "-floor((Width-1)/2)-Band/16-0.12",
+      "0",
+      "0.5-Depth/2-0.12",
+      "-floor((Width-1)/2)+Width+Band/16+0.12",
+      "Height+Band/16+0.3",
+      "0.5+Depth/2+0.2"
+     ]
+    }
+   ],
+   "extent_samples": [
+    {
+     "state": {},
+     "nbt": "{Width:5,Height:6,Depth:1,Band:14}",
+     "box": [
+      -2.995,
+      0,
+      -0.2,
+      3.995,
+      7.175,
+      1.12
+     ]
+    },
+    {
+     "state": {},
+     "nbt": "{Width:3,Height:3,Depth:1,Band:6}",
+     "box": [
+      -1.495,
+      0,
+      -0.2,
+      2.495,
+      3.675,
+      1.12
+     ]
+    },
+    {
+     "state": {},
+     "nbt": "{Width:11,Height:14,Depth:3,Band:24}",
+     "box": [
+      -6.62,
+      0,
+      -1.2,
+      7.62,
+      15.8,
+      2.12
+     ]
+    }
+   ]
+  },
+  {
+   "id": "newyearcountdown:roof_spire",
+   "name_ko": "지붕 첨탑 장식",
+   "name_en": "Roof Spire",
+   "category": "decor_arch",
+   "cells": [
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "model_min": [
+    0.31,
+    0.0,
+    0.31
+   ],
+   "model_max": [
+    0.69,
+    1.0,
+    0.69
+   ],
+   "placement": "floor",
+   "properties": {
+    "facing": [
+     "north",
+     "east",
+     "south",
+     "west"
+    ],
+    "light": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "10",
+     "11",
+     "12",
+     "13",
+     "14",
+     "15"
+    ]
+   },
+   "defaults": {
+    "facing": "north",
+    "light": "0"
+   },
+   "block_entity": "newyearcountdown:decor",
+   "data": [
+    {
+     "key": "Style",
+     "type": "enum",
+     "default": "spire",
+     "values": [
+      "spire",
+      "orbs",
+      "spear",
+      "vane",
+      "star"
+     ]
+    },
+    {
+     "key": "Metal",
+     "type": "enum",
+     "default": "gold",
+     "values": [
+      "brass",
+      "gold",
+      "copper",
+      "oxidized",
+      "black",
+      "silver"
+     ]
+    },
+    {
+     "key": "Height",
+     "type": "int",
+     "default": 3,
+     "min": 1,
+     "max": 12
+    },
+    {
+     "key": "Thick",
+     "type": "int",
+     "default": 3,
+     "min": 1,
+     "max": 5
+    },
+    {
+     "key": "Turn",
+     "type": "int",
+     "default": 0,
+     "min": 0,
+     "max": 15
+    },
+    {
+     "key": "Glow",
+     "type": "int",
+     "default": 0,
+     "min": 0,
+     "max": 100
+    },
+    {
+     "key": "GlowColor",
+     "type": "color",
+     "default": "#ffd694"
+    },
+    {
+     "key": "Group",
+     "type": "string",
+     "default": "",
+     "max": 24
+    },
+    {
+     "key": "Order",
+     "type": "int",
+     "default": 0,
+     "min": 0,
+     "max": 127
+    }
+   ],
+   "nbt_example": "{Style:\"vane\",Metal:\"oxidized\",Height:5}",
+   "commands": [
+    "/setblock ~ ~ ~ newyearcountdown:roof_spire[facing=north,light=0]{Style:\"vane\",Metal:\"oxidized\",Height:5}"
+   ],
+   "connects": "",
+   "collision": "none",
+   "shapes": [
+    {
+     "boxes": [
+      [
+       5,
+       0,
+       5,
+       11,
+       16,
+       11
+      ]
+     ]
+    }
+   ],
+   "light": "light 속성 값 그대로 (0–15)",
+   "seats": [],
+   "note": "놓은 칸의 바닥에서 위로 Height 칸. 가늘어서 충돌이 없다.",
+   "extent": [
+    {
+     "state": {},
+     "right_up_front": [
+      "0.3-Thick*0.1",
+      "0",
+      "0.3-Thick*0.1",
+      "0.7+Thick*0.1",
+      "Height",
+      "0.7+Thick*0.1"
+     ]
+    }
+   ],
+   "extent_samples": [
+    {
+     "state": {},
+     "nbt": "{Height:3,Thick:3}",
+     "box": [
+      0.0,
+      0,
+      0.0,
+      1.0,
+      3,
+      1.0
+     ]
+    },
+    {
+     "state": {},
+     "nbt": "{Height:1,Thick:1}",
+     "box": [
+      0.2,
+      0,
+      0.2,
+      0.8,
+      1,
+      0.8
+     ]
+    },
+    {
+     "state": {},
+     "nbt": "{Height:12,Thick:5}",
+     "box": [
+      -0.2,
+      0,
+      -0.2,
+      1.2,
+      12,
+      1.2
+     ]
+    }
+   ]
+  },
+  {
+   "id": "newyearcountdown:tree_topper",
+   "name_ko": "대형 트리 별",
+   "name_en": "Tree Topper Star",
+   "category": "decor_christmas",
+   "cells": [
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "model_min": [
+    0.25,
+    0.0,
+    0.25
+   ],
+   "model_max": [
+    0.75,
+    1.0,
+    0.75
+   ],
+   "placement": "floor",
+   "properties": {
+    "facing": [
+     "north",
+     "east",
+     "south",
+     "west"
+    ],
+    "light": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "10",
+     "11",
+     "12",
+     "13",
+     "14",
+     "15"
+    ]
+   },
+   "defaults": {
+    "facing": "north",
+    "light": "14"
+   },
+   "block_entity": "newyearcountdown:decor",
+   "data": [
+    {
+     "key": "Size",
+     "type": "int",
+     "default": 3,
+     "min": 1,
+     "max": 7
+    },
+    {
+     "key": "Style",
+     "type": "enum",
+     "default": "star5",
+     "values": [
+      "star5",
+      "star6",
+      "star8",
+      "bethlehem"
+     ]
+    },
+    {
+     "key": "Finish",
+     "type": "enum",
+     "default": "gold",
+     "values": [
+      "gold",
+      "silver",
+      "white",
+      "custom"
+     ]
+    },
+    {
+     "key": "Color",
+     "type": "color",
+     "default": "#ffcf5a",
+     "when": "Finish=custom"
+    },
+    {
+     "key": "Turn",
+     "type": "int",
+     "default": 0,
+     "min": 0,
+     "max": 15
+    },
+    {
+     "key": "Mode",
+     "type": "enum",
+     "default": "breathe",
+     "values": [
+      "steady",
+      "breathe",
+      "twinkle"
+     ]
+    },
+    {
+     "key": "Speed",
+     "type": "int",
+     "default": 2,
+     "min": 1,
+     "max": 7
+    },
+    {
+     "key": "Bright",
+     "type": "int",
+     "default": 80,
+     "min": 0,
+     "max": 100
+    },
+    {
+     "key": "Particles",
+     "type": "bool",
+     "default": true
+    },
+    {
+     "key": "Group",
+     "type": "string",
+     "default": "",
+     "max": 24
+    },
+    {
+     "key": "Order",
+     "type": "int",
+     "default": 0,
+     "min": 0,
+     "max": 127
+    }
+   ],
+   "nbt_example": "{Size:3,Style:\"star8\",Particles:1b,Group:\"광장\"}",
+   "commands": [
+    "/setblock ~ ~ ~ newyearcountdown:tree_topper[facing=north,light=14]{Size:3,Style:\"star8\",Particles:1b,Group:\"광장\"}"
+   ],
+   "connects": "",
+   "collision": "none",
+   "shapes": [
+    {
+     "boxes": [
+      [
+       4,
+       0,
+       4,
+       12,
+       16,
+       12
+      ]
+     ]
+    }
+   ],
+   "light": "light 속성 값 그대로 (0–15)",
+   "seats": [],
+   "note": "별의 아래 끝이 놓은 칸 바닥에 닿고 위로 Size 칸. Turn 은 22.5°씩.",
+   "extent": [
+    {
+     "state": {},
+     "right_up_front": [
+      "0.5-Size/2",
+      "0",
+      "0.5-Size/2",
+      "0.5+Size/2",
+      "Size",
+      "0.5+Size/2"
+     ]
+    }
+   ],
+   "extent_samples": [
+    {
+     "state": {},
+     "nbt": "{Size:3}",
+     "box": [
+      -1.0,
+      0,
+      -1.0,
+      2.0,
+      3,
+      2.0
+     ]
+    },
+    {
+     "state": {},
+     "nbt": "{Size:1}",
+     "box": [
+      0.0,
+      0,
+      0.0,
+      1.0,
+      1,
+      1.0
+     ]
+    },
+    {
+     "state": {},
+     "nbt": "{Size:7}",
+     "box": [
+      -3.0,
+      0,
+      -3.0,
+      4.0,
+      7,
+      4.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "newyearcountdown:curtain_lights",
+   "name_ko": "커튼 LED",
+   "name_en": "Curtain Lights",
+   "category": "decor_christmas",
+   "cells": [
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "model_min": [
+    0.0,
+    0.69,
+    0.38
+   ],
+   "model_max": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "placement": "mount",
+   "properties": {
+    "facing": [
+     "north",
+     "east",
+     "south",
+     "west"
+    ],
+    "mount": [
+     "ceiling",
+     "wall"
+    ],
+    "light": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "10",
+     "11",
+     "12",
+     "13",
+     "14",
+     "15"
+    ]
+   },
+   "defaults": {
+    "facing": "north",
+    "mount": "ceiling",
+    "light": "9"
+   },
+   "block_entity": "newyearcountdown:decor",
+   "data": [
+    {
+     "key": "Width",
+     "type": "int",
+     "default": 5,
+     "min": 1,
+     "max": 16
+    },
+    {
+     "key": "Length",
+     "type": "int",
+     "default": 4,
+     "min": 1,
+     "max": 14
+    },
+    {
+     "key": "Spacing",
+     "type": "int",
+     "default": 8,
+     "min": 4,
+     "max": 32
+    },
+    {
+     "key": "Irregular",
+     "type": "bool",
+     "default": true
+    },
+    {
+     "key": "Wire",
+     "type": "enum",
+     "default": "black",
+     "values": [
+      "black",
+      "white",
+      "green",
+      "gold"
+     ]
+    },
+    {
+     "key": "Tint",
+     "type": "enum",
+     "default": "warm",
+     "values": [
+      "warm",
+      "gold",
+      "blue",
+      "rainbow",
+      "custom"
+     ]
+    },
+    {
+     "key": "Color",
+     "type": "color",
+     "default": "#ffd694",
+     "when": "Tint=custom"
+    },
+    {
+     "key": "Mode",
+     "type": "enum",
+     "default": "twinkle",
+     "values": [
+      "steady",
+      "twinkle",
+      "flow",
+      "snowfall",
+      "wave"
+     ]
+    },
+    {
+     "key": "Speed",
+     "type": "int",
+     "default": 3,
+     "min": 1,
+     "max": 7
+    },
+    {
+     "key": "Bright",
+     "type": "int",
+     "default": 70,
+     "min": 0,
+     "max": 100
+    },
+    {
+     "key": "Group",
+     "type": "string",
+     "default": "",
+     "max": 24
+    },
+    {
+     "key": "Order",
+     "type": "int",
+     "default": 0,
+     "min": 0,
+     "max": 127
+    }
+   ],
+   "nbt_example": "{Width:8,Length:6,Tint:\"gold\",Mode:\"flow\",Group:\"광장\",Order:0}",
+   "commands": [
+    "/setblock ~ ~ ~ newyearcountdown:curtain_lights[facing=north,mount=ceiling,light=9]{Width:8,Length:6,Tint:\"gold\",Mode:\"flow\",Group:\"광장\",Order:0}"
+   ],
+   "connects": "Width 만큼 띄워 이어 달면 겹치지 않는다. 케이블은 폭의 양끝에서 만난다.",
+   "collision": "none",
+   "shapes": [
+    {
+     "when": {
+      "mount": "wall"
+     },
+     "boxes": [
+      [
+       0,
+       11,
+       13,
+       16,
+       16,
+       16
+      ]
+     ]
+    },
+    {
+     "boxes": [
+      [
+       0,
+       13,
+       6,
+       16,
+       16,
+       10
+      ]
+     ]
+    }
+   ],
+   "light": "light 속성 값 그대로 (0–15)",
+   "seats": [],
+   "note": "놓은 칸을 가운데로 가로 Width 칸, 아래로 Length 칸. 줄은 폭을 고르게 나눈 칸의 가운데에 달려 같은 간격의 이웃과 겹치지 않는다.",
+   "extent": [
+    {
+     "state": {
+      "mount": "wall"
+     },
+     "right_up_front": [
+      "0.5-Width/2",
+      "0.9-Length",
+      "0",
+      "0.5+Width/2",
+      "1",
+      "0.25"
+     ]
+    },
+    {
+     "state": {
+      "mount": "ceiling"
+     },
+     "right_up_front": [
+      "0.5-Width/2",
+      "0.9-Length",
+      "0.4",
+      "0.5+Width/2",
+      "1",
+      "0.6"
+     ]
+    }
+   ],
+   "extent_samples": [
+    {
+     "state": {
+      "mount": "wall"
+     },
+     "nbt": "{Width:5,Length:4}",
+     "box": [
+      -2.0,
+      -3.1,
+      0.75,
+      3.0,
+      1,
+      1
+     ]
+    },
+    {
+     "state": {
+      "mount": "wall"
+     },
+     "nbt": "{Width:1,Length:1}",
+     "box": [
+      0.0,
+      -0.1,
+      0.75,
+      1.0,
+      1,
+      1
+     ]
+    },
+    {
+     "state": {
+      "mount": "wall"
+     },
+     "nbt": "{Width:16,Length:14}",
+     "box": [
+      -7.5,
+      -13.1,
+      0.75,
+      8.5,
+      1,
+      1
+     ]
+    },
+    {
+     "state": {
+      "mount": "ceiling"
+     },
+     "nbt": "{Width:5,Length:4}",
+     "box": [
+      -2.0,
+      -3.1,
+      0.4,
+      3.0,
+      1,
+      0.6
+     ]
+    },
+    {
+     "state": {
+      "mount": "ceiling"
+     },
+     "nbt": "{Width:1,Length:1}",
+     "box": [
+      0.0,
+      -0.1,
+      0.4,
+      1.0,
+      1,
+      0.6
+     ]
+    },
+    {
+     "state": {
+      "mount": "ceiling"
+     },
+     "nbt": "{Width:16,Length:14}",
+     "box": [
+      -7.5,
+      -13.1,
+      0.4,
+      8.5,
+      1,
+      0.6
+     ]
+    }
+   ]
+  },
+  {
+   "id": "newyearcountdown:snowflake_light",
+   "name_ko": "대형 눈꽃 조명",
+   "name_en": "Snowflake Light",
+   "category": "decor_christmas",
+   "cells": [
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "model_min": [
+    0.06,
+    0.06,
+    0.38
+   ],
+   "model_max": [
+    0.94,
+    1.0,
+    1.0
+   ],
+   "placement": "mount",
+   "properties": {
+    "facing": [
+     "north",
+     "east",
+     "south",
+     "west"
+    ],
+    "mount": [
+     "wall",
+     "ceiling"
+    ],
+    "light": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "10",
+     "11",
+     "12",
+     "13",
+     "14",
+     "15"
+    ]
+   },
+   "defaults": {
+    "facing": "north",
+    "mount": "wall",
+    "light": "12"
+   },
+   "block_entity": "newyearcountdown:decor",
+   "data": [
+    {
+     "key": "Size",
+     "type": "int",
+     "default": 3,
+     "min": 1,
+     "max": 7
+    },
+    {
+     "key": "Design",
+     "type": "enum",
+     "default": "classic_flake",
+     "values": [
+      "classic_flake",
+      "fern",
+      "crystal_flake",
+      "lace",
+      "arrow",
+      "bloom"
+     ]
+    },
+    {
+     "key": "Color",
+     "type": "color",
+     "default": "#cfe8ff"
+    },
+    {
+     "key": "Mode",
+     "type": "enum",
+     "default": "twinkle",
+     "values": [
+      "steady",
+      "breathe",
+      "twinkle"
+     ]
+    },
+    {
+     "key": "Speed",
+     "type": "int",
+     "default": 2,
+     "min": 1,
+     "max": 7
+    },
+    {
+     "key": "Spin",
+     "type": "int",
+     "default": 0,
+     "min": 0,
+     "max": 5
+    },
+    {
+     "key": "Bright",
+     "type": "int",
+     "default": 70,
+     "min": 0,
+     "max": 100
+    },
+    {
+     "key": "Drop",
+     "type": "int",
+     "default": 8,
+     "min": 0,
+     "max": 80,
+     "when": "mount=ceiling"
+    },
+    {
+     "key": "Group",
+     "type": "string",
+     "default": "",
+     "max": 24
+    },
+    {
+     "key": "Order",
+     "type": "int",
+     "default": 0,
+     "min": 0,
+     "max": 127
+    }
+   ],
+   "nbt_example": "{Size:5,Design:\"fern\",Spin:2}",
+   "commands": [
+    "/setblock ~ ~ ~ newyearcountdown:snowflake_light[facing=north,mount=wall,light=12]{Size:5,Design:\"fern\",Spin:2}"
+   ],
+   "connects": "",
+   "collision": "none",
+   "shapes": [
+    {
+     "when": {
+      "mount": "wall"
+     },
+     "boxes": [
+      [
+       1,
+       1,
+       13,
+       15,
+       15,
+       16
+      ]
+     ]
+    },
+    {
+     "boxes": [
+      [
+       1,
+       1,
+       6,
+       15,
+       16,
+       10
+      ]
+     ]
+    }
+   ],
+   "light": "light 속성 값 그대로 (0–15)",
+   "seats": [],
+   "note": "",
+   "extent": [
+    {
+     "state": {
+      "mount": "wall"
+     },
+     "right_up_front": [
+      "0.5-Size/2",
+      "0.5-Size/2",
+      "0",
+      "0.5+Size/2",
+      "0.5+Size/2",
+      "0.35"
+     ]
+    },
+    {
+     "state": {
+      "mount": "ceiling"
+     },
+     "right_up_front": [
+      "0.5-Size/2",
+      "1-Drop/16-Size",
+      "0.5-Size/2",
+      "0.5+Size/2",
+      "1",
+      "0.5+Size/2"
+     ]
+    }
+   ],
+   "extent_samples": [
+    {
+     "state": {
+      "mount": "wall"
+     },
+     "nbt": "{Size:3}",
+     "box": [
+      -1.0,
+      -1.0,
+      0.65,
+      2.0,
+      2.0,
+      1
+     ]
+    },
+    {
+     "state": {
+      "mount": "wall"
+     },
+     "nbt": "{Size:1}",
+     "box": [
+      0.0,
+      0.0,
+      0.65,
+      1.0,
+      1.0,
+      1
+     ]
+    },
+    {
+     "state": {
+      "mount": "wall"
+     },
+     "nbt": "{Size:7}",
+     "box": [
+      -3.0,
+      -3.0,
+      0.65,
+      4.0,
+      4.0,
+      1
+     ]
+    },
+    {
+     "state": {
+      "mount": "ceiling"
+     },
+     "nbt": "{Size:3,Drop:8}",
+     "box": [
+      -1.0,
+      -2.5,
+      -1.0,
+      2.0,
+      1,
+      2.0
+     ]
+    },
+    {
+     "state": {
+      "mount": "ceiling"
+     },
+     "nbt": "{Size:1,Drop:0}",
+     "box": [
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      1,
+      1.0
+     ]
+    },
+    {
+     "state": {
+      "mount": "ceiling"
+     },
+     "nbt": "{Size:7,Drop:80}",
+     "box": [
+      -3.0,
+      -11.0,
+      -3.0,
+      4.0,
+      1,
+      4.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "newyearcountdown:giant_bow",
+   "name_ko": "대형 리본",
+   "name_en": "Giant Bow",
+   "category": "decor_christmas",
+   "cells": [
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "model_min": [
+    0.06,
+    0.06,
+    0.69
+   ],
+   "model_max": [
+    0.94,
+    0.94,
+    1.0
+   ],
+   "placement": "wall",
+   "properties": {
+    "facing": [
+     "north",
+     "east",
+     "south",
+     "west"
+    ]
+   },
+   "defaults": {
+    "facing": "north"
+   },
+   "block_entity": "newyearcountdown:decor",
+   "data": [
+    {
+     "key": "Size",
+     "type": "int",
+     "default": 3,
+     "min": 1,
+     "max": 7
+    },
+    {
+     "key": "Hue",
+     "type": "enum",
+     "default": "red",
+     "values": [
+      "red",
+      "burgundy",
+      "green",
+      "gold",
+      "white"
+     ]
+    },
+    {
+     "key": "Fabric",
+     "type": "enum",
+     "default": "satin",
+     "values": [
+      "velvet",
+      "satin"
+     ]
+    },
+    {
+     "key": "Trim",
+     "type": "bool",
+     "default": true
+    },
+    {
+     "key": "Bell",
+     "type": "bool",
+     "default": true
+    }
+   ],
+   "nbt_example": "{Size:3,Hue:\"burgundy\",Bell:1b}",
+   "commands": [
+    "/setblock ~ ~ ~ newyearcountdown:giant_bow[facing=north]{Size:3,Hue:\"burgundy\",Bell:1b}"
+   ],
+   "connects": "",
+   "collision": "none",
+   "shapes": [
+    {
+     "boxes": [
+      [
+       1,
+       1,
+       11,
+       15,
+       15,
+       16
+      ]
+     ]
+    }
+   ],
+   "light": "0",
+   "seats": [],
+   "note": "매듭이 놓은 칸의 가운데. 고리는 좌우로 Size 칸, 늘어진 천은 아래로 Size 칸쯤.",
+   "extent": [
+    {
+     "state": {},
+     "right_up_front": [
+      "0.5-Size*0.52",
+      "0.5-Size*0.68",
+      "0",
+      "0.5+Size*0.52",
+      "0.5+Size*0.34",
+      "0.1+Size*0.2"
+     ]
+    }
+   ],
+   "extent_samples": [
+    {
+     "state": {},
+     "nbt": "{Size:3}",
+     "box": [
+      -1.06,
+      -1.54,
+      0.3,
+      2.06,
+      1.52,
+      1
+     ]
+    },
+    {
+     "state": {},
+     "nbt": "{Size:1}",
+     "box": [
+      -0.02,
+      -0.18,
+      0.7,
+      1.02,
+      0.84,
+      1
+     ]
+    },
+    {
+     "state": {},
+     "nbt": "{Size:7}",
+     "box": [
+      -3.14,
+      -4.26,
+      -0.5,
+      4.14,
+      2.88,
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "id": "newyearcountdown:fountain",
+   "name_ko": "겨울 분수",
+   "name_en": "Winter Fountain",
+   "category": "decor_outdoor",
+   "cells": [
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "model_min": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "model_max": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "placement": "floor",
+   "properties": {
+    "facing": [
+     "north",
+     "east",
+     "south",
+     "west"
+    ],
+    "piece": [
+     "main",
+     "fill"
+    ],
+    "light": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "10",
+     "11",
+     "12",
+     "13",
+     "14",
+     "15"
+    ]
+   },
+   "defaults": {
+    "facing": "north",
+    "piece": "main",
+    "light": "8"
+   },
+   "block_entity": "newyearcountdown:decor",
+   "data": [
+    {
+     "key": "Style",
+     "type": "enum",
+     "default": "round_basin",
+     "values": [
+      "round_basin",
+      "two_tier",
+      "three_tier",
+      "vertical_jet",
+      "parabola"
+     ]
+    },
+    {
+     "key": "Size",
+     "type": "int",
+     "default": 7,
+     "min": 3,
+     "max": 11
+    },
+    {
+     "key": "Jet",
+     "type": "int",
+     "default": 4,
+     "min": 1,
+     "max": 10
+    },
+    {
+     "key": "Flow",
+     "type": "int",
+     "default": 3,
+     "min": 0,
+     "max": 5
+    },
+    {
+     "key": "Material",
+     "type": "enum",
+     "default": "marble",
+     "values": [
+      "marble",
+      "limestone",
+      "brass"
+     ]
+    },
+    {
+     "key": "Frozen",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "key": "Glow",
+     "type": "int",
+     "default": 60,
+     "min": 0,
+     "max": 100
+    },
+    {
+     "key": "GlowColor",
+     "type": "color",
+     "default": "#9fd4ff"
+    },
+    {
+     "key": "Particles",
+     "type": "bool",
+     "default": true
+    },
+    {
+     "key": "Group",
+     "type": "string",
+     "default": "",
+     "max": 24
+    },
+    {
+     "key": "Order",
+     "type": "int",
+     "default": 0,
+     "min": 0,
+     "max": 127
+    }
+   ],
+   "nbt_example": "{Style:\"tier3\",Size:7,Jet:4}",
+   "commands": [
+    "/setblock ~ ~ ~ newyearcountdown:fountain[facing=north,piece=main,light=8]{Style:\"tier3\",Size:7,Jet:4}"
+   ],
+   "connects": "",
+   "collision": "same",
+   "shapes": [
+    {
+     "when": {
+      "piece": "main"
+     },
+     "boxes": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ]
+    },
+    {
+     "boxes": [
+      [
+       0,
+       0,
+       0,
+       16,
+       11,
+       16
+      ]
+     ]
+    }
+   ],
+   "light": "light 속성 값 그대로 (0–15)",
+   "seats": [],
+   "note": "지름 Size 칸의 둥근 수반이 놓은 칸 둘레의 빈칸에 piece=fill (높이 11/16) 로 채워진다. 물줄기는 모형이고 물 블록·흐름은 바꾸지 않는다.",
+   "extent": [
+    {
+     "state": {},
+     "right_up_front": [
+      "0.5-Size/2",
+      "0",
+      "0.5-Size/2",
+      "0.5+Size/2",
+      "Jet+0.6",
+      "0.5+Size/2"
+     ]
+    }
+   ],
+   "extent_samples": [
+    {
+     "state": {},
+     "nbt": "{Size:7,Jet:4}",
+     "box": [
+      -3.0,
+      0,
+      -3.0,
+      4.0,
+      4.6,
+      4.0
+     ]
+    },
+    {
+     "state": {},
+     "nbt": "{Size:3,Jet:1}",
+     "box": [
+      -1.0,
+      0,
+      -1.0,
+      2.0,
+      1.6,
+      2.0
+     ]
+    },
+    {
+     "state": {},
+     "nbt": "{Size:11,Jet:10}",
+     "box": [
+      -5.0,
+      0,
+      -5.0,
+      6.0,
+      10.6,
+      6.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "newyearcountdown:searchlight",
+   "name_ko": "회전 서치라이트",
+   "name_en": "Searchlight",
+   "category": "decor_outdoor",
+   "cells": [
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "model_min": [
+    0.12,
+    0.0,
+    0.12
+   ],
+   "model_max": [
+    0.88,
+    1.0,
+    0.88
+   ],
+   "placement": "floor",
+   "properties": {
+    "facing": [
+     "north",
+     "east",
+     "south",
+     "west"
+    ],
+    "light": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "10",
+     "11",
+     "12",
+     "13",
+     "14",
+     "15"
+    ]
+   },
+   "defaults": {
+    "facing": "north",
+    "light": "6"
+   },
+   "block_entity": "newyearcountdown:decor",
+   "data": [
+    {
+     "key": "Yaw",
+     "type": "int",
+     "default": 0,
+     "min": 0,
+     "max": 359
+    },
+    {
+     "key": "Tilt",
+     "type": "int",
+     "default": 60,
+     "min": 0,
+     "max": 90
+    },
+    {
+     "key": "Motion",
+     "type": "enum",
+     "default": "sweep",
+     "values": [
+      "fixed",
+      "sweep",
+      "rotate",
+      "cross"
+     ]
+    },
+    {
+     "key": "Range",
+     "type": "int",
+     "default": 50,
+     "min": 5,
+     "max": 180
+    },
+    {
+     "key": "Speed",
+     "type": "int",
+     "default": 2,
+     "min": 1,
+     "max": 7
+    },
+    {
+     "key": "Phase",
+     "type": "int",
+     "default": 0,
+     "min": 0,
+     "max": 100
+    },
+    {
+     "key": "Length",
+     "type": "int",
+     "default": 40,
+     "min": 6,
+     "max": 96
+    },
+    {
+     "key": "Beam",
+     "type": "int",
+     "default": 6,
+     "min": 2,
+     "max": 20
+    },
+    {
+     "key": "Color",
+     "type": "color",
+     "default": "#fff2d0"
+    },
+    {
+     "key": "Bright",
+     "type": "int",
+     "default": 45,
+     "min": 0,
+     "max": 100
+    },
+    {
+     "key": "Group",
+     "type": "string",
+     "default": "",
+     "max": 24
+    },
+    {
+     "key": "Order",
+     "type": "int",
+     "default": 0,
+     "min": 0,
+     "max": 127
+    }
+   ],
+   "nbt_example": "{Motion:\"cross\",Range:60,Phase:50,Length:48}",
+   "commands": [
+    "/setblock ~ ~ ~ newyearcountdown:searchlight[facing=north,light=6]{Motion:\"cross\",Range:60,Phase:50,Length:48}"
+   ],
+   "connects": "",
+   "collision": "same",
+   "shapes": [
+    {
+     "boxes": [
+      [
+       2,
+       0,
+       2,
+       14,
+       16,
+       14
+      ]
+     ]
+    }
+   ],
+   "light": "light 속성 값 그대로 (0–15)",
+   "seats": [],
+   "note": "Yaw 는 북쪽에서 시계 방향, Tilt 는 수평에서 위로. 빛줄기는 그림일 뿐 월드에 광원을 놓지 않는다.",
+   "extent": [
+    {
+     "state": {},
+     "right_up_front": [
+      "-0.1",
+      "0",
+      "-0.1",
+      "1.1",
+      "1.6",
+      "1.1"
+     ]
+    }
+   ],
+   "extent_samples": [
+    {
+     "state": {},
+     "nbt": "{}",
+     "box": [
+      -0.1,
+      0,
+      -0.1,
+      1.1,
+      1.6,
+      1.1
+     ]
+    },
+    {
+     "state": {},
+     "nbt": "{}",
+     "box": [
+      -0.1,
+      0,
+      -0.1,
+      1.1,
+      1.6,
+      1.1
+     ]
+    },
+    {
+     "state": {},
+     "nbt": "{}",
+     "box": [
+      -0.1,
+      0,
+      -0.1,
+      1.1,
+      1.6,
+      1.1
+     ]
+    }
+   ]
+  },
+  {
+   "id": "newyearcountdown:mirror",
+   "name_ko": "장식 거울",
+   "name_en": "Decorative Mirror",
+   "category": "decor_casino",
+   "cells": [
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "model_min": [
+    0.06,
+    0.06,
+    0.88
+   ],
+   "model_max": [
+    0.94,
+    0.94,
+    1.0
+   ],
+   "placement": "wall",
+   "properties": {
+    "facing": [
+     "north",
+     "east",
+     "south",
+     "west"
+    ]
+   },
+   "defaults": {
+    "facing": "north"
+   },
+   "block_entity": "newyearcountdown:decor",
+   "data": [
+    {
+     "key": "Width",
+     "type": "int",
+     "default": 2,
+     "min": 1,
+     "max": 9
+    },
+    {
+     "key": "Height",
+     "type": "int",
+     "default": 3,
+     "min": 1,
+     "max": 8
+    },
+    {
+     "key": "Outline",
+     "type": "enum",
+     "default": "rect",
+     "values": [
+      "rect",
+      "oval",
+      "arch"
+     ]
+    },
+    {
+     "key": "Frame",
+     "type": "enum",
+     "default": "gold",
+     "values": [
+      "none",
+      "metal",
+      "gold",
+      "deco",
+      "black"
+     ]
+    },
+    {
+     "key": "Glass",
+     "type": "enum",
+     "default": "silver",
+     "values": [
+      "silver",
+      "smoke"
+     ]
+    },
+    {
+     "key": "Shine",
+     "type": "int",
+     "default": 60,
+     "min": 0,
+     "max": 100
+    },
+    {
+     "key": "JoinLeft",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "key": "JoinRight",
+     "type": "bool",
+     "default": false
+    }
+   ],
+   "nbt_example": "{Width:4,Height:4,JoinRight:1b}",
+   "commands": [
+    "/setblock ~ ~ ~ newyearcountdown:mirror[facing=north]{Width:4,Height:4,JoinRight:1b}"
+   ],
+   "connects": "Width 만큼 띄워 붙이고 맞닿는 쪽의 JoinLeft·JoinRight 를 1b 로 하면 틀이 사라지고 한 장이 된다. **실제 반사가 아니다**: 시점에 따라 움직이는 하늘빛·바닥빛·하이라이트를 흉내 낸 저비용 방식이라 사람과 블록은 비치지 않는다.",
+   "collision": "none",
+   "shapes": [
+    {
+     "boxes": [
+      [
+       1,
+       1,
+       14,
+       15,
+       15,
+       16
+      ]
+     ]
+    }
+   ],
+   "light": "0",
+   "seats": [],
+   "note": "실제 장면을 비추지 않는다. 보는 방향에 따라 움직이는 하늘빛·바닥빛·사선 하이라이트를 셰이더로 흉내 내는 저비용 방식이다. 놓은 칸을 가운데로 Width×Height 칸.",
+   "extent": [
+    {
+     "state": {},
+     "right_up_front": [
+      "0.5-Width/2",
+      "0.5-Height/2",
+      "0",
+      "0.5+Width/2",
+      "0.5+Height/2",
+      "0.2"
+     ]
+    }
+   ],
+   "extent_samples": [
+    {
+     "state": {},
+     "nbt": "{Width:2,Height:3}",
+     "box": [
+      -0.5,
+      -1.0,
+      0.8,
+      1.5,
+      2.0,
+      1
+     ]
+    },
+    {
+     "state": {},
+     "nbt": "{Width:1,Height:1}",
+     "box": [
+      0.0,
+      0.0,
+      0.8,
+      1.0,
+      1.0,
+      1
+     ]
+    },
+    {
+     "state": {},
+     "nbt": "{Width:9,Height:8}",
+     "box": [
+      -4.0,
+      -3.5,
+      0.8,
+      5.0,
+      4.5,
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "id": "newyearcountdown:decorative_statue",
+   "name_ko": "장식 조각상",
+   "name_en": "Decorative Statue",
+   "category": "decor_casino",
+   "cells": [
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "model_min": [
+    0.06,
+    0.0,
+    0.06
+   ],
+   "model_max": [
+    0.94,
+    1.0,
+    0.94
+   ],
+   "placement": "floor",
+   "properties": {
+    "facing": [
+     "north",
+     "east",
+     "south",
+     "west"
+    ],
+    "turn": [
+     "0",
+     "1",
+     "2",
+     "3"
+    ],
+    "piece": [
+     "main",
+     "fill"
+    ],
+    "light": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "10",
+     "11",
+     "12",
+     "13",
+     "14",
+     "15"
+    ],
+    "flip": [
+     "true",
+     "false"
+    ]
+   },
+   "defaults": {
+    "facing": "north",
+    "turn": "0",
+    "piece": "main",
+    "light": "0",
+    "flip": "false"
+   },
+   "block_entity": "newyearcountdown:decor",
+   "data": [
+    {
+     "key": "Kind",
+     "type": "enum",
+     "default": "lion_sitting",
+     "values": [
+      "lion_sitting",
+      "lion_standing",
+      "horse_rearing",
+      "eagle",
+      "goddess",
+      "victory",
+      "angel",
+      "deer",
+      "reindeer",
+      "dice"
+     ]
+    },
+    {
+     "key": "Tall",
+     "type": "int",
+     "default": 4,
+     "min": 1,
+     "max": 20
+    },
+    {
+     "key": "Material",
+     "type": "enum",
+     "default": "gold",
+     "values": [
+      "gold",
+      "silver",
+      "bronze",
+      "oxidized_bronze",
+      "white_marble",
+      "black_marble",
+      "limestone",
+      "ice"
+     ]
+    },
+    {
+     "key": "Accent",
+     "type": "enum",
+     "default": "gold",
+     "values": [
+      "same",
+      "gold",
+      "silver",
+      "black"
+     ]
+    },
+    {
+     "key": "Pedestal",
+     "type": "enum",
+     "default": "low",
+     "values": [
+      "none",
+      "low",
+      "high"
+     ]
+    },
+    {
+     "key": "Base",
+     "type": "enum",
+     "default": "black_marble",
+     "values": [
+      "black_marble",
+      "white_marble",
+      "limestone",
+      "walnut",
+      "brass"
+     ]
+    },
+    {
+     "key": "Glow",
+     "type": "int",
+     "default": 0,
+     "min": 0,
+     "max": 100
+    },
+    {
+     "key": "GlowColor",
+     "type": "color",
+     "default": "#ffd694"
+    },
+    {
+     "key": "Group",
+     "type": "string",
+     "default": "",
+     "max": 24
+    },
+    {
+     "key": "Order",
+     "type": "int",
+     "default": 0,
+     "min": 0,
+     "max": 127
+    }
+   ],
+   "nbt_example": "{Kind:\"lion_sitting\",Tall:6,Material:\"gold\",Pedestal:\"high\"}",
+   "commands": [
+    "/setblock ~ ~ ~ newyearcountdown:decorative_statue[facing=north,turn=0,piece=main,light=0,flip=false]{Kind:\"lion_sitting\",Tall:6,Material:\"gold\",Pedestal:\"high\"}"
+   ],
+   "connects": "",
+   "collision": "same",
+   "shapes": [
+    {
+     "boxes": [
+      [
+       1,
+       0,
+       1,
+       15,
+       16,
+       15
+      ]
+     ]
+    }
+   ],
+   "light": "light 속성 값 그대로 (0–15)",
+   "seats": [],
+   "note": "방향 = facing + turn×22.5° (시계). flip=true 는 좌우 반전. Tall 은 받침을 뺀 조각의 높이(반 칸 단위). Tall 이 6 이상이면 몸통 둘레의 빈칸에 piece=fill 이 놓인다."
+  },
+  {
+   "id": "newyearcountdown:balcony_swag",
+   "name_ko": "발코니 벨벳 드레이프",
+   "name_en": "Balcony Swag",
+   "category": "decor_casino",
+   "cells": [
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "model_min": [
+    0.0,
+    0.5,
+    0.75
+   ],
+   "model_max": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "placement": "wall",
+   "properties": {
+    "facing": [
+     "north",
+     "east",
+     "south",
+     "west"
+    ]
+   },
+   "defaults": {
+    "facing": "north"
+   },
+   "block_entity": "newyearcountdown:decor",
+   "data": [
+    {
+     "key": "Width",
+     "type": "int",
+     "default": 5,
+     "min": 3,
+     "max": 9
+    },
+    {
+     "key": "Sag",
+     "type": "int",
+     "default": 14,
+     "min": 4,
+     "max": 48
+    },
+    {
+     "key": "Hue",
+     "type": "enum",
+     "default": "burgundy",
+     "values": [
+      "burgundy",
+      "emerald",
+      "navy"
+     ]
+    },
+    {
+     "key": "Trim",
+     "type": "bool",
+     "default": true
+    },
+    {
+     "key": "Fringe",
+     "type": "bool",
+     "default": true
+    },
+    {
+     "key": "Bow",
+     "type": "bool",
+     "default": true
+    },
+    {
+     "key": "EndLeft",
+     "type": "bool",
+     "default": true
+    },
+    {
+     "key": "EndRight",
+     "type": "bool",
+     "default": true
+    }
+   ],
+   "nbt_example": "{Width:5,Sag:10,EndRight:0b}",
+   "commands": [
+    "/setblock ~ ~ ~ newyearcountdown:balcony_swag[facing=north]{Width:5,Sag:10,EndRight:0b}"
+   ],
+   "connects": "Width 만큼 띄워 이어 단다. 이어지는 쪽의 End 를 0b 로 하면 매듭이 한 번만 생긴다. gallery_fascia 바로 아랫칸이 제자리다.",
+   "collision": "none",
+   "shapes": [
+    {
+     "boxes": [
+      [
+       0,
+       8,
+       12,
+       16,
+       16,
+       16
+      ]
+     ]
+    }
+   ],
+   "light": "0",
+   "seats": [],
+   "note": "놓은 칸을 가운데로 가로 Width 칸, 윗변은 놓은 칸의 위 끝. 가운데가 Sag(1/16칸)만큼 처진다. 같은 방향·같은 높이의 드레이프가 끝을 맞대면 왼쪽 것이 매듭을 그린다.",
+   "extent": [
+    {
+     "state": {},
+     "right_up_front": [
+      "0.5-Width/2-0.2",
+      "0.75-max(Sag/16+0.45,1.35)",
+      "0",
+      "0.5+Width/2+0.2",
+      "1",
+      "0.45"
+     ]
+    }
+   ],
+   "extent_samples": [
+    {
+     "state": {},
+     "nbt": "{Width:5,Sag:14}",
+     "box": [
+      -2.2,
+      -0.6,
+      0.55,
+      3.2,
+      1,
+      1
+     ]
+    },
+    {
+     "state": {},
+     "nbt": "{Width:3,Sag:4}",
+     "box": [
+      -1.2,
+      -0.6,
+      0.55,
+      2.2,
+      1,
+      1
+     ]
+    },
+    {
+     "state": {},
+     "nbt": "{Width:9,Sag:48}",
+     "box": [
+      -4.2,
+      -2.7,
+      0.55,
+      5.2,
+      1,
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "id": "newyearcountdown:ceiling_panel",
+   "name_ko": "고급 천장 패널",
+   "name_en": "Ceiling Panel",
+   "category": "decor_casino",
+   "cells": [
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "model_min": [
+    0.0,
+    0.75,
+    0.0
+   ],
+   "model_max": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "placement": "floor",
+   "properties": {
+    "design": [
+     "gold_lattice",
+     "black_deco",
+     "walnut_panel",
+     "burgundy_gold",
+     "ivory",
+     "coffered",
+     "geometric",
+     "rosette"
+    ],
+    "lit": [
+     "true",
+     "false"
+    ]
+   },
+   "defaults": {
+    "design": "coffered",
+    "lit": "false"
+   },
+   "block_entity": null,
+   "data": [],
+   "nbt_example": "",
+   "commands": [
+    "/setblock ~ ~ ~ newyearcountdown:ceiling_panel[design=coffered,lit=false]"
+   ],
+   "connects": "수평으로 이어지고, 끊기는 쪽에 가장자리 틀이 생긴다. ceiling_moulding 과 맞닿으면 틀을 생략한다. 무늬는 월드 좌표로 이어진다.",
+   "collision": "same",
+   "shapes": [
+    {
+     "boxes": [
+      [
+       0,
+       12,
+       0,
+       16,
+       16,
+       16
+      ]
+     ]
+    }
+   ],
+   "light": "lit=true 일 때 10, 아니면 0",
+   "seats": [],
+   "note": ""
+  },
+  {
+   "id": "newyearcountdown:luminous_skylight",
+   "name_ko": "조명 유리 천장",
+   "name_en": "Luminous Skylight",
+   "category": "decor_casino",
+   "cells": [
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "model_min": [
+    0.0,
+    0.62,
+    0.0
+   ],
+   "model_max": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "placement": "floor",
+   "properties": {
+    "facing": [
+     "north",
+     "east",
+     "south",
+     "west"
+    ],
+    "piece": [
+     "panel",
+     "beam",
+     "rosette"
+    ],
+    "glass": [
+     "clear",
+     "milk",
+     "champagne",
+     "deco"
+    ],
+    "lit": [
+     "true",
+     "false"
+    ]
+   },
+   "defaults": {
+    "facing": "north",
+    "piece": "panel",
+    "glass": "champagne",
+    "lit": "true"
+   },
+   "block_entity": "newyearcountdown:decor",
+   "data": [
+    {
+     "key": "Width",
+     "type": "int",
+     "default": 9,
+     "min": 3,
+     "max": 31
+    },
+    {
+     "key": "Length",
+     "type": "int",
+     "default": 15,
+     "min": 3,
+     "max": 31
+    },
+    {
+     "key": "Pattern",
+     "type": "enum",
+     "default": "deco_fan",
+     "values": [
+      "none",
+      "deco_fan",
+      "rays",
+      "rings"
+     ]
+    },
+    {
+     "key": "Metal",
+     "type": "enum",
+     "default": "brass",
+     "values": [
+      "brass",
+      "gold",
+      "black"
+     ]
+    }
+   ],
+   "nbt_example": "{}",
+   "commands": [
+    "/setblock ~ ~ ~ newyearcountdown:luminous_skylight[facing=north,piece=panel,glass=champagne,lit=true]{}"
+   ],
+   "connects": "수평으로 이어지고 가장자리·모서리 틀은 끊기는 쪽에만 생긴다. piece=beam 은 불투명한 구조 보, piece=rosette 한 칸이 Width×Length 칸에 걸친 황동 무늬를 그리고 그 아래에 샹들리에를 단다.",
+   "collision": "same",
+   "shapes": [
+    {
+     "boxes": [
+      [
+       0,
+       10,
+       0,
+       16,
+       16,
+       16
+      ]
+     ]
+    }
+   ],
+   "light": "lit=true 일 때 13, 아니면 0",
+   "seats": [],
+   "note": "lit=true 는 지붕 밑에서도 빛나는 백라이트형, false 는 실제 하늘이 비치는 채광형. 무늬(Pattern)는 piece=rosette 인 칸의 블록 엔티티 하나가 가로 Width × 세로 Length 칸에 그린다. 다른 칸에는 블록 엔티티가 없다.",
+   "extent": [
+    {
+     "state": {
+      "piece": "rosette"
+     },
+     "right_up_front": [
+      "0.5-Width/2",
+      "0.4",
+      "0.5-Length/2",
+      "0.5+Width/2",
+      "1",
+      "0.5+Length/2"
+     ]
+    }
+   ],
+   "extent_samples": [
+    {
+     "state": {
+      "piece": "rosette"
+     },
+     "nbt": "{Width:9,Length:15,Pattern:\"deco_fan\"}",
+     "box": [
+      -4.0,
+      0.4,
+      -7.0,
+      5.0,
+      1,
+      8.0
+     ]
+    },
+    {
+     "state": {
+      "piece": "rosette"
+     },
+     "nbt": "{Width:3,Length:3,Pattern:\"deco_fan\"}",
+     "box": [
+      -1.0,
+      0.4,
+      -1.0,
+      2.0,
+      1,
+      2.0
+     ]
+    },
+    {
+     "state": {
+      "piece": "rosette"
+     },
+     "nbt": "{Width:31,Length:31,Pattern:\"deco_fan\"}",
+     "box": [
+      -15.0,
+      0.4,
+      -15.0,
+      16.0,
+      1,
+      16.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "newyearcountdown:card_shoe",
+   "name_ko": "카드 슈 장식",
+   "name_en": "Card Shoe",
+   "category": "decor_casino",
+   "cells": [
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "model_min": [
+    0.12,
+    0.0,
+    0.06
+   ],
+   "model_max": [
+    0.88,
+    1.0,
+    0.94
+   ],
+   "placement": "floor",
+   "properties": {
+    "facing": [
+     "north",
+     "east",
+     "south",
+     "west"
+    ],
+    "body": [
+     "acrylic",
+     "wood"
+    ],
+    "back": [
+     "red",
+     "blue"
+    ],
+    "fill": [
+     "0",
+     "1",
+     "2",
+     "3"
+    ],
+    "stand": [
+     "true",
+     "false"
+    ]
+   },
+   "defaults": {
+    "facing": "north",
+    "body": "acrylic",
+    "back": "red",
+    "fill": "3",
+    "stand": "false"
+   },
+   "block_entity": null,
+   "data": [],
+   "nbt_example": "",
+   "commands": [
+    "/setblock ~ ~ ~ newyearcountdown:card_shoe[facing=north,body=acrylic,back=red,fill=3,stand=false]"
+   ],
+   "connects": "",
+   "collision": "none",
+   "shapes": [
+    {
+     "when": {
+      "stand": "true"
+     },
+     "boxes": [
+      [
+       2,
+       0,
+       1,
+       14,
+       16,
+       15
+      ]
+     ]
+    },
+    {
+     "boxes": [
+      [
+       4,
+       0,
+       2,
+       12,
+       6,
+       14
+      ]
+     ]
+    }
+   ],
+   "light": "0",
+   "seats": [],
+   "note": ""
+  },
+  {
+   "id": "newyearcountdown:icicles",
+   "name_ko": "고드름",
+   "name_en": "Icicles",
+   "category": "decor_christmas",
+   "cells": [
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "model_min": [
+    0.0,
+    0.38,
+    0.0
+   ],
+   "model_max": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "placement": "floor",
+   "properties": {
+    "facing": [
+     "north",
+     "east",
+     "south",
+     "west"
+    ],
+    "spread": [
+     "edge",
+     "area"
+    ],
+    "size": [
+     "short",
+     "medium",
+     "long"
+    ],
+    "density": [
+     "1",
+     "2",
+     "3"
+    ],
+    "ice": [
+     "clear",
+     "white",
+     "blue"
+    ],
+    "lit": [
+     "true",
+     "false"
+    ]
+   },
+   "defaults": {
+    "facing": "north",
+    "spread": "edge",
+    "size": "medium",
+    "density": "2",
+    "ice": "clear",
+    "lit": "false"
+   },
+   "block_entity": null,
+   "data": [],
+   "nbt_example": "",
+   "commands": [
+    "/setblock ~ ~ ~ newyearcountdown:icicles[facing=north,spread=edge,size=medium,density=2,ice=clear,lit=false]"
+   ],
+   "connects": "좌우로 이어진다. 길이와 자리는 좌표로 정해져 늘 같다. 떨어지거나 다치게 하지 않는다.",
+   "collision": "none",
+   "shapes": [
+    {
+     "when": {
+      "spread": "edge"
+     },
+     "boxes": [
+      [
+       0,
+       6,
+       12,
+       16,
+       16,
+       16
+      ]
+     ]
+    },
+    {
+     "boxes": [
+      [
+       0,
+       6,
+       0,
+       16,
+       16,
+       16
+      ]
+     ]
+    }
+   ],
+   "light": "lit=true 일 때 6, 아니면 0",
    "seats": [],
    "note": ""
   }

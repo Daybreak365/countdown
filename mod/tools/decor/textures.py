@@ -758,7 +758,9 @@ def icons():
 
 
 def all():
+    import textures_arch
     materials()
+    textures_arch.arch()
     bulbs()
     carpets()
     walls()

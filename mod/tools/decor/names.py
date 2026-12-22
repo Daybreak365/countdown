@@ -61,8 +61,37 @@ MISC = {
     "decor.newyearcountdown.link.tip.3": ("이어진 두 곳을 다시 누르면 끊기고, §f\ue9a2\ue9a1§r 로 첫 곳을 취소합니다", "Click both ends again to disconnect, §f\ue9a2\ue9a1§r to cancel"),
     "decor.newyearcountdown.link.first": ("첫 곳을 골랐습니다. 둘째 곳을 누르세요", "First point set. Click the second point"), "decor.newyearcountdown.link.linked": ("이었습니다. 다음 곳을 누르면 계속 이어집니다", "Connected. Click the next point to continue"),
     "decor.newyearcountdown.link.unlinked": ("줄을 끊었습니다", "Disconnected"), "decor.newyearcountdown.link.cancel": ("취소했습니다", "Cancelled"), "decor.newyearcountdown.link.no_room": ("여기에는 걸 수 없습니다", "No room here"), "decor.newyearcountdown.link.too_far": ("너무 멉니다 (최대 %s칸)", "Too far (up to %s blocks)"),
+    "decor.newyearcountdown.tower_clock.field.Style": ("시계 모양", "Clock Style"),
+    "decor.newyearcountdown.tower_clock.Style.classic": ("클래식 로마 숫자", "Classic Roman"),
+    "decor.newyearcountdown.tower_clock.field.Frame": ("테두리 재질", "Frame"),
+    "decor.newyearcountdown.roof_spire.field.Style": ("모양", "Style"),
+    "decor.newyearcountdown.tree_topper.field.Style": ("별 모양", "Star"),
+    "decor.newyearcountdown.fountain.field.Style": ("물줄기 모양", "Style"),
+    "decor.newyearcountdown.arched_window.field.Glow": ("실내 불빛", "Indoor Glow"),
+    "decor.newyearcountdown.arched_doorway.field.Lit": ("간접조명", "Hidden Lighting"),
+    "decor.newyearcountdown.arched_doorway.field.Depth": ("두께 (칸)", "Depth (blocks)"),
+    "decor.newyearcountdown.roof_spire.field.Glow": ("발광", "Glow"),
+    "decor.newyearcountdown.fountain.field.Glow": ("수중 조명", "Underwater Light"),
+    "decor.newyearcountdown.decorative_statue.field.Glow": ("하단 조명", "Uplight"),
+    "decor.newyearcountdown.decorative_statue.field.Kind": ("조각상", "Statue"),
+    "decor.newyearcountdown.curtain_lights.field.Length": ("늘어뜨리기 (칸)", "Length (blocks)"),
+    "decor.newyearcountdown.searchlight.field.Length": ("광선 길이 (칸)", "Beam Length (blocks)"),
+    "decor.newyearcountdown.luminous_skylight.field.Length": ("무늬 세로 (칸)", "Pattern Length"),
+    "decor.newyearcountdown.luminous_skylight.field.Width": ("무늬 가로 (칸)", "Pattern Width"),
+    "decor.newyearcountdown.balcony_swag.field.Sag": ("처짐 (1/16칸)", "Sag (1/16 block)"),
+    "decor.newyearcountdown.giant_bow.field.Size": ("크기 (칸)", "Size (blocks)"),
+    "decor.newyearcountdown.snowflake_light.Design.classic": ("클래식", "Classic"),
+    "decor.newyearcountdown.fountain.field.Particles": ("물방울", "Splashes"),
+    "decor.newyearcountdown.gui.reset": ("기본값으로", "Defaults"), "decor.newyearcountdown.gui.all": ("이어진 것 모두", "All Connected"), "decor.newyearcountdown.gui.all_tip": ("맞닿아 이어진 같은 블록 모두에 지금 설정을 적용합니다. 간판·시계처럼 하나씩 놓는 장식은 같은 높이에서 24칸 안의 같은 방향인 것에 적용합니다", "Applies these settings to every connected block of the same kind. Standalone decorations: the same kind at this height, facing the same way, within 24 blocks"),
+    "decor.newyearcountdown.gui.next_group": ("다음 그룹 고르기", "Next Group"), "decor.newyearcountdown.gui.groups": ("그룹 설정…", "Group Settings…"), "decor.newyearcountdown.tool.all": ("%s칸에 적용했습니다", "Applied to %s blocks"),
+    "decor.newyearcountdown.preview.size": ("폭 %s · 높이 %s · 앞뒤 %s칸", "W %s · H %s · D %s"), "decor.newyearcountdown.preview.bottom": ("맨 아래 Y %s · 맨 위 Y %s", "Bottom Y %s · Top Y %s"), "decor.newyearcountdown.preview.clash": ("겹치는 블록 %s칸", "%s overlapping blocks"),
     "decor.newyearcountdown.gui.copy": ("복사", "Copy"), "decor.newyearcountdown.gui.paste": ("붙여넣기", "Paste"), "decor.newyearcountdown.gui.presets": ("빠른 문구", "Presets"), "decor.newyearcountdown.gui.icons": ("그림 넣기", "Icons"),
     "decor.newyearcountdown.countdown.title": ("%s년까지", "TO %s"), "decor.newyearcountdown.countdown.days": ("%s일", "%s DAYS"), "decor.newyearcountdown.countdown.day": ("일", "DAYS"), "decor.newyearcountdown.countdown.hour": ("시간", "HOURS"),
     "decor.newyearcountdown.countdown.minute": ("분", "MIN"), "decor.newyearcountdown.countdown.second": ("초", "SEC"),
     "decor.newyearcountdown.jackpot.none": ("첫 잭팟의 주인공을 기다립니다", "Waiting for the first winner"), "decor.newyearcountdown.jackpot.last": ("마지막 당첨  %s  %s칩", "LAST WINNER  %s  %s"), "decor.newyearcountdown.jackpot.now": ("축하합니다!  %s 님  %s칩", "WINNER!  %s  %s"),
 }
+
+import names_more  # noqa: E402
+
+for _d, _m in ((PROPS, names_more.PROPS), (FIELDS, names_more.FIELDS), (OWN, names_more.OWN), (MISC, names_more.MISC)): _d.update({k: v for k, v in _m.items() if k not in _d})
+VALUES.update({k: v for k, v in names_more.VALUES.items() if k not in VALUES})

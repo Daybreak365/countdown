@@ -16,7 +16,9 @@ import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import dev.newyear.countdown.ModReg;
 import dev.newyear.countdown.NewYearCountdown;
+import dev.newyear.countdown.client.ClientCountdown;
 import dev.newyear.countdown.decor.DecorEntity;
+import dev.newyear.countdown.decor.LightShow;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.util.ArrayList;
@@ -37,6 +39,7 @@ import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -54,7 +57,7 @@ public final class DecorGpu {
     private static final RenderPipeline GLOW = pipeline("glow", "decor_glow", new ColorTargetState(ADD), false);
 
     /** 모양을 그리는 거리와 불빛을 그리는 거리 (칸). */
-    private static final double SOLID_RANGE = 160, GLOW_RANGE = 288;
+    private static final double GLOW_RANGE = 288;
     private static final int REGION = 5;   // 2^5 = 32칸
 
     private DecorGpu() {}
@@ -80,6 +83,13 @@ public final class DecorGpu {
     private static final class Region {
         final BlockPos origin;
         final Set<DecorEntity> owners = new LinkedHashSet<>();
+        /** 조명 그룹과 순번: 한 구역은 같은 그룹·순번끼리만 모인다. 그래서 행사 색은 구역마다 한 벌이면 된다. */
+        String group = "";
+        int order;
+        /** 블록 엔티티가 없는 조명들 {칸 → 모양을 떴을 때의 상태}. 행사 때만 만들고 그린다. */
+        Map<BlockPos, BlockState> lamps;
+        List<Moving> moving = List.of();
+        double range = 160;
         /** 내용이 스스로 바뀌는 전광판은 혼자 한 구역을 쓴다: 지금 그려진 내용. */
         String key;
         final GpuBuffer[] buffers = new GpuBuffer[3];
@@ -96,6 +106,8 @@ public final class DecorGpu {
         }
 
         void close() {
+            for (Moving p : moving) for (GpuBuffer b : p.buffers) if (b != null) b.close();
+            moving = List.of();
             for (int i = 0; i < 3; i++) {
                 if (buffers[i] != null) buffers[i].close();
                 buffers[i] = null;
@@ -104,26 +116,85 @@ public final class DecorGpu {
         }
     }
 
+    /** 움직이는 부분: 모양은 그대로이고 매 프레임 행렬만 바뀐다. */
+    private static final class Moving {
+        final GpuBuffer[] buffers = new GpuBuffer[3];
+        final int[] quads = new int[3];
+        DecorMesh.Motion motion;
+        Vector3f at;
+        GpuBufferSlice transform;
+    }
+
+    /** 합쳐 그리는 단위: 32칸 구역 + 조명 그룹 + 순번. */
+    private record Cell(BlockPos cell, String group, int order, boolean lamp) {}
+
+    private static BlockPos cell(BlockPos p) {
+        return new BlockPos(p.getX() >> REGION, p.getY() >> REGION, p.getZ() >> REGION);
+    }
+
+    private static BlockPos corner(BlockPos p) {
+        return new BlockPos(p.getX() >> REGION << REGION, p.getY() >> REGION << REGION, p.getZ() >> REGION << REGION);
+    }
+
     private static final Map<Object, Region> REGIONS = new HashMap<>();
     private static final Map<DecorEntity, Object> HOME = new HashMap<>();
     private static final List<Region> VISIBLE = new ArrayList<>();
     private static ClientLevel level;
     private static TextureAtlasSprite atlasMark;
     private static int frame, maxQuads;
+    private static net.minecraft.world.phys.Vec3 eye = net.minecraft.world.phys.Vec3.ZERO;
     private static boolean broken;
-    private static final long START = System.nanoTime();
     /** 통계 (/decorstats). */
     static int drawnRegions, drawnQuads, rebuilds;
 
     static void add(DecorEntity be) {
         remove(be);
+        if (!be.def().hasEntity(be.getBlockState())) return;
         BlockPos p = be.getBlockPos();
-        Object home = DecorVisuals.key(be) != null ? be : new BlockPos(p.getX() >> REGION, p.getY() >> REGION, p.getZ() >> REGION);
+        Object home = home(be);
         HOME.put(be, home);
-        Region r = REGIONS.computeIfAbsent(home, k -> new Region(new BlockPos(p.getX() >> REGION << REGION, p.getY() >> REGION << REGION, p.getZ() >> REGION << REGION)));
+        Region r = REGIONS.computeIfAbsent(home, k -> new Region(corner(p)));
+        r.group = be.group();
+        r.order = be.order();
         r.owners.add(be);
         r.dirty = true;
         for (Region q : REGIONS.values()) if (q.waiting) q.dirty = true;   // 이 블록이 다른 줄의 끝일 수 있다
+    }
+
+    private static Object home(DecorEntity be) {
+        return DecorVisuals.key(be, eye, null) != null ? be : new Cell(cell(be.getBlockPos()), be.group(), be.order(), false);
+    }
+
+    /** 불려 있는 블록 엔티티 조명 가운데 이 그룹인 것의 수. */
+    static int count(String group) {
+        int n = 0;
+        for (DecorEntity be : HOME.keySet()) if (be.group().equals(group)) n++;
+        return n;
+    }
+
+    /** 멀리서 볼 때의 모양을 만들고 있는지 (key 가 "far"). */
+    static boolean far(DecorEntity be) {
+        Region r = REGIONS.get(HOME.get(be));
+        return r != null && "far".equals(r.key);
+    }
+
+    /** 블록 엔티티가 없는 조명들의 소속이 바뀌었다 (지금 있는 차원의 것 전부). */
+    static void lamps() {
+        ClientLevel now = Minecraft.getInstance().level;
+        REGIONS.entrySet().removeIf(e -> {
+            if (e.getValue().lamps == null) return false;
+            e.getValue().close();
+            return true;
+        });
+        if (now == null) return;
+        ClientLights.lights(now.dimension().identifier().toString()).forEach((at, m) -> {
+            BlockPos p = BlockPos.of(at);
+            Region r = REGIONS.computeIfAbsent(new Cell(cell(p), m.group(), m.order(), true), k -> new Region(corner(p)));
+            if (r.lamps == null) r.lamps = new HashMap<>();
+            r.lamps.put(p, null);
+            r.group = m.group();
+            r.order = m.order();
+        });
     }
 
     static void remove(DecorEntity be) {
@@ -136,8 +207,32 @@ public final class DecorGpu {
 
     static void changed(DecorEntity be) {
         Object home = HOME.get(be);
-        if (home == null || REGIONS.get(home) == null) add(be);
-        else REGIONS.get(home).dirty = true;
+        if (home == null || REGIONS.get(home) == null || home instanceof Cell && !home.equals(home(be)) || home == be && home(be) != be) add(be);
+        else {
+            Region r = REGIONS.get(home);
+            r.group = be.group();
+            r.order = be.order();
+            r.dirty = true;
+        }
+    }
+
+    /** 목표 시각의 시계에서 잠깐 흩어지는 입자 (시계마다 틱에 몇 개, 1.5초). */
+    static void sparks(Minecraft mc) {
+        if (mc.level == null || mc.isPaused() || ClientLights.effects() == 0) return;
+        for (DecorEntity be : HOME.keySet()) {
+            if (!be.def().id.equals("tower_clock") || !be.flag("Event")) continue;
+            double t = ClientLights.left(be.group());
+            if (t > 0 || t < -1.5) continue;
+            Frame f = Frame.block(dev.newyear.countdown.decor.DecorBlock.facing(be.getBlockState())).at(0.5f, 0.5f, 0.6f);
+            float r = be.number("Size") / 2f;
+            for (int i = 0; i < (ClientLights.effects() == 2 ? 6 : 2); i++) {
+                double a = mc.level.getRandom().nextDouble() * Math.PI * 2;
+                float x = (float) Math.cos(a), y = (float) Math.sin(a), v = 0.12f;
+                BlockPos p = be.getBlockPos();
+                mc.level.addParticle(net.minecraft.core.particles.ParticleTypes.END_ROD, true, false, p.getX() + f.px(x * r, y * r, 0), p.getY() + f.py(x * r, y * r, 0), p.getZ() + f.pz(x * r, y * r, 0),
+                        f.right().x * x * v + f.out().x * 0.05, y * v, f.right().z * x * v + f.out().z * 0.05);
+            }
+        }
     }
 
     static void clear() {
@@ -160,6 +255,16 @@ public final class DecorGpu {
         r.waiting = false;
         r.lights.clear();
         DecorMesh m = new DecorMesh();
+        if (r.lamps != null) for (Map.Entry<BlockPos, BlockState> e : r.lamps.entrySet()) {
+            BlockPos p = e.getKey();
+            BlockState s = level.getBlockState(p);
+            e.setValue(s);
+            m.ox = p.getX() - r.origin.getX();
+            m.oy = p.getY() - r.origin.getY();
+            m.oz = p.getZ() - r.origin.getZ();
+            m.light = 0;
+            LampOverlay.build(m, level, p, s);
+        }
         for (DecorEntity be : r.owners) {
             BlockPos p = be.getBlockPos();
             m.ox = p.getX() - r.origin.getX();
@@ -174,20 +279,35 @@ public final class DecorGpu {
         }
         r.close();
         r.box = null;
+        r.range = m.range;
+        upload(m, r.buffers, r.quads);
+        if (!m.parts.isEmpty()) {
+            r.moving = new ArrayList<>();
+            for (DecorMesh.Part p : m.parts) {
+                Moving v = new Moving();
+                v.motion = p.motion();
+                v.at = new Vector3f(p.x(), p.y(), p.z());
+                upload(p.mesh(), v.buffers, v.quads);
+                r.moving.add(v);
+            }
+        }
+        if (m.maxX >= m.minX) {
+            r.box = new AABB(m.minX, m.minY, m.minZ, m.maxX, m.maxY, m.maxZ).move(r.origin).inflate(0.5);
+        }
+    }
+
+    private static void upload(DecorMesh m, GpuBuffer[] buffers, int[] quads) {
         for (int i = 0; i < 3; i++) {
             if (m.size[i] == 0) continue;
             ByteBuffer b = MemoryUtil.memAlloc(m.size[i] * 4).order(ByteOrder.nativeOrder());
             try {
                 b.asIntBuffer().put(m.data[i], 0, m.size[i]);
                 b.limit(m.size[i] * 4);
-                r.buffers[i] = RenderSystem.getDevice().createBuffer(() -> "newyearcountdown decor", GpuBuffer.USAGE_VERTEX, b);
+                buffers[i] = RenderSystem.getDevice().createBuffer(() -> "newyearcountdown decor", GpuBuffer.USAGE_VERTEX, b);
             } finally {
                 MemoryUtil.memFree(b);
             }
-            r.quads[i] = m.size[i] / DecorMesh.INTS / 4;
-        }
-        if (m.maxX >= m.minX) {
-            r.box = new AABB(m.minX, m.minY, m.minZ, m.maxX, m.maxY, m.maxZ).move(r.origin).inflate(0.5);
+            quads[i] = m.size[i] / DecorMesh.INTS / 4;
         }
     }
 
@@ -213,31 +333,43 @@ public final class DecorGpu {
             // 다른 월드의 것은 버린다 (불러오기 소식은 이미 새 월드 것이 와 있을 수 있다)
             level = mc.level;
             for (DecorEntity be : new ArrayList<>(HOME.keySet())) if (be.getLevel() != level) remove(be);
+            lamps();
         }
         if (level == null || REGIONS.isEmpty()) return;
         TextureAtlasSprite mark = mc.getAtlasManager().get(new net.minecraft.client.resources.model.sprite.SpriteId(TextureAtlas.LOCATION_BLOCKS, ModReg.id("block/decor/mat/white")));
         if (mark != atlasMark) {
             atlasMark = mark;
             DecorMesh.forgetSprites();
+            ArchVisuals.forgetShapes();
             rebuildAll();
         }
         frame++;
+        eye = cam.pos;
         int turn = 0, n = REGIONS.size();
         long until = System.nanoTime() + 4_000_000;
-        float time = (float) ((System.nanoTime() - START) / 1e9 % 3600);
+        // 서버 시각을 쓰므로 모두가 같은 깜빡임을 본다
+        float time = (float) (ClientCountdown.now() % 3_600_000 / 1000.0);
+        Vector4f clock = new Vector4f(time, switch (ClientLights.effects()) { case 0 -> 0; case 1 -> 0.35f; default -> 1; }, 1, 1);
         maxQuads = 1;
         drawnQuads = 0;
         for (Iterator<Region> it = REGIONS.values().iterator(); it.hasNext(); ) {
             Region r = it.next();
-            if (r.owners.isEmpty()) {
+            if (r.owners.isEmpty() && r.lamps == null) {
                 r.close();
                 it.remove();
                 continue;
             }
+            LightShow show = ClientLights.show(r.group, r.order);
+            if (r.lamps != null) {
+                if (show.mix() <= 0.002f) continue;   // 행사가 아니면 블록 모델 그대로다
+                if (!r.dirty && (turn++ + frame) % 20 == 0) for (Map.Entry<BlockPos, BlockState> e : r.lamps.entrySet()) if (level.getBlockState(e.getKey()) != e.getValue()) {
+                    r.dirty = true;
+                    break;
+                }
+            }
             // 밝기는 구역을 돌아가며 확인한다 (한 구역에 40프레임쯤마다)
             if (!r.dirty && (turn++ + frame) % Math.max(40, n) == 0 && lightChanged(r)) r.dirty = true;
-            DecorEntity one = r.owners.iterator().next();
-            String key = DecorVisuals.key(one);
+            String key = r.lamps != null ? null : DecorVisuals.key(r.owners.iterator().next(), cam.pos, r.key);
             if (key != null && !key.equals(r.key)) {
                 r.key = key;
                 r.dirty = true;
@@ -245,10 +377,21 @@ public final class DecorGpu {
             if (r.dirty && (r.box == null || key != null || System.nanoTime() < until)) build(r);
             if (r.box == null) continue;
             r.distance = Math.sqrt(r.box.distanceToSqr(cam.pos));
-            if (r.distance > GLOW_RANGE || !cam.cullFrustum.isVisible(r.box)) continue;
-            r.transform = RenderSystem.getDynamicUniforms().writeTransform(new Matrix4f(cam.viewRotationMatrix), new Vector4f(time, 1, 1, 1),
-                    new Vector3f((float) (r.origin.getX() - cam.pos.x), (float) (r.origin.getY() - cam.pos.y), (float) (r.origin.getZ() - cam.pos.z)), new Matrix4f());
+            if (r.distance > Math.max(GLOW_RANGE, r.range) || !cam.cullFrustum.isVisible(r.box)) continue;
+            Vector3f at = new Vector3f((float) (r.origin.getX() - cam.pos.x), (float) (r.origin.getY() - cam.pos.y), (float) (r.origin.getZ() - cam.pos.z));
+            r.transform = RenderSystem.getDynamicUniforms().writeTransform(new Matrix4f(cam.viewRotationMatrix), clock, at, event(show, 1, 1));
             VISIBLE.add(r);
+            for (Moving p : r.moving) {
+                DecorMesh.Look look = new DecorMesh.Look();
+                Matrix4f local = new Matrix4f().translation(at.x + p.at.x, at.y + p.at.y, at.z + p.at.z);
+                p.transform = null;
+                if (!p.motion.at(local, look)) continue;
+                p.transform = RenderSystem.getDynamicUniforms().writeTransform(new Matrix4f(cam.viewRotationMatrix).mul(local), clock, new Vector3f(), event(show, look.cut, look.dim));
+                for (int q : p.quads) {
+                    maxQuads = Math.max(maxQuads, q);
+                    drawnQuads += q;
+                }
+            }
             for (int q : r.quads) {
                 maxQuads = Math.max(maxQuads, q);
                 drawnQuads += q;
@@ -258,22 +401,29 @@ public final class DecorGpu {
         if (!VISIBLE.isEmpty()) RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS).getBuffer(maxQuads * 6);   // 묶음 안에서 늘어나지 않게 미리
     }
 
+    /** 행사 색과 밝기를 셰이더로 (decor_anim.glsl 의 TextureMat). */
+    private static Matrix4f event(LightShow s, float cut, float dim) {
+        return new Matrix4f((s.a() >> 16 & 255) / 255f, (s.a() >> 8 & 255) / 255f, (s.a() & 255) / 255f, s.mix(),
+                (s.b() >> 16 & 255) / 255f, (s.b() >> 8 & 255) / 255f, (s.b() & 255) / 255f, s.level(),
+                s.sparkle(), s.rainbow() ? 1 : 0, cut, dim, 0, 0, 0, 1);
+    }
+
     /** 불투명 모양: 바닐라의 불투명 묶음 끝에서 (LevelRendererDecorMixin). 유리·물이 이 위에 제대로 겹친다. */
     public static void solid(RenderPass pass) {
-        draw(pass, SOLID, DecorMesh.SOLID, SOLID_RANGE);
+        draw(pass, SOLID, DecorMesh.SOLID, 0);
     }
 
     /** 유리와 불빛: 장면을 다 그린 뒤. */
     static void translucent() {
         boolean any = false;
-        for (Region r : VISIBLE) any |= r.quads[DecorMesh.GLASS] + r.quads[DecorMesh.GLOW] > 0;
+        for (Region r : VISIBLE) any |= !r.moving.isEmpty() || r.quads[DecorMesh.GLASS] + r.quads[DecorMesh.GLOW] > 0;
         if (!any || broken) return;
         RenderTarget main = Minecraft.getInstance().gameRenderer.mainRenderTarget();
         if (main.getColorTextureView() == null || main.getDepthTextureView() == null) return;
         try (RenderPass p = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "newyearcountdown decor", main.getColorTextureView(), Optional.empty(),
                 main.getDepthTextureView(), OptionalDouble.empty())) {
             RenderSystem.bindDefaultUniforms(p);
-            draw(p, GLASS, DecorMesh.GLASS, SOLID_RANGE);
+            draw(p, GLASS, DecorMesh.GLASS, 0);
             draw(p, GLOW, DecorMesh.GLOW, GLOW_RANGE);
         }
     }
@@ -284,7 +434,10 @@ public final class DecorGpu {
             boolean first = true;
             RenderSystem.AutoStorageIndexBuffer idx = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
             for (Region r : VISIBLE) {
-                if (r.quads[layer] == 0 || r.buffers[layer] == null || r.distance > range) continue;
+                if (r.distance > Math.max(range, r.range)) continue;
+                boolean some = r.quads[layer] > 0;
+                for (Moving v : r.moving) some |= v.transform != null && v.quads[layer] > 0;
+                if (!some) continue;
                 if (first) {
                     first = false;
                     Minecraft mc = Minecraft.getInstance();
@@ -295,9 +448,16 @@ public final class DecorGpu {
                     }
                     p.setIndexBuffer(idx.getBuffer(maxQuads * 6), idx.type());
                 }
-                p.setUniform("DynamicTransforms", r.transform);
-                p.setVertexBuffer(0, r.buffers[layer].slice());
-                p.drawIndexed(r.quads[layer] * 6, 1, 0, 0, 0);
+                if (r.quads[layer] > 0) {
+                    p.setUniform("DynamicTransforms", r.transform);
+                    p.setVertexBuffer(0, r.buffers[layer].slice());
+                    p.drawIndexed(r.quads[layer] * 6, 1, 0, 0, 0);
+                }
+                for (Moving v : r.moving) if (v.transform != null && v.quads[layer] > 0) {
+                    p.setUniform("DynamicTransforms", v.transform);
+                    p.setVertexBuffer(0, v.buffers[layer].slice());
+                    p.drawIndexed(v.quads[layer] * 6, 1, 0, 0, 0);
+                }
             }
         } catch (RuntimeException e) {
             broken = true;

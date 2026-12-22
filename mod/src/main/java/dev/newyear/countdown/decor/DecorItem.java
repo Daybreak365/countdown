@@ -46,9 +46,23 @@ public class DecorItem extends BlockItem {
         return s;
     }
 
+    /** 저장 설정까지 지닌 아이템 (놓으면 그 설정 그대로). */
+    public static ItemStack with(DecorBlock block, net.minecraft.nbt.CompoundTag data) {
+        ItemStack s = new ItemStack(block);
+        s.set(DataComponents.BLOCK_ENTITY_DATA, net.minecraft.world.item.component.TypedEntityData.of(Decor.DECOR_BE, data));
+        return s;
+    }
+
+    /** 이 아이템으로 놓으면 갖게 될 설정. */
+    public static net.minecraft.nbt.CompoundTag data(ItemStack stack) {
+        var d = stack.get(DataComponents.BLOCK_ENTITY_DATA);
+        return d == null ? new net.minecraft.nbt.CompoundTag() : d.copyTagWithoutId();
+    }
+
     @Override
     public Component getName(ItemStack stack) {
         MutableComponent name = Component.translatable(getDescriptionId());
+        if (data(stack).getStringOr("Design", "").equals("grand")) return name.append(" · ").append(value("Design", "grand")).append(" " + data(stack).getIntOr("Size", 11));
         if (block.def.items.isEmpty()) return name;
         Map<String, String> p = stack.getOrDefault(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY).properties();
         for (String k : block.def.items.getFirst().keySet()) {

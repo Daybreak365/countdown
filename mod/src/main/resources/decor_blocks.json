@@ -119,6 +119,19 @@
      "green",
      "white"
     ]
+   },
+   {
+    "key": "Group",
+    "type": "string",
+    "default": "",
+    "max": 24
+   },
+   {
+    "key": "Order",
+    "type": "int",
+    "default": 0,
+    "min": 0,
+    "max": 127
    }
   ],
   "items": [
@@ -308,6 +321,19 @@
     "min": 0,
     "max": 80,
     "when": "mount=ceiling|floor"
+   },
+   {
+    "key": "Group",
+    "type": "string",
+    "default": "",
+    "max": 24
+   },
+   {
+    "key": "Order",
+    "type": "int",
+    "default": 0,
+    "min": 0,
+    "max": 127
    }
   ]
  },
@@ -478,7 +504,7 @@
     "type": "int",
     "default": 5,
     "min": 3,
-    "max": 9
+    "max": 15
    },
    {
     "key": "Design",
@@ -489,7 +515,8 @@
      "tiered",
      "art_deco",
      "modern",
-     "vintage"
+     "vintage",
+     "grand"
     ]
    },
    {
@@ -527,6 +554,41 @@
      "breathe",
      "twinkle"
     ]
+   },
+   {
+    "key": "Body",
+    "type": "int",
+    "default": 0,
+    "min": 0,
+    "max": 12,
+    "when": "Design=grand"
+   },
+   {
+    "key": "Tiers",
+    "type": "int",
+    "default": 3,
+    "min": 2,
+    "max": 3,
+    "when": "Design=grand"
+   },
+   {
+    "key": "SideChains",
+    "type": "bool",
+    "default": true,
+    "when": "Design=grand"
+   },
+   {
+    "key": "Group",
+    "type": "string",
+    "default": "",
+    "max": 24
+   },
+   {
+    "key": "Order",
+    "type": "int",
+    "default": 0,
+    "min": 0,
+    "max": 127
    }
   ]
  },
@@ -1860,6 +1922,19 @@
     "min": 0,
     "max": 80,
     "when": "mount=ceiling|floor"
+   },
+   {
+    "key": "Group",
+    "type": "string",
+    "default": "",
+    "max": 24
+   },
+   {
+    "key": "Order",
+    "type": "int",
+    "default": 0,
+    "min": 0,
+    "max": 127
    }
   ]
  },
@@ -3129,6 +3204,19 @@
     "min": 0,
     "max": 80,
     "when": "mount=ceiling|floor"
+   },
+   {
+    "key": "Group",
+    "type": "string",
+    "default": "",
+    "max": 24
+   },
+   {
+    "key": "Order",
+    "type": "int",
+    "default": 0,
+    "min": 0,
+    "max": 127
    }
   ]
  },
@@ -4804,6 +4892,3070 @@
    },
    {
     "kind": "cone"
+   }
+  ]
+ },
+ {
+  "id": "facade_moulding",
+  "kind": "plain",
+  "place": "wall",
+  "tab": "decor_arch",
+  "collision": "none",
+  "sound": "stone",
+  "map": "white",
+  "light": 9,
+  "light_prop": "lit",
+  "toggle": "lit",
+  "props": {
+   "facing": "facing",
+   "style": [
+    "band",
+    "cornice",
+    "sill",
+    "pilaster",
+    "casing"
+   ],
+   "material": [
+    "limestone",
+    "sandstone",
+    "marble",
+    "walnut",
+    "brass",
+    "black_stone"
+   ],
+   "depth": [
+    "1",
+    "2",
+    "3"
+   ],
+   "lit": "bool"
+  },
+  "defaults": {
+   "facing": "north",
+   "style": "cornice",
+   "material": "limestone",
+   "depth": "2",
+   "lit": "false"
+  },
+  "shapes": [
+   {
+    "when": {
+     "style": "pilaster"
+    },
+    "boxes": [
+     [
+      2,
+      0,
+      10,
+      14,
+      16,
+      16
+     ]
+    ]
+   },
+   {
+    "when": {
+     "style": "band"
+    },
+    "boxes": [
+     [
+      0,
+      4,
+      10,
+      16,
+      12,
+      16
+     ]
+    ]
+   },
+   {
+    "when": {
+     "style": "sill"
+    },
+    "boxes": [
+     [
+      0,
+      8,
+      8,
+      16,
+      16,
+      16
+     ]
+    ]
+   },
+   {
+    "when": {
+     "style": "casing"
+    },
+    "boxes": [
+     [
+      0,
+      0,
+      12,
+      16,
+      16,
+      16
+     ]
+    ]
+   },
+   {
+    "boxes": [
+     [
+      0,
+      3,
+      8,
+      16,
+      16,
+      16
+     ]
+    ]
+   }
+  ],
+  "items": [
+   {
+    "style": "cornice"
+   },
+   {
+    "style": "band"
+   },
+   {
+    "style": "sill"
+   },
+   {
+    "style": "pilaster"
+   },
+   {
+    "style": "casing"
+   }
+  ]
+ },
+ {
+  "id": "sloped_roof",
+  "kind": "plain",
+  "place": "floor",
+  "tab": "decor_arch",
+  "sound": "stone",
+  "map": "red",
+  "props": {
+   "facing": "facing",
+   "piece": [
+    "slope",
+    "gable",
+    "ridge",
+    "flat"
+   ],
+   "pitch": [
+    "gentle_low",
+    "gentle_high",
+    "normal",
+    "steep_low",
+    "steep_high"
+   ],
+   "material": [
+    "red_tile",
+    "slate",
+    "gray_stone",
+    "copper",
+    "oxidized",
+    "green_metal",
+    "wood"
+   ],
+   "snow": [
+    "none",
+    "thin",
+    "thick",
+    "natural"
+   ]
+  },
+  "defaults": {
+   "facing": "north",
+   "piece": "slope",
+   "pitch": "normal",
+   "material": "red_tile",
+   "snow": "none"
+  },
+  "shapes": [
+   {
+    "when": {
+     "piece": "flat"
+    },
+    "boxes": [
+     [
+      0,
+      0,
+      0,
+      16,
+      4,
+      16
+     ]
+    ]
+   },
+   {
+    "when": {
+     "piece": "ridge",
+     "pitch": "gentle_low"
+    },
+    "boxes": [
+     [
+      0,
+      0,
+      0,
+      16,
+      1.0,
+      16
+     ],
+     [
+      0,
+      1.0,
+      3,
+      16,
+      2.5,
+      13
+     ],
+     [
+      0,
+      2.5,
+      6,
+      16,
+      4.0,
+      10
+     ]
+    ]
+   },
+   {
+    "when": {
+     "piece": "gable",
+     "pitch": "gentle_low"
+    },
+    "boxes": [
+     [
+      0,
+      0,
+      0.0,
+      16,
+      1.5,
+      4.0
+     ],
+     [
+      0,
+      0,
+      4.0,
+      16,
+      3.5,
+      8.0
+     ],
+     [
+      0,
+      0,
+      8.0,
+      16,
+      5.5,
+      12.0
+     ],
+     [
+      0,
+      0,
+      12.0,
+      16,
+      7.5,
+      16.0
+     ]
+    ]
+   },
+   {
+    "when": {
+     "pitch": "gentle_low"
+    },
+    "boxes": [
+     [
+      0,
+      0,
+      0.0,
+      16,
+      1.5,
+      4.0
+     ],
+     [
+      0,
+      0,
+      4.0,
+      16,
+      3.5,
+      8.0
+     ],
+     [
+      0,
+      0,
+      8.0,
+      16,
+      5.5,
+      12.0
+     ],
+     [
+      0,
+      2.0,
+      12.0,
+      16,
+      7.5,
+      16.0
+     ]
+    ]
+   },
+   {
+    "when": {
+     "piece": "ridge",
+     "pitch": "gentle_high"
+    },
+    "boxes": [
+     [
+      0,
+      0,
+      0,
+      16,
+      9.0,
+      16
+     ],
+     [
+      0,
+      9.0,
+      3,
+      16,
+      10.5,
+      13
+     ],
+     [
+      0,
+      10.5,
+      6,
+      16,
+      12.0,
+      10
+     ]
+    ]
+   },
+   {
+    "when": {
+     "piece": "gable",
+     "pitch": "gentle_high"
+    },
+    "boxes": [
+     [
+      0,
+      0,
+      0.0,
+      16,
+      9.5,
+      4.0
+     ],
+     [
+      0,
+      0,
+      4.0,
+      16,
+      11.5,
+      8.0
+     ],
+     [
+      0,
+      0,
+      8.0,
+      16,
+      13.5,
+      12.0
+     ],
+     [
+      0,
+      0,
+      12.0,
+      16,
+      15.5,
+      16.0
+     ]
+    ]
+   },
+   {
+    "when": {
+     "pitch": "gentle_high"
+    },
+    "boxes": [
+     [
+      0,
+      4.0,
+      0.0,
+      16,
+      9.5,
+      4.0
+     ],
+     [
+      0,
+      6.0,
+      4.0,
+      16,
+      11.5,
+      8.0
+     ],
+     [
+      0,
+      8.0,
+      8.0,
+      16,
+      13.5,
+      12.0
+     ],
+     [
+      0,
+      10.0,
+      12.0,
+      16,
+      15.5,
+      16.0
+     ]
+    ]
+   },
+   {
+    "when": {
+     "piece": "ridge",
+     "pitch": "normal"
+    },
+    "boxes": [
+     [
+      0,
+      0,
+      0,
+      16,
+      2,
+      16
+     ],
+     [
+      0,
+      2,
+      3,
+      16,
+      5,
+      13
+     ],
+     [
+      0,
+      5,
+      6,
+      16,
+      8,
+      10
+     ]
+    ]
+   },
+   {
+    "when": {
+     "piece": "gable",
+     "pitch": "normal"
+    },
+    "boxes": [
+     [
+      0,
+      0,
+      0.0,
+      16,
+      3.0,
+      4.0
+     ],
+     [
+      0,
+      0,
+      4.0,
+      16,
+      7.0,
+      8.0
+     ],
+     [
+      0,
+      0,
+      8.0,
+      16,
+      11.0,
+      12.0
+     ],
+     [
+      0,
+      0,
+      12.0,
+      16,
+      15.0,
+      16.0
+     ]
+    ]
+   },
+   {
+    "when": {
+     "pitch": "normal"
+    },
+    "boxes": [
+     [
+      0,
+      0,
+      0.0,
+      16,
+      3.0,
+      4.0
+     ],
+     [
+      0,
+      0,
+      4.0,
+      16,
+      7.0,
+      8.0
+     ],
+     [
+      0,
+      3.0,
+      8.0,
+      16,
+      11.0,
+      12.0
+     ],
+     [
+      0,
+      7.0,
+      12.0,
+      16,
+      15.0,
+      16.0
+     ]
+    ]
+   },
+   {
+    "when": {
+     "piece": "ridge",
+     "pitch": "steep_low"
+    },
+    "boxes": [
+     [
+      0,
+      0,
+      0,
+      16,
+      4,
+      16
+     ],
+     [
+      0,
+      4,
+      3,
+      16,
+      10,
+      13
+     ],
+     [
+      0,
+      10,
+      6,
+      16,
+      16,
+      10
+     ]
+    ]
+   },
+   {
+    "when": {
+     "piece": "gable",
+     "pitch": "steep_low"
+    },
+    "boxes": [
+     [
+      0,
+      0,
+      0.0,
+      16,
+      3.0,
+      2.0
+     ],
+     [
+      0,
+      0,
+      2.0,
+      16,
+      7.0,
+      4.0
+     ],
+     [
+      0,
+      0,
+      4.0,
+      16,
+      11.0,
+      6.0
+     ],
+     [
+      0,
+      0,
+      6.0,
+      16,
+      15.0,
+      8.0
+     ],
+     [
+      0,
+      0,
+      8,
+      16,
+      16,
+      16
+     ]
+    ]
+   },
+   {
+    "when": {
+     "pitch": "steep_low"
+    },
+    "boxes": [
+     [
+      0,
+      0,
+      0.0,
+      16,
+      3.0,
+      2.0
+     ],
+     [
+      0,
+      0,
+      2.0,
+      16,
+      7.0,
+      4.0
+     ],
+     [
+      0,
+      0,
+      4.0,
+      16,
+      11.0,
+      6.0
+     ],
+     [
+      0,
+      4.0,
+      6.0,
+      16,
+      15.0,
+      8.0
+     ]
+    ]
+   },
+   {
+    "when": {
+     "piece": "ridge",
+     "pitch": "steep_high"
+    },
+    "boxes": [
+     [
+      0,
+      0,
+      0,
+      16,
+      4,
+      16
+     ],
+     [
+      0,
+      4,
+      3,
+      16,
+      10,
+      13
+     ],
+     [
+      0,
+      10,
+      6,
+      16,
+      16,
+      10
+     ]
+    ]
+   },
+   {
+    "when": {
+     "piece": "gable",
+     "pitch": "steep_high"
+    },
+    "boxes": [
+     [
+      0,
+      0,
+      8.0,
+      16,
+      3.0,
+      10.0
+     ],
+     [
+      0,
+      0,
+      10.0,
+      16,
+      7.0,
+      12.0
+     ],
+     [
+      0,
+      0,
+      12.0,
+      16,
+      11.0,
+      14.0
+     ],
+     [
+      0,
+      0,
+      14.0,
+      16,
+      15.0,
+      16.0
+     ]
+    ]
+   },
+   {
+    "when": {
+     "pitch": "steep_high"
+    },
+    "boxes": [
+     [
+      0,
+      0,
+      8.0,
+      16,
+      3.0,
+      10.0
+     ],
+     [
+      0,
+      0,
+      10.0,
+      16,
+      7.0,
+      12.0
+     ],
+     [
+      0,
+      0,
+      12.0,
+      16,
+      11.0,
+      14.0
+     ],
+     [
+      0,
+      4.0,
+      14.0,
+      16,
+      15.0,
+      16.0
+     ]
+    ]
+   }
+  ],
+  "items": [
+   {
+    "piece": "slope",
+    "pitch": "normal"
+   },
+   {
+    "piece": "slope",
+    "pitch": "gentle_low"
+   },
+   {
+    "piece": "slope",
+    "pitch": "gentle_high"
+   },
+   {
+    "piece": "slope",
+    "pitch": "steep_low"
+   },
+   {
+    "piece": "slope",
+    "pitch": "steep_high"
+   },
+   {
+    "piece": "gable"
+   },
+   {
+    "piece": "ridge"
+   },
+   {
+    "piece": "flat"
+   }
+  ]
+ },
+ {
+  "id": "classical_column",
+  "kind": "plain",
+  "place": "floor",
+  "tab": "decor_arch",
+  "sound": "stone",
+  "map": "white",
+  "props": {
+   "shape": [
+    "round",
+    "fluted",
+    "square"
+   ],
+   "material": [
+    "marble",
+    "sandstone",
+    "limestone",
+    "black_stone",
+    "walnut"
+   ],
+   "gold": "bool",
+   "piece": [
+    "auto",
+    "shaft",
+    "base",
+    "capital"
+   ]
+  },
+  "defaults": {
+   "shape": "fluted",
+   "material": "marble",
+   "gold": "true",
+   "piece": "auto"
+  },
+  "shapes": [
+   {
+    "boxes": [
+     [
+      2,
+      0,
+      2,
+      14,
+      16,
+      14
+     ]
+    ]
+   }
+  ],
+  "items": [
+   {
+    "shape": "fluted"
+   },
+   {
+    "shape": "round"
+   },
+   {
+    "shape": "square"
+   }
+  ]
+ },
+ {
+  "id": "balcony_railing",
+  "kind": "railing",
+  "place": "floor",
+  "tab": "decor_arch",
+  "sound": "metal",
+  "map": "gold",
+  "props": {
+   "facing": "facing",
+   "slope": [
+    "flat",
+    "up_left",
+    "up_right"
+   ],
+   "design": [
+    "iron",
+    "gold",
+    "stone",
+    "wood",
+    "brass_bars",
+    "deco",
+    "glass"
+   ],
+   "snowy": "bool"
+  },
+  "defaults": {
+   "facing": "north",
+   "slope": "flat",
+   "design": "brass_bars",
+   "snowy": "false"
+  },
+  "shapes": [
+   {
+    "boxes": [
+     [
+      0,
+      0,
+      0.5,
+      16,
+      16,
+      3.5
+     ]
+    ],
+    "collision": [
+     [
+      0,
+      0,
+      0.5,
+      16,
+      24,
+      3.5
+     ]
+    ]
+   }
+  ],
+  "items": [
+   {
+    "design": "iron"
+   },
+   {
+    "design": "gold"
+   },
+   {
+    "design": "stone"
+   },
+   {
+    "design": "wood"
+   },
+   {
+    "design": "brass_bars"
+   },
+   {
+    "design": "deco"
+   },
+   {
+    "design": "glass"
+   }
+  ]
+ },
+ {
+  "id": "grand_stair",
+  "kind": "plain",
+  "place": "floor",
+  "tab": "decor_casino",
+  "sound": "stone",
+  "map": "black",
+  "light": 6,
+  "light_prop": "lit",
+  "props": {
+   "facing": "facing",
+   "piece": [
+    "stair",
+    "landing"
+   ],
+   "material": [
+    "black_marble",
+    "ivory_marble",
+    "walnut"
+   ],
+   "runner": [
+    "none",
+    "burgundy",
+    "emerald",
+    "navy"
+   ],
+   "rods": "bool",
+   "lit": "bool"
+  },
+  "defaults": {
+   "facing": "north",
+   "piece": "stair",
+   "material": "black_marble",
+   "runner": "burgundy",
+   "rods": "true",
+   "lit": "false"
+  },
+  "shapes": [
+   {
+    "when": {
+     "piece": "stair"
+    },
+    "boxes": [
+     [
+      0,
+      0,
+      0,
+      16,
+      8,
+      16
+     ],
+     [
+      0,
+      8,
+      8,
+      16,
+      16,
+      16
+     ]
+    ]
+   },
+   {
+    "boxes": [
+     [
+      0,
+      0,
+      0,
+      16,
+      16,
+      16
+     ]
+    ]
+   }
+  ],
+  "items": [
+   {
+    "piece": "stair",
+    "runner": "burgundy"
+   },
+   {
+    "piece": "stair",
+    "runner": "none"
+   },
+   {
+    "piece": "landing",
+    "runner": "burgundy"
+   },
+   {
+    "piece": "landing",
+    "runner": "none"
+   }
+  ]
+ },
+ {
+  "id": "gallery_fascia",
+  "kind": "plain",
+  "place": "wall",
+  "tab": "decor_casino",
+  "collision": "none",
+  "sound": "wood",
+  "map": "gold",
+  "light": 9,
+  "light_prop": "lit",
+  "toggle": "lit",
+  "props": {
+   "facing": "facing",
+   "material": [
+    "walnut",
+    "black_marble",
+    "burgundy"
+   ],
+   "piece": [
+    "band",
+    "mount"
+   ],
+   "lit": "bool"
+  },
+  "defaults": {
+   "facing": "north",
+   "material": "walnut",
+   "piece": "band",
+   "lit": "true"
+  },
+  "shapes": [
+   {
+    "boxes": [
+     [
+      0,
+      0,
+      12,
+      16,
+      16,
+      16
+     ]
+    ]
+   }
+  ],
+  "items": [
+   {
+    "material": "walnut"
+   },
+   {
+    "material": "black_marble"
+   },
+   {
+    "material": "burgundy"
+   },
+   {
+    "piece": "mount"
+   }
+  ]
+ },
+ {
+  "id": "gallery_bracket",
+  "kind": "plain",
+  "place": "wall",
+  "tab": "decor_casino",
+  "collision": "none",
+  "sound": "stone",
+  "map": "gold",
+  "props": {
+   "facing": "facing",
+   "style": [
+    "scroll",
+    "deco"
+   ],
+   "material": [
+    "marble",
+    "black_marble",
+    "walnut",
+    "brass"
+   ],
+   "reach": [
+    "1",
+    "2",
+    "3"
+   ],
+   "drop": [
+    "1",
+    "2",
+    "3"
+   ],
+   "gold": "bool"
+  },
+  "defaults": {
+   "facing": "north",
+   "style": "scroll",
+   "material": "walnut",
+   "reach": "2",
+   "drop": "2",
+   "gold": "true"
+  },
+  "shapes": [
+   {
+    "boxes": [
+     [
+      4,
+      0,
+      0,
+      12,
+      16,
+      16
+     ]
+    ]
+   }
+  ],
+  "items": [
+   {
+    "style": "scroll"
+   },
+   {
+    "style": "deco"
+   }
+  ]
+ },
+ {
+  "id": "tower_clock",
+  "kind": "sign",
+  "place": "wall",
+  "tab": "decor_arch",
+  "sound": "metal",
+  "map": "gold",
+  "light_prop": "light",
+  "collision": "none",
+  "props": {
+   "facing": "facing",
+   "light": {
+    "min": 0,
+    "max": 15
+   }
+  },
+  "defaults": {
+   "facing": "north",
+   "light": "12"
+  },
+  "shapes": [
+   {
+    "boxes": [
+     [
+      1,
+      1,
+      14,
+      15,
+      15,
+      16
+     ]
+    ]
+   }
+  ],
+  "data": [
+   {
+    "key": "Size",
+    "type": "int",
+    "default": 11,
+    "min": 3,
+    "max": 15
+   },
+   {
+    "key": "Style",
+    "type": "enum",
+    "default": "classic",
+    "values": [
+     "classic",
+     "arabic",
+     "modern_dial",
+     "astro"
+    ]
+   },
+   {
+    "key": "Frame",
+    "type": "enum",
+    "default": "brass",
+    "values": [
+     "brass",
+     "gold",
+     "copper",
+     "oxidized",
+     "black",
+     "silver"
+    ]
+   },
+   {
+    "key": "Rings",
+    "type": "int",
+    "default": 3,
+    "min": 1,
+    "max": 3
+   },
+   {
+    "key": "Depth",
+    "type": "int",
+    "default": 8,
+    "min": 2,
+    "max": 24
+   },
+   {
+    "key": "FaceColor",
+    "type": "color",
+    "default": "#f4ead2"
+   },
+   {
+    "key": "NumeralColor",
+    "type": "color",
+    "default": "#2a2018"
+   },
+   {
+    "key": "TickColor",
+    "type": "color",
+    "default": "#4a3a24"
+   },
+   {
+    "key": "HandColor",
+    "type": "color",
+    "default": "#1c1814"
+   },
+   {
+    "key": "SecondColor",
+    "type": "color",
+    "default": "#b3202c"
+   },
+   {
+    "key": "Backlight",
+    "type": "int",
+    "default": 70,
+    "min": 0,
+    "max": 100
+   },
+   {
+    "key": "BackColor",
+    "type": "color",
+    "default": "#ffdf9e"
+   },
+   {
+    "key": "Second",
+    "type": "bool",
+    "default": true
+   },
+   {
+    "key": "Smooth",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "key": "Event",
+    "type": "bool",
+    "default": true
+   },
+   {
+    "key": "Group",
+    "type": "string",
+    "default": "",
+    "max": 24
+   },
+   {
+    "key": "Order",
+    "type": "int",
+    "default": 0,
+    "min": 0,
+    "max": 127
+   }
+  ]
+ },
+ {
+  "id": "arched_window",
+  "kind": "sign",
+  "place": "floor",
+  "tab": "decor_arch",
+  "be_when": "piece=main",
+  "sound": "glass",
+  "map": "none",
+  "collision": "same",
+  "light_prop": "light",
+  "props": {
+   "facing": "facing",
+   "piece": [
+    "main",
+    "fill"
+   ],
+   "light": {
+    "min": 0,
+    "max": 15
+   }
+  },
+  "defaults": {
+   "facing": "north",
+   "piece": "main",
+   "light": "0"
+  },
+  "shapes": [
+   {
+    "boxes": [
+     [
+      0,
+      0,
+      6,
+      16,
+      16,
+      10
+     ]
+    ]
+   }
+  ],
+  "data": [
+   {
+    "key": "Width",
+    "type": "int",
+    "default": 3,
+    "min": 1,
+    "max": 9
+   },
+   {
+    "key": "Height",
+    "type": "int",
+    "default": 5,
+    "min": 1,
+    "max": 12
+   },
+   {
+    "key": "Arch",
+    "type": "enum",
+    "default": "round",
+    "values": [
+     "round",
+     "gothic",
+     "segmental"
+    ]
+   },
+   {
+    "key": "Frame",
+    "type": "enum",
+    "default": "walnut",
+    "values": [
+     "walnut",
+     "limestone",
+     "marble",
+     "brass",
+     "black"
+    ]
+   },
+   {
+    "key": "Glass",
+    "type": "enum",
+    "default": "clear",
+    "values": [
+     "clear",
+     "frosted",
+     "amber",
+     "blue",
+     "red",
+     "green",
+     "stained"
+    ]
+   },
+   {
+    "key": "Lattice",
+    "type": "enum",
+    "default": "grid",
+    "values": [
+     "none",
+     "cross",
+     "grid",
+     "diamond"
+    ]
+   },
+   {
+    "key": "Count",
+    "type": "int",
+    "default": 1,
+    "min": 1,
+    "max": 7
+   },
+   {
+    "key": "Sill",
+    "type": "bool",
+    "default": true
+   },
+   {
+    "key": "Hood",
+    "type": "bool",
+    "default": true
+   },
+   {
+    "key": "Glow",
+    "type": "int",
+    "default": 0,
+    "min": 0,
+    "max": 100
+   },
+   {
+    "key": "GlowColor",
+    "type": "color",
+    "default": "#ffd694"
+   },
+   {
+    "key": "Group",
+    "type": "string",
+    "default": "",
+    "max": 24
+   },
+   {
+    "key": "Order",
+    "type": "int",
+    "default": 0,
+    "min": 0,
+    "max": 127
+   }
+  ],
+  "items": [
+   {}
+  ]
+ },
+ {
+  "id": "arched_doorway",
+  "kind": "sign",
+  "place": "floor",
+  "tab": "decor_arch",
+  "sound": "stone",
+  "map": "white",
+  "light_prop": "light",
+  "collision": "none",
+  "props": {
+   "facing": "facing",
+   "light": {
+    "min": 0,
+    "max": 15
+   }
+  },
+  "defaults": {
+   "facing": "north",
+   "light": "0"
+  },
+  "shapes": [
+   {
+    "boxes": [
+     [
+      0,
+      0,
+      4,
+      16,
+      1,
+      12
+     ]
+    ]
+   }
+  ],
+  "data": [
+   {
+    "key": "Width",
+    "type": "int",
+    "default": 5,
+    "min": 3,
+    "max": 11
+   },
+   {
+    "key": "Height",
+    "type": "int",
+    "default": 6,
+    "min": 3,
+    "max": 14
+   },
+   {
+    "key": "Arch",
+    "type": "enum",
+    "default": "round",
+    "values": [
+     "round",
+     "gothic",
+     "lintel"
+    ]
+   },
+   {
+    "key": "Material",
+    "type": "enum",
+    "default": "limestone",
+    "values": [
+     "limestone",
+     "marble",
+     "brick",
+     "walnut",
+     "black_stone"
+    ]
+   },
+   {
+    "key": "Depth",
+    "type": "int",
+    "default": 1,
+    "min": 1,
+    "max": 3
+   },
+   {
+    "key": "Band",
+    "type": "int",
+    "default": 14,
+    "min": 6,
+    "max": 24
+   },
+   {
+    "key": "Keystone",
+    "type": "bool",
+    "default": true
+   },
+   {
+    "key": "Gold",
+    "type": "bool",
+    "default": true
+   },
+   {
+    "key": "Lit",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "key": "GlowColor",
+    "type": "color",
+    "default": "#ffd694"
+   },
+   {
+    "key": "Group",
+    "type": "string",
+    "default": "",
+    "max": 24
+   },
+   {
+    "key": "Order",
+    "type": "int",
+    "default": 0,
+    "min": 0,
+    "max": 127
+   }
+  ]
+ },
+ {
+  "id": "roof_spire",
+  "kind": "sign",
+  "place": "floor",
+  "tab": "decor_arch",
+  "sound": "metal",
+  "map": "gold",
+  "light_prop": "light",
+  "collision": "none",
+  "props": {
+   "facing": "facing",
+   "light": {
+    "min": 0,
+    "max": 15
+   }
+  },
+  "defaults": {
+   "facing": "north",
+   "light": "0"
+  },
+  "shapes": [
+   {
+    "boxes": [
+     [
+      5,
+      0,
+      5,
+      11,
+      16,
+      11
+     ]
+    ]
+   }
+  ],
+  "data": [
+   {
+    "key": "Style",
+    "type": "enum",
+    "default": "spire",
+    "values": [
+     "spire",
+     "orbs",
+     "spear",
+     "vane",
+     "star"
+    ]
+   },
+   {
+    "key": "Metal",
+    "type": "enum",
+    "default": "gold",
+    "values": [
+     "brass",
+     "gold",
+     "copper",
+     "oxidized",
+     "black",
+     "silver"
+    ]
+   },
+   {
+    "key": "Height",
+    "type": "int",
+    "default": 3,
+    "min": 1,
+    "max": 12
+   },
+   {
+    "key": "Thick",
+    "type": "int",
+    "default": 3,
+    "min": 1,
+    "max": 5
+   },
+   {
+    "key": "Turn",
+    "type": "int",
+    "default": 0,
+    "min": 0,
+    "max": 15
+   },
+   {
+    "key": "Glow",
+    "type": "int",
+    "default": 0,
+    "min": 0,
+    "max": 100
+   },
+   {
+    "key": "GlowColor",
+    "type": "color",
+    "default": "#ffd694"
+   },
+   {
+    "key": "Group",
+    "type": "string",
+    "default": "",
+    "max": 24
+   },
+   {
+    "key": "Order",
+    "type": "int",
+    "default": 0,
+    "min": 0,
+    "max": 127
+   }
+  ]
+ },
+ {
+  "id": "tree_topper",
+  "kind": "sign",
+  "place": "floor",
+  "tab": "decor_christmas",
+  "sound": "metal",
+  "map": "gold",
+  "light_prop": "light",
+  "collision": "none",
+  "props": {
+   "facing": "facing",
+   "light": {
+    "min": 0,
+    "max": 15
+   }
+  },
+  "defaults": {
+   "facing": "north",
+   "light": "14"
+  },
+  "shapes": [
+   {
+    "boxes": [
+     [
+      4,
+      0,
+      4,
+      12,
+      16,
+      12
+     ]
+    ]
+   }
+  ],
+  "data": [
+   {
+    "key": "Size",
+    "type": "int",
+    "default": 3,
+    "min": 1,
+    "max": 7
+   },
+   {
+    "key": "Style",
+    "type": "enum",
+    "default": "star5",
+    "values": [
+     "star5",
+     "star6",
+     "star8",
+     "bethlehem"
+    ]
+   },
+   {
+    "key": "Finish",
+    "type": "enum",
+    "default": "gold",
+    "values": [
+     "gold",
+     "silver",
+     "white",
+     "custom"
+    ]
+   },
+   {
+    "key": "Color",
+    "type": "color",
+    "default": "#ffcf5a",
+    "when": "Finish=custom"
+   },
+   {
+    "key": "Turn",
+    "type": "int",
+    "default": 0,
+    "min": 0,
+    "max": 15
+   },
+   {
+    "key": "Mode",
+    "type": "enum",
+    "default": "breathe",
+    "values": [
+     "steady",
+     "breathe",
+     "twinkle"
+    ]
+   },
+   {
+    "key": "Speed",
+    "type": "int",
+    "default": 2,
+    "min": 1,
+    "max": 7
+   },
+   {
+    "key": "Bright",
+    "type": "int",
+    "default": 80,
+    "min": 0,
+    "max": 100
+   },
+   {
+    "key": "Particles",
+    "type": "bool",
+    "default": true
+   },
+   {
+    "key": "Group",
+    "type": "string",
+    "default": "",
+    "max": 24
+   },
+   {
+    "key": "Order",
+    "type": "int",
+    "default": 0,
+    "min": 0,
+    "max": 127
+   }
+  ]
+ },
+ {
+  "id": "curtain_lights",
+  "kind": "sign",
+  "place": "mount",
+  "tab": "decor_christmas",
+  "sound": "glass",
+  "map": "none",
+  "light_prop": "light",
+  "collision": "none",
+  "props": {
+   "facing": "facing",
+   "mount": [
+    "ceiling",
+    "wall"
+   ],
+   "light": {
+    "min": 0,
+    "max": 15
+   }
+  },
+  "defaults": {
+   "facing": "north",
+   "mount": "ceiling",
+   "light": "9"
+  },
+  "shapes": [
+   {
+    "when": {
+     "mount": "wall"
+    },
+    "boxes": [
+     [
+      0,
+      11,
+      13,
+      16,
+      16,
+      16
+     ]
+    ]
+   },
+   {
+    "boxes": [
+     [
+      0,
+      13,
+      6,
+      16,
+      16,
+      10
+     ]
+    ]
+   }
+  ],
+  "data": [
+   {
+    "key": "Width",
+    "type": "int",
+    "default": 5,
+    "min": 1,
+    "max": 16
+   },
+   {
+    "key": "Length",
+    "type": "int",
+    "default": 4,
+    "min": 1,
+    "max": 14
+   },
+   {
+    "key": "Spacing",
+    "type": "int",
+    "default": 8,
+    "min": 4,
+    "max": 32
+   },
+   {
+    "key": "Irregular",
+    "type": "bool",
+    "default": true
+   },
+   {
+    "key": "Wire",
+    "type": "enum",
+    "default": "black",
+    "values": [
+     "black",
+     "white",
+     "green",
+     "gold"
+    ]
+   },
+   {
+    "key": "Tint",
+    "type": "enum",
+    "default": "warm",
+    "values": [
+     "warm",
+     "gold",
+     "blue",
+     "rainbow",
+     "custom"
+    ]
+   },
+   {
+    "key": "Color",
+    "type": "color",
+    "default": "#ffd694",
+    "when": "Tint=custom"
+   },
+   {
+    "key": "Mode",
+    "type": "enum",
+    "default": "twinkle",
+    "values": [
+     "steady",
+     "twinkle",
+     "flow",
+     "snowfall",
+     "wave"
+    ]
+   },
+   {
+    "key": "Speed",
+    "type": "int",
+    "default": 3,
+    "min": 1,
+    "max": 7
+   },
+   {
+    "key": "Bright",
+    "type": "int",
+    "default": 70,
+    "min": 0,
+    "max": 100
+   },
+   {
+    "key": "Group",
+    "type": "string",
+    "default": "",
+    "max": 24
+   },
+   {
+    "key": "Order",
+    "type": "int",
+    "default": 0,
+    "min": 0,
+    "max": 127
+   }
+  ]
+ },
+ {
+  "id": "snowflake_light",
+  "kind": "sign",
+  "place": "mount",
+  "tab": "decor_christmas",
+  "sound": "glass",
+  "map": "white",
+  "light_prop": "light",
+  "collision": "none",
+  "props": {
+   "facing": "facing",
+   "mount": [
+    "wall",
+    "ceiling"
+   ],
+   "light": {
+    "min": 0,
+    "max": 15
+   }
+  },
+  "defaults": {
+   "facing": "north",
+   "mount": "wall",
+   "light": "12"
+  },
+  "shapes": [
+   {
+    "when": {
+     "mount": "wall"
+    },
+    "boxes": [
+     [
+      1,
+      1,
+      13,
+      15,
+      15,
+      16
+     ]
+    ]
+   },
+   {
+    "boxes": [
+     [
+      1,
+      1,
+      6,
+      15,
+      16,
+      10
+     ]
+    ]
+   }
+  ],
+  "data": [
+   {
+    "key": "Size",
+    "type": "int",
+    "default": 3,
+    "min": 1,
+    "max": 7
+   },
+   {
+    "key": "Design",
+    "type": "enum",
+    "default": "classic_flake",
+    "values": [
+     "classic_flake",
+     "fern",
+     "crystal_flake",
+     "lace",
+     "arrow",
+     "bloom"
+    ]
+   },
+   {
+    "key": "Color",
+    "type": "color",
+    "default": "#cfe8ff"
+   },
+   {
+    "key": "Mode",
+    "type": "enum",
+    "default": "twinkle",
+    "values": [
+     "steady",
+     "breathe",
+     "twinkle"
+    ]
+   },
+   {
+    "key": "Speed",
+    "type": "int",
+    "default": 2,
+    "min": 1,
+    "max": 7
+   },
+   {
+    "key": "Spin",
+    "type": "int",
+    "default": 0,
+    "min": 0,
+    "max": 5
+   },
+   {
+    "key": "Bright",
+    "type": "int",
+    "default": 70,
+    "min": 0,
+    "max": 100
+   },
+   {
+    "key": "Drop",
+    "type": "int",
+    "default": 8,
+    "min": 0,
+    "max": 80,
+    "when": "mount=ceiling"
+   },
+   {
+    "key": "Group",
+    "type": "string",
+    "default": "",
+    "max": 24
+   },
+   {
+    "key": "Order",
+    "type": "int",
+    "default": 0,
+    "min": 0,
+    "max": 127
+   }
+  ]
+ },
+ {
+  "id": "giant_bow",
+  "kind": "sign",
+  "place": "wall",
+  "tab": "decor_christmas",
+  "sound": "wool",
+  "map": "red",
+  "collision": "none",
+  "props": {
+   "facing": "facing"
+  },
+  "defaults": {
+   "facing": "north"
+  },
+  "shapes": [
+   {
+    "boxes": [
+     [
+      1,
+      1,
+      11,
+      15,
+      15,
+      16
+     ]
+    ]
+   }
+  ],
+  "data": [
+   {
+    "key": "Size",
+    "type": "int",
+    "default": 3,
+    "min": 1,
+    "max": 7
+   },
+   {
+    "key": "Hue",
+    "type": "enum",
+    "default": "red",
+    "values": [
+     "red",
+     "burgundy",
+     "green",
+     "gold",
+     "white"
+    ]
+   },
+   {
+    "key": "Fabric",
+    "type": "enum",
+    "default": "satin",
+    "values": [
+     "velvet",
+     "satin"
+    ]
+   },
+   {
+    "key": "Trim",
+    "type": "bool",
+    "default": true
+   },
+   {
+    "key": "Bell",
+    "type": "bool",
+    "default": true
+   }
+  ]
+ },
+ {
+  "id": "fountain",
+  "kind": "sign",
+  "place": "floor",
+  "tab": "decor_outdoor",
+  "be_when": "piece=main",
+  "sound": "stone",
+  "map": "white",
+  "collision": "same",
+  "light_prop": "light",
+  "props": {
+   "facing": "facing",
+   "piece": [
+    "main",
+    "fill"
+   ],
+   "light": {
+    "min": 0,
+    "max": 15
+   }
+  },
+  "defaults": {
+   "facing": "north",
+   "piece": "main",
+   "light": "8"
+  },
+  "shapes": [
+   {
+    "when": {
+     "piece": "main"
+    },
+    "boxes": [
+     [
+      0,
+      0,
+      0,
+      16,
+      16,
+      16
+     ]
+    ]
+   },
+   {
+    "boxes": [
+     [
+      0,
+      0,
+      0,
+      16,
+      11,
+      16
+     ]
+    ]
+   }
+  ],
+  "data": [
+   {
+    "key": "Style",
+    "type": "enum",
+    "default": "round_basin",
+    "values": [
+     "round_basin",
+     "two_tier",
+     "three_tier",
+     "vertical_jet",
+     "parabola"
+    ]
+   },
+   {
+    "key": "Size",
+    "type": "int",
+    "default": 7,
+    "min": 3,
+    "max": 11
+   },
+   {
+    "key": "Jet",
+    "type": "int",
+    "default": 4,
+    "min": 1,
+    "max": 10
+   },
+   {
+    "key": "Flow",
+    "type": "int",
+    "default": 3,
+    "min": 0,
+    "max": 5
+   },
+   {
+    "key": "Material",
+    "type": "enum",
+    "default": "marble",
+    "values": [
+     "marble",
+     "limestone",
+     "brass"
+    ]
+   },
+   {
+    "key": "Frozen",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "key": "Glow",
+    "type": "int",
+    "default": 60,
+    "min": 0,
+    "max": 100
+   },
+   {
+    "key": "GlowColor",
+    "type": "color",
+    "default": "#9fd4ff"
+   },
+   {
+    "key": "Particles",
+    "type": "bool",
+    "default": true
+   },
+   {
+    "key": "Group",
+    "type": "string",
+    "default": "",
+    "max": 24
+   },
+   {
+    "key": "Order",
+    "type": "int",
+    "default": 0,
+    "min": 0,
+    "max": 127
+   }
+  ],
+  "items": [
+   {}
+  ]
+ },
+ {
+  "id": "searchlight",
+  "kind": "sign",
+  "place": "floor",
+  "tab": "decor_outdoor",
+  "sound": "metal",
+  "map": "metal",
+  "collision": "same",
+  "light_prop": "light",
+  "props": {
+   "facing": "facing",
+   "light": {
+    "min": 0,
+    "max": 15
+   }
+  },
+  "defaults": {
+   "facing": "north",
+   "light": "6"
+  },
+  "shapes": [
+   {
+    "boxes": [
+     [
+      2,
+      0,
+      2,
+      14,
+      16,
+      14
+     ]
+    ]
+   }
+  ],
+  "data": [
+   {
+    "key": "Yaw",
+    "type": "int",
+    "default": 0,
+    "min": 0,
+    "max": 359
+   },
+   {
+    "key": "Tilt",
+    "type": "int",
+    "default": 60,
+    "min": 0,
+    "max": 90
+   },
+   {
+    "key": "Motion",
+    "type": "enum",
+    "default": "sweep",
+    "values": [
+     "fixed",
+     "sweep",
+     "rotate",
+     "cross"
+    ]
+   },
+   {
+    "key": "Range",
+    "type": "int",
+    "default": 50,
+    "min": 5,
+    "max": 180
+   },
+   {
+    "key": "Speed",
+    "type": "int",
+    "default": 2,
+    "min": 1,
+    "max": 7
+   },
+   {
+    "key": "Phase",
+    "type": "int",
+    "default": 0,
+    "min": 0,
+    "max": 100
+   },
+   {
+    "key": "Length",
+    "type": "int",
+    "default": 40,
+    "min": 6,
+    "max": 96
+   },
+   {
+    "key": "Beam",
+    "type": "int",
+    "default": 6,
+    "min": 2,
+    "max": 20
+   },
+   {
+    "key": "Color",
+    "type": "color",
+    "default": "#fff2d0"
+   },
+   {
+    "key": "Bright",
+    "type": "int",
+    "default": 45,
+    "min": 0,
+    "max": 100
+   },
+   {
+    "key": "Group",
+    "type": "string",
+    "default": "",
+    "max": 24
+   },
+   {
+    "key": "Order",
+    "type": "int",
+    "default": 0,
+    "min": 0,
+    "max": 127
+   }
+  ]
+ },
+ {
+  "id": "mirror",
+  "kind": "sign",
+  "place": "wall",
+  "tab": "decor_casino",
+  "sound": "glass",
+  "map": "metal",
+  "collision": "none",
+  "props": {
+   "facing": "facing"
+  },
+  "defaults": {
+   "facing": "north"
+  },
+  "shapes": [
+   {
+    "boxes": [
+     [
+      1,
+      1,
+      14,
+      15,
+      15,
+      16
+     ]
+    ]
+   }
+  ],
+  "data": [
+   {
+    "key": "Width",
+    "type": "int",
+    "default": 2,
+    "min": 1,
+    "max": 9
+   },
+   {
+    "key": "Height",
+    "type": "int",
+    "default": 3,
+    "min": 1,
+    "max": 8
+   },
+   {
+    "key": "Outline",
+    "type": "enum",
+    "default": "rect",
+    "values": [
+     "rect",
+     "oval",
+     "arch"
+    ]
+   },
+   {
+    "key": "Frame",
+    "type": "enum",
+    "default": "gold",
+    "values": [
+     "none",
+     "metal",
+     "gold",
+     "deco",
+     "black"
+    ]
+   },
+   {
+    "key": "Glass",
+    "type": "enum",
+    "default": "silver",
+    "values": [
+     "silver",
+     "smoke"
+    ]
+   },
+   {
+    "key": "Shine",
+    "type": "int",
+    "default": 60,
+    "min": 0,
+    "max": 100
+   },
+   {
+    "key": "JoinLeft",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "key": "JoinRight",
+    "type": "bool",
+    "default": false
+   }
+  ]
+ },
+ {
+  "id": "decorative_statue",
+  "kind": "sign",
+  "place": "floor",
+  "tab": "decor_casino",
+  "be_when": "piece=main",
+  "sound": "stone",
+  "map": "gold",
+  "collision": "same",
+  "light_prop": "light",
+  "props": {
+   "facing": "facing",
+   "turn": {
+    "min": 0,
+    "max": 3
+   },
+   "piece": [
+    "main",
+    "fill"
+   ],
+   "light": {
+    "min": 0,
+    "max": 15
+   },
+   "flip": "bool"
+  },
+  "defaults": {
+   "facing": "north",
+   "turn": "0",
+   "piece": "main",
+   "light": "0",
+   "flip": "false"
+  },
+  "shapes": [
+   {
+    "boxes": [
+     [
+      1,
+      0,
+      1,
+      15,
+      16,
+      15
+     ]
+    ]
+   }
+  ],
+  "data": [
+   {
+    "key": "Kind",
+    "type": "enum",
+    "default": "lion_sitting",
+    "values": [
+     "lion_sitting",
+     "lion_standing",
+     "horse_rearing",
+     "eagle",
+     "goddess",
+     "victory",
+     "angel",
+     "deer",
+     "reindeer",
+     "dice"
+    ]
+   },
+   {
+    "key": "Tall",
+    "type": "int",
+    "default": 4,
+    "min": 1,
+    "max": 20
+   },
+   {
+    "key": "Material",
+    "type": "enum",
+    "default": "gold",
+    "values": [
+     "gold",
+     "silver",
+     "bronze",
+     "oxidized_bronze",
+     "white_marble",
+     "black_marble",
+     "limestone",
+     "ice"
+    ]
+   },
+   {
+    "key": "Accent",
+    "type": "enum",
+    "default": "gold",
+    "values": [
+     "same",
+     "gold",
+     "silver",
+     "black"
+    ]
+   },
+   {
+    "key": "Pedestal",
+    "type": "enum",
+    "default": "low",
+    "values": [
+     "none",
+     "low",
+     "high"
+    ]
+   },
+   {
+    "key": "Base",
+    "type": "enum",
+    "default": "black_marble",
+    "values": [
+     "black_marble",
+     "white_marble",
+     "limestone",
+     "walnut",
+     "brass"
+    ]
+   },
+   {
+    "key": "Glow",
+    "type": "int",
+    "default": 0,
+    "min": 0,
+    "max": 100
+   },
+   {
+    "key": "GlowColor",
+    "type": "color",
+    "default": "#ffd694"
+   },
+   {
+    "key": "Group",
+    "type": "string",
+    "default": "",
+    "max": 24
+   },
+   {
+    "key": "Order",
+    "type": "int",
+    "default": 0,
+    "min": 0,
+    "max": 127
+   }
+  ],
+  "items": [
+   {}
+  ]
+ },
+ {
+  "id": "balcony_swag",
+  "kind": "sign",
+  "place": "wall",
+  "tab": "decor_casino",
+  "sound": "wool",
+  "map": "red",
+  "collision": "none",
+  "props": {
+   "facing": "facing"
+  },
+  "defaults": {
+   "facing": "north"
+  },
+  "shapes": [
+   {
+    "boxes": [
+     [
+      0,
+      8,
+      12,
+      16,
+      16,
+      16
+     ]
+    ]
+   }
+  ],
+  "data": [
+   {
+    "key": "Width",
+    "type": "int",
+    "default": 5,
+    "min": 3,
+    "max": 9
+   },
+   {
+    "key": "Sag",
+    "type": "int",
+    "default": 14,
+    "min": 4,
+    "max": 48
+   },
+   {
+    "key": "Hue",
+    "type": "enum",
+    "default": "burgundy",
+    "values": [
+     "burgundy",
+     "emerald",
+     "navy"
+    ]
+   },
+   {
+    "key": "Trim",
+    "type": "bool",
+    "default": true
+   },
+   {
+    "key": "Fringe",
+    "type": "bool",
+    "default": true
+   },
+   {
+    "key": "Bow",
+    "type": "bool",
+    "default": true
+   },
+   {
+    "key": "EndLeft",
+    "type": "bool",
+    "default": true
+   },
+   {
+    "key": "EndRight",
+    "type": "bool",
+    "default": true
+   }
+  ]
+ },
+ {
+  "id": "ceiling_panel",
+  "kind": "plain",
+  "place": "floor",
+  "tab": "decor_casino",
+  "collision": "same",
+  "sound": "wood",
+  "map": "gold",
+  "light": 10,
+  "light_prop": "lit",
+  "toggle": "lit",
+  "props": {
+   "design": [
+    "gold_lattice",
+    "black_deco",
+    "walnut_panel",
+    "burgundy_gold",
+    "ivory",
+    "coffered",
+    "geometric",
+    "rosette"
+   ],
+   "lit": "bool"
+  },
+  "defaults": {
+   "design": "coffered",
+   "lit": "false"
+  },
+  "shapes": [
+   {
+    "boxes": [
+     [
+      0,
+      12,
+      0,
+      16,
+      16,
+      16
+     ]
+    ]
+   }
+  ],
+  "items": [
+   {
+    "design": "gold_lattice"
+   },
+   {
+    "design": "black_deco"
+   },
+   {
+    "design": "walnut_panel"
+   },
+   {
+    "design": "burgundy_gold"
+   },
+   {
+    "design": "ivory"
+   },
+   {
+    "design": "coffered"
+   },
+   {
+    "design": "geometric"
+   },
+   {
+    "design": "rosette"
+   }
+  ]
+ },
+ {
+  "id": "luminous_skylight",
+  "kind": "sign",
+  "place": "floor",
+  "tab": "decor_casino",
+  "be_when": "piece=rosette",
+  "collision": "same",
+  "sound": "glass",
+  "map": "gold",
+  "light": 13,
+  "light_prop": "lit",
+  "toggle": "lit",
+  "props": {
+   "facing": "facing",
+   "piece": [
+    "panel",
+    "beam",
+    "rosette"
+   ],
+   "glass": [
+    "clear",
+    "milk",
+    "champagne",
+    "deco"
+   ],
+   "lit": "bool"
+  },
+  "defaults": {
+   "facing": "north",
+   "piece": "panel",
+   "glass": "champagne",
+   "lit": "true"
+  },
+  "shapes": [
+   {
+    "boxes": [
+     [
+      0,
+      10,
+      0,
+      16,
+      16,
+      16
+     ]
+    ]
+   }
+  ],
+  "data": [
+   {
+    "key": "Width",
+    "type": "int",
+    "default": 9,
+    "min": 3,
+    "max": 31
+   },
+   {
+    "key": "Length",
+    "type": "int",
+    "default": 15,
+    "min": 3,
+    "max": 31
+   },
+   {
+    "key": "Pattern",
+    "type": "enum",
+    "default": "deco_fan",
+    "values": [
+     "none",
+     "deco_fan",
+     "rays",
+     "rings"
+    ]
+   },
+   {
+    "key": "Metal",
+    "type": "enum",
+    "default": "brass",
+    "values": [
+     "brass",
+     "gold",
+     "black"
+    ]
+   }
+  ],
+  "items": [
+   {
+    "piece": "panel",
+    "glass": "clear"
+   },
+   {
+    "piece": "panel",
+    "glass": "milk"
+   },
+   {
+    "piece": "panel",
+    "glass": "champagne"
+   },
+   {
+    "piece": "panel",
+    "glass": "deco"
+   },
+   {
+    "piece": "beam"
+   },
+   {
+    "piece": "rosette"
+   }
+  ]
+ },
+ {
+  "id": "card_shoe",
+  "kind": "plain",
+  "place": "floor",
+  "tab": "decor_casino",
+  "collision": "none",
+  "sound": "glass",
+  "map": "none",
+  "props": {
+   "facing": "facing",
+   "body": [
+    "acrylic",
+    "wood"
+   ],
+   "back": [
+    "red",
+    "blue"
+   ],
+   "fill": {
+    "min": 0,
+    "max": 3
+   },
+   "stand": "bool"
+  },
+  "defaults": {
+   "facing": "north",
+   "body": "acrylic",
+   "back": "red",
+   "fill": "3",
+   "stand": "false"
+  },
+  "shapes": [
+   {
+    "when": {
+     "stand": "true"
+    },
+    "boxes": [
+     [
+      2,
+      0,
+      1,
+      14,
+      16,
+      15
+     ]
+    ]
+   },
+   {
+    "boxes": [
+     [
+      4,
+      0,
+      2,
+      12,
+      6,
+      14
+     ]
+    ]
+   }
+  ],
+  "items": [
+   {
+    "body": "acrylic"
+   },
+   {
+    "body": "wood",
+    "back": "blue"
+   },
+   {
+    "body": "acrylic",
+    "stand": "true"
+   }
+  ]
+ },
+ {
+  "id": "icicles",
+  "kind": "plain",
+  "place": "floor",
+  "tab": "decor_christmas",
+  "collision": "none",
+  "sound": "glass",
+  "map": "none",
+  "light": 6,
+  "light_prop": "lit",
+  "toggle": "lit",
+  "props": {
+   "facing": "facing",
+   "spread": [
+    "edge",
+    "area"
+   ],
+   "size": [
+    "short",
+    "medium",
+    "long"
+   ],
+   "density": {
+    "min": 1,
+    "max": 3
+   },
+   "ice": [
+    "clear",
+    "white",
+    "blue"
+   ],
+   "lit": "bool"
+  },
+  "defaults": {
+   "facing": "north",
+   "spread": "edge",
+   "size": "medium",
+   "density": "2",
+   "ice": "clear",
+   "lit": "false"
+  },
+  "shapes": [
+   {
+    "when": {
+     "spread": "edge"
+    },
+    "boxes": [
+     [
+      0,
+      6,
+      12,
+      16,
+      16,
+      16
+     ]
+    ]
+   },
+   {
+    "boxes": [
+     [
+      0,
+      6,
+      0,
+      16,
+      16,
+      16
+     ]
+    ]
+   }
+  ],
+  "items": [
+   {
+    "size": "medium"
+   },
+   {
+    "size": "long",
+    "ice": "blue"
+   },
+   {
+    "spread": "area",
+    "ice": "white"
    }
   ]
  }

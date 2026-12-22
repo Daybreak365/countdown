@@ -544,7 +544,7 @@ public final class ScriptApi {
 
     private static void runCommand(String cmd) {
         MinecraftServer srv = server();
-        srv.getCommands().performPrefixedCommand(srv.createCommandSourceStack().withSuppressedOutput(), cmd);
+        dev.newyear.countdown.protect.Zones.untrusted(() -> srv.getCommands().performPrefixedCommand(srv.createCommandSourceStack().withSuppressedOutput(), cmd));
     }
 
     private static Object placeBlock(ScriptInstance inst, Interpreter in, double[] pos, String id, JsObject opts) {

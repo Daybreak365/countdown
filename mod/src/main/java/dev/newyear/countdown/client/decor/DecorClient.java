@@ -22,10 +22,13 @@ public final class DecorClient {
         CustomUnbakedBlockStateModel.register(ModReg.id("connected"), ConnectedModel.Unbaked.CODEC);
         CustomUnbakedBlockStateModel.register(ModReg.id("carpet"), CarpetModel.Unbaked.CODEC);
         CustomUnbakedBlockStateModel.register(ModReg.id("panel"), PanelModel.Unbaked.CODEC);
+        CustomUnbakedBlockStateModel.register(ModReg.id("mesh"), MeshModel.Unbaked.CODEC);
         CustomUnbakedBlockStateModel.register(ModReg.id("marquee"), MarqueeModel.Unbaked.CODEC);
         DecorGpu.init();
         EntityRenderers.register(Decor.SEAT, NoopRenderer::new);
 
+        dev.newyear.countdown.decor.DecorEffects.particles = () -> ClientLights.effects() > 0;
+        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(DecorGpu::sparks);
         DecorEntity.onChange = DecorGpu::changed;
         ClientBlockEntityEvents.BLOCK_ENTITY_LOAD.register((be, level) -> {
             if (be instanceof DecorEntity d) DecorGpu.add(d);
@@ -35,6 +38,7 @@ public final class DecorClient {
         });
         ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> mc.execute(() -> {
             DecorGpu.clear();
+            ClientLights.clear();
             DecorBoards.clear();
         }));
         LevelRenderEvents.COLLECT_SUBMITS.register(ctx -> DecorGpu.prepare(ctx.levelState().cameraRenderState));
@@ -42,7 +46,16 @@ public final class DecorClient {
 
         ClientPlayNetworking.registerGlobalReceiver(DecorPackets.OpenS2C.ID, (p, ctx) -> DecorScreen.open(ctx.client(), p.pos(), p.data()));
         ClientPlayNetworking.registerGlobalReceiver(DecorPackets.JackpotS2C.ID, (p, ctx) -> DecorBoards.onJackpot(p));
+        ClientPlayNetworking.registerGlobalReceiver(DecorPackets.GroupsS2C.ID, (p, ctx) -> {
+            ClientLights.groups(p.data());
+            if (ctx.client().gui.screen() instanceof LightGroupScreen s) s.synced();
+        });
+        ClientPlayNetworking.registerGlobalReceiver(DecorPackets.LightsS2C.ID, (p, ctx) -> {
+            ClientLights.lights(p.dim(), p.data());
+            DecorGpu.lamps();
+        });
         LinkPreview.init();
+        RangePreview.init();
 
         net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback.EVENT.register((d, reg) -> d.register(
                 net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal("decorstats").executes(c -> {

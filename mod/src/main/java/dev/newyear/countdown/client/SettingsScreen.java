@@ -99,6 +99,11 @@ public class SettingsScreen extends Screen {
             b.setMessage(onOff("screen.newyearcountdown.fw_music", cfg.fireworksMusic));
         }).tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("screen.newyearcountdown.fw_music.tip")))
                 .bounds(x + hw + 6, y, hw, 20).build());
+        y += 24;
+        addRenderableWidget(Button.builder(effectsLabel(cfg), b -> {
+            cfg.decorEffects = (cfg.decorEffects + 2) % 3;
+            b.setMessage(effectsLabel(cfg));
+        }).tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("screen.newyearcountdown.decor_effects.tip"))).bounds(x, y, w, 20).build());
         y += 28;
 
         if (DebugAccess.unlocked()) {
@@ -129,6 +134,10 @@ public class SettingsScreen extends Screen {
 
         addRenderableWidget(Button.builder(Component.translatable("screen.newyearcountdown.done"), b -> onClose())
                 .bounds(x, height - 28, w, 20).build());
+    }
+
+    private static Component effectsLabel(ClientConfig cfg) {
+        return Component.translatable("screen.newyearcountdown.decor_effects", Component.translatable("screen.newyearcountdown.decor_effects." + Math.clamp(cfg.decorEffects, 0, 2)));
     }
 
     private Button quick(String key, int seconds, int x, int y, int w) {

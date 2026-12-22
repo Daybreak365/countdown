@@ -49,6 +49,7 @@ public class NewYearCountdown implements ModInitializer {
         dev.newyear.countdown.farm.OreFarm.init();
         dev.newyear.countdown.fishing.Fishing.init();
         dev.newyear.countdown.decor.Decor.init();   // 건축·인테리어 꾸미기 블록
+        dev.newyear.countdown.protect.ZoneItems.init();   // 스폰 등 보호 구역
         ModItemGroup.init();
         dev.newyear.countdown.ai.compat.RetiredMaterials.init();
         NoPhantoms.init();   // 팬텀 없음 (생성 막기 + 있던 팬텀 치우기)

@@ -28,6 +28,32 @@ record Frame(float ox, float oy, float oz, Vector3f right, Vector3f up, Vector3f
         return new Frame(px(x, y, z), py(x, y, z), pz(x, y, z), right, up, out);
     }
 
+    /** 판을 제 앞 축으로 a(라디안, 반시계) 돌린다. */
+    Frame spin(double a) {
+        float c = (float) Math.cos(a), s = (float) Math.sin(a);
+        return new Frame(ox, oy, oz, new Vector3f(right).mul(c).add(new Vector3f(up).mul(s)), new Vector3f(up).mul(c).sub(new Vector3f(right).mul(s)), out);
+    }
+
+    /** 판을 제 위쪽 축으로 a(라디안) 돌린다: +a 면 앞이 오른쪽으로 간다. */
+    Frame yaw(double a) {
+        float c = (float) Math.cos(a), s = (float) Math.sin(a);
+        return new Frame(ox, oy, oz, new Vector3f(right).mul(c).sub(new Vector3f(out).mul(s)), up, new Vector3f(out).mul(c).add(new Vector3f(right).mul(s)));
+    }
+
+    /** 판을 제 오른쪽 축으로 a(라디안) 돌린다: +a 면 위가 앞으로 눕는다. */
+    Frame lean(double a) {
+        float c = (float) Math.cos(a), s = (float) Math.sin(a);
+        return new Frame(ox, oy, oz, right, new Vector3f(up).mul(c).add(new Vector3f(out).mul(s)), new Vector3f(out).mul(c).sub(new Vector3f(up).mul(s)));
+    }
+
+    /** 판의 축을 열로 갖는 행렬 (판 좌표 → 원점 기준 좌표). */
+    org.joml.Matrix4f matrix() {
+        return new org.joml.Matrix4f(right.x, right.y, right.z, 0, up.x, up.y, up.z, 0, out.x, out.y, out.z, 0, ox, oy, oz, 1);
+    }
+
+    /** 원점과 축이 월드 그대로인 판. */
+    static final Frame WORLD = new Frame(0, 0, 0, new Vector3f(1, 0, 0), new Vector3f(0, 1, 0), new Vector3f(0, 0, 1));
+
     /** 판을 수직 축으로 뒤집는다 (양면 간판의 뒷면). */
     Frame back() {
         return new Frame(ox, oy, oz, new Vector3f(right).negate(), up, new Vector3f(out).negate());

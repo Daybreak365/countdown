@@ -1,9 +1,11 @@
 """DECORATION_BLOCKS.md (사람용) 와 decoration_blocks.json (기계용) 을 쓴다."""
 import json
 
+import docs_more
+import zones
 from core import NS
 
-TABS = {"decor_lights": "조명·네온", "decor_casino": "카지노", "decor_bar": "바·라운지", "decor_christmas": "크리스마스·새해", "decor_korean": "한국 전통", "decor_outdoor": "야외"}
+TABS = {"decor_arch": "유럽 건축", "decor_lights": "조명·네온", "decor_casino": "카지노", "decor_bar": "바·라운지", "decor_christmas": "크리스마스·새해", "decor_korean": "한국 전통", "decor_outdoor": "야외"}
 BE = {"sign": "decor", "link": "decor_link", "storage": "decor_storage"}
 CREATE = {"sign": "한 칸만 놓으면 된다. 큰 모양은 설정(NBT)대로 그 칸 둘레에 그려진다.", "link": "한 칸짜리 끝점 여럿을 놓고 Links 로 잇는다."}
 
@@ -88,6 +90,9 @@ CONNECT = {"casino_carpet": "같은 color 의 카펫과 이어지고, 끊기는 
            "velvet_sofa": "좌우의 같은 블록과 이어지고, 앞 이웃이 옆을 보면 코너가 된다.", "log_bench": "좌우로 이어진다.", "park_bench": "좌우로 이어진다.", "giwa_roof": "안쪽·바깥쪽 모서리를 이웃의 방향으로 정한다 (slope·eave).", "munsal_window": "상하좌우로 이어지면 사이 문틀이 사라진다.",
            "stall_awning": "좌우로 이어지면 사이 지지대가 사라진다.", "light_hook": "Links 로 최대 48칸, 한 끝에서 16줄까지.", "rope_stanchion": "Links 로 최대 48칸, 손으로 놓으면 3칸 안의 기둥과 저절로 이어진다."}
 
+CONNECT.update(docs_more.CONNECT)
+EXAMPLE.update(docs_more.EXAMPLE)
+
 
 MAP = """## 설빛항 2027 추천 크기
 
@@ -142,6 +147,7 @@ def write_docs(B, root):
         ps = props_of(b)
         md.append(f"### {b.ko} — `{NS}:{b.id}`\n")
         md.append(f"- 크기: 블록 {cells}칸" + (f" (part 자리 {', '.join(f'{i}:({c[0]},{c[1]},{c[2]})' for i, c in enumerate(b.cells))})" if b.cells else "") + f", 모델 범위 {tuple(lo)} – {tuple(hi)}" + (" + 설정에 따른 모양" if b.kind in ("sign", "link") else ""))
+        md += docs_more.extent_lines(b)
         md.append(f"- 기준점: {origin}. 놓기: {where}")
         md.append("- 방향: " + (", ".join(ps["facing"]) if "facing" in ps else "없음"))
         md.append("- 상태 속성: " + ("; ".join(f"`{k}` = {'0–' + v[-1] if v[0] == '0' and len(v) > 8 else ' | '.join(v)}" + (f" (기본 {b.defaults[k]})" if k in b.defaults else "") for k, v in ps.items()) or "없음"))
@@ -164,14 +170,17 @@ def write_docs(B, root):
             md.append(f"- 큰 구조물: {CREATE[b.kind]}")
         if b.seats:
             md.append(f"- 앉는 자리 {len(b.seats)}곳 (우클릭)")
-        if b.note:
-            md.append(f"- 주의: {b.note}")
+        for t in (b.note, docs_more.NOTES.get(b.id)):
+            if t:
+                md.append(f"- 주의: {t}")
         md.append("")
         rows.append({"id": f"{NS}:{b.id}", "name_ko": b.ko, "name_en": b.en, "category": b.tab, "cells": b.cells or [[0, 0, 0]], "model_min": lo, "model_max": hi, "placement": b.place, "properties": ps, "defaults": b.defaults,
                      "block_entity": be, "data": b.data, "nbt_example": nbt, "commands": cmds, "connects": CONNECT.get(b.id, ""), "collision": b.opt.get("collision", "full" if b.opt.get("full") else "shape"),
-                     "shapes": b.shapes or [{"boxes": [[0, 0, 0, 16, 16, 16]]}], "light": light(b), "seats": b.seats, "note": b.note})
+                     "shapes": b.shapes or [{"boxes": [[0, 0, 0, 16, 16, 16]]}], "light": light(b), "seats": b.seats, "note": b.note, **({"extent": [{"state": s, "right_up_front": e} for s, e in docs_more.formulas(b)], "extent_samples": docs_more.samples(b)} if docs_more.formulas(b) else {})})
     md.append(MAP)
+    md.append(docs_more.markdown())
+    md.append(zones.markdown())
     text = "\n".join(md)
     # 명령 예 안의 실제 줄바꿈은 \n 으로
     (root / "DECORATION_BLOCKS.md").write_text(text + "\n", encoding="utf8", newline="\n")
-    (root / "decoration_blocks.json").write_text(json.dumps({"mod": NS, "minecraft": "26.3", "coordinates": "facing=north, 1/16 block for shapes, blocks for model_min/model_max", "link_block_entity": {"id": f"{NS}:decor_link", "Links": [{"To": "[I;dx,dy,dz]", "...": "data keys of the anchor block"}], "max_length": 48, "max_links_per_end": 16}, "blocks": rows}, ensure_ascii=False, indent=1) + "\n", encoding="utf8", newline="\n")
+    (root / "decoration_blocks.json").write_text(json.dumps({"mod": NS, "minecraft": "26.3", "coordinates": "facing=north, 1/16 block for shapes, blocks for model_min/model_max", "link_block_entity": {"id": f"{NS}:decor_link", "Links": [{"To": "[I;dx,dy,dz]", "...": "data keys of the anchor block"}], "max_length": 48, "max_links_per_end": 16}, "protected_zones": zones.data(), **docs_more.data(), "blocks": rows}, ensure_ascii=False, indent=1) + "\n", encoding="utf8", newline="\n")

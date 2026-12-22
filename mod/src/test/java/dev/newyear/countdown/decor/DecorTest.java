@@ -164,12 +164,39 @@ class DecorTest {
             assertTrue(ko.has(name) && en.has(name), name);
             for (DecorField f : d.data) assertTrue(ko.has("decor.newyearcountdown.field." + f.key()) && en.has("decor.newyearcountdown.field." + f.key()), f.key());
             JsonObject state = json(A + "blockstates/" + d.id + ".json").getAsJsonObject().getAsJsonObject("variants").getAsJsonObject("");
-            if (state.has("parts")) for (JsonElement p : state.getAsJsonArray("parts")) model(p.getAsJsonObject().get("model").getAsString());
+            if (state.get("fabric:type").getAsString().endsWith(":mesh")) mesh(d, state);
+            else if (state.has("parts")) for (JsonElement p : state.getAsJsonArray("parts")) model(p.getAsJsonObject().get("model").getAsString());
             items(json(A + "items/" + d.id + ".json"));
         }
         for (String i : List.of("decor_tool", "string_lights", "pine_garland_line", "velvet_rope")) {
             items(json(A + "items/" + i + ".json"));
             assertTrue(ko.has("item.newyearcountdown." + i));
+        }
+    }
+
+    /** 다각형 블록: 재질이 모두 있고, 조각의 조건이 있는 속성·값만 쓰며, 면이 이웃 칸 너머로 나가지 않는다. */
+    private static void mesh(DecorDef d, JsonObject s) {
+        Set<String> tex = new HashSet<>();
+        for (JsonElement t : s.getAsJsonArray("textures")) {
+            String v = t.getAsString();
+            if (v.startsWith("$")) for (Map.Entry<String, JsonElement> e : s.getAsJsonObject("slots").getAsJsonObject(v).getAsJsonObject("values").entrySet()) tex.add(e.getValue().getAsString());
+            else tex.add(v);
+        }
+        for (String t : tex) assertTrue(exists(A + "textures/block/decor/" + t + ".png"), d.id + " 텍스처 " + t);
+        int n = s.getAsJsonArray("textures").size();
+        for (JsonElement e : s.getAsJsonArray("parts")) {
+            JsonObject p = e.getAsJsonObject();
+            if (p.has("when")) for (Map.Entry<String, JsonElement> w : p.getAsJsonObject("when").entrySet()) {
+                assertTrue(d.props.containsKey(w.getKey()), d.id + " 조각 조건 " + w);
+                if (d.props.get(w.getKey()) instanceof List<?> l) for (String v : w.getValue().getAsString().split("\\|")) assertTrue(l.contains(v), d.id + " " + w);
+            }
+            JsonArray q = p.getAsJsonArray("quads");
+            assertEquals(0, q.size() % 22, d.id);
+            for (int i = 0; i < q.size(); i += 22) {
+                assertTrue(q.get(i).getAsInt() < n);
+                for (int k = 2; k < 14; k++) assertTrue(q.get(i + k).getAsDouble() >= -33 && q.get(i + k).getAsDouble() <= 49, d.id + " 범위 밖 " + q.get(i + k));
+                for (int k = 14; k < 22; k++) assertTrue(q.get(i + k).getAsDouble() >= 0 && q.get(i + k).getAsDouble() <= 1, d.id + " uv");
+            }
         }
     }
 

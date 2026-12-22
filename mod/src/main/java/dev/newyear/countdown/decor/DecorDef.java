@@ -31,7 +31,7 @@ public final class DecorDef {
     public final List<double[]> seats = new ArrayList<>();
     /** 크리에이티브 탭에 따로 보일 상태들. */
     public final List<Map<String, String>> items = new ArrayList<>();
-    public final String id, kind, place, tab, sound, collision, lightProp, lightWhen, toggle, map;
+    public final String id, kind, place, tab, sound, collision, lightProp, lightWhen, toggle, map, beWhen;
     public final int light;
     public final boolean full, support;
 
@@ -48,6 +48,7 @@ public final class DecorDef {
         lightProp = str(o, "light_prop", "");
         lightWhen = str(o, "light_when", "");
         toggle = str(o, "toggle", "");
+        beWhen = str(o, "be_when", "");
         map = str(o, "map", "wood");
         light = o.has("light") ? o.get("light").getAsInt() : 0;
         full = o.has("full") && o.get("full").getAsBoolean();
@@ -74,6 +75,18 @@ public final class DecorDef {
         if (o.has("parts")) for (double[] p : boxes(o.getAsJsonArray("parts"))) parts.add(new int[]{(int) p[0], (int) p[1], (int) p[2]});
         if (o.has("seats")) seats.addAll(boxes(o.getAsJsonArray("seats")));
         if (o.has("items")) for (JsonElement e : o.getAsJsonArray("items")) items.add(strings(e.getAsJsonObject()));
+    }
+
+    /** 빛을 내는 블록인지 (조명 그룹에 넣을 수 있고, 보호 구역의 '조명' 규칙을 따른다). */
+    public boolean isLight() {
+        return light > 0 || !lightProp.isEmpty() || field("Group") != null;
+    }
+
+    /** 이 상태의 칸에 블록 엔티티가 있는지 (be_when: 채움 칸·조립식 유리판처럼 없는 상태도 있는 블록). */
+    public boolean hasEntity(net.minecraft.world.level.block.state.BlockState s) {
+        if (beWhen.isEmpty()) return true;
+        String[] kv = beWhen.split("=");
+        return DecorBlock.get(s, kv[0]).equals(kv[1]);
     }
 
     public DecorField field(String key) {

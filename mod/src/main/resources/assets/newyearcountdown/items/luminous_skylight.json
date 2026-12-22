@@ -1,0 +1,104 @@
+{
+ "model": {
+  "type": "minecraft:select",
+  "property": "minecraft:block_state",
+  "block_state_property": "piece",
+  "cases": [
+   {
+    "when": "panel",
+    "model": {
+     "type": "minecraft:select",
+     "property": "minecraft:block_state",
+     "block_state_property": "glass",
+     "cases": [
+      {
+       "when": "clear",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/luminous_skylight_0"
+       }
+      },
+      {
+       "when": "milk",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/luminous_skylight_1"
+       }
+      },
+      {
+       "when": "champagne",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/luminous_skylight_2"
+       }
+      },
+      {
+       "when": "deco",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/luminous_skylight_3"
+       }
+      }
+     ],
+     "fallback": {
+      "type": "minecraft:model",
+      "model": "newyearcountdown:item/decor/luminous_skylight_2"
+     }
+    }
+   },
+   {
+    "when": "beam",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:item/decor/luminous_skylight_4"
+    }
+   },
+   {
+    "when": "rosette",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:item/decor/luminous_skylight_5"
+    }
+   }
+  ],
+  "fallback": {
+   "type": "minecraft:select",
+   "property": "minecraft:block_state",
+   "block_state_property": "glass",
+   "cases": [
+    {
+     "when": "clear",
+     "model": {
+      "type": "minecraft:model",
+      "model": "newyearcountdown:item/decor/luminous_skylight_0"
+     }
+    },
+    {
+     "when": "milk",
+     "model": {
+      "type": "minecraft:model",
+      "model": "newyearcountdown:item/decor/luminous_skylight_1"
+     }
+    },
+    {
+     "when": "champagne",
+     "model": {
+      "type": "minecraft:model",
+      "model": "newyearcountdown:item/decor/luminous_skylight_2"
+     }
+    },
+    {
+     "when": "deco",
+     "model": {
+      "type": "minecraft:model",
+      "model": "newyearcountdown:item/decor/luminous_skylight_3"
+     }
+    }
+   ],
+   "fallback": {
+    "type": "minecraft:model",
+    "model": "newyearcountdown:item/decor/luminous_skylight_2"
+   }
+  }
+ }
+}

@@ -1,0 +1,27 @@
+{
+ "model": {
+  "type": "minecraft:select",
+  "property": "minecraft:block_state",
+  "block_state_property": "style",
+  "cases": [
+   {
+    "when": "scroll",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:item/decor/gallery_bracket_0"
+    }
+   },
+   {
+    "when": "deco",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:item/decor/gallery_bracket_1"
+    }
+   }
+  ],
+  "fallback": {
+   "type": "minecraft:model",
+   "model": "newyearcountdown:item/decor/gallery_bracket_0"
+  }
+ }
+}

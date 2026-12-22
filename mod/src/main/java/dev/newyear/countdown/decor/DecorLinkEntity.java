@@ -27,6 +27,17 @@ public class DecorLinkEntity extends DecorEntity {
         return links;
     }
 
+    /** 줄조명의 그룹은 줄마다 함께 저장된다 (한 끝에서 나가는 줄은 모두 같은 그룹). */
+    @Override
+    public String group() {
+        return data().getStringOr("Group", "");
+    }
+
+    @Override
+    public int order() {
+        return data().getIntOr("Order", 0);
+    }
+
     boolean linkedTo(BlockPos end) {
         BlockPos d = end.subtract(worldPosition);
         for (Link l : links) if (l.to.equals(d)) return true;

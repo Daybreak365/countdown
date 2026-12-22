@@ -13,7 +13,10 @@ import blocks
 import blocks_bar      # noqa: F401
 import blocks_festival      # noqa: F401
 import blocks_outdoor      # noqa: F401
+import blocks_arch      # noqa: F401
+import blocks_gala      # noqa: F401
 import docs
+import icons
 import names
 import textures
 from core import ASSETS, MOD, NS, RES, Model, write
@@ -33,6 +36,28 @@ def definition(b):
         if v:
             o[k] = v
     return o
+
+
+def num(v):
+    v = round(float(v), 3)
+    return int(v) if v == int(v) else v
+
+
+def mesh_state(b):
+    """칸마다 굽는 다각형 모델 (자바 MeshModel). quads = [텍스처 번호, 빛, 점 12개(1/16 칸), uv 8개(0~1)] 의 반복."""
+    tex, parts = [], []
+    for t in b.tiles:
+        out = []
+        for p, x, light, uv, _ in t["mesh"].quads():
+            if x not in tex: tex.append(x)
+            out += [tex.index(x), light, *(num(v) for v in p.reshape(-1)), *(num(v) for v in uv.reshape(-1))]
+        q = {"quads": out}
+        if t["when"]: q["when"] = t["when"]
+        if t["near"]: q["near"] = t["near"]
+        if t["of"] > 1: q |= {"pick": t["pick"], "of": t["of"]}
+        parts.append(q)
+    slots = {k: {"prop": p, "values": {v: x for v, x in m.items() if x}} for k, (p, m) in b.tex.items()}
+    return {"fabric:type": f"{NS}:mesh", "particle": b.particle, "slots": slots, "textures": tex, "parts": parts}
 
 
 def fits(when, state):
@@ -112,16 +137,16 @@ def item_model(b, v, n, models):
     return refs[0] if len(refs) == 1 else {"type": "minecraft:composite", "models": refs}
 
 
-def select(b, keys, rows, models):
+def select(b, keys, rows, models, flat=None):
     """속성 값에 따라 고르는 나무."""
     if not keys or len(rows) == 1:
-        return item_model(b, rows[0][1], rows[0][0], models)
+        return ref(f"item/decor/{flat[rows[0][0]]}") if flat else item_model(b, rows[0][1], rows[0][0], models)
     k, groups = keys[0], {}
     for r in rows:
         groups.setdefault(r[1].get(k, b.defaults[k]), []).append(r)
     if len(groups) == 1:
-        return select(b, keys[1:], rows, models)
-    cases = {v: select(b, keys[1:], g, models) for v, g in groups.items()}
+        return select(b, keys[1:], rows, models, flat)
+    cases = {v: select(b, keys[1:], g, models, flat) for v, g in groups.items()}
     fallback = cases.get(b.defaults[k]) or next(iter(cases.values()))
     return {"type": "minecraft:select", "property": "minecraft:block_state", "block_state_property": k, "cases": [{"when": v, "model": m} for v, m in cases.items()], "fallback": fallback}
 
@@ -157,7 +182,9 @@ def main():
     write(RES / "decor_blocks.json", [definition(b) for b in B])
     models = {}
     for b in B:
-        if b.model:
+        if b.tiles:
+            state = mesh_state(b)
+        elif b.model:
             state = {"fabric:type": f"{NS}:{b.model[0]}", **b.model[1]}
         else:
             if not b.parts:
@@ -174,8 +201,16 @@ def main():
                 if p["turn"]: q["turn"] = p["turn"]
                 ps.append(q)
             state = {"fabric:type": f"{NS}:connected", "parts": ps}
-        write(ASSETS / f"blockstates/{b.id}.json", {"variants": {"": state}})
-        if b.icon:
+        if b.tiles:
+            (ASSETS / f"blockstates/{b.id}.json").write_text(json.dumps({"variants": {"": state}}, separators=(",", ":")) + "\n", encoding="utf8", newline="\n")
+        else:
+            write(ASSETS / f"blockstates/{b.id}.json", {"variants": {"": state}})
+        flat = icons.make(b)
+        if flat:                    # 조립형·대형 장식: 그려서 줄인 평면 그림
+            for n in range(len(flat)):
+                models[f"item/decor/{flat[n]}"] = {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/decor/{flat[n]}"}}
+            item = select(b, list(b.items[0]) if b.items else [], list(enumerate(b.items or [{}])), models, flat)
+        elif b.icon:
             models[f"item/decor/{b.icon}"] = {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/decor/{b.icon}"}}
             item = ref(f"item/decor/{b.icon}")
         else:
@@ -197,10 +232,12 @@ def main():
     ours = {f"{NS}:{b.id}" for b in B}
     t["values"] = [v for v in t["values"] if v not in ours] + [f"{NS}:{b.id}" for b in B]
     tag.write_text(json.dumps(t, ensure_ascii=False, indent=2) + "\n", encoding="utf8", newline="\n")
+    icons.shapes()
     docs.write_docs(B, MOD.parent)
     states = sum(math.prod(4 if p == "facing" else 6 if p == "facing_all" else 2 if p == "bool" else p["max"] - p["min"] + 1 if isinstance(p, dict) else len(p) for p in b.props.values()) for b in B)
     quads = {n: sum(len(e["faces"]) for e in m.get("elements", [])) for n, m in models.items()}
     print(f"블록 {len(B)}개, 상태 {states}개, 모델 {len(models)}개, 단색 {len(blocks.Model and __import__('core').PAL.colors)}개")
+    print("다각형 블록:", {b.id: (len(b.tiles), sum(len(t["mesh"].quads()) for t in b.tiles), (ASSETS / f"blockstates/{b.id}.json").stat().st_size // 1024) for b in B if b.tiles})
     print("면이 많은 모델:", sorted(((q, n) for n, q in quads.items()), reverse=True)[:12])
     used = {v.split("block/decor/")[1] for m in models.values() for v in m.get("textures", {}).values() if "block/decor/" in v}
     miss = [u for u in used if not (ASSETS / f"textures/block/decor/{u}.png").exists()]

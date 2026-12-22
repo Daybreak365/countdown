@@ -1,0 +1,7 @@
+{
+  "pack": {
+    "description": "개방형 2층 카지노 조립 예시 (시험 월드용)",
+    "min_format": 101,
+    "max_format": 9999
+  }
+}

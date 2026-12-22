@@ -6,7 +6,16 @@
   "mixins": [
     "FishingRodItemMixin",
     "TicketStorageMixin",
-    "PhantomSpawnerMixin"
+    "PhantomSpawnerMixin",
+    "LevelZoneMixin",
+    "ServerExplosionZoneMixin",
+    "BlockStateZoneMixin",
+    "FallingBlockZoneMixin",
+    "PistonZoneMixin",
+    "BlockAttachedZoneMixin",
+    "ItemFrameZoneMixin",
+    "GameModeZoneMixin",
+    "CommandsZoneMixin"
   ],
   "client": [
     "CameraMixin",

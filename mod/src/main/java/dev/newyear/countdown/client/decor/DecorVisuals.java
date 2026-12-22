@@ -28,8 +28,10 @@ final class DecorVisuals {
     private DecorVisuals() {}
 
     /** 스스로 내용이 바뀌는 것(전광판)은 지금 내용, 나머지는 null. */
-    static String key(DecorEntity be) {
+    static String key(DecorEntity be, net.minecraft.world.phys.Vec3 eye, String was) {
         return switch (be.def().id) {
+            case "tower_clock" -> TowerClock.key(be);
+            case "chandelier" -> be.string("Design").equals("grand") ? GrandChandelier.key(be, eye, was) : null;
             case "countdown_board" -> DecorBoards.countdownKey();
             case "jackpot_board" -> DecorBoards.jackpotKey();
             default -> null;
@@ -48,6 +50,9 @@ final class DecorVisuals {
             case "chandelier" -> Chandeliers.build(be, m);
             case "countdown_board" -> DecorBoards.countdown(be, m, s);
             case "jackpot_board" -> DecorBoards.jackpot(be, m, s);
+            case "tower_clock" -> TowerClock.build(be, m, s);
+            case "arched_window", "arched_doorway", "roof_spire", "luminous_skylight", "fountain", "mirror", "decorative_statue" -> ArchVisuals.build(be, m, s);
+            case "tree_topper", "curtain_lights", "snowflake_light", "giant_bow", "balcony_swag", "searchlight" -> FestiveVisuals.build(be, m, s);
             default -> {}
         }
         return true;

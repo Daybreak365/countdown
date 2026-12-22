@@ -1,0 +1,62 @@
+{
+ "model": {
+  "type": "minecraft:select",
+  "property": "minecraft:block_state",
+  "block_state_property": "design",
+  "cases": [
+   {
+    "when": "iron",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:item/decor/balcony_railing_0"
+    }
+   },
+   {
+    "when": "gold",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:item/decor/balcony_railing_1"
+    }
+   },
+   {
+    "when": "stone",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:item/decor/balcony_railing_2"
+    }
+   },
+   {
+    "when": "wood",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:item/decor/balcony_railing_3"
+    }
+   },
+   {
+    "when": "brass_bars",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:item/decor/balcony_railing_4"
+    }
+   },
+   {
+    "when": "deco",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:item/decor/balcony_railing_5"
+    }
+   },
+   {
+    "when": "glass",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:item/decor/balcony_railing_6"
+    }
+   }
+  ],
+  "fallback": {
+   "type": "minecraft:model",
+   "model": "newyearcountdown:item/decor/balcony_railing_4"
+  }
+ }
+}

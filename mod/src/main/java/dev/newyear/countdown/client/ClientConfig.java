@@ -51,6 +51,8 @@ public final class ClientConfig {
     public boolean fireworksSmoke = true;
     /** 불꽃 쇼 동안 구름을 걷는다 (쇼 15초 전부터 천천히, 끝나고 10초 뒤 다시 덮임). */
     public boolean fireworksClearClouds = true;
+    /** 꾸미기 조명·시계의 움직임: 2 모두, 1 깜빡임을 줄임, 0 깜빡임과 입자 없음. */
+    public int decorEffects = 2;
     /** 음악이 붙은 불꽃 쇼(/fireworks music)의 곡을 튼다 (음량은 fireworksMusicVolume). */
     public boolean fireworksMusic = true;
     /** '음악 및 소리'의 불꽃놀이 소리·불꽃놀이 음악 음량 (0~1). 불꽃 소리는 원래 갈래 음량 대신 이 값과 주 음량을 따른다. */

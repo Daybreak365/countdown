@@ -69,6 +69,7 @@ public final class Decor {
         DecorBlock b = ModReg.block(d.id, q -> switch (d.kind) {
             case "carpet" -> d.props.containsKey("size") ? new CarpetMedallionBlock(q) : new CarpetBlock(q);
             case "ornament" -> new OrnamentBlock(q);
+            case "railing" -> new RailingBlock(q);
             case "sign", "link", "storage" -> new DecorEntityBlock(q);
             default -> new DecorBlock(q);
         }, p);
@@ -140,6 +141,12 @@ public final class Decor {
             for (Map.Entry<String, String> e : v.entrySet()) s = DecorBlock.with(s, e.getKey(), e.getValue());
             l.add(DecorItem.stack(b, s));
         }
+        if (b.def.id.equals("chandelier")) for (int size : new int[]{11, 13, 15}) {      // 대형은 놓기 전에 범위를 볼 수 있게 따로 꺼낸다
+            net.minecraft.nbt.CompoundTag t = new net.minecraft.nbt.CompoundTag();
+            t.putString("Design", "grand");
+            t.putInt("Size", size);
+            l.add(DecorItem.with(b, t));
+        }
         return l;
     }
 
@@ -154,6 +161,7 @@ public final class Decor {
 
     public static void init() {
         DecorPackets.register();
+        DecorLights.init();
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             if (ServerPlayNetworking.canSend(handler.player, DecorPackets.JackpotS2C.ID)) ServerPlayNetworking.send(handler.player, jackpot(server));
         });
@@ -166,11 +174,13 @@ public final class Decor {
                 }
             }
             if (server.getTickCount() % 100 == 0) DecorLinks.tick();
+            if (server.getTickCount() % 20 == 0) DecorFill.tick();
             CarpetBlock.settle();
         });
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             sent = null;
             DecorLinks.clear();
+            DecorFill.clear();
             CarpetBlock.forget();
         });
         UseBlockCallback.EVENT.register((player, world, hand, hit) -> {

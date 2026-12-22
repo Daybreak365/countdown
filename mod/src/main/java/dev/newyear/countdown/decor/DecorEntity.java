@@ -52,6 +52,15 @@ public class DecorEntity extends BlockEntity {
         return data.getBooleanOr(key, false);
     }
 
+    /** 조명 그룹 이름과 그룹 안 순번. */
+    public String group() {
+        return string("Group");
+    }
+
+    public int order() {
+        return number("Order");
+    }
+
     public int color(String key) {
         return Math.max(0, DecorField.color(string(key)));
     }
@@ -77,7 +86,9 @@ public class DecorEntity extends BlockEntity {
 
     /** 설정을 바꾸고 저장·전송한다 (서버). */
     public void apply(CompoundTag in) {
+        CompoundTag was = data;
         data = clean(def(), in);
+        if (level instanceof net.minecraft.server.level.ServerLevel w) DecorFill.sync(w, worldPosition, getBlockState(), was, data);
         changed();
     }
 
@@ -97,7 +108,10 @@ public class DecorEntity extends BlockEntity {
                 default -> in.getString(f.key()).ifPresent(v -> raw.putString(f.key(), v));
             }
         }
+        CompoundTag was = data;
         data = clean(def(), raw);
+        // /data merge 처럼 이미 놓인 것의 설정을 바꾸면 채움 칸도 바로 맞춘다 (청크를 부를 때는 아직 level 이 없다)
+        if (level instanceof net.minecraft.server.level.ServerLevel w && !isRemoved()) DecorFill.sync(w, worldPosition, getBlockState(), was, data);
         arrived();
     }
 
@@ -121,6 +135,22 @@ public class DecorEntity extends BlockEntity {
     public void setLevel(net.minecraft.world.level.Level level) {
         super.setLevel(level);
         if (data.isEmpty()) data = clean(def(), data);
+        if (!level.isClientSide()) DecorFill.check(this);
+    }
+
+    /** 방향·놓인 곳이 바뀌면 클라이언트가 모양을 다시 만든다. */
+    @Override
+    @SuppressWarnings("deprecation")
+    public void setBlockState(BlockState state) {
+        super.setBlockState(state);
+        arrived();
+    }
+
+    /** 본체가 사라진다: 채움 칸도 치운다. */
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        super.preRemoveSideEffects(pos, state);
+        if (level instanceof net.minecraft.server.level.ServerLevel w) DecorFill.sync(w, pos, state, data, null);
     }
 
     @Override

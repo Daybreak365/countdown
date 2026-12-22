@@ -1,0 +1,27 @@
+{
+ "model": {
+  "type": "minecraft:select",
+  "property": "minecraft:block_state",
+  "block_state_property": "size",
+  "cases": [
+   {
+    "when": "medium",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:item/decor/icicles_0"
+    }
+   },
+   {
+    "when": "long",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:item/decor/icicles_1"
+    }
+   }
+  ],
+  "fallback": {
+   "type": "minecraft:model",
+   "model": "newyearcountdown:item/decor/icicles_0"
+  }
+ }
+}

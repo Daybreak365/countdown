@@ -37,6 +37,10 @@ final class Chandeliers {
             c.modern(metal, top - 0.18f, y);
             return;
         }
+        if (design.equals("grand")) {
+            new GrandChandelier(be, m, c).build(top, y);
+            return;
+        }
         c.chain(metal, top - 0.18f, y - 0.12f);
         switch (design) {
             case "tiered" -> c.tiered(metal, y - 0.12f);
@@ -48,12 +52,12 @@ final class Chandeliers {
 
     // ------------------------------------------------------------------ 조각들
 
-    private void disc(String tex, float y, float h, float radius) {
+    void disc(String tex, float y, float h, float radius) {
         m.rod(SOLID, tex, 0.5f, y, 0.5f, 0.5f, y + h, 0.5f, radius, radius, 12, -1, 0, true);
     }
 
     /** 고리 사슬: 납작한 고리가 번갈아 직각으로. */
-    private void chain(String tex, float top, float bottom) {
+    void chain(String tex, float top, float bottom) {
         float y = top;
         for (int i = 0; y > bottom + 0.02f; i++) {
             float h = Math.min(0.17f, y - bottom + 0.03f), w = 0.045f, t = 0.014f;
@@ -66,29 +70,29 @@ final class Chandeliers {
         }
     }
 
-    private float cx(double a, float radius) {
+    float cx(double a, float radius) {
         return 0.5f + (float) Math.cos(a) * radius;
     }
 
-    private float cz(double a, float radius) {
+    float cz(double a, float radius) {
         return 0.5f + (float) Math.sin(a) * radius;
     }
 
-    private long lamp() {
+    long lamp() {
         return DecorMesh.anim(mode, speed, false, bulbs++);
     }
 
-    private long glint(int i) {
+    long glint(int i) {
         return DecorMesh.anim(DecorMesh.GLINT, 3, false, i * 7 + bulbs);
     }
 
     /** 반쯤 비치는 유리 알. 전구 색이 살짝 묻는다. */
-    private void crystal(float x, float top, float z, float radius, float h, int i) {
+    void crystal(float x, float top, float z, float radius, float h, int i) {
         m.gem(GLASS, "mat/crystal", x, top, z, radius, h, 0.35f, 0xC0000000 | DecorVisuals.mix(0xF4FAFF, rgb, 0.25f), glint(i));
     }
 
     /** 알을 꿴 줄: 두 점 사이에 처진다. */
-    private void strand(float ax, float ay, float az, float bx, float by, float bz, float sag, float bead, int seed) {
+    void strand(float ax, float ay, float az, float bx, float by, float bz, float sag, float bead, int seed) {
         float len = (float) Math.sqrt((ax - bx) * (ax - bx) + (ay - by) * (ay - by) + (az - bz) * (az - bz)) + sag;
         int n = Math.max(3, Math.round(len / (bead * 2.3f)));
         for (int i = 1; i < n; i++) {
@@ -98,7 +102,7 @@ final class Chandeliers {
     }
 
     /** 촛대 전구: 받침 접시, 흰 초, 불꽃 모양 유리. */
-    private void candle(String metal, float x, float y, float z, float s) {
+    void candle(String metal, float x, float y, float z, float s) {
         m.rod(SOLID, metal, x, y, z, x, y + 0.03f * s, z, 0.03f * s, 0.085f * s, 8, -1, 0, true);
         m.rod(SOLID, "mat/white", x, y + 0.03f * s, z, x, y + 0.17f * s, z, 0.028f * s, 0.028f * s, 6, 0xFFF4EBD8, 0, true);
         long a = lamp();
@@ -107,7 +111,7 @@ final class Chandeliers {
     }
 
     /** 휘어진 팔: 중심에서 아래로 처졌다가 끝에서 올라간다. */
-    private void arm(String metal, double a, float r0, float y0, float r1, float y1, float dip, float thick) {
+    void arm(String metal, double a, float r0, float y0, float r1, float y1, float dip, float thick) {
         float px = cx(a, r0), py = y0, pz = cz(a, r0);
         int n = 7;
         for (int i = 1; i <= n; i++) {
@@ -194,7 +198,7 @@ final class Chandeliers {
         crystal(0.5f, y - 0.12f - (tiers - 1) * drop * 0.92f - drop * 0.6f, 0.5f, 0.12f, 0.36f, 9);
     }
 
-    private void globe(float x, float y, float z, float radius, float glow) {
+    void globe(float x, float y, float z, float radius, float glow) {
         long a = lamp();
         int c = DecorVisuals.argb(DecorVisuals.mix(rgb, 0xFFFFFF, 0.5f));
         m.rod(SOLID, "mat/glass_bulb", x, y - radius, z, x, y - radius * 0.4f, z, radius * 0.5f, radius, 8, c, a, true);
