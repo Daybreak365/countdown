@@ -332,6 +332,13 @@ public abstract class ZoneTableEntity extends CasinoTableEntity {
     }
 
     @Override
+    public long chipsOf(UUID id) {
+        long v = 0;
+        for (Bet b : bets) if (!b.gone() && b.player.equals(id)) v += b.value();
+        return v;
+    }
+
+    @Override
     public void refundAll() {
         if (!(level instanceof ServerLevel sl)) return;
         for (Bet b : bets) if (!b.gone()) CasinoBank.credit(sl.getServer(), b.player, b.name, b.value());

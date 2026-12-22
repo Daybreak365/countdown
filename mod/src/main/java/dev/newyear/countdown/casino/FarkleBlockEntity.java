@@ -48,7 +48,7 @@ import net.minecraft.world.phys.Vec3;
  * 차례 시간이 지나면 고를 수 있는 가장 높은 점수로 멈춘 것으로 치고, 두 번 이어서 자리를 비우면 기권이다.
  * 판 도중 테이블이 사라지면 낸 판돈을 돌려준다. 게임 시각 기준이라 저장·재시작 뒤에도 이어진다.
  */
-public class FarkleBlockEntity extends BlockEntity {
+public class FarkleBlockEntity extends BlockEntity implements ChipHolder {
     public static final int OPEN = 0, WAIT = 1, ROLLING = 2, CHOOSE = 3, FARKLE = 4, BANKED = 5, RESULT = 6;
     /** 던지기: 컵을 흔드는 시간 + 주사위가 굴러 멈추는 시간 (client/FarkleRenderer 와 tools/sounds/farkle.py 가 같은 값을 쓴다). */
     public static final int SHAKE = 9, FLY = 20, ROLL_TICKS = SHAKE + FLY;
@@ -911,6 +911,13 @@ public class FarkleBlockEntity extends BlockEntity {
         lastTurns = 0;
         deadline = -1;
         sync();
+    }
+
+    @Override
+    public long chipsOf(UUID id) {
+        long v = 0;
+        if (phase != RESULT) for (Seat s : seats) if (id.equals(s.player)) v += s.paid;
+        return v;
     }
 
     /** 정산 전에 낸 판돈을 모두 주인에게 돌려준다 (테이블 철거·제거). */

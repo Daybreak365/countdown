@@ -197,7 +197,11 @@ public final class Casino {
     }
 
     public static void init() {
-        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> CasinoBank.deliverPending(handler.player));
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+            CasinoBank.deliverPending(handler.player);
+            CasinoRescue.joined(server, handler.player.getUUID());
+        });
+        CasinoRescue.init();
         CasinoCommands.register();
         PokerPackets.register();
         Lottery.init();

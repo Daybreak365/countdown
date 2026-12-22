@@ -26,6 +26,8 @@ public class CasinoData extends SavedData {
         public long wishHold;
         /** 소원 값으로 낸 칩 누계. */
         public long wishSpent;
+        /** 파산했을 때 첫눈이 한 번 주는 칩 (CasinoRescue.NONE·TALKING·DONE). */
+        public int rescue;
 
         public long net() {
             return returned - wagered;
@@ -66,7 +68,7 @@ public class CasinoData extends SavedData {
         setDirty();
     }
 
-    private CompoundTag toNbt() {
+    CompoundTag toNbt() {
         CompoundTag nbt = new CompoundTag();
         ListTag list = new ListTag();
         for (Map.Entry<UUID, Account> e : accounts.entrySet()) {
@@ -82,6 +84,7 @@ public class CasinoData extends SavedData {
             c.putInt("Rounds", a.rounds);
             c.putLong("WishHold", a.wishHold);
             c.putLong("WishSpent", a.wishSpent);
+            c.putInt("Rescue", a.rescue);
             list.add(c);
         }
         nbt.put("Accounts", list);
@@ -92,7 +95,7 @@ public class CasinoData extends SavedData {
         return nbt;
     }
 
-    private static CasinoData fromNbt(CompoundTag nbt) {
+    static CasinoData fromNbt(CompoundTag nbt) {
         CasinoData data = new CasinoData();
         ListTag list = nbt.getListOrEmpty("Accounts");
         for (int i = 0; i < list.size(); i++) {
@@ -110,6 +113,7 @@ public class CasinoData extends SavedData {
             // 처리 중이던 소원은 서버가 꺼질 때 사라졌으므로 맡긴 칩은 다음 접속 때 돌려준다
             a.pending += Math.max(0, c.getLongOr("WishHold", 0));
             a.wishSpent = Math.max(0, c.getLongOr("WishSpent", 0));
+            a.rescue = c.getIntOr("Rescue", CasinoRescue.NONE);
             data.accounts.put(id, a);
         }
         data.slotJackpotCents = Math.max(SlotRules.JACKPOT_SEED * 100, nbt.getLongOr("SlotJackpot", SlotRules.JACKPOT_SEED * 100));

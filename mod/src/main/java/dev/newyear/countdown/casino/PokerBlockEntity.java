@@ -55,7 +55,7 @@ import net.minecraft.world.phys.Vec3;
  * 접속이 끊긴 사람의 스택은 판이 끝나면 다음 접속 때 받도록 맡겨 둔다(CasinoBank). 테이블이 사라지면 스택과 이번 판에 낸 칩을 모두 돌려준다.
  * 개인 카드는 블록 엔티티 동기화에서 엎은 카드로 보내고, 주인에게만 HoleS2C 로 따로 보낸다. 덱 순서는 보내지 않는다.
  */
-public class PokerBlockEntity extends BlockEntity {
+public class PokerBlockEntity extends BlockEntity implements ChipHolder {
     public static final int OPEN = 0, SHUFFLE = 1, DEALING = 2, BETTING = 3, STREET = 4, RESULT = 5, C_DECIDE = 6, C_RUNOUT = 7;
     public static final int HOLDEM = 0, CASINO = 1;
     public static final int START_TICKS = 300, NEXT_TICKS = 100, READY_TICKS = 12, SHUFFLE_TICKS = 30, DEAL_GAP = 5, FLY = 6,
@@ -1117,15 +1117,28 @@ public class PokerBlockEntity extends BlockEntity {
         return deck.remove(deck.size() - 1);
     }
 
+    /** 자리의 칩과 정산 전 이번 판에 낸 칩. */
+    private long chipsAt(int i) {
+        Seat s = seats[i];
+        long v = s.stack;
+        if (phase != RESULT && s.inHand) v += mode == CASINO ? s.ante + s.call : bet != null ? bet.total[i] : 0;
+        return v;
+    }
+
+    @Override
+    public long chipsOf(UUID id) {
+        long v = 0;
+        for (int i = 0; i < seats.length; i++) if (id.equals(seats[i].player)) v += chipsAt(i);
+        return v;
+    }
+
     /** 테이블 위 칩(스택 + 정산 전 이번 판에 낸 칩)을 모두 주인에게 돌려준다 (테이블 철거·제거). */
     public void refundAll() {
         if (!(level instanceof ServerLevel sl)) return;
         for (int i = 0; i < seats.length; i++) {
             Seat s = seats[i];
             if (!s.taken()) continue;
-            long back = s.stack;
-            if (phase != RESULT && s.inHand) back += mode == CASINO ? s.ante + s.call : bet != null ? bet.total[i] : 0;
-            CasinoBank.credit(sl.getServer(), s.player, s.name, back);
+            CasinoBank.credit(sl.getServer(), s.player, s.name, chipsAt(i));
             s.clear();
         }
         bet = null;

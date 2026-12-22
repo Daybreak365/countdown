@@ -48,7 +48,7 @@ import net.minecraft.world.phys.Vec3;
  * → 결과(RESULT) — 손마다 정산(당첨 칩은 바로 지급, 접속하지 않은 사람은 다음 접속 때)·기록 후 카드를 걷고 다시 열림.
  * 테이블이 사라지면 정산 전에 낸 칩(첫 베팅·더블·스플릿·보험)은 모두 돌려준다. 게임 시각 기준이라 저장·재시작 뒤에도 이어진다.
  */
-public class BlackjackBlockEntity extends BlockEntity {
+public class BlackjackBlockEntity extends BlockEntity implements ChipHolder {
     public static final int OPEN = 0, SHUFFLE = 1, DEALING = 2, INSURANCE = 3, PLAYING = 4, DEALER = 5, RESULT = 6;
     public static final int BET_TICKS = 400, READY_TICKS = 12, SHUFFLE_TICKS = 44, DEAL_GAP = 7, FLY = 6, INSURANCE_TICKS = 200,
             TURN_TICKS = 400, DEALER_GAP = 16, RESULT_TICKS = 120, CLEAR_TICKS = 14;
@@ -808,6 +808,11 @@ public class BlackjackBlockEntity extends BlockEntity {
         int c = shoe.remove(shoe.size() - 1);
         shoeLeft = shoe.size();
         return c;
+    }
+
+    @Override
+    public long chipsOf(UUID id) {
+        return phase == RESULT ? 0 : stakeOf(id);
     }
 
     /** 정산 전에 낸 칩을 모두 주인에게 돌려준다 (테이블 철거·제거). */

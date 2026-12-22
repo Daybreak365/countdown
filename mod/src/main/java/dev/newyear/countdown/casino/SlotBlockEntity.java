@@ -39,7 +39,7 @@ import net.minecraft.world.phys.Vec3;
  * 접속하지 않았으면 다음 접속 때)·기록하고 다시 쉼. 마지막 결과(당첨 줄)는 다음 판까지 창에 남는다.
  * 판돈의 2% 는 서버 전체가 함께 쌓는 잭팟(CasinoData)에 들어가고, 눈꽃 셋이 서면 줄 베팅만큼의 몫을 받는다.
  */
-public class SlotBlockEntity extends BlockEntity {
+public class SlotBlockEntity extends BlockEntity implements ChipHolder {
     public static final int IDLE = 0, SPINNING = 1;
     /** 레버를 당긴 뒤 릴이 출발하기까지, 레버가 돌아오기까지 (틱). */
     public static final int LEVER_DELAY = 5, LEVER_TICKS = 16;
@@ -324,6 +324,11 @@ public class SlotBlockEntity extends BlockEntity {
         }
         if (win > 0) sl.sendParticles(ParticleTypes.SNOWFLAKE, sign.x, sign.y + 0.25, sign.z, 8, 0.3, 0.1, 0.15, 0.01);
         sync();
+    }
+
+    @Override
+    public long chipsOf(UUID id) {
+        return phase == SPINNING && id.equals(player) ? SlotRules.totalBet(lineBet) : 0;
     }
 
     /** 철거될 때: 돌고 있던 판은 판돈을 돌려준다 (결과를 보기 전이라). */

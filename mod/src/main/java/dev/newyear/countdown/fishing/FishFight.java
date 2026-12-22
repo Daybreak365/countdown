@@ -32,8 +32,8 @@ public final class FishFight {
     public static final int WARN = 6, BOON = 10;
     /** 이만큼(도) 끌려가면 버티는 힘이 없다. */
     public static final float GIVE = 26;
-    /** 느슨한 채로, 붉은 채로 버티는 틱. */
-    static final int SLACK_MAX = 22, RED_MAX = 3;
+    /** 느슨한 채로, 붉은 채로 버티는 틱. 붉은 것을 보고(사람은 0.25초쯤) 손을 뗄 수 있어야 하므로 0.4초를 준다. */
+    static final int SLACK_MAX = 22, RED_MAX = 8;
     private static final int COMBO = 5;
 
     private final float power;

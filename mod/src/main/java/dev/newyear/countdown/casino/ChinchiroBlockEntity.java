@@ -559,6 +559,14 @@ public class ChinchiroBlockEntity extends CasinoTableEntity {
     }
 
     @Override
+    public long chipsOf(UUID id) {
+        long v = 0;
+        // 결과가 나온 뒤에는 겨룬 사람의 칩은 이미 돌려줬다
+        for (int i = 0; i < ChinchiroTable.SEATS; i++) if (id.equals(seats[i].player) && !(phase == RESULT && seats[i].playing)) v += seats[i].paid + seats[i].held;
+        return v;
+    }
+
+    @Override
     public void refundAll() {
         if (!(level instanceof ServerLevel sl)) return;
         for (int i = 0; i < ChinchiroTable.SEATS; i++) {

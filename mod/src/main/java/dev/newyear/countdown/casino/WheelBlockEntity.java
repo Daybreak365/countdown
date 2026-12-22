@@ -43,7 +43,7 @@ import net.minecraft.world.phys.Vec3;
  * WheelSpin 의 궤적대로 돌다 바늘 아래 그 칸을 세운다. → 결과(RESULT) — 정산(당첨 칩은 바로 지급, 접속하지 않은 사람은 다음 접속 때)·기록 후
  * RESULT_TICKS 동안 보여 주고 다시 열림. 돌림판이 사라지면 정산 전 베팅은 모두 돌려준다. 게임 시각 기준이라 저장·재시작 뒤에도 이어진다.
  */
-public class WheelBlockEntity extends BlockEntity {
+public class WheelBlockEntity extends BlockEntity implements ChipHolder {
     public static final int OPEN = 0, SPINNING = 1, RESULT = 2;
     public static final int RESULT_TICKS = 100;
     /** 레버를 당긴 뒤 휠이 출발하기까지(틱): 레버가 끝까지 내려가는 동안. */
@@ -389,6 +389,13 @@ public class WheelBlockEntity extends BlockEntity {
         }
         sl.sendParticles(ParticleTypes.SNOWFLAKE, top.x, top.y + 0.3, top.z, 14, 0.6, 0.15, 0.3, 0.01);
         sync();
+    }
+
+    @Override
+    public long chipsOf(UUID id) {
+        long v = 0;
+        if (phase != RESULT) for (Bet b : bets) if (b.player.equals(id)) v += b.value();
+        return v;
     }
 
     /** 정산 전 베팅을 모두 주인에게 돌려준다 (돌림판 철거·제거). */

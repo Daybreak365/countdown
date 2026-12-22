@@ -126,7 +126,8 @@ public final class UiService {
         return o;
     }
 
-    private static MutableComponent spiritPrefix() {
+    /** 대화 창 밖(채팅)에서 정령이 말할 때의 머리말. */
+    public static MutableComponent spiritPrefix() {
         return Component.literal("❄ " + AiConfig.get().spiritName + " ").setStyle(Style.EMPTY.withColor(TextColor.fromRgb(0xF2D58A)));
     }
 

@@ -88,6 +88,8 @@ public final class CasinoBank {
         }
         inv.setChanged();
         if (left < 0) giveValue(p, -left);
+        MinecraftServer server = p.level().getServer();
+        if (server != null) CasinoRescue.check(server, p.getUUID());
         return true;
     }
 
@@ -153,5 +155,6 @@ public final class CasinoBank {
         a.biggest = Math.max(a.biggest, returned - wagered);
         a.rounds++;
         data.touch();
+        if (returned < wagered) CasinoRescue.check(server, id);
     }
 }

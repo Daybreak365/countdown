@@ -33,7 +33,7 @@ import net.minecraft.world.phys.Vec3;
  * 카지노 테이블(TableKind) 블록 엔티티의 공통 부분: 좌표 변환, 소리, 사람 찾기, 정산 알림, 동기화.
  * 판의 규칙과 진행은 각 게임이 갖는다. 자리 없이 같은 칸에 거는 게임은 ZoneTableEntity 를 이어받는다.
  */
-public abstract class CasinoTableEntity extends BlockEntity {
+public abstract class CasinoTableEntity extends BlockEntity implements ChipHolder {
     /** "아직 일어나지 않음" 을 뜻하는 시각. */
     public static final long NEVER = Long.MIN_VALUE / 4;
     /** 누르고 있는 마우스가 같은 곳을 되풀이해 누르지 않게: 사람마다 마지막에 누른 {시각, 곳}. */

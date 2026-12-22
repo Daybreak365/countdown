@@ -14,16 +14,17 @@ import org.junit.jupiter.api.Test;
 
 class FishFightTest {
     /**
-     * 사람 흉내: 물고기의 움직임을 delay 틱, 바늘을 그 절반만큼 늦게 알아챈다. 바늘이 0.52 쯤일 때 당기되 jitter 만큼 어긋나고, miss 확률로 달아나는 것을
+     * 사람 흉내: 물고기의 움직임을 delay 틱, 바늘을 그 절반만큼 늦게 알아채고, 눈으로 보고 손이 움직이기까지 REACT 틱이 더 걸린다 (바늘을 보고 0.2 ~ 0.3초). 바늘이 0.52 쯤일 때 당기되 jitter 만큼 어긋나고, miss 확률로 달아나는 것을
      * 더 늦게 본다. track 이 클수록 끌려가는 시점을 마우스로 잘 따라 버틴다.
      */
     private record Skill(int delay, double jitter, double miss, double track, int idle) {}
 
+    private static final int REACT = 2;
     private static final Skill CLUMSY = new Skill(9, 0.17, 0.30, 0.35, 95), USUAL = new Skill(7, 0.11, 0.15, 0.6, 85), SKILLED = new Skill(5, 0.06, 0.05, 0.85, 75);
 
     private static Result play(FishFight f, Skill k, SplittableRandom r) {
         float[] seen = new float[8];
-        int eye = Math.max(1, k.delay / 2), last = -9, late = 0, since = 0;
+        int eye = k.delay / 2 + REACT, last = -9, late = 0, since = 0;
         double aim = aim(k, r), yaw = 0, pitch = 0, speed = 0, give = 0;
         Move was = Move.CALM;
         for (int t = 0; t < 6000 && f.result() == Result.GOING; t++) {
@@ -37,7 +38,7 @@ class FishFightTest {
             since++;
             seen[t & 7] = f.tension();
             float see = t < eye ? 0.5f : seen[t - eye & 7];
-            boolean knows = since > k.delay + late, still = m == Move.CALM ? knows || since > 3 : !knows, pull = still && see < aim && t - last > eye;
+            boolean knows = since > k.delay + late + REACT, still = m == Move.CALM ? knows || since > 3 : !knows, pull = still && see < aim && t - last > eye;
             if (pull) {
                 last = t;
                 aim = aim(k, r);
@@ -114,14 +115,40 @@ class FishFightTest {
         assertTrue(steady < 100, "박자만 맞춰 낚음 " + steady + "/400");
     }
 
-    /** 흔한 물고기는 누구나, 힘센 물고기일수록 솜씨가 갈린다. */
+    /** 줄이 붉어진 것을 보고(0.25초) 손을 떼도 늦지 않다. 계속 버티면 0.5초 안에 끊어진다. */
+    @Test
+    void lettingGoAfterSeeingRedSavesTheLine() {
+        SplittableRandom r = new SplittableRandom(5);
+        int red = 0;
+        for (int i = 0; i < 600; i++) {
+            for (boolean react : new boolean[]{true, false}) {
+                FishFight f = new FishFight(r.nextLong(), 0.93f, false);
+                int seen = -1;
+                for (int t = 0; t < 200 && f.result() == Result.GOING; t++) {
+                    if (seen < 0 && f.tension() > 1) seen = t;
+                    boolean go = react && seen >= 0 && t - seen >= 5;
+                    if (go && f.tension() < 0.9f) break;
+                    // 물고기 반대쪽으로 끝까지 버티다가, 붉은 것을 보면 끌려가 준다
+                    int o = go ? 26 : -16;
+                    f.tick(false, f.move() == Move.LEFT ? -o : o, o);
+                }
+                if (seen < 0) continue;
+                red++;
+                if (react) assertNotEquals(Result.SNAPPED, f.result());
+                else if (f.result() == Result.SNAPPED) assertTrue(f.ticks() - seen <= 40, "너무 오래 버팀 " + (f.ticks() - seen));
+            }
+        }
+        assertTrue(red > 300, "붉어진 적이 드물다 " + red);
+    }
+
+    /** 귀한 물고기까지는 붉은 줄을 보고 손을 떼는 사람이면 거의 낚고, 가장 힘센 물고기에서 솜씨가 갈린다. */
     @Test
     void strongerFishAskForMoreSkill() {
         assertTrue(landed(0.25f, CLUMSY) > 0.95, "흔함");
         double[] normal = {landed(0.63f, CLUMSY), landed(0.63f, SKILLED)}, fine = {landed(0.73f, CLUMSY), landed(0.73f, SKILLED)}, legend = {landed(0.93f, CLUMSY), landed(0.93f, SKILLED)};
-        assertTrue(normal[0] > 0.82 && normal[1] < 0.99, "보통 " + normal[0] + " " + normal[1]);
-        assertTrue(fine[0] > 0.68 && fine[0] < 0.9 && fine[1] > 0.82, "귀함 " + fine[0] + " " + fine[1]);
-        assertTrue(legend[0] < 0.4 && legend[1] > 0.45 && legend[1] < 0.75, "전설 " + legend[0] + " " + legend[1]);
+        assertTrue(normal[0] > 0.95, "보통 " + normal[0] + " " + normal[1]);
+        assertTrue(fine[0] > 0.9, "귀함 " + fine[0] + " " + fine[1]);
+        assertTrue(legend[0] < 0.5 && legend[1] > 0.7 && legend[1] < 0.95, "전설 " + legend[0] + " " + legend[1]);
     }
 
     /** 착실한 낚시 = 시간당 2,000 ~ 4,000칩 (소원 열 번 안팎), 낚싯대를 다 손질하면 조금 더. 던지고 거두는 데 드는 시간까지 넣어 셈한다. */

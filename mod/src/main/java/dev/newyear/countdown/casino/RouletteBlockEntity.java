@@ -45,7 +45,7 @@ import net.minecraft.world.phys.Vec3;
  * → 결과(RESULT) — 정산(당첨 칩은 바로 지급, 접속하지 않은 사람은 다음 접속 때)·기록 후 RESULT_TICKS 동안 결과를 보여 주고 다시 열림.
  * 테이블이 사라지면 정산 전 베팅은 모두 돌려준다. 게임 시각 기준이라 저장·재시작 뒤에도 이어진다.
  */
-public class RouletteBlockEntity extends BlockEntity {
+public class RouletteBlockEntity extends BlockEntity implements ChipHolder {
     public static final int OPEN = 0, SPINNING = 1, RESULT = 2;
     public static final int BET_TICKS = 400, VOTE_TICKS = 60, RESULT_TICKS = 110;
     /** 한 사람이 한 판에 걸 수 있는 최대 금액과 자리 수. */
@@ -365,6 +365,13 @@ public class RouletteBlockEntity extends BlockEntity {
         }
         sl.sendParticles(ParticleTypes.SNOWFLAKE, wheel.x, wheel.y, wheel.z, 12, 0.5, 0.1, 0.5, 0.01);
         sync();
+    }
+
+    @Override
+    public long chipsOf(UUID id) {
+        long v = 0;
+        if (phase != RESULT) for (Bet b : bets) if (b.player.equals(id)) v += b.value();
+        return v;
     }
 
     /** 정산 전 베팅을 모두 주인에게 돌려준다 (테이블 철거·제거). */
