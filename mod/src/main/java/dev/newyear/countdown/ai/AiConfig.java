@@ -82,6 +82,11 @@ public final class AiConfig {
     public int wishChipHold = 1200;
     /** 칩이 이만큼은 있어야 말을 걸 수 있다. */
     public int wishChipMinimum = 120;
+    /**
+     * 소원이 한 플레이어에게 한 시간에 줄 수 있는 칩 재료(원목·철·금·다이아몬드·네더라이트와 그 블록·광석·조각)의 칩 값.
+     * 보통 소원 하나의 값(약 210칩)보다 적어서 소원으로 칩을 불릴 수 없다. 0 이면 전혀 주지 않는다.
+     */
+    public int wishItemChipsPerHour = 200;
     /** 같은 플레이어의 연속 요청 최소 간격 (초). */
     public int perPlayerCooldownSeconds = 4;
     /**
@@ -334,6 +339,7 @@ public final class AiConfig {
         wishChipsPerUsd = clamp(wishChipsPerUsd, 1, 1_000_000);
         wishChipHold = clamp(wishChipHold, 1, 10_000_000);
         wishChipMinimum = clamp(wishChipMinimum, 0, wishChipHold);
+        wishItemChipsPerHour = clamp(wishItemChipsPerHour, 0, 10_000_000);
         freeTemporaryMinutes = clamp(freeTemporaryMinutes, 1, 1440);
         if (worldEditMode == null || !List.of("natural", "empty_only", "any").contains(worldEditMode)) worldEditMode = "natural";
         globalBlocksPerTick = clamp(globalBlocksPerTick, 1, 4096);

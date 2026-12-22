@@ -42,7 +42,8 @@ public final class Policy {
             "minecraft:elder_guardian", "minecraft:tnt", "minecraft:tnt_minecart", "minecraft:end_crystal", "minecraft:giant",
             "minecraft:lightning_bolt", "minecraft:wither_skull", "minecraft:fireball", "minecraft:dragon_fireball",
             "minecraft:command_block_minecart", "minecraft:falling_block", "minecraft:player", "minecraft:fishing_bobber",
-            "minecraft:area_effect_cloud", "minecraft:marker", "minecraft:evoker_fangs", "minecraft:ravager");
+            "minecraft:area_effect_cloud", "minecraft:marker", "minecraft:evoker_fangs", "minecraft:ravager",
+            "newyearcountdown:fish_school", "newyearcountdown:fishing_float");
 
     private static final int MAX_HOSTILE_PER_SCRIPT = 4;
 
@@ -93,6 +94,7 @@ public final class Policy {
         if (dev.newyear.countdown.ai.compat.RetiredMaterials.isRetired(id) || FORBIDDEN_ITEMS.contains(id) || id.endsWith("_spawn_egg") && id.contains("wither") && !destruction(inst).explosions()) {
             throw deny("Item " + id + " cannot be given by wish scripts");
         }
+        WishEarnings.check(inst, proto, count);
         if (inst.dry) return;
         long now = System.currentTimeMillis();
         long[] w = GIVE_WINDOW.computeIfAbsent(inst.rec.id, k -> new long[]{now, 0});
@@ -103,6 +105,7 @@ public final class Policy {
     public static void recordGive(ScriptInstance inst, ItemStack proto, int given) {
         long[] w = GIVE_WINDOW.get(inst.rec.id);
         if (w != null) w[1] += given;
+        WishEarnings.spend(inst, proto, given);
     }
 
     // ---------------------------------------------------------------- 플레이어
@@ -242,6 +245,8 @@ public final class Policy {
         boolean mine = inst.ownsBlock(McUtil.dimId(level), pos.getX(), pos.getY(), pos.getZ());
         var profile=destruction(inst);
         String mode = profile.editMode(cfg.editMode());
+        // 카지노 테이블·진열장…: 부술 때 칩과 물건을 돌려주므로, 바꿨다가 되돌리면 복제된다
+        if (!mine && cur.hasBlockEntity() && McUtil.blockId(cur).startsWith("newyearcountdown:")) throw deny("Game tables, machines and displays cannot be changed by wishes: " + McUtil.blockId(cur) + " at " + pos.toShortString());
         if (!mine) {
             if (cur.hasBlockEntity() && !profile.containers()) throw deny("Container/block-entity destruction requires destructive wish permissions at " + pos.toShortString());
             boolean free = cur.isAir() || cur.canBeReplaced() || cur.liquid();
@@ -269,6 +274,7 @@ public final class Policy {
             }
         }
         String nid = McUtil.blockId(newState);
+        if (WishValue.crop(nid)) throw deny("Ore crops grow only from seeds a player planted");
         if (protectedBlock(nid) || nid.equals("minecraft:spawner") || nid.equals("minecraft:tnt") && !profile.explosions()) {
             throw deny("Block " + nid + " cannot be placed by scripts");
         }

@@ -11,7 +11,14 @@
     "BlockItemMixin",
     "FireworkRocketEntityMixin",
     "PlayerListChatMixin",
-    "PlayerTabNameMixin"
+    "PlayerTabNameMixin",
+    "WishBlockStateMixin",
+    "WishLevelMixin",
+    "WishPistonMixin",
+    "WishGolemMixin",
+    "WishMobLootMixin",
+    "WishFortuneMixin",
+    "WishLootingMixin"
   ],
   "injectors": {
     "defaultRequire": 1

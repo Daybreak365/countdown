@@ -17,6 +17,8 @@ import java.util.*;
 /** Codec-backed item editing. No raw NBT, registry mutation or container injection. */
 public final class RuntimeItems {
     private RuntimeItems() {}
+    /** 캐거나 잡아서 나오는 개수를 늘리는 마법부여의 최고 단계 (바닐라와 같다). */
+    public static final int MAX_BONUS = 3;
     private static final Set<String> EDITABLE = Set.of("damage", "max_damage", "max_stack_size", "unbreakable",
             "enchantments", "stored_enchantments", "attribute_modifiers", "food", "consumable", "use_cooldown",
             "enchantment_glint_override", "rarity", "repair_cost", "dyed_color", "trim", "equippable",
@@ -71,6 +73,13 @@ public final class RuntimeItems {
         }
         var valid=ItemStack.validateStrict(copy);
         if(valid.error().isPresent())throw in.error("Invalid item component combination: "+valid.error().get().message());
+        for (var type : List.of(net.minecraft.core.component.DataComponents.ENCHANTMENTS, net.minecraft.core.component.DataComponents.STORED_ENCHANTMENTS)) {
+            var levels = copy.get(type);
+            if (levels != null) for (var e : levels.entrySet())
+                if (e.getIntValue() > MAX_BONUS && (e.getKey().is(net.minecraft.world.item.enchantment.Enchantments.FORTUNE) || e.getKey().is(net.minecraft.world.item.enchantment.Enchantments.LOOTING)
+                        || e.getKey().is(net.minecraft.world.item.enchantment.Enchantments.LURE) || e.getKey().is(net.minecraft.world.item.enchantment.Enchantments.LUCK_OF_THE_SEA)))
+                    throw in.error("fortune, looting, lure and luck_of_the_sea work only up to level " + MAX_BONUS + "; use " + MAX_BONUS + " and tell the player honestly");
+        }
         st.applyComponents(copy.getComponentsPatch());
     }
 

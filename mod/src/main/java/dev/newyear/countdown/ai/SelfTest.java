@@ -52,6 +52,7 @@ public final class SelfTest {
     private final List<String> testScripts = new ArrayList<>();
     private HttpServer mock;
     private int savedCooldown, savedWishCooldown;
+    private boolean savedChips;
     private final List<JsonObject> sinkB = new CopyOnWriteArrayList<>();
     private final List<JsonObject> mockRequests = new CopyOnWriteArrayList<>();
 
@@ -143,6 +144,189 @@ public final class SelfTest {
         return r;
     }
 
+    private String refusal(String code, FakePlayer owner) {
+        var r = activate(script("economy", code, owner, 1200));
+        return r.ok() ? null : String.valueOf(r.error());
+    }
+
+    private void refused(String name, String code, String why) {
+        String e = refusal(code, a);
+        check(name, e != null && e.contains(why), e == null ? "it was allowed" : e);
+    }
+
+    private void allowed(String name, String code) {
+        String e = refusal(code, a);
+        check(name, e == null, e);
+    }
+
+    private static int dropped(ServerLevel l, net.minecraft.core.BlockPos p, FakePlayer by, ItemStack tool, net.minecraft.world.item.Item item) {
+        int n = 0;
+        for (ItemStack s : net.minecraft.world.level.block.Block.getDrops(l.getBlockState(p), l, p, null, by, tool)) if (s.is(item)) n += s.getCount();
+        return n;
+    }
+
+    /** 칩·칩 재료가 나오는 길: 지급, 거래, 몹, 블록, 광석 찾기, 되돌리기 복제. */
+    private void economy() {
+        ServerLevel l = eng.server().overworld();
+        AiConfig cfg = AiConfig.get();
+        boolean destructive = cfg.allowDestructiveWishes;
+        int limit = cfg.wishItemChipsPerHour;
+        cfg.allowDestructiveWishes = true;
+        cfg.wishItemChipsPerHour = 200;
+        int from = testScripts.size();
+        eng.state().chipGifts.clear();
+        List<ItemStack> kept = new ArrayList<>();
+        for (int i = 0; i < a.getInventory().getContainerSize(); i++) kept.add(a.getInventory().getItem(i).copy());
+        var base = net.minecraft.core.BlockPos.containing(a.getX(), a.getY() + 20, a.getZ());
+        List<net.minecraft.core.BlockPos> used = new ArrayList<>();
+        try {
+            refused("wish cannot create chips", "owner.give('newyearcountdown:chip_netherite', 1);", "never be created");
+            for (String id : List.of("capsule", "red_envelope", "lucky_pouch", "fish", "lottery_bell", "netherite_seeds"))
+                refused("wish cannot give " + id, "owner.give('newyearcountdown:" + id + "', 1);", "never come from a wish");
+            refused("validation refuses 16 diamonds", "owner.give('diamond', 16);", "chips' worth");
+            refused("a ruined block of netherite counts nine ingots", "owner.give('netherite_block', 1);", "chips' worth");
+            allowed("gear without exchange value is free", "owner.give('diamond_chestplate', 1); owner.give('emerald', 64);");
+            allowed("one diamond an hour is fine", "owner.give('diamond', 1);");
+            refused("a second script shares the same hourly limit", "owner.give('diamond', 1);", "left now: 0");
+            refused("holding valuables counts as giving", "entities.spawn('allay', offset(owner.pos(),0,2,0), {equip:{mainhand:'diamond_block'}});", "chips' worth");
+
+            // 내기: 거둔 만큼은 다시 줄 수 있고, 한 칩도 더 줄 수 없다
+            var chip = dev.newyear.countdown.casino.Casino.chip(2);
+            a.getInventory().add(new ItemStack(chip, 4));
+            allowed("chips taken by the script can be handed back", "owner.take('newyearcountdown:chip_gold', 4); owner.give('newyearcountdown:chip_diamond', 1);");
+            check("the pot kept its value", count(a, chip) == 0 && count(a, dev.newyear.countdown.casino.Casino.chip(3)) == 1, "");
+            a.getInventory().add(new ItemStack(chip, 4));
+            refused("a pot cannot grow", "owner.take('newyearcountdown:chip_gold', 4); owner.give('newyearcountdown:chip_diamond', 2);", "never be created");
+
+            // 마법부여
+            ItemStack old = a.getMainHandItem().copy();
+            a.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new ItemStack(Items.DIAMOND_PICKAXE));
+            refused("fortune stops at 3", "items.patch(owner, 'mainhand', {enchantments: {'minecraft:fortune': 10}});", "only up to level 3");
+            allowed("fortune 3 is fine", "items.patch(owner, 'mainhand', {enchantments: {'minecraft:fortune': 3}});");
+            a.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, old);
+            var fortune = l.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).getOrThrow(net.minecraft.world.item.enchantment.Enchantments.FORTUNE);
+            ItemStack pick = new ItemStack(Items.NETHERITE_PICKAXE);
+            pick.enchant(fortune, 255);
+            var ore = base.offset(6, 0, 0);
+            used.add(ore);
+            l.setBlockAndUpdate(ore, net.minecraft.world.level.block.Blocks.DIAMOND_ORE.defaultBlockState());
+            int most = 0;
+            for (int i = 0; i < 200; i++) most = Math.max(most, dropped(l, ore, a, pick, Items.DIAMOND));
+            check("an old fortune 255 pickaxe mines like fortune 3", most >= 2 && most <= 4, "most=" + most);
+
+            // 블록: 소원이 놓은 것은 재료가 안 나오고, 사람이 놓은 것은 나온다
+            var wish = base.offset(0, 0, 0);
+            var own = base.offset(3, 0, 0);
+            var log = base.offset(0, 0, 3);
+            used.addAll(List.of(wish, own, log));
+            l.setBlockAndUpdate(own, net.minecraft.world.level.block.Blocks.DIAMOND_BLOCK.defaultBlockState());
+            allowed("valuable blocks can be built with", "world.setBlock(%s,'diamond_block'); world.setBlock(%s,'oak_log');".formatted(at(wish), at(log)));
+            ItemStack plain = new ItemStack(Items.NETHERITE_PICKAXE);
+            check("wish diamond block drops nothing, a player's drops itself", l.getBlockState(wish).is(net.minecraft.world.level.block.Blocks.DIAMOND_BLOCK)
+                    && dropped(l, wish, a, plain, Items.DIAMOND_BLOCK) == 0 && dropped(l, own, a, plain, Items.DIAMOND_BLOCK) == 1, "");
+            check("wish log drops planks", dropped(l, log, a, plain, Items.OAK_LOG) == 0 && dropped(l, log, a, plain, Items.OAK_PLANKS) == 4, "");
+            var before = l.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(wish).inflate(2), e -> e.getItem().is(Items.DIAMOND_BLOCK)).size();
+            l.destroyBlock(wish, true, a);
+            var after = l.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(wish).inflate(2), e -> e.getItem().is(Items.DIAMOND_BLOCK)).size();
+            check("really breaking it drops nothing", l.getBlockState(wish).isAir() && before == after, "");
+            check("the mark goes with the block", !dev.newyear.countdown.ai.script.WishBlocks.marked(l, wish.above()) && l.setBlockAndUpdate(wish, net.minecraft.world.level.block.Blocks.DIAMOND_BLOCK.defaultBlockState())
+                    && dropped(l, wish, a, plain, Items.DIAMOND_BLOCK) == 1, "a player's new block lost its drop");
+            refused("ore crops cannot be placed", "world.setBlock(%s,'newyearcountdown:netherite_crop[age=3]');".formatted(at(base.offset(0, 0, -3))), "seeds a player planted");
+
+            // 피스톤으로 밀거나, 골렘으로 세우거나, 소원으로 폭파해도 안 된다
+            check("pistons cannot move a wish block", !push(l, log) && push(l, own), "");
+            var body = base.offset(7, 0, 7);
+            String iron = "world.setBlock(%s,'iron_block');";
+            allowed("iron body", iron.formatted(at(body)) + iron.formatted(at(body.above())) + iron.formatted(at(body.above().east())) + iron.formatted(at(body.above().west())));
+            used.addAll(List.of(body, body.above(), body.above().east(), body.above().west(), body.above(2)));
+            l.setBlockAndUpdate(body.above(2), net.minecraft.world.level.block.Blocks.CARVED_PUMPKIN.defaultBlockState());
+            check("wish iron cannot become a golem", l.getBlockState(body).is(net.minecraft.world.level.block.Blocks.IRON_BLOCK), "");
+            var blast = base.offset(-8, 0, -8);
+            for (var p : net.minecraft.core.BlockPos.betweenClosed(blast.offset(-1, 0, -1), blast.offset(1, 0, 1))) {
+                used.add(p.immutable());
+                l.setBlockAndUpdate(p, net.minecraft.world.level.block.Blocks.DIAMOND_ORE.defaultBlockState());
+            }
+            allowed("wish explosion", "world.explode(%s, 4);".formatted(at(blast.above())));
+            check("an exploded ore gives no diamonds", l.getBlockState(blast).isAir() && l.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                    new net.minecraft.world.phys.AABB(blast).inflate(5), e -> e.getItem().is(Items.DIAMOND)).isEmpty(), McUtil.blockId(l.getBlockState(blast)));
+
+            // 묻힌 광석: 찾을 수 없고, 소원이 파내면 재료가 안 나온다
+            var rock = base.offset(-5, 5, 0);
+            for (var p : net.minecraft.core.BlockPos.betweenClosed(rock.offset(-2, -2, -2), rock.offset(2, 2, 2))) {
+                used.add(p.immutable());
+                l.setBlockAndUpdate(p, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+            }
+            l.setBlockAndUpdate(rock, net.minecraft.world.level.block.Blocks.DIAMOND_ORE.defaultBlockState());
+            String find = "if (world.findBlocks(%s, 2, 'diamond_ore').length !== %d) throw 'found';";
+            allowed("a buried ore cannot be found", find.formatted(at(rock), 0) + " if (world.block(%s) !== 'minecraft:stone') throw 'seen';".formatted(at(rock)));
+            allowed("digging next to it", "world.setBlock(%s,'air');".formatted(at(rock.above())));
+            allowed("an open ore is visible", find.formatted(at(rock), 1));
+            check("an ore uncovered by a wish gives nothing", dropped(l, rock, a, plain, Items.DIAMOND) == 0, "");
+
+            // 몹
+            allowed("summon a golem", "entities.spawn('iron_golem', %s, {name:'골렘'});".formatted(at(base.offset(0, 2, 6))));
+            var golem = l.getEntitiesOfClass(net.minecraft.world.entity.animal.golem.IronGolem.class, new net.minecraft.world.phys.AABB(base).inflate(12)).stream().filter(g -> g.entityTags().contains("wishai")).findFirst().orElse(null);
+            check("a summoned golem drops no iron", golem != null && golemIron(l, golem) == 0, "");
+            var wild = net.minecraft.world.entity.EntityTypes.IRON_GOLEM.create(l, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+            wild.snapTo(base.getX() + 0.5, base.getY() + 2, base.getZ() + 9.5);
+            l.addFreshEntity(wild);
+            check("a normal golem still does", golemIron(l, wild) >= 3, "");
+
+            // 되돌리기로 상자·테이블 복제
+            var chest = base.offset(0, 0, -6);
+            used.add(chest);
+            l.setBlockAndUpdate(chest, net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState());
+            ((net.minecraft.world.Container) l.getBlockEntity(chest)).setItem(0, new ItemStack(Items.DIAMOND, 64));
+            ScriptRecord turn = script("turn", "world.setBlock(%s,'chest[facing=west]'); state.done = true;".formatted(at(chest)), a, 1200);
+            var turned = activate(turn);
+            var box = (net.minecraft.world.Container) l.getBlockEntity(chest);
+            boolean there = turned.ok() && box != null && box.getItem(0).getCount() == 64;
+            if (box != null) box.clearContent();
+            eng.scripts().revertBlocks(turn, false);
+            box = (net.minecraft.world.Container) l.getBlockEntity(chest);
+            check("rollback does not refill an emptied chest", there && box != null && box.getItem(0).isEmpty(), turned.error());
+            box.setItem(0, new ItemStack(Items.DIAMOND, 64));
+            ScriptRecord swap = script("swap", "world.setBlock(%s,'air');".formatted(at(chest)), a, 1200);
+            var swapped = activate(swap);
+            boolean gone = l.getBlockState(chest).isAir();
+            eng.scripts().revertBlocks(swap, false);
+            check("rollback still returns a removed chest with its contents", swapped.ok() && gone && l.getBlockEntity(chest) instanceof net.minecraft.world.Container c && c.getItem(0).getCount() == 64, swapped.error());
+            var table = base.offset(0, 0, -9);
+            used.add(table);
+            l.setBlockAndUpdate(table, dev.newyear.countdown.casino.Casino.SLOT.defaultBlockState());
+            refused("casino machines cannot be swapped", "world.setBlock(%s,'air');".formatted(at(table)), "cannot be changed by wishes");
+        } finally {
+            // 켜 둔 채 두면 한 사람의 스크립트 한도를 채워 뒤 단계가 막힌다
+            for (String id : List.copyOf(testScripts).subList(from, testScripts.size()))
+                if (eng.scripts().instance(id) != null) eng.scripts().stop(id, ScriptRecord.State.STOPPED, "test", true);
+            cfg.allowDestructiveWishes = destructive;
+            cfg.wishItemChipsPerHour = limit;
+            eng.state().chipGifts.remove(a.getUUID().toString());
+            for (var p : used) {
+                if (l.getBlockEntity(p) instanceof net.minecraft.world.Container c) c.clearContent();
+                l.setBlock(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+            }
+            for (int i = 0; i < kept.size(); i++) a.getInventory().setItem(i, kept.get(i));
+            for (var e : l.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(base).inflate(14))) e.discard();
+        }
+    }
+
+    private static boolean push(ServerLevel l, net.minecraft.core.BlockPos p) {
+        return net.minecraft.world.level.block.piston.PistonBaseBlock.isPushable(l.getBlockState(p), l, p, net.minecraft.core.Direction.EAST, false, net.minecraft.core.Direction.EAST);
+    }
+
+    private static int golemIron(ServerLevel l, net.minecraft.world.entity.animal.golem.IronGolem g) {
+        var area = g.getBoundingBox().inflate(3);
+        java.util.function.IntSupplier iron = () -> l.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, area, e -> e.getItem().is(Items.IRON_INGOT)).stream().mapToInt(e -> e.getItem().getCount()).sum();
+        int before = iron.getAsInt();
+        g.kill(l);
+        return iron.getAsInt() - before;
+    }
+
+    private static String at(net.minecraft.core.BlockPos p) {
+        return "{x:" + p.getX() + ",y:" + p.getY() + ",z:" + p.getZ() + "}";
+    }
+
     private ScriptManagerResult activate(ScriptRecord r) {
         ScriptValidator.Report rep = ScriptValidator.validate(r, List.of(), 0);
         if (!rep.ok) return new ScriptManagerResult(false, "validation: " + rep.errors);
@@ -185,6 +369,9 @@ public final class SelfTest {
         // 가짜 AI 시나리오는 소원을 연달아 빈다 — 소원 쿨타임은 따로 시험한다
         savedWishCooldown = AiConfig.get().wishCooldownSeconds;
         AiConfig.get().wishCooldownSeconds = 0;
+        // 가짜 플레이어는 칩이 없다
+        savedChips = AiConfig.get().wishChipsEnabled;
+        AiConfig.get().wishChipsEnabled = false;
         int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
         a = FakePlayer.get(level, new GameProfile(UUID.nameUUIDFromBytes("wishai-test-a".getBytes()), "WishTestA"));
         b = FakePlayer.get(level, new GameProfile(UUID.nameUUIDFromBytes("wishai-test-b".getBytes()), "WishTestB"));
@@ -333,6 +520,8 @@ public final class SelfTest {
             check("no Java access from scripts", !jv.ok, String.valueOf(jv.errors));
         });
 
+        // 소원으로 칩을 불릴 수 없는지
+        then(1, this::economy);
         // 6. 퀘스트 + 아이템 선물 감지 + 보상
         String[] questScript = new String[1];
         then(1, () -> {
@@ -521,10 +710,10 @@ public final class SelfTest {
             return w == null ? "no wish" : "state=" + w.state + " quests=" + w.questIds;
         });
         then(1, () -> {
-            int ownerBefore = count(a, Items.DIAMOND), friendBefore = count(b, Items.DIAMOND);
+            int ownerBefore = count(a, Items.GOLDEN_CARROT), friendBefore = count(b, Items.GOLDEN_CARROT);
             GameEvents.onItemPickup(b, new ItemStack(Items.APPLE), 1, a);
             check("completed wish rewards the owner after the friend consents", eng.state().wishes.get(w3[0]).state == Wish.State.COMPLETED
-                    && count(a, Items.DIAMOND) == ownerBefore + 16 && count(b, Items.DIAMOND) == friendBefore, "");
+                    && count(a, Items.GOLDEN_CARROT) == ownerBefore + 16 && count(b, Items.GOLDEN_CARROT) == friendBefore, "");
         });
 
         // 새 소원 쿨타임: 막힘 → OP 명령으로 초기화 → 다시 빌 수 있음 (대화 이어 가기는 막지 않음)
@@ -899,7 +1088,7 @@ public final class SelfTest {
             if (outputs.size() == 1 && lastUser.equals("계속 준비해줘")) {
                 String qid = JsonParser.parseString(outputs.get(0)).getAsJsonObject().get("quest_id").getAsString();
                 return call("activate_script", obj("name", "gift-tracker", "lasting", false,
-                        "code", "const q = quests.get('" + qid + "'); on('item_give', (e) => { if (e.from.is(owner)) q.add('gift'); });\non('quest_completed', (e) => { if (e.quest.id === '" + qid + "') { owner.give('diamond', 16); wish.complete('선물하고 다이아몬드 16개'); } });"));
+                        "code", "const q = quests.get('" + qid + "'); on('item_give', (e) => { if (e.from.is(owner)) q.add('gift'); });\non('quest_completed', (e) => { if (e.quest.id === '" + qid + "') { owner.give('golden_carrot', 16); wish.complete('선물하고 황금 당근 16개'); } });"));
             }
             return finalJson("계약이 성립되었다.", false);
         }
@@ -994,6 +1183,7 @@ public final class SelfTest {
         if (mock != null) mock.stop(0);
         AiConfig.get().perPlayerCooldownSeconds = savedCooldown;
         AiConfig.get().wishCooldownSeconds = savedWishCooldown;
+        AiConfig.get().wishChipsEnabled = savedChips;
         ServerLevel level = eng.server().overworld();
         for (int cx = -1; cx <= 1; cx++) for (int cz = -1; cz <= 1; cz++) level.setChunkForced(cx, cz, false);
         AiConfig.testApiBase = null;

@@ -224,9 +224,12 @@ public final class PlayerRef implements Args.Positioned {
             String want = McUtil.parseId(in, Args.str(in, a, 0, "item id"), "item").toString();
             int count = (int) Math.max(1, Math.min(2304, Args.num(a, 1, 1)));
             Policy.checkAffect(in, inst, r, "take items from", true);
+            ItemStack kind = new ItemStack(McUtil.item(in, want));
+            if (inst.dry) dev.newyear.countdown.ai.script.WishEarnings.took(inst, kind, count);
             if (inst.dry) { inst.effect("take " + count + "x " + want + " from " + r.name); return (double) count; }
             ServerPlayer p = online(in, s);
             int removed = p.getInventory().clearOrCountMatchingItems(st -> McUtil.itemId(st).equals(want), false, count, p.inventoryMenu.getCraftSlots());
+            dev.newyear.countdown.ai.script.WishEarnings.took(inst, kind, removed);
             return (double) removed;
         });
         def("effect", "(id, seconds, amplifier=0, opts?{particles:false}) e.g. effect('speed', 30, 1)", (in, s, a) -> {

@@ -67,6 +67,8 @@ public final class WorldEdits {
             ch.z = p.getZ();
             ch.before = McUtil.blockString(before);
             ch.blockEntityBefore=blockEntityBefore;
+            ch.cleared = false;
+            ch.wishBefore = WishBlocks.marked(l, p);
             ch.temporary = temp;
             existing = ch;
             inst.rec.blocks.add(ch);
@@ -76,9 +78,18 @@ public final class WorldEdits {
         if (temp) existing.temporary = true;
         // Direct replacement has setBlock semantics (no drops). Preserve contents in the rollback journal,
         // otherwise vanilla on-remove drops plus restoring the snapshot could duplicate inventory.
-        if(Policy.destruction(inst).containers() && before.getBlock()!=st.getBlock() && originalEntity instanceof net.minecraft.world.Container container)container.clearContent();
+        if(Policy.destruction(inst).containers() && before.getBlock()!=st.getBlock() && originalEntity instanceof net.minecraft.world.Container container){
+            // 기록은 비우는 순간의 내용물이어야 한다: 먼저 방향만 바꾼 상자라면 그 사이에 꺼내 갔을 수 있다
+            if(Boolean.FALSE.equals(existing.cleared)){
+                BlockState original=McUtil.parseBlockString(existing.before);
+                if(original!=null && original.getBlock()==before.getBlock())existing.blockEntityBefore=blockEntityBefore;
+                existing.cleared=true;
+            }
+            container.clearContent();
+        }
         boolean ok = l.setBlock(p, st, 3);
         if(!ok && blockEntityBefore!=null && l.getBlockEntity(p)!=null)restoreBlockEntity(l,p,blockEntityBefore);
+        if (ok) WishBlocks.placed(l, p, before, st);
         if (seconds > 0) WishEngine.get().scripts().scheduleRevert(inst.rec.id, existing, (long) (Math.min(3600, seconds) * 20));
         return ok;
     }
@@ -186,7 +197,7 @@ public final class WorldEdits {
         if (!l.isLoaded(p)) return false;
         BlockState cur = l.getBlockState(p);
         if (job.match.equals("natural")) return !cur.isAir() && !cur.liquid() && NaturalBlocks.isNatural(l, p, cur);
-        return McUtil.blockId(cur).equals(job.match);
+        return WishBlocks.seen(l, p, cur).equals(job.match);
     }
 
     public static Builder builder(String kind, String dim) {
@@ -330,10 +341,12 @@ public final class WorldEdits {
                 ch.y = p.getY();
                 ch.z = p.getZ();
                 ch.before = McUtil.blockString(was);
+                ch.wishBefore = WishBlocks.marked(l, p);
                 ch.after = McUtil.blockString(now);
                 inst.rec.blocks.add(ch);
                 inst.noteBlock(ch);
             }
+            if (WishValue.valued(now)) WishBlocks.mark(l, p);
             changed++;
         }
         if (!grown) l.setBlock(pos, before.getOrDefault(pos, Blocks.AIR.defaultBlockState()), 3);

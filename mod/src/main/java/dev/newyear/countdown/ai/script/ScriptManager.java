@@ -443,7 +443,10 @@ public final class ScriptManager {
             if (cur.hasBlockEntity()) return Revert.PROTECTED;
         }
         l.setBlock(p, before, 3);
-        if(b.blockEntityBefore!=null)WorldEdits.restoreBlockEntity(l,p,b.blockEntityBefore);
+        if (b.wishBefore && WishValue.valued(before)) WishBlocks.mark(l, p);
+        // 비운 적 없는 상자는 내용물이 그대로 들어 있다: 기록까지 부으면 꺼내 간 물건이 다시 생긴다
+        boolean kept = Boolean.FALSE.equals(b.cleared) && l.getBlockEntity(p) instanceof net.minecraft.world.Container;
+        if(b.blockEntityBefore!=null && !kept)WorldEdits.restoreBlockEntity(l,p,b.blockEntityBefore);
         return Revert.DONE;
     }
 

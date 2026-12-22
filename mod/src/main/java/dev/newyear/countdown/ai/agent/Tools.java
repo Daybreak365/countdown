@@ -489,7 +489,7 @@ public final class Tools {
                         if (!l.isLoaded(bp)) continue;
                         BlockState st = l.getBlockState(bp);
                         if (st.isAir()) continue;
-                        String id = McUtil.blockId(st).replace("minecraft:", "");
+                        String id = dev.newyear.countdown.ai.script.WishBlocks.seen(l, bp, st).replace("minecraft:", "");
                         counts.merge(id, 1, Integer::sum);
                         if (st.hasBlockEntity() && notable.size() < 20) notable.add(id + " @" + bp.getX() + "," + bp.getY() + "," + bp.getZ());
                     }

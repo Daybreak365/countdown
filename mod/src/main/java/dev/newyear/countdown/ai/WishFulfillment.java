@@ -62,6 +62,12 @@ public enum WishFulfillment {
             +"Apply generosity only to PLAYER wishes, not unsolicited autonomous events. Existing earned rewards stay earned.\n"
             +"Runtime permanent-ability contract/quest gate: "+(requiresCondition(config.requireConditionForLastingAbilities)?"required":"disabled")+".\n"
             +"Effective condition/reward policy: "+describe(config)+"\n"
+            +"Casino economy (applies ALWAYS, even with restrictions released): players buy wishes with casino chips, so a wish must never earn chips. "
+            +"Scripts cannot create chips, gacha capsules, red envelopes, lucky pouches, lottery tickets, fish or ore seeds. "
+            +"Logs, iron, gold, diamond and netherite materials (ingots, nuggets, blocks, ores, raw metal, scrap) are exchangeable: all wishes together may give one player at most "
+            +config.wishItemChipsPerHour+" chips' worth per hour (diamond 200, gold ingot 25, iron ingot 5, 2 logs 1, netherite ingot 1000). Never promise more in a contract or quest; "
+            +"offer finished gear, food, decoration, pets, abilities or spectacle. Valuable blocks may be used freely for building, but mining them yields nothing (logs drop planks). "
+            +"Summoned mobs drop no such materials, buried ores cannot be located, and fortune/looting stop at 3. For bets or trades between players, use take(): the script may hand out again exactly the value it took.\n"
             +"If a condition is appropriate, agree it first, activate its tracker before displaying a quest, and grant after fulfilment. Never erase paid progress.\n"
             +"Choose a price only AFTER designing the mechanic, and only when condition restrictions call for one. No cruel or humiliating conditions.\n"
             +config.destruction().instructions(config)

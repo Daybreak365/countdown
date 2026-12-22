@@ -43,6 +43,10 @@ public final class AiState {
     public Map<String, Wish> wishes = new LinkedHashMap<>();
     public Map<String, Quest> quests = new LinkedHashMap<>();
     public Map<String, dev.newyear.countdown.ai.script.PaymentLedger.Receipt> payments = new LinkedHashMap<>();
+    /** 소원이 준 칩 재료의 한 시간 창 (주인 UUID → 창). */
+    public Map<String, dev.newyear.countdown.ai.script.WishEarnings.Window> chipGifts = new LinkedHashMap<>();
+    /** 예전 소원이 놓은 값나가는 블록을 WishBlocks 에 옮겨 적었는지. */
+    public boolean wishBlocksMarked;
     public Map<String, StatusEntry> statuses = new LinkedHashMap<>();
     public Map<String, ScriptRecord> scripts = new LinkedHashMap<>();
     public Map<String, PlayerProfile> players = new LinkedHashMap<>();
@@ -78,6 +82,8 @@ public final class AiState {
 
     public void fixNulls() {
         if (payments == null) payments = new LinkedHashMap<>();
+        if (chipGifts == null) chipGifts = new LinkedHashMap<>();
+        chipGifts.values().removeIf(java.util.Objects::isNull);
         if (wishes == null) wishes = new LinkedHashMap<>();
         if (quests == null) quests = new LinkedHashMap<>();
         if (statuses == null) statuses = new LinkedHashMap<>();

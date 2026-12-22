@@ -112,6 +112,8 @@ public final class WishEngine {
             String id = name.trim().toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9_]", "_");
             return dev.newyear.countdown.ai.script.RuntimeFireworks.textureDots(cur.state.textures.get(id));
         };
+        dev.newyear.countdown.ai.script.WishBlocks.start(server);
+        e.markOldWishBlocks();
         ScriptValidator.primeDocs();
         e.restore();
         if (dev.newyear.countdown.ai.extension.ExtensionIntegration.requested()) server.execute(() -> dev.newyear.countdown.ai.extension.ExtensionIntegration.run(e));
@@ -131,6 +133,21 @@ public final class WishEngine {
         e.writeNow();
         e.io.shutdown();
         instance = null;
+    }
+
+    /** 이 표시가 생기기 전에 소원이 놓은 광물 블록·원목 (한 번만). */
+    private void markOldWishBlocks() {
+        if (state.wishBlocksMarked) return;
+        state.wishBlocksMarked = true;
+        int n = 0;
+        for (ScriptRecord r : state.scripts.values()) for (ScriptRecord.BlockChange b : r.blocks) {
+            var now = b.after == null ? null : dev.newyear.countdown.ai.script.api.McUtil.parseBlockString(b.after);
+            var level = now == null || !dev.newyear.countdown.ai.script.WishValue.valued(now) ? null : dev.newyear.countdown.ai.script.api.McUtil.level(server, b.dimension);
+            if (level == null) continue;
+            dev.newyear.countdown.ai.script.WishBlocks.mark(level, new net.minecraft.core.BlockPos(b.x, b.y, b.z));
+            n++;
+        }
+        if (n > 0) NewYearCountdown.LOGGER.info("[WishAI] marked {} blocks from earlier wishes as not minable for materials", n);
     }
 
     /** 서버 재시작 후 복구: ACTIVE 스크립트 재실행, 대기 중이던 AI 상태 정리. */

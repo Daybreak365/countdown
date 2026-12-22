@@ -1265,6 +1265,7 @@
   "item.newyearcountdown.diamond_seeds.desc": "Plant on farmland · grows in about %s min with light",
   "item.newyearcountdown.netherite_seeds.desc": "Plant on farmland or soul soil · grows in about %s min with light",
   "item.newyearcountdown.ore_seeds.harvest": "§f\ue9a1§r Harvest when grown · %s ×%s",
+  "wish.newyearcountdown.no_material": "A wish made or uncovered this block, so it gives no materials for chips. Logs drop planks.",
   "farm.newyearcountdown.too_dark": "Too dark to grow. Light it up, a torch will do.",
   "itemGroup.newyearcountdown.fishing": "New Year Countdown: Winter Fishing",
   "item.newyearcountdown.winter_rod": "Fishing Rod",

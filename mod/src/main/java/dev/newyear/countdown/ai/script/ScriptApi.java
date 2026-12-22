@@ -357,12 +357,15 @@ public final class ScriptApi {
             ServerLevel l = levelOf(inst, Args.opts(a, 1));
             BlockPos p = McUtil.blockPos(Args.pos(in, Args.get(a, 0), "position"));
             if (!l.isLoaded(p)) return "unloaded";
-            return McUtil.blockId(l.getBlockState(p));
+            return WishBlocks.seen(l, p, l.getBlockState(p));
         });
         w.fn("blockState", "(pos) → full state string like 'minecraft:oak_stairs[facing=east,…]'", (in, s, a) -> {
             ServerLevel l = levelOf(inst, Args.opts(a, 1));
             BlockPos p = McUtil.blockPos(Args.pos(in, Args.get(a, 0), "position"));
-            return l.isLoaded(p) ? McUtil.blockString(l.getBlockState(p)) : "unloaded";
+            if (!l.isLoaded(p)) return "unloaded";
+            BlockState st = l.getBlockState(p);
+            String seen = WishBlocks.seen(l, p, st);
+            return seen.equals(McUtil.blockId(st)) ? McUtil.blockString(st) : seen;
         });
         w.fn("isAir", "(pos) → boolean", (in, s, a) -> {
             ServerLevel l = levelOf(inst, Args.opts(a, 1));
@@ -373,7 +376,7 @@ public final class ScriptApi {
             ServerLevel l = levelOf(inst,Args.opts(a,2));
             BlockPos p = McUtil.blockPos(Args.pos(in,Args.get(a,0),"position"));
             BlockState target = McUtil.block(in,Args.str(in,a,1,"block"));
-            JsObject result = new JsObject().put("current",l.isLoaded(p) ? McUtil.blockString(l.getBlockState(p)) : "unloaded");
+            JsObject result = new JsObject().put("current",l.isLoaded(p) ? WishValue.ore(l.getBlockState(p)) ? WishBlocks.seen(l,p,l.getBlockState(p)) : McUtil.blockString(l.getBlockState(p)) : "unloaded");
             try {
                 Policy.checkBlock(in,inst,l,p,target,true);
                 return result.put("allowed",true).put("reason","");
@@ -402,7 +405,7 @@ public final class ScriptApi {
             BlockPos center = McUtil.blockPos(c);
             for (BlockPos p : BlockPos.betweenClosed(center.offset(-r, -r, -r), center.offset(r, r, r))) {
                 if (!l.isLoaded(p)) continue;
-                if (McUtil.blockId(l.getBlockState(p)).equals(id)) found.add(new double[]{p.getX(), p.getY(), p.getZ()});
+                if (WishBlocks.seen(l, p, l.getBlockState(p)).equals(id)) found.add(new double[]{p.getX(), p.getY(), p.getZ()});
             }
             in.budget.allocate(found.size() + (long) (2 * r + 1) * (2 * r + 1) * (2 * r + 1) / 64);
             found.sort((x, y) -> Double.compare(d2(x, c), d2(y, c)));
@@ -596,6 +599,7 @@ public final class ScriptApi {
             JsObject opts = Args.opts(a, 2);
             Policy.checkSpawn(in, inst, type, p);
             if (inst.dry) {
+                if (opts.get("equip") instanceof JsObject eq) for (Object v : eq.map.values()) WishEarnings.equip(inst, McUtil.makeStack(in, Interpreter.toStr(v), 1, new JsObject(), inst.rec.id));
                 inst.dryEntitySeq++;
                 inst.effect("spawn " + McUtil.entityId(type) + " at " + (int) p[0] + "," + (int) p[1] + "," + (int) p[2] + (opts.map.isEmpty() ? "" : " " + dev.newyear.countdown.ai.script.lang.Stdlib.debugString(opts, 1)));
                 return EntityRef.fake(McUtil.entityId(type), p);
@@ -740,7 +744,9 @@ public final class ScriptApi {
                         case "offhand" -> net.minecraft.world.entity.EquipmentSlot.OFFHAND;
                         default -> net.minecraft.world.entity.EquipmentSlot.MAINHAND;
                     };
-                    m.setItemSlot(slot, McUtil.makeStack(in, Interpreter.toStr(en.getValue()), 1, new JsObject(), inst.rec.id));
+                    var stack = McUtil.makeStack(in, Interpreter.toStr(en.getValue()), 1, new JsObject(), inst.rec.id);
+                    WishEarnings.equip(inst, stack);
+                    m.setItemSlot(slot, stack);
                     m.setDropChance(slot, 0f);
                 }
             }

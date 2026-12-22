@@ -53,6 +53,8 @@ public final class ScriptInstance {
     public final Interpreter in;
     /** 검증용 모의 실행: 세계를 바꾸는 호출은 기록만 하고 실제로 하지 않는다. */
     public final boolean dry;
+    /** 모의 실행에서 플레이어에게 거둔 것의 칩 값 (WishEarnings). */
+    double dryCredit;
     public final List<String> effects = new ArrayList<>();
     public int blockedBuildCells;
     public final List<String> blockedBuildReasons = new ArrayList<>();

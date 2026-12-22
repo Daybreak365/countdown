@@ -44,6 +44,10 @@ public final class ScriptRecord {
         public String before;
         public String after;
         public String blockEntityBefore;
+        /** 원래 상자의 내용물을 비우고 여기에 옮겨 적었는지 (null = 이 표시가 생기기 전 기록). false 면 내용물은 상자에 그대로 있다. */
+        public Boolean cleared;
+        /** 원래 블록도 소원이 만든 것이었다 (WishBlocks). */
+        public boolean wishBefore;
         public boolean temporary;
     }
 

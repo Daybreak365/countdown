@@ -465,6 +465,7 @@ public final class EntityRef implements Args.Positioned {
             requireOwned(in, inst, self(in, s), "equip");
             String slot = Args.str(in, a, 0, "slot");
             var stack = McUtil.makeStack(in, Args.str(in, a, 1, "item id"), 1, Args.opts(a, 2), inst.rec.id);
+            dev.newyear.countdown.ai.script.WishEarnings.equip(inst, stack);
             if (dry(in, "equip " + slot)) return true;
             EquipmentSlot es = switch (slot) {
                 case "head" -> EquipmentSlot.HEAD;

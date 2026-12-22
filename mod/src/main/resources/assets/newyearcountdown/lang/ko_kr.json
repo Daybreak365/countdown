@@ -1265,6 +1265,7 @@
   "item.newyearcountdown.diamond_seeds.desc": "밭에 심어요 · 밝은 곳에서 약 %s분이면 다 자라요",
   "item.newyearcountdown.netherite_seeds.desc": "밭이나 영혼 흙에 심어요 · 밝은 곳에서 약 %s분이면 다 자라요",
   "item.newyearcountdown.ore_seeds.harvest": "§f\ue9a1§r 다 자라면 거두기 · %s %s개씩",
+  "wish.newyearcountdown.no_material": "소원으로 만들거나 드러난 블록이라 칩으로 바꿀 재료가 나오지 않아요. 원목은 판자로 나와요.",
   "farm.newyearcountdown.too_dark": "너무 어두워서 자라지 못해요. 횃불 같은 밝은 빛을 비춰 주세요.",
   "itemGroup.newyearcountdown.fishing": "새해 카운트다운: 겨울 낚시",
   "item.newyearcountdown.winter_rod": "낚싯대",

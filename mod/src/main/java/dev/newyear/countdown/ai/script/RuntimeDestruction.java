@@ -115,8 +115,11 @@ public final class RuntimeDestruction {
         };
         Entity source=inst.rec.owner==null?null:WishEngine.get().player(UUID.fromString(inst.rec.owner));
         long changed;
+        WishBlocks.blasting(true);
         try{level.explode(source,null,calculator,at[0],at[1],at[2],(float)power,fire,Level.ExplosionInteraction.BLOCK);}
         finally{
+            WishBlocks.blasting(false);
+            for(var e:before.entrySet())if(e.getValue().canOcclude() && !level.getBlockState(e.getKey()).canOcclude())WishBlocks.expose(level,e.getKey());
             // Include changes made before a downstream native error; never permanently charge untouched neighbors.
             changed=before.entrySet().stream().filter(e->!e.getValue().equals(level.getBlockState(e.getKey()))).count();
             ExplosionBudget.charge(inst.rec,changed);

@@ -233,10 +233,10 @@ public final class ApiDocs {
               ui.status(owner, 'snowstep', {label: '눈꽃 도약', kind: 'ability', counter: (state.jumps % 7) + '/7'});
             }, {player: owner});
 
-            // 3) Contract tracker: gift 1 item to another player, then reward 16 diamonds
+            // 3) Contract tracker: gift 1 item to another player, then reward 16 golden carrots
             // top-level code re-runs after a restart: create the quest only once
             if (!state.questId) {
-              state.questId = quests.create({title: '나눔의 계약', description: '친구에게 물건 하나를 선물하라', reward: '다이아몬드 16개',
+              state.questId = quests.create({title: '나눔의 계약', description: '친구에게 물건 하나를 선물하라', reward: '황금 당근 16개',
                 objectives: [{id: 'gift', text: '다른 플레이어에게 아이템 선물하기', target: 1}], timeLimit: 1800}).id;
             }
             on('item_give', (e) => {
@@ -245,10 +245,10 @@ public final class ApiDocs {
             });
             on('quest_completed', (e) => {
               if (e.quest.id !== state.questId) return;
-              owner.give('diamond', 16);
+              owner.give('golden_carrot', 16);
               fx.firework(offset(owner.pos(), 0, 2, 0), {colors: ['#7fdcff', 'white'], shape: 'star'});
-              memory.remember(owner.name + '는 친구에게 선물하고 다이아몬드 16개를 받았다', {importance: 5});
-              wish.complete('친구에게 선물하고 다이아몬드 16개를 받음');
+              memory.remember(owner.name + '는 친구에게 선물하고 황금 당근 16개를 받았다', {importance: 5});
+              wish.complete('친구에게 선물하고 황금 당근 16개를 받음');
               script.stop('contract fulfilled');
             });
 
