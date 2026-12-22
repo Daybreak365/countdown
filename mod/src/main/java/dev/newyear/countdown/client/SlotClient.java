@@ -63,17 +63,7 @@ public final class SlotClient {
         boolean busy = be.phase == SlotBlockEntity.SPINNING;
         boolean mineSpin = busy && be.player != null && be.player.equals(mc.player.getUUID());
 
-        // 오른쪽 위: 진행, 줄 베팅·판돈과 내 칩
-        int lb = busy ? be.lineBet : be.lineBetNow();
-        Component phase = !busy ? Component.translatable("casino.newyearcountdown.slot.hud.idle")
-                : mineSpin ? Component.translatable("casino.newyearcountdown.slot.hud.spinning")
-                : Component.translatable("casino.newyearcountdown.slot.hud.other", be.playerName);
-        int y = 22;
-        ctx.text(font, phase, w - 8 - font.width(phase), y, 0xFFFFFFFF, true);
-        y += 11;
-        Component money = Component.translatable("casino.newyearcountdown.slot.hud.money", CasinoChips.format(lb), CasinoChips.format(SlotRules.totalBet(lb)),
-                CasinoChips.format(CasinoBank.chipValue(mc.player)));
-        ctx.text(font, money, w - 8 - font.width(money), y, 0xFFFFE9A8, true);
+        CasinoHud.corner(ctx, "slot", CasinoBank.chipValue(mc.player));
 
         // 조준점 아래: 조작 안내 한 줄
         Hover h = hover();

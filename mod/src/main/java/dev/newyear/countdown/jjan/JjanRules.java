@@ -137,6 +137,13 @@ public final class JjanRules {
         return s;
     }
 
+    /** 표시값이 여기 닿으면 필름이 끊긴다 (만취 0.8 을 한참 지나, 화면 흔들림이 끝까지 간 곳. 소주 열 잔쯤). */
+    public static final double BLACKOUT = 1.4;
+
+    public static boolean blackout(double displayed) {
+        return displayed >= BLACKOUT;
+    }
+
     public static final String[] STAGE_KEYS = {"sober", "good", "tipsy", "dizzy", "drunk"};
 
     /**

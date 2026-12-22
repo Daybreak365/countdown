@@ -46,13 +46,13 @@ public final class SebaePose {
         return start != null && Minecraft.getInstance().level != null && age(start) < Sebae.TOTAL;
     }
 
-    private static float smooth(float x) {
+    static float smooth(float x) {
         x = Mth.clamp(x, 0f, 1f);
         return x * x * (3f - 2f * x);
     }
 
     /** (시간, 값) 쌍을 차례로 받아 키프레임 사이를 부드럽게 잇는다. */
-    private static float track(float t, float... kv) {
+    static float track(float t, float... kv) {
         if (t <= kv[0]) return kv[1];
         for (int i = 0; i + 3 < kv.length; i += 2) {
             float t0 = kv[i], v0 = kv[i + 1], t1 = kv[i + 2], v1 = kv[i + 3];

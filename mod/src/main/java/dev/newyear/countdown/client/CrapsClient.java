@@ -2,6 +2,7 @@ package dev.newyear.countdown.client;
 
 import dev.newyear.countdown.ModReg;
 import dev.newyear.countdown.casino.Casino;
+import dev.newyear.countdown.casino.CasinoBank;
 import dev.newyear.countdown.casino.CrapsBlockEntity;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
@@ -50,7 +51,7 @@ public final class CrapsClient {
         if (pos == null || !(mc.level.getBlockEntity(pos) instanceof CrapsBlockEntity be)) return;
         long now = mc.level.getGameTime();
         boolean turn = mine(be) && be.open();
-        ZoneTableClient.corner(ctx, be, Component.translatable("block.newyearcountdown.craps_table.short"), status(be, now), turn, CrapsRenderer::ink);
+        CasinoHud.corner(ctx, "craps", CasinoBank.chipValue(mc.player));
         int cx = ctx.guiWidth() / 2, cy = ctx.guiHeight() / 2 + 12;
         if (mine(be) && be.phase == CrapsBlockEntity.SHAKE) {
             ctx.centeredText(mc.font, Component.translatable("casino.newyearcountdown.chinchiro.hint.release"), cx, cy, ZoneTableClient.ACT);

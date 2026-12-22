@@ -25,6 +25,14 @@ public abstract class MinecraftMixin {
         if (mc.player != null && dev.newyear.countdown.client.fishing.FishingClient.onUse(mc.player)) ci.cancel();
     }
 
+    /** 블랙아웃: 쓰러져 있는 동안의 키와 클릭은 버린다. */
+    @Inject(method = "handleKeybinds", at = @At("HEAD"), cancellable = true)
+    private void newyearcountdown$blackout(CallbackInfo ci) {
+        if (!dev.newyear.countdown.client.BlackoutPose.mine()) return;
+        dev.newyear.countdown.client.BlackoutPose.dropKeys((Minecraft) (Object) this);
+        ci.cancel();
+    }
+
     @Inject(method = "startAttack", at = @At("HEAD"), cancellable = true)
     private void newyearcountdown$sip(CallbackInfoReturnable<Boolean> cir) {
         if (JjanClient.onAttack()) cir.setReturnValue(false);

@@ -1,14 +1,20 @@
 package dev.newyear.countdown.client;
 
+import dev.newyear.countdown.casino.CasinoChips;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.HitResult;
 
 /**
- * 카지노 화면 표시(오른쪽 위 진행·칩 줄)는 한 번에 테이블 하나만 그린다: 조준점이 가리키는 테이블, 없으면 9블록 안 가장 가까운 테이블.
+ * 카지노 화면 표시(오른쪽 위 게임 이름·칩 줄)는 한 번에 테이블 하나만 그린다: 조준점이 가리키는 테이블, 없으면 9블록 안 가장 가까운 테이블.
  * 룰렛·돌림판·블랙잭·포커·바카라·다이사이·크랩스·파클·친치로·슬롯머신이 가까이 모여 있어도 글이 겹치지 않는다. 렌더러가 매 프레임 seen 으로 거리를 알려 준다.
  */
 final class CasinoHud {
+    private static final String CHIP = "\uE9A3";
+
     private static BlockPos nearPos;
     private static double nearDist;
     private static long nearNanos;
@@ -52,5 +58,15 @@ final class CasinoHud {
         BlockPos h = hovered();
         if (h != null) return h;
         return nearPos != null && System.nanoTime() - nearNanos < 300_000_000L && nearDist < 9 ? nearPos : null;
+    }
+
+    /** 오른쪽 위에는 게임 이름과 칩 아이콘 + 내 칩, 이 두 줄만. 진행과 점수는 테이블의 전광판이 보여 준다. */
+    static void corner(GuiGraphicsExtractor ctx, String game, long chips) {
+        Font font = Minecraft.getInstance().font;
+        Component name = Component.translatable("casino.newyearcountdown.name." + game);
+        ctx.text(font, name, ctx.guiWidth() - 8 - font.width(name), 22, 0xFFFFFFFF, true);
+        int x = ctx.guiWidth() - 8 - font.width(CasinoChips.format(chips));
+        ctx.text(font, CasinoChips.format(chips), x, 34, 0xFFFFE9A8, true);
+        ctx.text(font, CHIP, x - 3 - font.width(CHIP), 34, 0xFFFFFFFF, false);   // 흰색이어야 아이콘이 제 색으로 보인다
     }
 }

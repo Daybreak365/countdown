@@ -206,4 +206,13 @@ class JjanRulesTest {
         assertEquals(51, JjanRules.chugTicks(1.0));
         assertTrue(JjanRules.chugTicks(0.3) < JjanRules.chugTicks(1.0));
     }
+
+    @Test
+    void 만취를_한참_넘겨야_쓰러진다() {
+        assertFalse(JjanRules.blackout(0));
+        assertFalse(JjanRules.blackout(1.0), "만취 단계에 들어선 것만으로는 버틴다");
+        assertFalse(JjanRules.blackout(1.35));
+        assertTrue(JjanRules.blackout(1.41));
+        assertFalse(JjanRules.blackout(Double.NaN), "이상한 값은 말짱");
+    }
 }

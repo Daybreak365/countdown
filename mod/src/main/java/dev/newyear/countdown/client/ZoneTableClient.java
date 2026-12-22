@@ -1,15 +1,11 @@
 package dev.newyear.countdown.client;
 
 import dev.newyear.countdown.casino.Casino;
-import dev.newyear.countdown.casino.CasinoBank;
 import dev.newyear.countdown.casino.CasinoChips;
 import dev.newyear.countdown.casino.TableKind;
 import dev.newyear.countdown.casino.ZoneTableEntity;
 import java.util.UUID;
-import java.util.function.IntUnaryOperator;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.BlockHitResult;
@@ -66,28 +62,6 @@ final class ZoneTableClient {
     static Hover hover(TableKind<? extends ZoneTableEntity> kind, BlockPos pos) {
         Hover h = hover(kind);
         return h != null && h.pos.equals(pos) ? h : null;
-    }
-
-    private static void right(GuiGraphicsExtractor ctx, Font font, Component t, int y, int color) {
-        ctx.text(font, t, ctx.guiWidth() - 8 - font.width(t), y, color, true);
-    }
-
-    /** 오른쪽 위: 게임과 건 칩, 진행, 가진 칩, 칸마다 내가 건 칩. */
-    static void corner(GuiGraphicsExtractor ctx, ZoneTableEntity be, Component game, Component status, boolean mine, IntUnaryOperator color) {
-        Minecraft mc = Minecraft.getInstance();
-        Font font = mc.font;
-        long stake = stake(be);
-        int y = 22;
-        right(ctx, font, stake > 0 ? Component.translatable(K + "hud.game_stake", game, CasinoChips.format(stake)) : game, y, 0xFFCFC4F2);
-        right(ctx, font, status, y += 11, mine ? ACT : 0xFFFFFFFF);
-        right(ctx, font, Component.translatable("casino.newyearcountdown.farkle.hud.money", CasinoChips.format(CasinoBank.chipValue(mc.player))), y += 11, 0xFFFFE9A8);
-        y += 3;
-        int rows = 0;
-        for (ZoneTableEntity.Bet b : be.bets) {
-            if (!b.player.equals(me()) || ++rows > 12) continue;
-            boolean won = be.settled() && b.back > b.value(), lost = be.settled() && b.back == 0;
-            right(ctx, font, Component.translatable(K + "hud.row", be.zoneName(b.zone), CasinoChips.format(b.value())), y += 11, won ? ACT : lost ? 0xFF8A8F98 : color.applyAsInt(b.zone));
-        }
     }
 
     /** 칸을 가리킬 때의 안내 (걸 수 없는 때면 null). */

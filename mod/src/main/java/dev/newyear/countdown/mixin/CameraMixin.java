@@ -82,6 +82,17 @@ public abstract class CameraMixin {
             }
             JjanClient.frame();
             if (detached || entity == null) return;
+            float[] out = dev.newyear.countdown.client.BlackoutPose.camera(entity.getUUID(), self.yRot(), self.xRot());
+            if (out != null) {   // 블랙아웃: 쓰러지는 머리를 따라간다
+                Vec3 e = self.position();
+                setRotation(out[2], out[3]);
+                rotation.rotationYXZ(Mth.PI - out[2] * Mth.DEG_TO_RAD, -out[3] * Mth.DEG_TO_RAD, out[4]);
+                forwards.set(0, 0, -1).rotate(rotation);
+                up.set(0, 1, 0).rotate(rotation);
+                left.set(-1, 0, 0).rotate(rotation);
+                setPosition(e.x - Mth.sin(out[2] * Mth.DEG_TO_RAD) * out[0], e.y - out[1], e.z + Mth.cos(out[2] * Mth.DEG_TO_RAD) * out[0]);
+                return;
+            }
             float[] off = SebaePose.cameraOffset(entity.getUUID());
             if (off == null) return;
             float yaw = self.yRot();

@@ -37,7 +37,7 @@ m.box(14, 16, 11.2, 15.6, 16.8, 13, "mat/gold"); b.part("end_l", m, None, "!left
 m = Model(); m.box(7.4, 0, 2.6, 8.6, 7, 3.8, "mat/iron"); m.box(7.4, 0, 11.4, 8.6, 14, 12.4, "mat/iron"); b.part("mid", m, None, "left,right"); m = Model(); snow_cap(m, 0, 2.4, 16, 11.6, 7.9, 1, 9); m.box(0, 15, 11.9, 16, 15.7, 13.3, "mat/snow"); b.part("snow", m, {"snowy": "true"})
 
 b = Block("street_lamp", "빈티지 가로등", "Vintage Street Lamp", "decor_outdoor", cells=[[0, 0, 0], [0, 1, 0], [0, 2, 0]], sound="metal", map="black", light=15, light_when="glow=on", particle="mat/iron", props={"facing": F, "style": ["single", "double"], "snowy": B, "part": {"min": 0, "max": 2}},
-          defaults={"facing": "north", "style": "single", "snowy": "true", "part": "0"}, shapes=[dict(when={"part": "2"}, boxes=[[3, 0, 3, 13, 16, 13]]), dict(boxes=[[5, 0, 5, 11, 16, 11]], collision=[[6, 0, 6, 10, 16, 10]])], items=[{"style": "single", "snowy": "true"}, {"style": "double", "snowy": "true"}, {"style": "single", "snowy": "false"}], tip=["높이 3칸."], note="세로 3칸 구조물. 빛은 맨 위 칸(part=2)에서 나온다.")
+          defaults={"facing": "north", "style": "single", "snowy": "true", "part": "0"}, shapes=[dict(when={"part": "2"}, boxes=[[3, 0, 3, 13, 16, 13]]), dict(boxes=[[5, 0, 5, 11, 16, 11]], collision=[[6, 0, 6, 10, 16, 10]])], items=[{"style": "single", "snowy": "true"}, {"style": "double", "snowy": "true"}, {"style": "single", "snowy": "false"}], tip=["높이 3.7칸. 위에 한 칸을 비워 두세요."], note="세로 3칸 구조물이고 등갓은 그 위로 0.7칸 더 올라간다 (위 칸은 비워 둘 것). 빛은 맨 위 칸(part=2)에서 나온다.")
 b.opt.update(light_when="part=2")
 
 
@@ -58,6 +58,7 @@ for st in ("single", "double"):
         else:
             m.box(2, 36, 7.4, 14, 37.2, 8.6, "mat/iron"); m.octo(8, 8, 1.8, 35.4, 37.8, "mat/gold"); m.octo(8, 8, .8, 37.8, 41, "mat/iron"); m.octo(8, 8, 1.1, 41, 42.4, "mat/gold")
             for x in (2.6, 13.4): m.box(x - .3, 34.8, 7.7, x + .3, 36, 8.3, "mat/iron"); lantern(m, x, 27.6, 8, .7, sn)
+        m = Model().add(m, s=1.25, about=(8, 0, 8))   # 칸 수는 그대로 두고 크게: 이미 놓은 가로등도 함께 커진다
         b.split(st + ("_snow" if sn else ""), m, {"style": st, "snowy": str(sn).lower()})
 
 b = Block("patio_heater", "겨울 야외 난로", "Patio Heater", "decor_outdoor", cells=[[0, 0, 0], [0, 1, 0]], sound="metal", map="metal", light=12, light_prop="lit", toggle="lit", particle="mat/brushed", props={"lit": B, "part": {"min": 0, "max": 1}}, defaults={"lit": "true", "part": "0"},

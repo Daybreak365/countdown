@@ -18,6 +18,6 @@ public abstract class FirstPersonHandsMixin {
     private void newyearcountdown$hideWhileBowing(CallbackInfo ci) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player != null && SebaePose.isBowing(mc.player.getUUID())) ci.cancel();
-        else if (dev.newyear.countdown.client.JjanCamera.active()) ci.cancel();
+        else if (dev.newyear.countdown.client.JjanCamera.active() || dev.newyear.countdown.client.BlackoutPose.mine()) ci.cancel();
     }
 }

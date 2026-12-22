@@ -43,6 +43,8 @@ public abstract class AvatarRendererMixin {
         }
         if (state.nameTagAttachment == null) return;
         float[] off = SebaePose.cameraOffset(entity.getUUID());
+        float drop = dev.newyear.countdown.client.BlackoutPose.drop(entity.getUUID());
+        if (drop > 0) state.nameTagAttachment = state.nameTagAttachment.subtract(0, drop, 0);
         if (off != null) state.nameTagAttachment = state.nameTagAttachment.subtract(0, off[0], 0);
     }
 

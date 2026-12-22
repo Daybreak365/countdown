@@ -87,15 +87,7 @@ public final class LotteryClient {
         Bag bag = bag(mc.player.getInventory());
         long chips = CasinoBank.chipValue(mc.player);
 
-        // 오른쪽 위: 내 칩, 가방의 복권
-        int y = 22;
-        Component money = Component.translatable(K + "hud.money", CasinoChips.format(chips));
-        ctx.text(font, money, w - 8 - font.width(money), y, 0xFFFFE9A8, true);
-        y += 11;
-        if (bag.unscratched() + bag.wins() > 0) {
-            Component tickets = Component.translatable(K + "hud.bag", bag.unscratched(), bag.wins());
-            ctx.text(font, tickets, w - 8 - font.width(tickets), y, 0xFFFFFFFF, true);
-        }
+        CasinoHud.corner(ctx, "lottery", chips);
 
         // 조준점 아래: 조작 안내 한 줄
         Hover h = hover();

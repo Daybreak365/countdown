@@ -87,7 +87,7 @@ public final class Sebae {
     }
 
     private static void start(ServerPlayer p) {
-        if (ACTIVE.containsKey(p.getUUID())) return;
+        if (ACTIVE.containsKey(p.getUUID()) || dev.newyear.countdown.jjan.JjanBlackout.isOut(p)) return;
         if (!p.onGround() || p.isPassenger() || p.isSleeping() || p.isSwimming() || p.isSpectator() || p.isFallFlying()) {
             p.sendOverlayMessage(Component.translatable("sebae.newyearcountdown.cannot").withStyle(ChatFormatting.GRAY));
             return;

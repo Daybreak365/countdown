@@ -17,6 +17,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class EntityMixin {
     @Inject(method = "turn", at = @At("HEAD"), cancellable = true)
     private void newyearcountdown$captureLook(double cursorDeltaX, double cursorDeltaY, CallbackInfo ci) {
+        if ((Object) this == Minecraft.getInstance().player && dev.newyear.countdown.client.BlackoutPose.mine()) {   // 쓰러져 있는 동안은 고개를 돌릴 수 없다
+            ci.cancel();
+            return;
+        }
         if (BellSession.isActive() && (Object) this == Minecraft.getInstance().player) {
             BellSession.addLook(cursorDeltaX * 0.15);
             ci.cancel();

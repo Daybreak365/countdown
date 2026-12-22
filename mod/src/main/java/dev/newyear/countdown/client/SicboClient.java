@@ -2,6 +2,7 @@ package dev.newyear.countdown.client;
 
 import dev.newyear.countdown.ModReg;
 import dev.newyear.countdown.casino.Casino;
+import dev.newyear.countdown.casino.CasinoBank;
 import dev.newyear.countdown.casino.SicboBlockEntity;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
@@ -44,7 +45,7 @@ public final class SicboClient {
         if (mc.player == null || mc.level == null || mc.gui.hud.isHidden() || mc.gui.screen() != null) return;
         BlockPos pos = CasinoHud.target();
         if (pos == null || !(mc.level.getBlockEntity(pos) instanceof SicboBlockEntity be)) return;
-        ZoneTableClient.corner(ctx, be, Component.translatable("block.newyearcountdown.sicbo_table.short"), status(be, mc.level.getGameTime()), false, SicboRenderer::ink);
+        CasinoHud.corner(ctx, "sicbo", CasinoBank.chipValue(mc.player));
         ZoneTableClient.Hover h = ZoneTableClient.hover(Casino.SICBO);
         Component hint = h == null ? null : hint(be, h);
         if (hint != null) ctx.centeredText(mc.font, hint, ctx.guiWidth() / 2, ctx.guiHeight() / 2 + 12, ZoneTableClient.HINT);

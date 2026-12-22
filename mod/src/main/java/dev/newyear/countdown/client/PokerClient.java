@@ -204,33 +204,8 @@ public final class PokerClient {
         int active = be.activeSeat();
         boolean myTurn = mine >= 0 && active == mine;
 
-        // 오른쪽 위: 게임 · 진행 · 내 칩 · 팟
-        int y = 22;
-        Component game = be.mode == PokerBlockEntity.CASINO && be.inHand()
-                ? Component.translatable("casino.newyearcountdown.poker.hud.casino", CasinoChips.format(be.seats[Math.max(0, be.casinoSeat)].ante))
-                : Component.translatable("casino.newyearcountdown.poker.hud.holdem", CasinoChips.format(be.config.sb()), CasinoChips.format(be.config.bb()));
-        ctx.text(font, game, w - 8 - font.width(game), y, 0xFFB8E0E8, true);
-        y += 11;
-        Component phase = status(be, now);
-        ctx.text(font, phase, w - 8 - font.width(phase), y, myTurn ? 0xFFFFD54F : 0xFFFFFFFF, true);
-        y += 11;
-        Component money = mine >= 0
-                ? Component.translatable("casino.newyearcountdown.poker.hud.money_seated", CasinoChips.format(be.seats[mine].stack), CasinoChips.format(CasinoBank.chipValue(mc.player)))
-                : Component.translatable("casino.newyearcountdown.poker.hud.money", CasinoChips.format(CasinoBank.chipValue(mc.player)));
-        ctx.text(font, money, w - 8 - font.width(money), y, 0xFFFFE9A8, true);
-        y += 11;
-        long pot = be.pot();
-        if (be.bet != null && be.phase != PokerBlockEntity.RESULT) {
-            long onTable = 0;
-            for (long b : be.bet.bet) onTable += b;
-            Component potLine = Component.translatable("casino.newyearcountdown.poker.hud.pot", CasinoChips.format(pot + onTable));
-            ctx.text(font, potLine, w - 8 - font.width(potLine), y, 0xFFE8C46A, true);
-            if (myTurn && be.bet.toCall(mine) > 0) {
-                y += 11;
-                Component call = Component.translatable("casino.newyearcountdown.poker.hud.to_call", CasinoChips.format(be.bet.toCall(mine)));
-                ctx.text(font, call, w - 8 - font.width(call), y, 0xFFFFD54F, true);
-            }
-        }
+        // 앉아 있으면 자리에 가져간 칩, 아니면 가방의 칩
+        CasinoHud.corner(ctx, "poker", mine >= 0 ? be.seats[mine].stack : CasinoBank.chipValue(mc.player));
 
         // 핫바 오른쪽: 위 줄은 공용 카드 다섯 자리(아직 안 나온 자리는 빈 칸), 아래 줄은 내 카드 두 장과 지금 족보.
         // 판이 끝나면 이긴 다섯 장에 금 테를 두른다. 자리에 없거나 이번 판에 빠졌으면 공용 카드만.

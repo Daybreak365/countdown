@@ -2,6 +2,7 @@ package dev.newyear.countdown.client;
 
 import dev.newyear.countdown.ModReg;
 import dev.newyear.countdown.casino.Casino;
+import dev.newyear.countdown.casino.CasinoBank;
 import dev.newyear.countdown.casino.CasinoChips;
 import dev.newyear.countdown.casino.WheelBlockEntity;
 import dev.newyear.countdown.casino.WheelGame;
@@ -143,19 +144,8 @@ public final class WheelClient {
         int w = ctx.guiWidth(), hgt = ctx.guiHeight();
         WheelGame game = be.game();
 
-        // 오른쪽 위: 진행·내 칩
-        Component phase = switch (be.phase) {
-            case WheelBlockEntity.SPINNING -> Component.translatable("casino.newyearcountdown.hud.spinning");
-            case WheelBlockEntity.RESULT -> Component.translatable("casino.newyearcountdown.hud.result", game.resultText(be.result));
-            default -> be.bets.isEmpty() ? Component.translatable(game.key("hud.idle"))
-                    : Component.translatable("casino.newyearcountdown.wheel.hud.ready", be.bettors().size());
-        };
-        int y = 22;
-        ctx.text(font, phase, w - 8 - font.width(phase), y, 0xFFFFFFFF, true);
-        y += 11;
+        CasinoHud.corner(ctx, game.luck() ? "luck_wheel" : "wheel", CasinoBank.chipValue(mc.player));
         long mine = be.stakeOf(mc.player.getUUID());
-        Component money = Component.translatable("casino.newyearcountdown.hud.money", CasinoChips.format(chipValue(mc.player.getInventory())), CasinoChips.format(mine));
-        ctx.text(font, money, w - 8 - font.width(money), y, 0xFFFFE9A8, true);
 
         // 조준점 아래: 조작 안내 한 줄
         if (h == null) return;

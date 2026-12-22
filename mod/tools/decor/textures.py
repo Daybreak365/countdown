@@ -1,4 +1,6 @@
 """재질·카펫·벽·전구 텍스처를 그린다. 모두 코드로 그리므로 저작권 걱정이 없고 언제든 다시 만들 수 있다."""
+import shutil
+from pathlib import Path
 import json
 import math
 
@@ -640,6 +642,10 @@ def palette():
 
 def icon(name, draw):
     """32×32 아이템 그림. draw(d) 는 128 좌표에 그린다."""
+    made = Path(__file__).parent / "icons" / f"{name}.png"   # 사람이 그린 그림이 있으면 그대로 쓴다
+    if made.exists():
+        shutil.copyfile(made, ITEM / f"{name}.png")
+        return
     im = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
     draw(ImageDraw.Draw(im))
     save(name, im.resize((32, 32), Image.LANCZOS), ITEM)

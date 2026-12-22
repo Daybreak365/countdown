@@ -89,10 +89,6 @@ public final class ChinchiroClient {
         };
     }
 
-    private static void right(GuiGraphicsExtractor ctx, Font font, Component t, int y, int color) {
-        ctx.text(font, t, ctx.guiWidth() - 8 - font.width(t), y, color, true);
-    }
-
     private static void renderHud(GuiGraphicsExtractor ctx, DeltaTracker tick) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null || mc.gui.hud.isHidden() || mc.gui.screen() != null) return;
@@ -104,24 +100,7 @@ public final class ChinchiroClient {
         int me = mySeat(be);
         boolean myTurn = me >= 0 && be.deciding() == me;
 
-        int y = 22;
-        long mine = me < 0 ? 0 : be.seats[me].paid;
-        right(ctx, font, me >= 0 && me == be.parent ? Component.translatable(K + "hud.game_parent") : mine > 0 ? Component.translatable(K + "hud.game_stake", CasinoChips.format(mine))
-                : Component.translatable(K + "hud.game"), y, 0xFFCFC4F2);
-        right(ctx, font, status(be, now), y += 11, myTurn ? 0xFFFFD54F : 0xFFFFFFFF);
-        right(ctx, font, Component.translatable("casino.newyearcountdown.farkle.hud.money", CasinoChips.format(CasinoBank.chipValue(mc.player))), y += 11, 0xFFFFE9A8);
-        if (be.inGame()) {
-            // 부모가 맨 위, 그 아래 자식들이 차례대로
-            y += 3;
-            for (int i = -1; i < ChinchiroTable.SEATS; i++) {
-                int s = i < 0 ? be.parent : i;
-                ChinchiroBlockEntity.Seat seat = be.seats[s];
-                if (i == be.parent || !seat.playing) continue;
-                Component hand = seat.hand == null ? Component.literal("…") : ChinchiroBlockEntity.handName(seat.hand);
-                right(ctx, font, Component.translatable(s == be.parent ? K + "hud.parent" : s == be.turn ? K + "hud.row_turn" : K + "hud.row", be.nameOf(s), hand), y += 11,
-                        s == me ? 0xFFFFD54F : s == be.turn ? 0xFFFFFFFF : 0xFFB8BECC);
-            }
-        }
+        CasinoHud.corner(ctx, "chinchiro", CasinoBank.chipValue(mc.player));
         drawDice(ctx, font, be);
 
         int cx = ctx.guiWidth() / 2, cy = ctx.guiHeight() / 2 + 12;

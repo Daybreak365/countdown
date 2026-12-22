@@ -113,10 +113,6 @@ public final class FarkleClient {
         };
     }
 
-    private static void right(GuiGraphicsExtractor ctx, Font font, Component t, int y, int color) {
-        ctx.text(font, t, ctx.guiWidth() - 8 - font.width(t), y, color, true);
-    }
-
     private static void renderHud(GuiGraphicsExtractor ctx, DeltaTracker tick) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null || mc.gui.hud.isHidden() || mc.gui.screen() != null) return;
@@ -128,21 +124,7 @@ public final class FarkleClient {
         int me = mySeat(be);
         boolean myTurn = me >= 0 && be.deciding() == me;
 
-        // 오른쪽 위: 목표·판돈, 진행, 가진 칩, 사람마다 점수
-        int y = 22;
-        right(ctx, font, be.stake > 0 ? Component.translatable(K + "hud.game_stake", CasinoChips.format(be.targetScore()), CasinoChips.format(be.stake))
-                : Component.translatable(K + "hud.game", CasinoChips.format(be.targetScore())), y, 0xFFCFC4F2);
-        right(ctx, font, status(be, now), y += 11, myTurn ? 0xFFFFD54F : 0xFFFFFFFF);
-        right(ctx, font, Component.translatable(K + "hud.money", CasinoChips.format(CasinoBank.chipValue(mc.player))), y += 11, 0xFFFFE9A8);
-        if (be.inGame()) {
-            y += 3;
-            for (int s = 0; s < be.seats.length; s++) {
-                FarkleBlockEntity.Seat seat = be.seats[s];
-                if (!seat.playing) continue;
-                right(ctx, font, Component.translatable(s == be.turn ? K + "hud.score_turn" : K + "hud.score", be.nameOf(s), CasinoChips.format(seat.total)), y += 11,
-                        s == me ? 0xFFFFD54F : s == be.turn ? 0xFFFFFFFF : 0xFFB8BECC);
-            }
-        }
+        CasinoHud.corner(ctx, "farkle", CasinoBank.chipValue(mc.player));
         drawDice(ctx, font, be);
 
         // 조준점 아래: 조작 안내 한 줄

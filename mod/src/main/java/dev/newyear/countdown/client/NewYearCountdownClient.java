@@ -77,6 +77,7 @@ public class NewYearCountdownClient implements ClientModInitializer {
             OmikujiHud.sync();
             WishBook.clear();
             SebaePose.clear();
+            BlackoutPose.clear();
             PhotoBoothSession.reset();
             PhotoPose.clear();
             JjanClient.clear();
@@ -95,6 +96,8 @@ public class NewYearCountdownClient implements ClientModInitializer {
         // AI 소원 엔진 (첫눈): 선언형 UI 연산 수신 + HUD
         HudElementRegistry.addLast(ModReg.id("wish_ai"), dev.newyear.countdown.client.ai.AiHud::render);
         HudElementRegistry.addLast(ModReg.id("replay_progress"), dev.newyear.countdown.client.replay.ReplayExport::renderHud);
+        HudElementRegistry.addLast(ModReg.id("blackout"), BlackoutPose::renderHud);   // 눈꺼풀은 다른 모든 것 위에
+        ClientPlayNetworking.registerGlobalReceiver(dev.newyear.countdown.jjan.JjanBlackout.StateS2C.ID, (payload, context) -> BlackoutPose.receive(payload));
         ClientPlayNetworking.registerGlobalReceiver(dev.newyear.countdown.ai.net.AiPackets.UiS2C.ID,
                 (payload, context) -> dev.newyear.countdown.client.ai.AiClientState.apply(payload.json()));
 
@@ -227,6 +230,7 @@ public class NewYearCountdownClient implements ClientModInitializer {
             else SebaePose.stop(payload.player());
         });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            BlackoutPose.tick(client);
             dev.newyear.countdown.client.ai.RuntimeHud.tick(client);
             CountdownTicker.tick(client);
             while (replay.consumeClick()) {

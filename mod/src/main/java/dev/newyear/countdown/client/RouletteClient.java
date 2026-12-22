@@ -2,6 +2,7 @@ package dev.newyear.countdown.client;
 
 import dev.newyear.countdown.ModReg;
 import dev.newyear.countdown.casino.Casino;
+import dev.newyear.countdown.casino.CasinoBank;
 import dev.newyear.countdown.casino.CasinoChips;
 import dev.newyear.countdown.casino.RouletteBlockEntity;
 import dev.newyear.countdown.casino.RouletteLayout;
@@ -91,19 +92,7 @@ public final class RouletteClient {
         int w = ctx.guiWidth(), hgt = ctx.guiHeight();
         double time = mc.level.getGameTime();
 
-        // 오른쪽 위: 진행·내 칩
-        Component phase = switch (be.phase) {
-            case RouletteBlockEntity.SPINNING -> Component.translatable("casino.newyearcountdown.hud.spinning");
-            case RouletteBlockEntity.RESULT -> Component.translatable("casino.newyearcountdown.hud.result", RouletteBlockEntity.numberText(be.result));
-            default -> be.deadline < 0 ? Component.translatable("casino.newyearcountdown.hud.idle")
-                    : Component.translatable("casino.newyearcountdown.hud.betting", (int) Math.ceil(Math.max(0, be.deadline - time) / 20.0));
-        };
-        int y = 22;
-        ctx.text(font, phase, w - 8 - font.width(phase), y, 0xFFFFFFFF, true);
-        y += 11;
-        long mine = be.stakeOf(mc.player.getUUID());
-        Component money = Component.translatable("casino.newyearcountdown.hud.money", CasinoChips.format(chipValue(mc.player.getInventory())), CasinoChips.format(mine));
-        ctx.text(font, money, w - 8 - font.width(money), y, 0xFFFFE9A8, true);
+        CasinoHud.corner(ctx, "roulette", CasinoBank.chipValue(mc.player));
 
         // 조준점 아래: 가리키는 자리
         if (h == null) return;

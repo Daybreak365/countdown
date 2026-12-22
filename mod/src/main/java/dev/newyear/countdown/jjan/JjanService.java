@@ -234,6 +234,7 @@ public final class JjanService {
         SAVED.remove(p.getUUID());
         LEGS.remove(p.getUUID());
         LEGS_NOTICE.remove(p.getUUID());
+        JjanBlackout.forget(p.getUUID());
     }
 
     private static void save(MinecraftServer server, UUID id) {
@@ -255,6 +256,7 @@ public final class JjanService {
         SAVED.clear();
         LEGS.clear();
         LEGS_NOTICE.clear();
+        JjanBlackout.clear();
         TABLES.clear();
     }
 
@@ -339,6 +341,7 @@ public final class JjanService {
             v[0] = JjanRules.decay(v[0], dt);
             v[1] = JjanRules.approachDisplayed(v[1], v[0], dt);
         }
+        JjanBlackout.tick(server);
         if (server.getTickCount() % 20 != 0) return;
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             double shown = displayed(p.getUUID());

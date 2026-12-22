@@ -86,27 +86,8 @@ public final class BlackjackClient {
         long now = mc.level.getGameTime();
         UUID me = mc.player.getUUID();
 
-        // 오른쪽 위: 진행 · 내 칩
-        Component phase = switch (be.phase) {
-            case BlackjackBlockEntity.SHUFFLE -> Component.translatable("casino.newyearcountdown.blackjack.status.shuffle");
-            case BlackjackBlockEntity.DEALING -> Component.translatable("casino.newyearcountdown.blackjack.status.dealing");
-            case BlackjackBlockEntity.INSURANCE -> Component.translatable("casino.newyearcountdown.blackjack.status.insurance", BlackjackRenderer.secs(be.phaseEnd - now));
-            case BlackjackBlockEntity.PLAYING -> be.activeSeat >= 0 && me.equals(be.seats[be.activeSeat].player)
-                    ? Component.translatable("casino.newyearcountdown.blackjack.hud.my_turn", BlackjackRenderer.secs(be.turnEnd - now))
-                    : Component.translatable("casino.newyearcountdown.blackjack.status.turn", be.activeSeat >= 0 ? be.seats[be.activeSeat].name : "", BlackjackRenderer.secs(be.turnEnd - now));
-            case BlackjackBlockEntity.DEALER -> Component.translatable("casino.newyearcountdown.blackjack.status.dealer");
-            case BlackjackBlockEntity.RESULT -> Component.translatable("casino.newyearcountdown.hud.result",
-                    be.history.isEmpty() ? Component.empty() : BlackjackBlockEntity.dealerText(be.history.get(0)));
-            default -> be.anyTaken()
-                    ? Component.translatable("casino.newyearcountdown.blackjack.status.betting", BlackjackRenderer.secs(be.deadline - now), readyCount(be), be.players().size())
-                    : Component.translatable("casino.newyearcountdown.blackjack.status.idle");
-        };
-        int y = 22;
+        CasinoHud.corner(ctx, "blackjack", CasinoBank.chipValue(mc.player));
         boolean myTurn = be.phase == BlackjackBlockEntity.PLAYING && be.activeSeat >= 0 && me.equals(be.seats[be.activeSeat].player);
-        ctx.text(font, phase, w - 8 - font.width(phase), y, myTurn ? 0xFFFFD54F : 0xFFFFFFFF, true);
-        y += 11;
-        Component money = Component.translatable("casino.newyearcountdown.hud.money", CasinoChips.format(CasinoBank.chipValue(mc.player)), CasinoChips.format(be.stakeOf(me)));
-        ctx.text(font, money, w - 8 - font.width(money), y, 0xFFFFE9A8, true);
 
         // 조준점 아래: 조작 안내 한 줄
         if (h == null) {

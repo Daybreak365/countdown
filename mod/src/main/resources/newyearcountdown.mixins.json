@@ -25,6 +25,7 @@
     "ChatComponentMixin",
     "ChatSpoilerMixin",
     "MinecraftMixin",
+    "KeyboardInputMixin",
     "BufferBuilderMixin",
     "DrunkNauseaMixin",
     "JjanBlockOutlineMixin",

@@ -145,6 +145,7 @@ public final class Jjan {
         ServerLifecycleEvents.SERVER_STARTING.register(server -> JjanHappyHour.reset());
         ServerMobEffectEvents.AFTER_REMOVE.register((effect, entity, ctx) -> JjanService.effectRemoved(effect, entity));
         ServerLifecycleEvents.SERVER_STOPPING.register(JjanService::stopAll);
+        JjanBlackout.init();
         JjanCommands.register();
     }
 }
