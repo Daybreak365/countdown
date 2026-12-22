@@ -10,8 +10,8 @@
 <link rel="icon" href="assets/launcher-icon.png">
 <link rel="preload" href="assets/noto.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="base.css">
-<link rel="stylesheet" href="server.css?build=10">
-<script defer src="server.js?build=10"></script>
+<link rel="stylesheet" href="server.css?build=11">
+<script defer src="server.js?build=11"></script>
 <link rel="stylesheet" href="assets/rules/roulette.css?v=3">
 <script defer src="assets/rules/roulette.js?v=3"></script>
 <link rel="stylesheet" href="assets/drinks/prices.css?v=7">
@@ -697,6 +697,12 @@
     </a>
     <template><div class="detail casinoLesson">
       <div class="artHead"><div class="art tone2 casino-sicbo" aria-hidden="true"><img class="model" src="assets/casino/sicbo.webp" alt="" loading="lazy"></div><div class="featureName"><span>겨울 카지노</span><h2 id="featureTitle">다이사이</h2><p>주사위 세 개를 한 번에 흔들어 합계나 특정 숫자가 나올지 맞혀요. 여러 칸에 나눠 걸 수도 있어요.</p></div></div>
+      <div class="rulesClip">
+        <video width="1280" height="720" playsinline preload="none" poster="assets/rules/sicbo.webp?v=9" data-file="assets/rules/sicbo.mp4?v=9" aria-label="다이사이 한 판 설명 영상 · 한국어 음성 및 자막"></video>
+        <button class="clipCover" type="button" aria-label="다이사이 규칙 영상 재생, 105초"><span><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1q0-1 1-.5l11 6.7q1 .8 0 1.6l-11 6.7q-1 .5-1-.5z"/></svg>규칙 영상 보기 <small>1:45</small></span></button>
+        <p class="clipError" hidden>영상이 재생되지 않으면 <a href="assets/rules/sicbo.mp4?v=9" target="_blank" rel="noopener">새 창에서 영상 보기</a>를 눌러 주세요.</p>
+      </div>
+      <div class="ruleChapters" role="group" aria-label="다이사이 영상에서 장면 선택"><button type="button" data-seek="8.43" aria-label="칩 놓기 장면 재생, 0분 8초부터"><small>0:08</small>칩 놓기</button><button type="button" data-seek="45.23" aria-label="흔들기 장면 재생, 0분 45초부터"><small>0:45</small>흔들기</button><button type="button" data-seek="52.36" aria-label="세 칸 정산 장면 재생, 0분 52초부터"><small>0:52</small>세 칸 정산</button><button type="button" data-seek="74.81" aria-label="트리플 장면 재생, 1분 14초부터"><small>1:14</small>트리플</button></div>
       <div class="firstRound tableRules" data-game="sicbo">
         <h3>‘대’에 5칩 걸기</h3>
         <ol>
@@ -717,12 +723,6 @@
 <div class="entry"><dt><span class="pic" aria-hidden="true"><span class="tgDice" aria-hidden="true"><i style="--face:60%"></i></span></span>4·4·4라면 합 12만 맞아요</dt><dd>같은 세 칸에 걸어도 이번엔 트리플이라 대는 지고, 5도 나오지 않았어요. 합 12는 그대로 맞아서 <strong>40칩</strong>을 받아요.<span class="tgTip">트리플을 노리려면 통 앞의 <strong class="tgGreen">아무 트리플</strong>에 걸어요. 어떤 눈이 나올지까지 맞히려면 통 옆에 같은 눈 세 개가 그려진 칸을 고르세요. 4·4·4라면 <strong>아무 트리플</strong>과 <strong>4 트리플</strong>이 모두 맞고, 3 트리플은 틀려요.</span><details class="tgExtra"><summary>모든 칸의 배수 보기</summary>건 칩을 포함한 배수예요. 칸마다 계산하고 소수점 아래는 버려요.<table aria-label="다이사이의 칸별 배수" class="tgTable"><thead><tr><th scope="col">건 칸</th><th scope="col">맞힌 조건</th><th scope="col">배수</th></tr></thead><tbody><tr><th scope="row">소 · 대</th><td>해당 범위, 트리플 제외</td><td>2배</td></tr><tr><th scope="row">숫자</th><td>그 눈이 1개 / 2개 / 3개</td><td>2 / 3 / 4배</td></tr><tr><th scope="row">합</th><td>4 또는 17</td><td>68배</td></tr><tr><th scope="row">합</th><td>5 또는 16</td><td>34배</td></tr><tr><th scope="row">합</th><td>6 또는 15</td><td>20배</td></tr><tr><th scope="row">합</th><td>7 또는 14</td><td>14배</td></tr><tr><th scope="row">합</th><td>8 또는 13</td><td>9.5배</td></tr><tr><th scope="row">합</th><td>9 또는 12</td><td>8배</td></tr><tr><th scope="row">합</th><td>10 또는 11</td><td>7.5배</td></tr><tr><th scope="row">아무 트리플</th><td>같은 눈 세 개</td><td>34배</td></tr><tr><th scope="row">트리플 1~6</th><td>고른 눈 세 개</td><td>200배</td></tr></tbody></table></details></dd></div>
 <div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M2 3h20v14H2zM8 21h8m-4-4v4M6 13V9m6 4V6m6 7v-2"/></svg></span>지난 여덟 판 다시 보기</dt><dd>전광판에서 지난 여덟 판의 눈과 합을 확인해요. 다음 판에 내 칩을 놓기 전 <strong>지난 판 그대로</strong>를 누르면 직전과 같은 칸에 같은 금액을 걸어요.</dd></div>
 </dl>
-      <div class="rulesClip">
-        <video width="1280" height="720" playsinline preload="none" poster="assets/rules/sicbo.webp?v=9" data-file="assets/rules/sicbo.mp4?v=9" aria-label="다이사이 한 판 설명 영상 · 한국어 음성 및 자막"></video>
-        <button class="clipCover" type="button" aria-label="다이사이 규칙 영상 재생, 105초"><span><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1q0-1 1-.5l11 6.7q1 .8 0 1.6l-11 6.7q-1 .5-1-.5z"/></svg>규칙 영상 보기 <small>1:45</small></span></button>
-        <p class="clipError" hidden>영상이 재생되지 않으면 <a href="assets/rules/sicbo.mp4?v=9" target="_blank" rel="noopener">새 창에서 영상 보기</a>를 눌러 주세요.</p>
-      </div>
-      <div class="ruleChapters" role="group" aria-label="다이사이 영상에서 장면 선택"><button type="button" data-seek="8.43" aria-label="칩 놓기 장면 재생, 0분 8초부터"><small>0:08</small>칩 놓기</button><button type="button" data-seek="45.23" aria-label="흔들기 장면 재생, 0분 45초부터"><small>0:45</small>흔들기</button><button type="button" data-seek="52.36" aria-label="세 칸 정산 장면 재생, 0분 52초부터"><small>0:52</small>세 칸 정산</button><button type="button" data-seek="74.81" aria-label="트리플 장면 재생, 1분 14초부터"><small>1:14</small>트리플</button></div>
     </div></template>
   </article>
 <article data-key="casino-craps" data-tags="겨울 카지노 크랩스 Craps 주사위 던지는 곳 패스 돈패스 돈 패스 필드 포인트 ON 숫자 합계 배당">
@@ -734,6 +734,12 @@
     </a>
     <template><div class="detail casinoLesson">
       <div class="artHead"><div class="art tone1 casino-craps" aria-hidden="true"><img class="model" src="assets/casino/craps.webp" alt="" loading="lazy"></div><div class="featureName"><span>겨울 카지노</span><h2 id="featureTitle">크랩스</h2><p>주사위 두 개의 합으로 승부해요. 먼저 ‘패스’ 한 칸만 골라서 처음 던질 때와 목표가 생긴 뒤의 차이를 살펴봐요.</p></div></div>
+      <div class="rulesClip">
+        <video width="1280" height="720" playsinline preload="none" poster="assets/rules/craps.webp?v=9" data-file="assets/rules/craps.mp4?v=9" aria-label="크랩스 한 판 설명 영상 · 한국어 음성 및 자막"></video>
+        <button class="clipCover" type="button" aria-label="크랩스 규칙 영상 재생, 114초"><span><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1q0-1 1-.5l11 6.7q1 .8 0 1.6l-11 6.7q-1 .5-1-.5z"/></svg>규칙 영상 보기 <small>1:54</small></span></button>
+        <p class="clipError" hidden>영상이 재생되지 않으면 <a href="assets/rules/craps.mp4?v=9" target="_blank" rel="noopener">새 창에서 영상 보기</a>를 눌러 주세요.</p>
+      </div>
+      <div class="ruleChapters" role="group" aria-label="크랩스 영상에서 장면 선택"><button type="button" data-seek="15.53" aria-label="던지기 장면 재생, 0분 15초부터"><small>0:15</small>던지기</button><button type="button" data-seek="29.6" aria-label="포인트 장면 재생, 0분 29초부터"><small>0:29</small>포인트</button><button type="button" data-seek="72.85" aria-label="첫 굴림 장면 재생, 1분 12초부터"><small>1:12</small>첫 굴림</button><button type="button" data-seek="86.19" aria-label="필드·숫자 장면 재생, 1분 26초부터"><small>1:26</small>필드·숫자</button></div>
       <div class="firstRound tableRules" data-game="craps">
         <h3>‘패스’에 걸고 8 다시 맞히기</h3>
         <ol>
@@ -754,12 +760,6 @@
 <div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/items/chip_iron.png" class="pix" loading="lazy" alt=""></span>숫자 8에 건 20칩은 왜 그대로일까요?</dt><dd>뒤쪽 숫자 칸은 <strong>고른 합이 나올 때마다</strong> 딴 칩을 받아요. 숫자 8에 철 칩 네 개를 놓고 8이 나오면 <strong>23칩은 가방에 들어오고, 20칩은 칸에 남아요.</strong> 다시 8이 나오면 23칩을 또 받아요. 다른 합이면 기다리고 7이면 남은 20칩을 잃어요.<details class="tgExtra"><summary>숫자 칸마다 20칩씩 걸었다면?</summary>표시된 배수에는 칸에 남는 20칩도 포함돼요. 소수점 아래는 버려요.<table aria-label="크랩스 숫자 칸에 20칩을 걸고 맞혔을 때 가방에 추가되는 칩" class="tgTable"><thead><tr><th scope="col">건 숫자</th><th scope="col">표시 배수</th><th scope="col">받는 칩</th></tr></thead><tbody><tr><th scope="row">4 · 10</th><td>2.8배</td><td>36칩</td></tr><tr><th scope="row">5 · 9</th><td>2.4배</td><td>28칩</td></tr><tr><th scope="row">6 · 8</th><td>2.15배</td><td>23칩</td></tr></tbody></table></details><span class="tgTip">포인트가 8이라도 <strong>패스와 숫자 8은 별개</strong>예요. 패스에만 걸었다면 8을 다시 맞혀도 숫자 8의 몫은 따로 받지 않아요. 숫자 칸에 남은 칩을 빼고 싶다면 다음 굴림을 시작하기 전에 회수하세요.</span></dd></div>
 <div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/items/keys_shift.png" class="pix" loading="lazy" alt=""></span>칩을 빼려면 흔들기 전에</dt><dd><kbd>Shift</kbd>를 누른 채 칸을 우클릭하면 그 칸의 내 칩을 회수해요. 왼쪽 <strong>던지는 곳</strong>에서 같은 조작을 하면 지금 뺄 수 있는 내 칩을 전부 돌려받아요.</dd></div>
 </dl>
-      <div class="rulesClip">
-        <video width="1280" height="720" playsinline preload="none" poster="assets/rules/craps.webp?v=9" data-file="assets/rules/craps.mp4?v=9" aria-label="크랩스 한 판 설명 영상 · 한국어 음성 및 자막"></video>
-        <button class="clipCover" type="button" aria-label="크랩스 규칙 영상 재생, 114초"><span><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1q0-1 1-.5l11 6.7q1 .8 0 1.6l-11 6.7q-1 .5-1-.5z"/></svg>규칙 영상 보기 <small>1:54</small></span></button>
-        <p class="clipError" hidden>영상이 재생되지 않으면 <a href="assets/rules/craps.mp4?v=9" target="_blank" rel="noopener">새 창에서 영상 보기</a>를 눌러 주세요.</p>
-      </div>
-      <div class="ruleChapters" role="group" aria-label="크랩스 영상에서 장면 선택"><button type="button" data-seek="15.53" aria-label="던지기 장면 재생, 0분 15초부터"><small>0:15</small>던지기</button><button type="button" data-seek="29.6" aria-label="포인트 장면 재생, 0분 29초부터"><small>0:29</small>포인트</button><button type="button" data-seek="72.85" aria-label="첫 굴림 장면 재생, 1분 12초부터"><small>1:12</small>첫 굴림</button><button type="button" data-seek="86.19" aria-label="필드·숫자 장면 재생, 1분 26초부터"><small>1:26</small>필드·숫자</button></div>
     </div></template>
   </article>
 <article data-key="casino-farkle" data-tags="겨울 카지노 Farkle 주사위 게임 파클 테이블 점수표 눈사람전 핫 다이스">
@@ -771,6 +771,12 @@
     </a>
     <template><div class="detail casinoLesson">
       <div class="artHead"><div class="art tone3 casino-farkle" aria-hidden="true"><img class="model" src="assets/casino/farkle_table.webp" alt="" loading="lazy"></div><div class="featureName"><span>겨울 카지노</span><h2 id="featureTitle">주사위 게임 · 파클</h2><p>주사위 여섯 개에서 골라낸 점수를 모아 겨뤄요. 남은 주사위를 더 굴렸는데 점수가 하나도 안 나오면 이번 차례에 모은 점수가 사라져요.</p></div></div>
+      <div class="rulesClip">
+        <video width="1280" height="720" playsinline preload="none" poster="assets/rules/farkle.webp?v=2" data-file="assets/rules/farkle.mp4?v=2" aria-label="주사위 게임 · 파클 한 판 설명 영상 · 한국어 음성 및 자막"></video>
+        <button class="clipCover" type="button" aria-label="주사위 게임 · 파클 규칙 영상 재생, 87초"><span><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1q0-1 1-.5l11 6.7q1 .8 0 1.6l-11 6.7q-1 .5-1-.5z"/></svg>규칙 영상 보기 <small>1:27</small></span></button>
+        <p class="clipError" hidden>영상이 재생되지 않으면 <a href="assets/rules/farkle.mp4?v=2" target="_blank" rel="noopener">새 창에서 영상 보기</a>를 눌러 주세요.</p>
+      </div>
+      <div class="ruleChapters" role="group" aria-label="파클 영상에서 장면 선택"><button type="button" data-seek="6" aria-label="참가하기 장면 재생, 6초부터"><small>0:06</small>참가하기</button><button type="button" data-seek="25" aria-label="눈 고르기 장면 재생, 25초부터"><small>0:25</small>눈 고르기</button><button type="button" data-seek="47" aria-label="450 받기 장면 재생, 47초부터"><small>0:47</small>450 받기</button><button type="button" data-seek="59" aria-label="더 굴리기 장면 재생, 59초부터"><small>0:59</small>더 굴리기</button></div>
       <div class="firstRound tableRules" data-game="farkle">
         <h3>첫 차례에 450점 받기</h3>
         <ol>
@@ -821,12 +827,6 @@
 <div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/items/chip_gold.png" class="pix" loading="lazy" alt=""></span>눈사람과의 승부</dt><dd>친구끼리 겨룰 땐 수수료가 없어요. 눈사람을 이기면 눈사람이 건 칩에서 5%를 떼요. 100칩을 걸고 이기면 내 칩을 합쳐 195칩을 받아요. 규칙이 헷갈리면 눈사람을 우클릭하세요.<span class="farkleTip">20칩씩 건 눈사람전이라면 이길 때 39칩을 받고, 비기면 20칩을 돌려받아요. 지면 처음 건 20칩을 잃어요.</span></dd></div>
 <div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/items/keys_shift.png" class="pix" loading="lazy" alt=""></span>시간이 다 되거나 자리를 뜨면</dt><dd>선택 시간은 <strong>30초</strong>예요. 처음부터 굴리지 않으면 0점으로 넘어가요. 굴린 뒤에는 고른 조합으로 멈추고, 선택이 비었거나 점수가 안 되면 가장 높은 조합으로 받아요. 연달아 두 차례를 비우면 기권이에요.<span class="farkleTip">시작 전에 <kbd>Shift</kbd>를 누르고 내 자리를 우클릭하면 칩을 돌려받고 일어나요. 칩을 든 채로도 돼요. <strong>경기 중</strong>에는 같은 동작을 4초 안에 두 번 하면 기권하고 판돈을 잃어요. 끝난 뒤 같은 금액으로 다시 하려면 <strong>한 판 더</strong>를 누르세요.</span></dd></div>
 </dl>
-      <div class="rulesClip">
-        <video width="1280" height="720" playsinline preload="none" poster="assets/rules/farkle.webp?v=2" data-file="assets/rules/farkle.mp4?v=2" aria-label="주사위 게임 · 파클 한 판 설명 영상 · 한국어 음성 및 자막"></video>
-        <button class="clipCover" type="button" aria-label="주사위 게임 · 파클 규칙 영상 재생, 87초"><span><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1q0-1 1-.5l11 6.7q1 .8 0 1.6l-11 6.7q-1 .5-1-.5z"/></svg>규칙 영상 보기 <small>1:27</small></span></button>
-        <p class="clipError" hidden>영상이 재생되지 않으면 <a href="assets/rules/farkle.mp4?v=2" target="_blank" rel="noopener">새 창에서 영상 보기</a>를 눌러 주세요.</p>
-      </div>
-      <div class="ruleChapters" role="group" aria-label="파클 영상에서 장면 선택"><button type="button" data-seek="6" aria-label="참가하기 장면 재생, 6초부터"><small>0:06</small>참가하기</button><button type="button" data-seek="25" aria-label="눈 고르기 장면 재생, 25초부터"><small>0:25</small>눈 고르기</button><button type="button" data-seek="47" aria-label="450 받기 장면 재생, 47초부터"><small>0:47</small>450 받기</button><button type="button" data-seek="59" aria-label="더 굴리기 장면 재생, 59초부터"><small>0:59</small>더 굴리기</button></div>
     </div></template>
   </article>
 <article data-key="casino-baccarat" data-tags="겨울 카지노 바카라 Baccarat 뱅커 방커 타이 플레이어 페어 전적판 눈사람 딜러 셋째 카드 딜 내추럴 슈">
@@ -838,6 +838,12 @@
     </a>
     <template><div class="detail casinoLesson">
       <div class="artHead"><div class="art tone4 casino-baccarat" aria-hidden="true"><img class="model" src="assets/casino/baccarat.webp" alt="" loading="lazy"></div><div class="featureName"><span>겨울 카지노</span><h2 id="featureTitle">바카라</h2><p>파란 쪽과 빨간 쪽 중 어느 쪽이 이길지, 아니면 비길지 맞혀요. 양쪽 카드 합의 끝자리가 9에 더 가까운 쪽이 이겨요.</p></div></div>
+      <div class="rulesClip">
+        <video width="1280" height="720" playsinline preload="none" poster="assets/rules/baccarat.webp?v=8" data-file="assets/rules/baccarat.mp4?v=9" aria-label="바카라 한 판 설명 영상 · 한국어 음성 및 자막"></video>
+        <button class="clipCover" type="button" aria-label="바카라 규칙 영상 재생, 71초"><span><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1q0-1 1-.5l11 6.7q1 .8 0 1.6l-11 6.7q-1 .5-1-.5z"/></svg>규칙 영상 보기 <small>1:11</small></span></button>
+        <p class="clipError" hidden>영상이 재생되지 않으면 <a href="assets/rules/baccarat.mp4?v=9" target="_blank" rel="noopener">새 창에서 영상 보기</a>를 눌러 주세요.</p>
+      </div>
+      <div class="ruleChapters" role="group" aria-label="바카라 영상에서 장면 선택"><button type="button" data-seek="8.05" aria-label="베팅 칸 장면 재생, 0분 8초부터"><small>0:08</small>베팅 칸</button><button type="button" data-seek="22.65" aria-label="칩 놓기 장면 재생, 0분 22초부터"><small>0:22</small>칩 놓기</button><button type="button" data-seek="38" aria-label="자동 공개 장면 재생, 0분 38초부터"><small>0:38</small>자동 공개</button><button type="button" data-seek="53.1" aria-label="정산 장면 재생, 0분 53초부터"><small>0:53</small>정산</button></div>
       <div class="firstRound tableRules" data-game="baccarat">
         <h3>파란 칸에 5칩 걸어 보기</h3>
         <ol>
@@ -863,12 +869,6 @@
 <div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/items/chip_diamond.png" class="pix" loading="lazy" alt=""></span>한 판에 두 칸이 맞았어요</dt><dd>뱅커에 20칩, 뱅커 페어에 5칩을 걸었어요. 플레이어는 8과 7로 5점이라 한 장 더 받아요. 셋째 카드 10이 0점이라 여전히 5점이고, 뱅커는 6점에서 멈춰요.<div class="tgMatch"><span class="tgHand tgBlue"><strong>플레이어</strong><span class="tgCards" aria-hidden="true"><i style="background-position:-224px -0px"></i><i style="background-position:-192px -48px"></i><i style="background-position:-288px -144px"></i></span><span>8 + 7 + 0 = 15<br><b>끝자리 5점</b></span></span><span class="tgHand tgPink"><strong>뱅커</strong><span class="tgCards" aria-hidden="true"><i style="background-position:-64px -48px"></i><i style="background-position:-64px -0px"></i></span><span>3 + 3 = 6<br><b>6점 승리 · 페어</b></span></span></div>뱅커가 6으로 이겨 30칩, 첫 두 장이 3으로 같아서 페어로 60칩을 받아요. 총 <strong>90칩</strong>에서 처음 건 25칩을 빼면 <strong>65칩 이익</strong>이에요.</dd></div>
 <div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18"/></svg></span>전적판 읽기와 지난 판 그대로</dt><dd>파란 원은 플레이어 승리, 빨간 원은 뱅커 승리예요. 연승하면 아래로, 승자가 바뀌면 다음 열로 이어져요. 빗금은 타이, 귀퉁이 점은 페어예요. 카드 8벌 중 60장 미만이 남아 다시 섞으면 전적판도 비워져요.<span class="tgTip">다음 판에 칩을 놓기 전 <strong>지난 판 그대로</strong>를 우클릭하면 같은 칸에 같은 금액을 걸어요. 그만할 때는 정산 뒤 새로 칩을 놓지 않고 자리를 떠나면 돼요. 눈사람이나 전적판을 우클릭하면 규칙도 볼 수 있어요.</span></dd></div>
       </dl>
-      <div class="rulesClip">
-        <video width="1280" height="720" playsinline preload="none" poster="assets/rules/baccarat.webp?v=8" data-file="assets/rules/baccarat.mp4?v=9" aria-label="바카라 한 판 설명 영상 · 한국어 음성 및 자막"></video>
-        <button class="clipCover" type="button" aria-label="바카라 규칙 영상 재생, 71초"><span><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1q0-1 1-.5l11 6.7q1 .8 0 1.6l-11 6.7q-1 .5-1-.5z"/></svg>규칙 영상 보기 <small>1:11</small></span></button>
-        <p class="clipError" hidden>영상이 재생되지 않으면 <a href="assets/rules/baccarat.mp4?v=9" target="_blank" rel="noopener">새 창에서 영상 보기</a>를 눌러 주세요.</p>
-      </div>
-      <div class="ruleChapters" role="group" aria-label="바카라 영상에서 장면 선택"><button type="button" data-seek="8.05" aria-label="베팅 칸 장면 재생, 0분 8초부터"><small>0:08</small>베팅 칸</button><button type="button" data-seek="22.65" aria-label="칩 놓기 장면 재생, 0분 22초부터"><small>0:22</small>칩 놓기</button><button type="button" data-seek="38" aria-label="자동 공개 장면 재생, 0분 38초부터"><small>0:38</small>자동 공개</button><button type="button" data-seek="53.1" aria-label="정산 장면 재생, 0분 53초부터"><small>0:53</small>정산</button></div>
     </div></template>
   </article>
 <article data-key="casino-chinchiro" data-tags="겨울 카지노 친치로 친치로린 Chinchiro 주사위 다다미 사발 부모 하기 눈사람 핀조로 조로 시고로 히후미 쇼벤 수수료 판돈">
@@ -880,6 +880,12 @@
     </a>
     <template><div class="detail casinoLesson">
       <div class="artHead"><div class="art tone5 casino-chinchiro" aria-hidden="true"><img class="model" src="assets/casino/chinchiro.webp" alt="" loading="lazy"></div><div class="featureName"><span>겨울 카지노</span><h2 id="featureTitle">친치로</h2><p>주사위 세 개를 던져 눈사람과 겨뤄요. 딱 두 개가 같다면 그 둘을 지우고 남은 숫자가 내 점수예요.</p></div></div>
+      <div class="rulesClip">
+        <video width="1280" height="720" playsinline preload="none" poster="assets/rules/chinchiro.webp?v=8" data-file="assets/rules/chinchiro.mp4?v=8.2" aria-label="친치로 한 판 설명 영상 · 한국어 음성 및 자막"></video>
+        <button class="clipCover" type="button" aria-label="친치로 규칙 영상 재생, 142초"><span><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1q0-1 1-.5l11 6.7q1 .8 0 1.6l-11 6.7q-1 .5-1-.5z"/></svg>규칙 영상 보기 <small>2:22</small></span></button>
+        <p class="clipError" hidden>영상이 재생되지 않으면 <a href="assets/rules/chinchiro.mp4?v=8.2" target="_blank" rel="noopener">새 창에서 영상 보기</a>를 눌러 주세요.</p>
+      </div>
+      <div class="ruleChapters" role="group" aria-label="친치로 영상에서 장면 선택"><button type="button" data-seek="19" aria-label="참가하기 장면 재생, 0분 19초부터"><small>0:19</small>참가하기</button><button type="button" data-seek="36" aria-label="점수 비교 장면 재생, 0분 36초부터"><small>0:36</small>점수 비교</button><button type="button" data-seek="78" aria-label="다시 던지기 장면 재생, 1분 18초부터"><small>1:18</small>다시 던지기</button><button type="button" data-seek="98" aria-label="특수 조합 장면 재생, 1분 38초부터"><small>1:38</small>특수 조합</button></div>
       <div class="firstRound tableRules" data-game="chinchiro">
         <h3>짝을 빼고 남은 숫자로 겨루기</h3>
         <ol>
@@ -943,12 +949,6 @@
     <button type="button" data-roll="123" aria-pressed="false"><b>1·2·3</b>히후미</button>
   </div>
 </div>
-      <div class="rulesClip">
-        <video width="1280" height="720" playsinline preload="none" poster="assets/rules/chinchiro.webp?v=8" data-file="assets/rules/chinchiro.mp4?v=8.2" aria-label="친치로 한 판 설명 영상 · 한국어 음성 및 자막"></video>
-        <button class="clipCover" type="button" aria-label="친치로 규칙 영상 재생, 142초"><span><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1q0-1 1-.5l11 6.7q1 .8 0 1.6l-11 6.7q-1 .5-1-.5z"/></svg>규칙 영상 보기 <small>2:22</small></span></button>
-        <p class="clipError" hidden>영상이 재생되지 않으면 <a href="assets/rules/chinchiro.mp4?v=8.2" target="_blank" rel="noopener">새 창에서 영상 보기</a>를 눌러 주세요.</p>
-      </div>
-      <div class="ruleChapters" role="group" aria-label="친치로 영상에서 장면 선택"><button type="button" data-seek="19" aria-label="참가하기 장면 재생, 0분 19초부터"><small>0:19</small>참가하기</button><button type="button" data-seek="36" aria-label="점수 비교 장면 재생, 0분 36초부터"><small>0:36</small>점수 비교</button><button type="button" data-seek="78" aria-label="다시 던지기 장면 재생, 1분 18초부터"><small>1:18</small>다시 던지기</button><button type="button" data-seek="98" aria-label="특수 조합 장면 재생, 1분 38초부터"><small>1:38</small>특수 조합</button></div>
     </div></template>
   </article>
 <article data-key="casino-roulette" data-tags="겨울 카지노 룰렛 숫자 스플릿 코너 트리오 퍼스트 포 스트리트 식스 라인 다즌 빨강 검정 홀짝 EVEN ODD 중복 겹치기 배당 정산">
@@ -960,6 +960,12 @@
     </a>
     <template><div class="detail casinoLesson">
       <div class="artHead"><div class="art tone1 casino-roulette" aria-hidden="true"><img class="model" src="assets/roulette_table.webp" alt="" loading="lazy"></div><div class="featureName"><span>겨울 카지노</span><h2 id="featureTitle">눈뭉치 룰렛</h2><p>눈뭉치가 멈출 번호를 맞혀요. 번호 하나를 고르거나 빨강처럼 여러 번호가 포함된 조건에 함께 걸 수 있어요.</p></div></div>
+      <div class="rulesClip">
+        <video width="1280" height="720" playsinline preload="none" poster="assets/rules/roulette.webp?v=3" data-file="assets/rules/roulette.mp4?v=3" aria-label="눈뭉치 룰렛 칸별 범위와 중복 베팅 설명 영상 · 한국어 음성 및 자막"></video>
+        <button class="clipCover" type="button" aria-label="눈뭉치 룰렛 규칙 영상 재생, 2분 7초"><span><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1q0-1 1-.5l11 6.7q1 .8 0 1.6l-11 6.7q-1 .5-1-.5z"/></svg>규칙 영상 보기 <small>2:07</small></span></button>
+        <p class="clipError" hidden>영상이 재생되지 않으면 <a href="assets/rules/roulette.mp4?v=3" target="_blank" rel="noopener">새 창에서 영상 보기</a>를 눌러 주세요.</p>
+      </div>
+      <div class="ruleChapters" role="group" aria-label="눈뭉치 룰렛 영상에서 장면 선택"><button type="button" data-seek="8" aria-label="숫자와 선 장면 재생, 0분 8초부터"><small>0:08</small>숫자와 선</button><button type="button" data-seek="44" aria-label="바깥 칸 장면 재생, 0분 44초부터"><small>0:44</small>바깥 칸</button><button type="button" data-seek="81" aria-label="겹쳐 걸기 장면 재생, 1분 21초부터"><small>1:21</small>겹쳐 걸기</button><button type="button" data-seek="104" aria-label="결과 비교 장면 재생, 1분 44초부터"><small>1:44</small>결과 비교</button></div>
       <div class="firstRound tableRules" data-game="roulette">
         <h3>7번과 빨강에 함께 걸기</h3>
         <ol>
@@ -1004,12 +1010,6 @@
         </div>
         <div class="rgReadout" role="status" aria-atomic="true"><strong></strong><span></span></div>
       </roulette-guide>
-      <div class="rulesClip">
-        <video width="1280" height="720" playsinline preload="none" poster="assets/rules/roulette.webp?v=3" data-file="assets/rules/roulette.mp4?v=3" aria-label="눈뭉치 룰렛 칸별 범위와 중복 베팅 설명 영상 · 한국어 음성 및 자막"></video>
-        <button class="clipCover" type="button" aria-label="눈뭉치 룰렛 규칙 영상 재생, 2분 7초"><span><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1q0-1 1-.5l11 6.7q1 .8 0 1.6l-11 6.7q-1 .5-1-.5z"/></svg>규칙 영상 보기 <small>2:07</small></span></button>
-        <p class="clipError" hidden>영상이 재생되지 않으면 <a href="assets/rules/roulette.mp4?v=3" target="_blank" rel="noopener">새 창에서 영상 보기</a>를 눌러 주세요.</p>
-      </div>
-      <div class="ruleChapters" role="group" aria-label="눈뭉치 룰렛 영상에서 장면 선택"><button type="button" data-seek="8" aria-label="숫자와 선 장면 재생, 0분 8초부터"><small>0:08</small>숫자와 선</button><button type="button" data-seek="44" aria-label="바깥 칸 장면 재생, 0분 44초부터"><small>0:44</small>바깥 칸</button><button type="button" data-seek="81" aria-label="겹쳐 걸기 장면 재생, 1분 21초부터"><small>1:21</small>겹쳐 걸기</button><button type="button" data-seek="104" aria-label="결과 비교 장면 재생, 1분 44초부터"><small>1:44</small>결과 비교</button></div>
     </div></template>
   </article>
 <article data-key="casino-wheel" data-tags="겨울 카지노 행운의 돌림판 색동 오방색 복 레버">
@@ -1021,6 +1021,11 @@
     </a>
     <template><div class="detail casinoLesson">
       <div class="artHead"><div class="art tone2 casino-wheel" aria-hidden="true"><img class="model" src="assets/fortune_wheel.webp" alt="" loading="lazy"></div><div class="featureName"><span>겨울 카지노</span><h2 id="featureTitle">일반 돌림판</h2><p>멈췄을 때 맨 위 바늘이 가리킬 색을 맞혀요. 맞히면 그 색에 건 금액에 바늘이 가리킨 배수를 곱해 받아요.</p></div></div>
+      <div class="rulesClip">
+        <video width="1280" height="720" playsinline preload="none" poster="assets/rules/wheel.webp?v=2" data-file="assets/rules/wheel.mp4?v=2" aria-label="일반 돌림판 한 판 설명 영상 · 한국어 음성 및 자막"></video>
+        <button class="clipCover" type="button" aria-label="일반 돌림판 규칙 영상 재생, 31초"><span><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1q0-1 1-.5l11 6.7q1 .8 0 1.6l-11 6.7q-1 .5-1-.5z"/></svg>규칙 영상 보기 <small>0:31</small></span></button>
+        <p class="clipError" hidden>영상이 재생되지 않으면 <a href="assets/rules/wheel.mp4?v=2" target="_blank" rel="noopener">새 창에서 영상 보기</a>를 눌러 주세요.</p>
+      </div>
       <div class="firstRound tableRules" data-game="wheel">
         <h3>파란 칸 10곳에 함께 걸기</h3>
         <ol>
@@ -1039,11 +1044,6 @@
 <div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/items/keys_mouse.png" class="pix" loading="lazy" alt=""></span>레버를 당겨야 시작해요</dt><dd>시간 제한은 없어요. ‘레버를 당기세요!’가 보이면 <strong>칩을 건 사람 중 한 명</strong>이 오른쪽 레버를 우클릭해요. 혼자서도 가능해요. 레버가 살짝 흔들리기만 하면 이 테이블에 내 칩이 있는지 확인하세요.<br>돌기 시작하면 칩을 바꿀 수 없어요. 약 6.4초 뒤 맨 위 바늘이 가리키는 색과 테이블에서 빛나는 칸이 당첨이에요. 그 색에 건 칩에만 배수를 곱해 자동으로 받아요. ‘복’이 나오면 그 색에 건 사람이 없어도 팡파르가 울려요.<br>결과가 뜨고 5초 뒤 다음 판을 시작할 수 있어요. 지난 결과는 받침대에서 최근 8개까지 볼 수 있어요.</dd></div>
 <div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/items/chip_gold.png" class="pix" loading="lazy" alt=""></span>맞혀도 본전일 수 있어요</dt><dd>이번에는 철 칩을 <strong>흰색에 한 장, 파랑에 한 장</strong> 놓아 총 10칩을 걸어 볼게요. 한 판에 한 색만 맞아요. 배수에 처음 건 칩이 포함되니 받은 양에서 두 곳에 건 10칩을 빼면 실제로 얼마나 늘었는지 알 수 있어요.<table class="tgTable" aria-label="흰색과 파랑에 5칩씩 놓은 예시"><thead><tr><th scope="col">멈춘 색</th><th scope="col">받는 칩</th><th scope="col">손익</th></tr></thead><tbody><tr><td>흰색</td><td>5 × 2 = 10칩</td><td>본전</td></tr><tr><td>파랑</td><td>5 × 4 = 20칩</td><td>+10칩</td></tr><tr><td>다른 색</td><td>두 곳 모두 0칩</td><td>−10칩</td></tr></tbody></table></dd></div>
 </dl>
-      <div class="rulesClip">
-        <video width="1280" height="720" playsinline preload="none" poster="assets/rules/wheel.webp?v=2" data-file="assets/rules/wheel.mp4?v=2" aria-label="일반 돌림판 한 판 설명 영상 · 한국어 음성 및 자막"></video>
-        <button class="clipCover" type="button" aria-label="일반 돌림판 규칙 영상 재생, 31초"><span><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1q0-1 1-.5l11 6.7q1 .8 0 1.6l-11 6.7q-1 .5-1-.5z"/></svg>규칙 영상 보기 <small>0:31</small></span></button>
-        <p class="clipError" hidden>영상이 재생되지 않으면 <a href="assets/rules/wheel.mp4?v=2" target="_blank" rel="noopener">새 창에서 영상 보기</a>를 눌러 주세요.</p>
-      </div>
     </div></template>
   </article>
 <article data-key="casino-luck" data-tags="겨울 카지노 위험도 낮음 보통 높음 꽝 레버">
@@ -1055,6 +1055,11 @@
     </a>
     <template><div class="detail casinoLesson">
       <div class="artHead"><div class="art tone3 casino-luck" aria-hidden="true"><img class="model" src="assets/luck_wheel_high.webp" alt="" loading="lazy"></div><div class="featureName"><span>겨울 카지노</span><h2 id="featureTitle">복불복 돌림판 3종</h2><p>위험도가 다른 세 기계 중 하나를 골라요. 돌림판이 멈춘 칸의 배수에 따라 받은 칩이 처음보다 늘거나 줄어요.</p></div></div>
+      <div class="rulesClip">
+        <video width="1280" height="720" playsinline preload="none" poster="assets/rules/luck.webp?v=2" data-file="assets/rules/luck.mp4?v=2" aria-label="복불복 돌림판 3종 한 판 설명 영상 · 한국어 음성 및 자막"></video>
+        <button class="clipCover" type="button" aria-label="복불복 돌림판 3종 규칙 영상 재생, 36초"><span><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1q0-1 1-.5l11 6.7q1 .8 0 1.6l-11 6.7q-1 .5-1-.5z"/></svg>규칙 영상 보기 <small>0:36</small></span></button>
+        <p class="clipError" hidden>영상이 재생되지 않으면 <a href="assets/rules/luck.mp4?v=2" target="_blank" rel="noopener">새 창에서 영상 보기</a>를 눌러 주세요.</p>
+      </div>
       <div class="firstRound tableRules" data-game="luck">
         <h3>위험 낮음에서 10칩 돌리기</h3>
         <ol>
@@ -1074,11 +1079,6 @@
 <div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/items/luck_wheel_high.png" class="" loading="lazy" alt=""></span>위험 높음 · 포도주색 32칸</dt><dd><strong>색동 줄무늬 한 칸만 ×30</strong>이에요. 10칩을 걸었다면 이 한 칸에서만 300칩을 받고, 나머지 31칸에서는 10칩을 전부 잃어요.</dd></div>
 <div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/items/chip_gold.png" class="pix" loading="lazy" alt=""></span>‘돌려받음’이 떠도 내 칩이 줄었다면</dt><dd>표시된 배수에는 처음 건 칩도 들어 있어요. <strong>1보다 작은 배수</strong>는 일부만 돌아와요. 50칩을 걸고 ×0.2에 멈추면 10칩을 돌려받아 40칩 손해예요.<br>계산한 뒤 소수점 아래는 버려요. 1칩을 걸면 ×0.5는 0칩, ×1.2는 1칩이 돼요. 그래서 꽝이 없는 위험 낮음에서도 받는 칩이 없을 수 있어요. 10칩 단위로 계산하면 모든 배수가 정수로 딱 떨어져요.</dd></div>
 </dl>
-      <div class="rulesClip">
-        <video width="1280" height="720" playsinline preload="none" poster="assets/rules/luck.webp?v=2" data-file="assets/rules/luck.mp4?v=2" aria-label="복불복 돌림판 3종 한 판 설명 영상 · 한국어 음성 및 자막"></video>
-        <button class="clipCover" type="button" aria-label="복불복 돌림판 3종 규칙 영상 재생, 36초"><span><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1q0-1 1-.5l11 6.7q1 .8 0 1.6l-11 6.7q-1 .5-1-.5z"/></svg>규칙 영상 보기 <small>0:36</small></span></button>
-        <p class="clipError" hidden>영상이 재생되지 않으면 <a href="assets/rules/luck.mp4?v=2" target="_blank" rel="noopener">새 창에서 영상 보기</a>를 눌러 주세요.</p>
-      </div>
     </div></template>
   </article>
 <article data-key="casino-blackjack" data-tags="겨울 카지노 블랙 잭 21점 딜러 카드 히트 스탠드 보험">
@@ -1090,6 +1090,11 @@
     </a>
     <template><div class="detail casinoLesson">
       <div class="artHead"><div class="art tone4 casino-blackjack" aria-hidden="true"><img class="model" src="assets/blackjack_table.webp" alt="" loading="lazy"></div><div class="featureName"><span>겨울 카지노</span><h2 id="featureTitle">눈사람 블랙잭</h2><p>카드 합이 21을 넘으면 바로 져요. 21 이하에서 눈사람 딜러보다 점수가 높으면 이겨요.</p></div></div>
+      <div class="rulesClip">
+        <video width="1280" height="720" playsinline preload="none" poster="assets/rules/blackjack.webp?v=2" data-file="assets/rules/blackjack.mp4?v=2" aria-label="눈사람 블랙잭 한 판 설명 영상 · 한국어 음성 및 자막"></video>
+        <button class="clipCover" type="button" aria-label="눈사람 블랙잭 규칙 영상 재생, 37초"><span><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1q0-1 1-.5l11 6.7q1 .8 0 1.6l-11 6.7q-1 .5-1-.5z"/></svg>규칙 영상 보기 <small>0:37</small></span></button>
+        <p class="clipError" hidden>영상이 재생되지 않으면 <a href="assets/rules/blackjack.mp4?v=2" target="_blank" rel="noopener">새 창에서 영상 보기</a>를 눌러 주세요.</p>
+      </div>
       <div class="firstRound tableRules" data-game="blackjack">
         <h3>16점에서 한 장 더 받아 보기</h3>
         <ol>
@@ -1109,11 +1114,6 @@
 <div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/items/chip_iron.png" class="pix" loading="lazy" alt=""></span>더블과 스플릿은 언제 쓰나요?</dt><dd>어두운 버튼은 가진 칩이 모자란 거예요. 더블과 스플릿은 둘 다 처음 건 만큼의 칩을 더 내요. 5칩을 걸었다면 5칩이 더 필요해요.<details class="tgExtra"><summary>한 패에 두 배 걸기와 두 패로 나누기</summary><strong>더블</strong>은 처음 두 장을 보고 금액을 두 배로 올려요. 딱 한 장만 더 받고 자동으로 멈춰요. 5와 6에서 더블한 뒤 10이 오면 10칩을 건 21점 한 패가 돼요.<br><strong>스플릿</strong>은 8과 8처럼 점수가 같은 두 장을 나눠요. 8 한 장씩으로 시작하는 두 패에 각각 5칩을 걸고, 한 패씩 진행해 따로 정산해요. J와 K도 둘 다 10점이라 나눌 수 있어요.<span class="tgTip">기본 설정은 최대 네 패까지 나눌 수 있고 나눈 뒤 더블도 가능해요. 단, A 두 장을 나누면 한 장씩만 더 받고 다시 나눌 수 없어요. 나눈 패의 21점은 일반 21점으로 계산해요.</span></details></dd></div>
 <div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/items/chip_diamond.png" class="pix" loading="lazy" alt=""></span>보험과 서렌더를 물어본다면</dt><dd>딜러가 A를 보이면 10초 안에 <strong>보험</strong> 또는 <strong>안 함</strong>을 골라요. 안 함을 누르거나 시간이 지나면 추가로 칩을 내지 않아요. 딜러가 A나 10점짜리 카드를 보였을 때는 숨긴 카드부터 확인해요. 딜러가 블랙잭이면 내 차례가 오기 전에 정산해요.<details class="tgExtra"><summary>보험료와 포기할 때 돌려받는 칩</summary><strong>보험</strong>은 딜러의 숨은 카드가 10점일지에 따로 거는 거예요. 보험료는 건 칩의 절반으로 소수점은 버려요. 100칩을 걸고 보험료 50칩을 내면 딜러가 블랙잭일 때 보험료의 세 배인 150칩을 받아요. 블랙잭이 아니면 보험료만 잃고 본래 패로 계속해요.<br><strong>서렌더</strong>는 허용된 테이블에서만 보여요. 첫 두 장을 받은 뒤 첫 선택으로 포기하면 건 칩의 절반을 돌려받아요.</details></dd></div>
 </dl>
-      <div class="rulesClip">
-        <video width="1280" height="720" playsinline preload="none" poster="assets/rules/blackjack.webp?v=2" data-file="assets/rules/blackjack.mp4?v=2" aria-label="눈사람 블랙잭 한 판 설명 영상 · 한국어 음성 및 자막"></video>
-        <button class="clipCover" type="button" aria-label="눈사람 블랙잭 규칙 영상 재생, 37초"><span><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1q0-1 1-.5l11 6.7q1 .8 0 1.6l-11 6.7q-1 .5-1-.5z"/></svg>규칙 영상 보기 <small>0:37</small></span></button>
-        <p class="clipError" hidden>영상이 재생되지 않으면 <a href="assets/rules/blackjack.mp4?v=2" target="_blank" rel="noopener">새 창에서 영상 보기</a>를 눌러 주세요.</p>
-      </div>
     </div></template>
   </article>
 <article data-key="casino-poker" data-tags="겨울 카지노 텍사스홀덤 포커 족보 바이인 블라인드 플랍 턴 리버">
@@ -1125,6 +1125,11 @@
     </a>
     <template><div class="detail casinoLesson">
       <div class="artHead"><div class="art tone5 casino-poker" aria-hidden="true"><img class="model" src="assets/poker_table.webp" alt="" loading="lazy"></div><div class="featureName"><span>겨울 카지노</span><h2 id="featureTitle">포커 · 텍사스 홀덤</h2><p>친구와 각자 받은 두 장에 공용 카드 다섯 장을 합쳐요. 일곱 장 중 가장 강한 다섯 장을 만든 사람이 모인 칩을 가져가요.</p></div></div>
+      <div class="rulesClip">
+        <video width="1280" height="720" playsinline preload="none" poster="assets/rules/poker.webp?v=2" data-file="assets/rules/poker.mp4?v=2" aria-label="포커 · 텍사스 홀덤 한 판 설명 영상 · 한국어 음성 및 자막"></video>
+        <button class="clipCover" type="button" aria-label="포커 · 텍사스 홀덤 규칙 영상 재생, 45초"><span><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1q0-1 1-.5l11 6.7q1 .8 0 1.6l-11 6.7q-1 .5-1-.5z"/></svg>규칙 영상 보기 <small>0:45</small></span></button>
+        <p class="clipError" hidden>영상이 재생되지 않으면 <a href="assets/rules/poker.mp4?v=2" target="_blank" rel="noopener">새 창에서 영상 보기</a>를 눌러 주세요.</p>
+      </div>
       <div class="firstRound tableRules" data-game="poker">
         <h3>친구와 20칩씩 걸고 겨루기</h3>
         <ol>
@@ -1144,11 +1149,6 @@
 <div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/items/chip_diamond.png" class="pix" loading="lazy" alt=""></span>모인 칩은 누가 가져가나요?</dt><dd>이번 판에 다 같이 걸어 모은 칩을 <strong>팟</strong>이라고 해요. 나만 남고 모두 폴드하면 바로 팟을 가져가요. 끝까지 둘 이상 남으면 가장 강한 패가 이겨요. 공용 카드가 <strong>A·9·4·2·J</strong>이고 어느 쪽도 같은 무늬 다섯 장이 없다면 이렇게 비교해요.<div class="tgMatch"><span class="tgHand tgBlue"><strong>내 카드</strong><span class="tgCards" aria-hidden="true"><i style="background-position:-0px -0px"></i><i style="background-position:-192px -96px"></i></span><span>A와 7<br><b>A 원페어 · 승리</b></span></span><span class="tgHand tgPink"><strong>친구 카드</strong><span class="tgCards" aria-hidden="true"><i style="background-position:-384px -48px"></i><i style="background-position:-256px -144px"></i></span><span>K와 9<br><b>9 원페어</b></span></span></div>기본 수수료는 없어요. 둘이 100칩씩 냈다면 승자는 200칩을 받고, 완전히 같은 패라면 100칩씩 나눠 받아요.<details class="tgExtra"><summary>올인 금액이 다르거나 나눌 칩이 남으면?</summary>세 사람이 30·80·80칩을 냈다고 해 볼게요. 30칩으로 올인한 사람도 세 사람이 30칩씩 낸 90칩을 두고 끝까지 겨뤄요. 두 사람이 더 낸 50칩씩은 별도 팟으로 모여 그 둘만 100칩을 두고 겨뤄요. 더 베팅할 사람이 없으면 남은 카드가 자동으로 나와요.<span class="tgTip">비겨서 나눈 뒤 남는 칩은 D 왼쪽부터 이긴 사람 순으로 받아요. 수수료가 설정된 테이블은 플롭이 나왔을 때만 최대 빅 블라인드의 5배까지 떼요.</span></details></dd></div>
 <div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M3 7h18l-4-4M21 17H3l4 4"/></svg></span>칩을 더 가져오거나 돌려받기</dt><dd>판 사이에 <strong>내 자리 우클릭</strong>으로 칩을 더 가져와요. 그만할 때는 칩을 들고 있어도 <kbd>Shift</kbd>를 누른 채 내 자리를 우클릭하면 남은 칩을 돌려받고 일어나요. 진행 중에 나가면 바로 폴드하고 판이 끝난 뒤 정산해요. 칩이 다 떨어져도 판이 끝나면 자동으로 일어나요.<span class="tgTip">눈사람이나 규칙판을 우클릭하면 이 테이블의 입장 금액, 블라인드, 제한 시간과 수수료를 확인할 수 있어요.</span></dd></div>
 </dl>
-      <div class="rulesClip">
-        <video width="1280" height="720" playsinline preload="none" poster="assets/rules/poker.webp?v=2" data-file="assets/rules/poker.mp4?v=2" aria-label="포커 · 텍사스 홀덤 한 판 설명 영상 · 한국어 음성 및 자막"></video>
-        <button class="clipCover" type="button" aria-label="포커 · 텍사스 홀덤 규칙 영상 재생, 45초"><span><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1q0-1 1-.5l11 6.7q1 .8 0 1.6l-11 6.7q-1 .5-1-.5z"/></svg>규칙 영상 보기 <small>0:45</small></span></button>
-        <p class="clipError" hidden>영상이 재생되지 않으면 <a href="assets/rules/poker.mp4?v=2" target="_blank" rel="noopener">새 창에서 영상 보기</a>를 눌러 주세요.</p>
-      </div>
     </div></template>
   </article>
 <article data-key="casino-holdem" data-tags="겨울 카지노 카지노홀덤 딜러전 1인 앤티 포커 눈사람">
@@ -1160,6 +1160,11 @@
     </a>
     <template><div class="detail casinoLesson">
       <div class="artHead"><div class="art tone0 casino-holdem" aria-hidden="true"><img class="sprite" src="assets/chip_gold.png" alt="" loading="lazy"></div><div class="featureName"><span>겨울 카지노</span><h2 id="featureTitle">포커 · 카지노 홀덤</h2><p>혼자서 눈사람 딜러와 카드 다섯 장의 조합을 겨뤄요. 내 카드 두 장과 공용 카드 세 장을 보고 계속할지 한 번만 결정해요.</p></div></div>
+      <div class="rulesClip">
+        <video width="1280" height="720" playsinline preload="none" poster="assets/rules/holdem.webp?v=2" data-file="assets/rules/holdem.mp4?v=2" aria-label="포커 · 카지노 홀덤 한 판 설명 영상 · 한국어 음성 및 자막"></video>
+        <button class="clipCover" type="button" aria-label="포커 · 카지노 홀덤 규칙 영상 재생, 42초"><span><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1q0-1 1-.5l11 6.7q1 .8 0 1.6l-11 6.7q-1 .5-1-.5z"/></svg>규칙 영상 보기 <small>0:42</small></span></button>
+        <p class="clipError" hidden>영상이 재생되지 않으면 <a href="assets/rules/holdem.mp4?v=2" target="_blank" rel="noopener">새 창에서 영상 보기</a>를 눌러 주세요.</p>
+      </div>
       <div class="firstRound tableRules" data-game="holdem">
         <h3>하트 다섯 장으로 딜러 이기기</h3>
         <ol>
@@ -1178,11 +1183,6 @@
 <div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/items/chip_gold.png" class="pix" loading="lazy" alt=""></span>앤티와 콜은 따로 계산해요</dt><dd>앤티로 10칩을 낸 예시예요. 가운데 숫자는 <strong>추가로 받는 배수</strong>예요. 오른쪽은 처음 낸 10칩을 더한 값이고, 여기에 위 표의 콜 수령액을 합쳐요.<table class="tgTable" aria-label="카지노 홀덤 앤티 10칩 지급표"><thead><tr><th scope="col">내 족보</th><th scope="col">추가 배당</th><th scope="col">앤티 수령액</th></tr></thead><tbody><tr><th scope="row">로열 플러시</th><td>100배</td><td>1,010칩</td></tr><tr><th scope="row">스트레이트 플러시</th><td>20배</td><td>210칩</td></tr><tr><th scope="row">포카드</th><td>10배</td><td>110칩</td></tr><tr><th scope="row">풀하우스</th><td>3배</td><td>40칩</td></tr><tr><th scope="row">플러시</th><td>2배</td><td>30칩</td></tr><tr><th scope="row">스트레이트 이하</th><td>1배</td><td>20칩</td></tr></tbody></table></dd></div>
 <div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/items/chip_diamond.png" class="pix" loading="lazy" alt=""></span>하트 다섯 장으로 이긴 판</dt><dd>공용 카드가 <strong>2♥ · 6♥ · K♣ · 9♥ · 2♠</strong>예요. 나는 A♥와 8♥를 보태 하트 다섯 장으로 플러시를 만들었어요. 딜러는 K♦와 3♠를 들고 있어서 K와 2가 두 장씩인 투페어예요. 딜러가 자격을 갖췄고 내 플러시가 더 강해요.<span class="tgTip">앤티 10칩에 플러시 배당 20칩을 더해 30칩, 콜 20칩은 두 배로 40칩을 받아요. 받은 70칩에서 낸 30칩을 빼면 <strong>40칩 이익</strong>이에요.</span><details class="tgExtra"><summary>다음 판을 하거나 칩을 챙겨 나가려면?</summary>판 사이에 내 자리를 우클릭하면 칩을 더 가져와요. 혼자라면 ‘딜러전’을 다시 눌러 시작하고 다른 사람이 앉으면 다음 판부터 텍사스 홀덤으로 넘어가요. 눈사람이나 규칙판을 우클릭하면 딜러전 허용 여부와 실제 한도를 확인할 수 있어요.<span class="tgTip">칩을 들고 있어도 <kbd>Shift</kbd>를 누르고 내 자리를 우클릭하면 남은 칩을 되찾고 일어나요. 콜을 고민하는 중에 나가면 폴드 처리돼 앤티를 잃고 판이 끝난 뒤 정산해요.</span></details></dd></div>
 </dl>
-      <div class="rulesClip">
-        <video width="1280" height="720" playsinline preload="none" poster="assets/rules/holdem.webp?v=2" data-file="assets/rules/holdem.mp4?v=2" aria-label="포커 · 카지노 홀덤 한 판 설명 영상 · 한국어 음성 및 자막"></video>
-        <button class="clipCover" type="button" aria-label="포커 · 카지노 홀덤 규칙 영상 재생, 42초"><span><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1q0-1 1-.5l11 6.7q1 .8 0 1.6l-11 6.7q-1 .5-1-.5z"/></svg>규칙 영상 보기 <small>0:42</small></span></button>
-        <p class="clipError" hidden>영상이 재생되지 않으면 <a href="assets/rules/holdem.mp4?v=2" target="_blank" rel="noopener">새 창에서 영상 보기</a>를 눌러 주세요.</p>
-      </div>
     </div></template>
   </article>
 <article data-key="casino-slots" data-tags="겨울 카지노 잭팟 줄 베팅 릴 레버 스핀 SPIN">
@@ -1194,6 +1194,11 @@
     </a>
     <template><div class="detail casinoLesson">
       <div class="artHead"><div class="art tone1 casino-slots" aria-hidden="true"><img class="model" src="assets/slot_machine.webp" alt="" loading="lazy"></div><div class="featureName"><span>겨울 카지노</span><h2 id="featureTitle">눈꽃 슬롯머신</h2><p>세로로 도는 통을 릴이라고 해요. 세 통이 멈췄을 때 가로 또는 대각선으로 같은 무늬 세 개가 이어지면 당첨이에요.</p></div></div>
+      <div class="rulesClip">
+        <video width="1280" height="720" playsinline preload="none" poster="assets/rules/slots.webp?v=2" data-file="assets/rules/slots.mp4?v=2" aria-label="눈꽃 슬롯머신 한 판 설명 영상 · 한국어 음성 및 자막"></video>
+        <button class="clipCover" type="button" aria-label="눈꽃 슬롯머신 규칙 영상 재생, 38초"><span><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1q0-1 1-.5l11 6.7q1 .8 0 1.6l-11 6.7q-1 .5-1-.5z"/></svg>규칙 영상 보기 <small>0:38</small></span></button>
+        <p class="clipError" hidden>영상이 재생되지 않으면 <a href="assets/rules/slots.mp4?v=2" target="_blank" rel="noopener">새 창에서 영상 보기</a>를 눌러 주세요.</p>
+      </div>
       <div class="firstRound tableRules" data-game="slots">
         <h3>10칩으로 다섯 줄 돌리기</h3>
         <ol>
@@ -1213,11 +1218,6 @@
 <div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/items/chip_gold.png" class="pix" loading="lazy" alt=""></span>눈꽃 세 개와 잭팟</dt><dd>서버의 모든 기계가 함께 쓰는 추가 상금이 <strong>잭팟</strong>이에요. 4,000칩에서 시작해 판돈의 2%씩 쌓여요. 한 줄에 눈꽃 세 개가 모이면 줄 베팅의 250배를 받고 잭팟에서도 내 몫을 받아요.<details class="tgExtra"><summary>잭팟에서 받는 몫 계산하기</summary>한 줄에 건 금액을 200으로 나눈 비율만큼 받아요. 한 줄에 10칩이면 5%예요. 잭팟이 4,000칩일 때 이 줄에서는 기본 2,500칩과 잭팟 200칩을 합쳐 2,700칩을 받아요. 한 줄에 100칩이면 절반, 200칩이면 전액이에요.</details></dd></div>
 <div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M2 3h20v14H2zM8 21h8m-4-4v4M6 13V9m6 4V6m6 7v-2"/></svg></span>잭팟 전광판 읽기</dt><dd>현재 쌓인 잭팟과 마지막 당첨자의 이름, 당첨 금액이 보여요. 잭팟이 터지면 20초 동안 축하 화면이 떠요.</dd></div>
 </dl>
-      <div class="rulesClip">
-        <video width="1280" height="720" playsinline preload="none" poster="assets/rules/slots.webp?v=2" data-file="assets/rules/slots.mp4?v=2" aria-label="눈꽃 슬롯머신 한 판 설명 영상 · 한국어 음성 및 자막"></video>
-        <button class="clipCover" type="button" aria-label="눈꽃 슬롯머신 규칙 영상 재생, 38초"><span><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1q0-1 1-.5l11 6.7q1 .8 0 1.6l-11 6.7q-1 .5-1-.5z"/></svg>규칙 영상 보기 <small>0:38</small></span></button>
-        <p class="clipError" hidden>영상이 재생되지 않으면 <a href="assets/rules/slots.mp4?v=2" target="_blank" rel="noopener">새 창에서 영상 보기</a>를 눌러 주세요.</p>
-      </div>
     </div></template>
   </article>
 <article data-key="casino-lottery" data-tags="겨울 카지노 긁는복권 즉석복권 스크래치 눈꽃 맞추기 붉은 양 제야의 종 빙고">
@@ -1229,6 +1229,11 @@
     </a>
     <template><div class="detail casinoLesson">
       <div class="artHead"><div class="art tone2 casino-lottery" aria-hidden="true"><img class="model" src="assets/lottery_booth.webp" alt="" loading="lazy"></div><div class="featureName"><span>겨울 카지노</span><h2 id="featureTitle">즉석 복권 3종</h2><p>판매대에서 복권을 사서 은박을 긁어 보세요. 당첨되면 판매대로 돌아가 칩으로 바꿔야 해요.</p></div></div>
+      <div class="rulesClip">
+        <video width="1280" height="720" playsinline preload="none" poster="assets/rules/lottery.webp?v=2" data-file="assets/rules/lottery.mp4?v=2" aria-label="즉석 복권 3종 한 판 설명 영상 · 한국어 음성 및 자막"></video>
+        <button class="clipCover" type="button" aria-label="즉석 복권 3종 규칙 영상 재생, 39초"><span><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1q0-1 1-.5l11 6.7q1 .8 0 1.6l-11 6.7q-1 .5-1-.5z"/></svg>규칙 영상 보기 <small>0:39</small></span></button>
+        <p class="clipError" hidden>영상이 재생되지 않으면 <a href="assets/rules/lottery.mp4?v=2" target="_blank" rel="noopener">새 창에서 영상 보기</a>를 눌러 주세요.</p>
+      </div>
       <div class="firstRound tableRules" data-game="lottery">
         <h3>눈꽃 한 장 긁고 상금 받기</h3>
         <ol>
@@ -1249,11 +1254,6 @@
 <div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/items/chip_gold.png" class="pix" loading="lazy" alt=""></span>당첨됐는데 왜 칩이 그대로죠?</dt><dd>복권에 당첨 표시가 떠도 <strong>판매대의 탁상 종이나 눈사람을 우클릭</strong>해야 칩을 받아요. 가방 속에 다 긁은 당첨 복권이 여러 장이면 한 번에 정산해요. 덜 긁은 복권은 그대로 있으니 마저 긁어 주세요.</dd></div>
 <div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/items/lottery_snow.png" class="pix" loading="lazy" alt=""></span>전광판의 ‘나감’은 무슨 뜻인가요?</dt><dd>그 회차의 1등이 이미 나왔다는 뜻이에요. 해당 종류가 다 팔리면 다음 회차가 시작돼요. 전광판을 우클릭하거나 채팅에 <code>/casino lottery</code>를 입력해 회차와 남은 당첨 내역을 확인해요. 이미 팔렸지만 아직 다 긁지 않은 복권도 남은 당첨 수에 포함돼요.</dd></div>
 </dl>
-      <div class="rulesClip">
-        <video width="1280" height="720" playsinline preload="none" poster="assets/rules/lottery.webp?v=2" data-file="assets/rules/lottery.mp4?v=2" aria-label="즉석 복권 3종 한 판 설명 영상 · 한국어 음성 및 자막"></video>
-        <button class="clipCover" type="button" aria-label="즉석 복권 3종 규칙 영상 재생, 39초"><span><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1q0-1 1-.5l11 6.7q1 .8 0 1.6l-11 6.7q-1 .5-1-.5z"/></svg>규칙 영상 보기 <small>0:39</small></span></button>
-        <p class="clipError" hidden>영상이 재생되지 않으면 <a href="assets/rules/lottery.mp4?v=2" target="_blank" rel="noopener">새 창에서 영상 보기</a>를 눌러 주세요.</p>
-      </div>
     </div></template>
   </article>
 </section>

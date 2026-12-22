@@ -166,7 +166,7 @@ function prepareCasinoGuide() {
   bar.className='roundNav';
   bar.setAttribute('role','group');
   bar.setAttribute('aria-label','안내에서 바로 가기');
-  first.before(bar);
+  (clip || first).before(bar);
   function jump(section, focus=section) {
     if (focus===section) focus.tabIndex=-1;
     focus.focus({preventScroll:true});
@@ -189,10 +189,10 @@ function prepareCasinoGuide() {
     bar.append(btn);
     links.push({btn,section});
   }
+  button('규칙 영상',clip,clip?.querySelector('.clipCover'));
   button(clip?'한 판 예시':'칩 받기',first);
   button(clip?'상세 규칙':'칩 사용법',rules);
   button('연습',practice);
-  button('영상',clip,clip?.querySelector('.clipCover'));
   const select=document.createElement('select');
   select.setAttribute('aria-label','궁금한 내용 바로 찾기');
   select.add(new Option('궁금한 내용 바로 찾기',''));
@@ -218,8 +218,13 @@ function prepareCasinoGuide() {
     for(const item of links) {
       if (item.section.getBoundingClientRect().top<=baseline) active=item;
     }
-    if (practice?.matches('.entry') && active.section===practice && practice.getBoundingClientRect().bottom<baseline) active=links[1];
-    if (clip && reader.scrollHeight-reader.clientHeight-reader.scrollTop<3) active=links[links.length-1];
+    // Farkle's practice is embedded inside its rules. Other exercises end the article.
+    if (practice?.matches('.entry')) {
+      if (active.section===practice && practice.getBoundingClientRect().bottom<baseline)
+        active=links.find(link=>link.section===rules);
+    } else if (practice && reader.scrollHeight-reader.clientHeight-reader.scrollTop<3) {
+      active=links.find(link=>link.section===practice);
+    }
     if (active===last) return;
     last?.btn.removeAttribute('aria-current');
     last=active;
