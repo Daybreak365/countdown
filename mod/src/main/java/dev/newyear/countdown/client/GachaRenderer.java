@@ -6,6 +6,7 @@ import dev.newyear.countdown.NewYearCountdown;
 import dev.newyear.countdown.gacha.CapsuleItem;
 import dev.newyear.countdown.gacha.GachaMachineBlock;
 import dev.newyear.countdown.gacha.GachaMachineBlockEntity;
+import dev.newyear.countdown.gacha.GachaRules;
 import java.util.function.Consumer;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -273,6 +274,10 @@ public class GachaRenderer implements BlockEntityRenderer<GachaMachineBlockEntit
         }
         p.setTranslucent(false);
 
+        // ---- 값: 다이얼 왼쪽에 칩 그림과 숫자 ----
+        price(providers, m, "\ue9a3", 0.665f, 0.0125f, 0xFFFFFFFF);
+        price(providers, m, String.valueOf(GachaRules.PRICE), 0.535f, 0.0078f, 0xFF3A2A20);
+
         // ---- 간판: 2027 (돌리는 동안 반짝이며 통통 튄다) ----
         m.pushPose();
         float bob = anim && age > 4f && age < 30f ? 0.012f * Math.abs(Mth.sin(age * 0.8f)) : 0f;
@@ -285,6 +290,14 @@ public class GachaRenderer implements BlockEntityRenderer<GachaMachineBlockEntit
         providers.text(m, net.minecraft.network.chat.Component.literal(txt), -w / 2f, -4f, gold, false, 0, FULL);
         m.popPose();
 
+        m.popPose();
+    }
+
+    private void price(GeoBuffers providers, PoseStack m, String s, float y, float scale, int color) {
+        m.pushPose();
+        m.translate(-0.22f, y, 0.457f);
+        m.scale(scale, -scale, scale);
+        providers.text(m, net.minecraft.network.chat.Component.literal(s), -(textRenderer.width(s) - 1) / 2f, -4f, color, false, 0, FULL);
         m.popPose();
     }
 
@@ -381,6 +394,12 @@ public class GachaRenderer implements BlockEntityRenderer<GachaMachineBlockEntit
         p.box(-0.30f, 0.42f, 0.42f, 0.30f, 0.76f, 0.455f);
         p.use(T_DARK, WHITE);
         p.box(-0.14f, 0.45f, 0.455f, 0.14f, 0.73f, 0.47f);
+
+        // 다이얼 오른쪽의 칩 투입구
+        p.use(T_GOLD, WHITE);
+        p.box(0.175f, 0.50f, 0.455f, 0.265f, 0.68f, 0.468f);
+        p.use(T_DARK, 0xFF222222);
+        p.box(0.21f, 0.525f, 0.4685f, 0.23f, 0.655f, 0.4695f);
 
         // 배출구와 받침
         p.use(T_DARK, WHITE);

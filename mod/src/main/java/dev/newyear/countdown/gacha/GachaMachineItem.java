@@ -74,7 +74,7 @@ public class GachaMachineItem extends BlockItem {
 
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag type) {
-        tooltip.accept(Component.translatable("block.newyearcountdown.gacha_machine.desc").withStyle(ChatFormatting.GRAY));
+        tooltip.accept(Component.translatable("block.newyearcountdown.gacha_machine.desc", GachaRules.PRICE).withStyle(ChatFormatting.GRAY));
         super.appendHoverText(stack, context, display, tooltip, type);
     }
 }

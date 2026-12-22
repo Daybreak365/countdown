@@ -1,7 +1,12 @@
 package dev.newyear.countdown.gacha;
 
+import dev.newyear.countdown.casino.Casino;
+import dev.newyear.countdown.casino.CasinoBank;
+import dev.newyear.countdown.casino.CasinoChips;
 import java.util.UUID;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -9,8 +14,11 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 /** 가챠 머신 블록 엔티티: 손잡이를 돌리는 동안의 연출 시간과 캡슐 지급을 맡는다. */
 public class GachaMachineBlockEntity extends net.minecraft.world.level.block.entity.BlockEntity {
@@ -37,8 +45,14 @@ public class GachaMachineBlockEntity extends net.minecraft.world.level.block.ent
         if (user != null) { // 이미 돌아가는 중
             return;
         }
+        if (!CasinoBank.pay(player, GachaRules.PRICE)) {
+            player.sendOverlayMessage(Component.translatable("gacha.newyearcountdown.poor", CasinoChips.format(GachaRules.PRICE)).withStyle(ChatFormatting.RED));
+            return;
+        }
+        play(sw, Casino.CHIP, 0.8f, 1.1f);
         user = player.getUUID();
         start = sw.getGameTime();
+        setChanged();
         animColor = sw.getRandom().nextInt(CapsuleItem.RGB.length);
         sw.blockEvent(worldPosition, getBlockState().getBlock(), 1, animColor);
         play(sw, SoundEvents.IRON_TRAPDOOR_CLOSE, 0.7f, 1.4f);
@@ -52,6 +66,33 @@ public class GachaMachineBlockEntity extends net.minecraft.world.level.block.ent
             return true;
         }
         return super.triggerEvent(type, data);
+    }
+
+    /** 돌리는 동안 저장·정지되어도 값을 치른 캡슐은 나온다. */
+    @Override
+    protected void loadAdditional(ValueInput in) {
+        super.loadAdditional(in);
+        user = in.getIntArray("User").filter(a -> a.length == 4).map(UUIDUtil::uuidFromIntArray).orElse(null);
+        start = in.getLongOr("Start", 0);
+        animColor = in.getIntOr("Color", 0);
+    }
+
+    @Override
+    protected void saveAdditional(ValueOutput out) {
+        super.saveAdditional(out);
+        if (user == null) return;
+        out.putIntArray("User", UUIDUtil.uuidToIntArray(user));
+        out.putLong("Start", start);
+        out.putInt("Color", animColor);
+    }
+
+    /** 돌리는 중에 기계가 부서지면 캡슐은 그 자리에 떨어진다. */
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        super.preRemoveSideEffects(pos, state);
+        if (user == null || !(level instanceof ServerLevel sw)) return;
+        user = null;
+        sw.addFreshEntity(new ItemEntity(sw, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, CapsuleItem.of(animColor)));
     }
 
     public static void tick(Level world, BlockPos pos, BlockState state, GachaMachineBlockEntity be) {
@@ -69,6 +110,7 @@ public class GachaMachineBlockEntity extends net.minecraft.world.level.block.ent
         if (age >= TOTAL) {
             UUID id = be.user;
             be.user = null;
+            be.setChanged();
             ServerPlayer p = sw.getServer().getPlayerList().getPlayer(id);
             net.minecraft.world.item.ItemStack cap = CapsuleItem.of(be.animColor);
             double fx = pos.getX() + 0.5, fy = pos.getY() + 0.3, fz = pos.getZ() + 0.5;

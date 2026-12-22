@@ -5,6 +5,9 @@ import net.minecraft.world.item.component.TooltipDisplay;
 import java.util.function.Consumer;
 import dev.newyear.countdown.CountdownConfig;
 import dev.newyear.countdown.CountdownState;
+import dev.newyear.countdown.casino.Casino;
+import dev.newyear.countdown.casino.CasinoBank;
+import dev.newyear.countdown.casino.CasinoChips;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -40,8 +43,8 @@ import net.minecraft.world.phys.Vec3;
 /**
  * 새해 굿즈. 종류(Kind)마다 효과가 다르다.
  *
- * - 복주머니(소모): 열면 전리품 + 행운 10분
- * - 세뱃돈 봉투(소모): 열면 금액에 비례한 경험치
+ * - 복주머니(소모): 열면 전리품 + 칩 + 행운 10분
+ * - 세뱃돈 봉투(소모): 열면 금액에 비례한 칩과 경험치 (GachaRules)
  * - 2027 미니 달력: 하루 한 번 출석 체크(연속 출석일 보상) + 새해까지 D-day
  * - 폭죽 키링(소모): 꾹 눌러 불을 붙이고 던지듯 터뜨리면 앞의 몬스터에게 피해·넉백·발광
  * - 새해 샴페인(소모): 흔든 만큼 세게 거품을 분사(ChampagneSpray). 불을 끄고 몬스터를 밀어낸다
@@ -56,8 +59,6 @@ public class SouvenirItem extends Item {
     /** 폭죽 심지가 타는 시간 / 샴페인을 최대로 흔드는 시간(틱). */
     public static final int FUSE_TICKS = 24;
     public static final int SHAKE_TICKS = 50;
-
-    private static final int[] ENVELOPE_AMOUNT = {10000, 10000, 10000, 30000, 30000, 50000, 50000, 100000, 100000, 1000000};
 
     private final Kind kind;
 
@@ -241,13 +242,20 @@ public class SouvenirItem extends Item {
         int lootCount = loot.getCount();   // offerOrDrop 이 스택을 비우므로 미리 읽어 둔다
         stack.consume(1, p);
         p.getInventory().placeItemBackInInventory(loot, net.minecraft.util.Prediction.SERVER_ONLY);
+        int chips = GachaRules.pickPouch(java.util.concurrent.ThreadLocalRandom.current());
+        giveChips(sw, p, chips);
         p.addEffect(new MobEffectInstance(MobEffects.LUCK, 20 * 60 * 10, 0));
         sw.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.CHAIN_PLACE, SoundSource.PLAYERS, 0.9f, 1.6f);
         sw.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.6f, 1.5f);
         sw.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, Items.GOLD_NUGGET),
                 p.getX(), p.getEyeY() - 0.2, p.getZ(), 12, 0.35, 0.25, 0.35, 0.12);
         sw.sendParticles(ParticleTypes.HAPPY_VILLAGER, p.getX(), p.getEyeY(), p.getZ(), 6, 0.4, 0.3, 0.4, 0.0);
-        p.sendOverlayMessage(Component.translatable("item.newyearcountdown.lucky_pouch.opened", lootCount, lootName).withStyle(ChatFormatting.GOLD));
+        p.sendOverlayMessage(Component.translatable("item.newyearcountdown.lucky_pouch.opened", lootCount, lootName, CasinoChips.format(chips)).withStyle(ChatFormatting.GOLD));
+    }
+
+    private static void giveChips(ServerLevel sw, ServerPlayer p, int chips) {
+        CasinoBank.giveValue(p, chips);
+        sw.playSound(null, p.getX(), p.getY(), p.getZ(), Casino.CHIP, SoundSource.PLAYERS, 0.7f, 1.05f);
     }
 
     private static ItemStack pouchLoot(RandomSource r) {
@@ -261,16 +269,11 @@ public class SouvenirItem extends Item {
     }
 
     private static void openEnvelope(ServerLevel sw, ServerPlayer p, ItemStack stack) {
-        int amount = ENVELOPE_AMOUNT[sw.getRandom().nextInt(ENVELOPE_AMOUNT.length)];
+        int i = GachaRules.pickEnvelope(java.util.concurrent.ThreadLocalRandom.current());
+        int amount = GachaRules.WON[i], xp = GachaRules.WON_XP[i], chips = GachaRules.envelopeChips(i);
         boolean big = amount >= 100000;
-        int xp = switch (amount) {
-            case 10000 -> 15;
-            case 30000 -> 40;
-            case 50000 -> 80;
-            case 100000 -> 160;
-            default -> 600;
-        };
         stack.consume(1, p);
+        giveChips(sw, p, chips);
         p.giveExperiencePoints(xp);
         sw.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 0.8f, 1.5f);
         sw.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.8f, big ? 1.8f : 1.2f);
@@ -280,7 +283,7 @@ public class SouvenirItem extends Item {
             sw.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.8f, 1.2f);
             sw.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, p.getX(), p.getEyeY(), p.getZ(), 20, 0.5, 0.5, 0.5, 0.25);
         }
-        p.sendOverlayMessage(Component.translatable("item.newyearcountdown.red_envelope.amount", String.format("%,d", amount), xp)
+        p.sendOverlayMessage(Component.translatable("item.newyearcountdown.red_envelope.amount", CasinoChips.format(amount), xp, CasinoChips.format(chips))
                 .withStyle(big ? ChatFormatting.GOLD : ChatFormatting.YELLOW));
     }
 
