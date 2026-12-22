@@ -51,7 +51,8 @@ function move(to) {
 function markMatch() {
   const needle = q.value.trim().toLowerCase();
   if (!needle) return;
-  for (const el of pane.querySelectorAll('dt, dd, p')) {
+  for (const el of pane.querySelectorAll('dt, dd, p, .firstRound h3, .firstRound li > div > strong')) {
+    if (el.closest('.chipHelp')) continue;
     const leafs = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     for(let part=leafs.nextNode(); part; part=leafs.nextNode()){
       const start = part.data.toLowerCase().indexOf(needle);
@@ -143,6 +144,92 @@ function prepareMovie() {
   });
 }
 
+// In-page directions never change the article hash or request a movie.
+function prepareCasinoGuide() {
+  const first=pane.querySelector('.firstRound');
+  reader.onscroll=null;
+  if (!first) return;
+  const rules=pane.querySelector('.ruleStart');
+  const topics=[...pane.querySelectorAll('.illustrated > .entry, .illustrated details')];
+  const clip=pane.querySelector('.rulesClip');
+  const practice=pane.querySelector('.chPractice, roulette-guide') || pane.querySelector('.farkleTrial')?.closest('.entry');
+  if (clip) {
+    const help=document.querySelector('#chipHelp').content.cloneNode(true);
+    if (['poker','holdem','slots','lottery'].includes(first.dataset.game)) {
+      help.querySelectorAll('.changeHelp').forEach(line=>line.remove());
+      const command=help.querySelector('code');
+      help.querySelector('p').replaceChildren('가방에 칩이 있으면 필요한 만큼 자동으로 가져가요. 처음에는 채팅창에 ',command,'을 입력해 무료 2,000칩을 한 번 받을 수 있어요.');
+    }
+    first.querySelector('h3').after(help);
+  }
+  const bar=document.createElement('div');
+  bar.className='roundNav';
+  bar.setAttribute('role','group');
+  bar.setAttribute('aria-label','안내에서 바로 가기');
+  first.before(bar);
+  function jump(section, focus=section) {
+    if (focus===section) focus.tabIndex=-1;
+    focus.focus({preventScroll:true});
+    reader.scrollTop+=section.getBoundingClientRect().top-reader.getBoundingClientRect().top-bar.offsetHeight-9;
+  }
+  const links=[];
+  function button(label, section, focus=section) {
+    if (!section) return;
+    const btn=document.createElement('button');
+    btn.type='button';
+    btn.textContent=label;
+    if (section===clip) {
+      btn.prepend(clip.querySelector('.clipCover svg').cloneNode(true));
+      btn.setAttribute('aria-label','규칙 영상으로 이동');
+    }
+    btn.addEventListener('click',()=>{
+      if (clip && section!==clip) clip.querySelector('video').pause();
+      jump(section,focus.hidden ? section.querySelector('video') : focus);
+    });
+    bar.append(btn);
+    links.push({btn,section});
+  }
+  button(clip?'한 판 예시':'칩 받기',first);
+  button(clip?'상세 규칙':'칩 사용법',rules);
+  button('연습',practice);
+  button('영상',clip,clip?.querySelector('.clipCover'));
+  const select=document.createElement('select');
+  select.setAttribute('aria-label','궁금한 내용 바로 찾기');
+  select.add(new Option('궁금한 내용 바로 찾기',''));
+  topics.forEach((topic,n)=>{
+    const extra=topic.matches('details');
+    const label=topic.querySelector(extra?'summary':'dt').textContent.trim();
+    select.add(new Option((extra?'　↳ ':'')+label,String(n)));
+  });
+  select.addEventListener('change',()=>{
+    const topic=topics[select.value];
+    if (!topic) return;
+    if (topic.matches('details')) {
+      topic.open=true;
+      jump(topic,topic.querySelector('summary'));
+    } else jump(topic);
+    select.value='';
+  });
+  rules.append(select);
+  let last;
+  function track() {
+    const baseline=reader.getBoundingClientRect().top+bar.offsetHeight+24;
+    let active=links[0];
+    for(const item of links) {
+      if (item.section.getBoundingClientRect().top<=baseline) active=item;
+    }
+    if (practice?.matches('.entry') && active.section===practice && practice.getBoundingClientRect().bottom<baseline) active=links[1];
+    if (clip && reader.scrollHeight-reader.clientHeight-reader.scrollTop<3) active=links[links.length-1];
+    if (active===last) return;
+    last?.btn.removeAttribute('aria-current');
+    last=active;
+    active.btn.setAttribute('aria-current','location');
+  }
+  reader.onscroll=track;
+  track();
+}
+
+
 function renderArticle(item) {
   releaseMovie();
   selected = item;
@@ -156,6 +243,7 @@ function renderArticle(item) {
   reader.scrollTop = 0;
   closeBtn.focus({preventScroll:true});
   prepareMovie();
+  prepareCasinoGuide();
   addMenuIndex();
   markMatch();
 }
@@ -220,7 +308,8 @@ reader.addEventListener('click',e=>{
   const link=e.target.closest('a[href^="#"]');
   if(link) {
     e.preventDefault();
-    showOther(items.find(x=>keyOf(x)===link.hash.slice(1)));
+    if (link.closest('.chipHelp')) move(link.hash);
+    else showOther(items.find(x=>keyOf(x)===link.hash.slice(1)));
   }
 });
 reader.addEventListener('cancel',e=>{ e.preventDefault();hideReader(); });
