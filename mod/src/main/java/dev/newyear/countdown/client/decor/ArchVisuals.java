@@ -794,6 +794,9 @@ final class ArchVisuals {
         };
     }
 
+    /** 꺼진 등불의 유리. */
+    private static final int DARK = 0xFF6A6459;
+
     private static void statue(DecorEntity be, DecorMesh m, BlockState s) {
         Shape q = shape(be.string("Kind"));
         float h = be.number("Tall") / 2f, p = (float) DecorFill.pedestal(be.data());
@@ -803,6 +806,14 @@ final class ArchVisuals {
         Frame b = Frame.block(DecorBlock.facing(s)).at(0.5f, 0, 0.5f).yaw(-turn), f = b.at(0, p, 0);
         m.range = Math.max(160, h * 40);
         // 옆 칸의 빛을 받게: 큰 조각상의 밑동이 채움 칸 속이어도 어두워지지 않는다
+        double[] lamp = DecorFill.lantern(be.string("Kind"));
+        float shine = lamp == null ? 0 : be.number("LanternGlow") / 100f;
+        int warm = be.color("LanternColor"), pane = shine > 0 ? DecorVisuals.argb(DecorVisuals.mix(warm, 0xFFFFFF, 0.15f + 0.4f * shine)) : DARK;
+        if (shine > 0) {
+            float x = (float) lamp[0] * h * (flip ? -1 : 1), y = (float) lamp[1] * h, z = (float) lamp[2] * h;
+            m.glow(f.px(x, y, z), f.py(x, y, z), f.pz(x, y, z), 0.16f * h, warm, shine * 0.75f, DecorMesh.GLOWING);
+            m.glow(f.px(x, y, z), f.py(x, y, z), f.pz(x, y, z), 0.42f * h, warm, shine * 0.26f, DecorMesh.GLOWING);
+        }
         float[] v = q.quads, c = new float[12];
         for (int i = 0; i + 21 <= v.length; i += 21) {
             for (int k = 0; k < 4; k++) {
@@ -811,7 +822,9 @@ final class ArchVisuals {
                 c[k * 3 + 1] = v[i + 2 + j * 3] * h;
                 c[k * 3 + 2] = v[i + 3 + j * 3] * h;
             }
-            m.face(SOLID, f, q.tex[(int) v[i]].equals("$a") ? accent : body, -1, 0, c);
+            String t = q.tex[(int) v[i]];
+            if (t.equals("$l")) m.face(SOLID, f, "mat/white", pane, pane == DARK ? 0 : DecorMesh.GLOWING, c);
+            else m.face(SOLID, f, t.equals("$a") ? accent : body, -1, 0, c);
         }
         float glow = be.number("Glow") / 100f;
         int rgb = be.color("GlowColor");
@@ -827,11 +840,19 @@ final class ArchVisuals {
         m.block(b, base, -wide - o * 0.7f, p * 0.8f, -deep - o * 0.7f, wide + o * 0.7f, p, deep + o * 0.7f, -1, 0);
         float g = p * 0.045f;
         for (float y : new float[]{p * 0.24f, p * 0.8f - g}) m.block(b, "mat/gold", -wide - o * 0.25f, y, -deep - o * 0.25f, wide + o * 0.25f, y + g, deep + o * 0.25f, -1, 0);
+        String words = be.string("Engraving").strip();
+        if (!words.isEmpty()) {
+            // 받침 앞면에 새긴 글자: 어두운 그늘 위에 금색. 받침 몸통(갓돌과 굽 사이)에 맞춘다
+            Frame q0 = b.at(0, p * 0.52f, deep);
+            float size = p * 0.4f, max = wide * 1.7f;
+            DecorVisuals.paint(m, q0, words, size * 0.035f, -size * 0.035f, size, max, 0.004f, 0xFF2A1C08, 0);
+            DecorVisuals.paint(m, q0, words, 0, 0, size, max, 0.009f, 0xFFF0C25A, 0);
+        }
         if (glow > 0) {
-            int lamp = DecorVisuals.argb(DecorVisuals.mix(rgb, 0xFFFFFF, 0.4f));
+            int lit = DecorVisuals.argb(DecorVisuals.mix(rgb, 0xFFFFFF, 0.4f));
             for (int i = 0; i < 4; i++) {
                 float cx = (i % 2 == 0 ? -1 : 1) * (wide + o * 0.3f), cz = (i < 2 ? -1 : 1) * (deep + o * 0.3f);
-                m.block(b.at(cx, p, cz), "mat/white", -0.05f, 0, -0.05f, 0.05f, 0.035f, 0.05f, lamp, DecorMesh.GLOWING);
+                m.block(b.at(cx, p, cz), "mat/white", -0.05f, 0, -0.05f, 0.05f, 0.035f, 0.05f, lit, DecorMesh.GLOWING);
                 Frame l = b.at(cx, p + 0.1f, cz);
                 m.glow(l.ox(), l.oy(), l.oz(), 0.4f + h * 0.08f, rgb, glow * 0.6f, DecorMesh.GLOWING);
             }

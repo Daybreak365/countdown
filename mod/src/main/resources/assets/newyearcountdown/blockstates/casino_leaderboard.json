@@ -1,0 +1,12 @@
+{
+ "variants": {
+  "": {
+   "fabric:type": "newyearcountdown:connected",
+   "parts": [
+    {
+     "model": "newyearcountdown:block/decor/casino_leaderboard/empty"
+    }
+   ]
+  }
+ }
+}

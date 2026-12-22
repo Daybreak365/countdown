@@ -16,6 +16,8 @@ import org.joml.Vector3f;
  */
 final class DecorMesh {
     static final int SOLID = 0, GLASS = 1, GLOW = 2;
+    /** 아틀라스가 아니라 사람의 스킨을 입히는 면. 내용이 바뀌는 부분(live)에만 쓴다. */
+    static final int SKIN = 3;
     /** 정점 하나 = int 9개 (DefaultVertexFormat.ENTITY 36바이트). */
     static final int INTS = 9;
     static final int STEADY = 1, BREATHE = 2, TWINKLE = 3, CHASE = 4, WAVE = 5, BLINK = 6, ODD_EVEN = 7, GLINT = 8;
@@ -37,7 +39,18 @@ final class DecorMesh {
         float dim = 1, cut = 1;
     }
 
-    record Part(DecorMesh mesh, Motion motion, float x, float y, float z) {}
+    record Part(DecorMesh mesh, Motion motion, float x, float y, float z, Live live) {}
+
+    /** 내용이 스스로 바뀌는 부분: key 가 달라졌을 때 이 부분만 다시 만든다. skin 은 SKIN 면에 입힐 텍스처 (없으면 null). */
+    interface Live {
+        Object key();
+
+        void build(DecorMesh m);
+
+        default net.minecraft.resources.Identifier skin() {
+            return null;
+        }
+    }
 
     final java.util.List<Part> parts = new java.util.ArrayList<>();
     /** 이 모양을 그리는 거리 (칸). 큰 것은 멀리서도 보인다. */
@@ -47,9 +60,16 @@ final class DecorMesh {
     DecorMesh part(float reach, Motion motion) {
         DecorMesh p = new DecorMesh();
         p.light = light;
-        parts.add(new Part(p, motion, ox, oy, oz));
+        parts.add(new Part(p, motion, ox, oy, oz, null));
         reach(reach);
         return p;
+    }
+
+    /** 움직이면서 내용도 바뀌는 부분. 보일 때 처음 만든다. */
+    void live(Motion motion, Live live) {
+        DecorMesh p = new DecorMesh();
+        p.light = light;
+        parts.add(new Part(p, motion, ox, oy, oz, live));
     }
 
     void reach(float r) {
@@ -61,8 +81,8 @@ final class DecorMesh {
         maxZ = Math.max(maxZ, oz + 0.5f + r);
     }
 
-    final int[][] data = {new int[INTS * 256], new int[INTS * 64], new int[INTS * 64]};
-    final int[] size = new int[3];
+    final int[][] data = {new int[INTS * 256], new int[INTS * 64], new int[INTS * 64], new int[INTS * 8]};
+    final int[] size = new int[4];
     float minX = 1e9f, minY = 1e9f, minZ = 1e9f, maxX = -1e9f, maxY = -1e9f, maxZ = -1e9f;
     /** 지금 그리는 것의 원점(구역 안)과 월드 밝기. */
     float ox, oy, oz;
@@ -254,6 +274,12 @@ final class DecorMesh {
             float t = (k + (i == 0 || i == 3 ? 0 : 1)) / (float) n, u = i < 2 ? -1 : 1;
             vertex(GLOW, ox + x + dx * length * t, oy + y + dy * length * t, oz + z + dz * length * t, c, u, t, STEADY | 512, Math.min(32767, (int) ((r0 + (r1 - r0) * t) * 256)), normal);
         }
+    }
+
+    /** 스킨 그림(64×64점)의 한 조각을 붙인 네모. */
+    void skin(Frame f, float x0, float y0, float x1, float y1, float z, int u, int v, int size, long anim) {
+        float[] p = CarpetModel.plate(f, x0, y0, x1, y1, z), a = {u, u, u + size, u + size}, b = {v, v + size, v + size, v};
+        for (int i = 0; i < 4; i++) vertex(SKIN, ox + p[i * 3], oy + p[i * 3 + 1], oz + p[i * 3 + 2], -1, a[i] / 64f, b[i] / 64f, pack(anim), light, 127 << 16);
     }
 
     /** 이미 아틀라스 좌표인 면 (블록 모델에서 옮겨 온 것). */

@@ -7411,7 +7411,8 @@
    },
    "piece": [
     "main",
-    "fill"
+    "fill",
+    "lamp"
    ],
    "light": {
     "min": 0,
@@ -7427,6 +7428,12 @@
    "flip": "false"
   },
   "shapes": [
+   {
+    "when": {
+     "piece": "lamp"
+    },
+    "boxes": []
+   },
    {
     "boxes": [
      [
@@ -7455,7 +7462,11 @@
      "angel",
      "deer",
      "reindeer",
-     "dice"
+     "dice",
+     "lion_shield",
+     "lady_lantern",
+     "harpist",
+     "golden_ram"
     ]
    },
    {
@@ -7526,6 +7537,35 @@
     "default": "#ffd694"
    },
    {
+    "key": "Engraving",
+    "type": "string",
+    "default": "",
+    "max": 12,
+    "when": "Pedestal=low|high"
+   },
+   {
+    "key": "LanternGlow",
+    "type": "int",
+    "default": 80,
+    "min": 0,
+    "max": 100,
+    "when": "Kind=lady_lantern"
+   },
+   {
+    "key": "LanternLight",
+    "type": "int",
+    "default": 12,
+    "min": 0,
+    "max": 15,
+    "when": "Kind=lady_lantern"
+   },
+   {
+    "key": "LanternColor",
+    "type": "color",
+    "default": "#ffc46a",
+    "when": "Kind=lady_lantern"
+   },
+   {
     "key": "Group",
     "type": "string",
     "default": "",
@@ -7541,6 +7581,198 @@
   ],
   "items": [
    {}
+  ]
+ },
+ {
+  "id": "casino_leaderboard",
+  "kind": "sign",
+  "place": "mount",
+  "tab": "decor_casino",
+  "sound": "metal",
+  "map": "gold",
+  "light_prop": "light",
+  "collision": "none",
+  "props": {
+   "facing": "facing",
+   "mount": [
+    "wall",
+    "ceiling",
+    "floor"
+   ],
+   "light": {
+    "min": 0,
+    "max": 15
+   }
+  },
+  "defaults": {
+   "facing": "north",
+   "mount": "wall",
+   "light": "11"
+  },
+  "shapes": [
+   {
+    "when": {
+     "mount": "wall"
+    },
+    "boxes": [
+     [
+      0,
+      0,
+      14.5,
+      16,
+      16,
+      16
+     ]
+    ]
+   },
+   {
+    "boxes": [
+     [
+      0,
+      0,
+      6.5,
+      16,
+      16,
+      9.5
+     ]
+    ]
+   }
+  ],
+  "data": [
+   {
+    "key": "Width",
+    "type": "int",
+    "default": 9,
+    "min": 3,
+    "max": 20
+   },
+   {
+    "key": "Height",
+    "type": "int",
+    "default": 7,
+    "min": 3,
+    "max": 16
+   },
+   {
+    "key": "Rows",
+    "type": "int",
+    "default": 10,
+    "min": 3,
+    "max": 20
+   },
+   {
+    "key": "Mode",
+    "type": "enum",
+    "default": "net_profit",
+    "values": [
+     "net_profit",
+     "biggest_win",
+     "total_wagered",
+     "total_rounds"
+    ]
+   },
+   {
+    "key": "Title",
+    "type": "string",
+    "default": "",
+    "max": 24
+   },
+   {
+    "key": "Frame",
+    "type": "enum",
+    "default": "gold",
+    "values": [
+     "gold",
+     "brass",
+     "silver",
+     "black"
+    ]
+   },
+   {
+    "key": "Background",
+    "type": "enum",
+    "default": "navy",
+    "values": [
+     "black",
+     "navy",
+     "burgundy",
+     "walnut"
+    ]
+   },
+   {
+    "key": "Accent",
+    "type": "color",
+    "default": "#ffd27a"
+   },
+   {
+    "key": "Bulbs",
+    "type": "bool",
+    "default": true
+   },
+   {
+    "key": "Crown",
+    "type": "bool",
+    "default": true
+   },
+   {
+    "key": "ShowHeads",
+    "type": "bool",
+    "default": true
+   },
+   {
+    "key": "ShowChanges",
+    "type": "bool",
+    "default": true
+   },
+   {
+    "key": "Animation",
+    "type": "bool",
+    "default": true
+   },
+   {
+    "key": "Sound",
+    "type": "bool",
+    "default": true
+   },
+   {
+    "key": "DoubleSided",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "key": "AutoCycle",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "key": "CycleSeconds",
+    "type": "int",
+    "default": 20,
+    "min": 5,
+    "max": 300,
+    "when": "AutoCycle=true"
+   },
+   {
+    "key": "Drop",
+    "type": "int",
+    "default": 0,
+    "min": 0,
+    "max": 80,
+    "when": "mount=ceiling|floor"
+   },
+   {
+    "key": "Group",
+    "type": "string",
+    "default": "",
+    "max": 24
+   },
+   {
+    "key": "Order",
+    "type": "int",
+    "default": 0,
+    "min": 0,
+    "max": 127
+   }
   ]
  },
  {

@@ -135,7 +135,10 @@ public class DecorEntity extends BlockEntity {
     public void setLevel(net.minecraft.world.level.Level level) {
         super.setLevel(level);
         if (data.isEmpty()) data = clean(def(), data);
-        if (!level.isClientSide()) DecorFill.check(this);
+        if (!level.isClientSide()) {
+            DecorFill.check(this);
+            RankBoards.check(this);
+        }
     }
 
     /** 방향·놓인 곳이 바뀌면 클라이언트가 모양을 다시 만든다. */

@@ -165,6 +165,7 @@ public final class Decor {
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             if (ServerPlayNetworking.canSend(handler.player, DecorPackets.JackpotS2C.ID)) ServerPlayNetworking.send(handler.player, jackpot(server));
         });
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> RankBoards.forget(handler.player.getUUID()));
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             if (server.getTickCount() % 10 == 0) {
                 DecorPackets.JackpotS2C now = jackpot(server);
@@ -172,6 +173,7 @@ public final class Decor {
                     sent = now;
                     for (ServerPlayer p : server.getPlayerList().getPlayers()) if (ServerPlayNetworking.canSend(p, DecorPackets.JackpotS2C.ID)) ServerPlayNetworking.send(p, now);
                 }
+                RankBoards.tick(server);
             }
             if (server.getTickCount() % 100 == 0) DecorLinks.tick();
             if (server.getTickCount() % 20 == 0) DecorFill.tick();
@@ -181,6 +183,7 @@ public final class Decor {
             sent = null;
             DecorLinks.clear();
             DecorFill.clear();
+            RankBoards.clear();
             CarpetBlock.forget();
         });
         UseBlockCallback.EVENT.register((player, world, hand, hit) -> {

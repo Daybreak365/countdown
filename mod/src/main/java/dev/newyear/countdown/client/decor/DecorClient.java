@@ -42,12 +42,14 @@ public final class DecorClient {
             DecorGpu.clear();
             ClientLights.clear();
             DecorBoards.clear();
+            RankBoard.clear();
         }));
         LevelRenderEvents.COLLECT_SUBMITS.register(ctx -> DecorGpu.prepare(ctx.levelState().cameraRenderState));
         LevelRenderEvents.END_MAIN.register(ctx -> DecorGpu.translucent());
 
         ClientPlayNetworking.registerGlobalReceiver(DecorPackets.OpenS2C.ID, (p, ctx) -> DecorScreen.open(ctx.client(), p.pos(), p.data()));
         ClientPlayNetworking.registerGlobalReceiver(DecorPackets.JackpotS2C.ID, (p, ctx) -> DecorBoards.onJackpot(p));
+        ClientPlayNetworking.registerGlobalReceiver(DecorPackets.RanksS2C.ID, (p, ctx) -> RankBoard.receive(p));
         ClientPlayNetworking.registerGlobalReceiver(DecorPackets.GroupsS2C.ID, (p, ctx) -> {
             ClientLights.groups(p.data());
             if (ctx.client().gui.screen() instanceof LightGroupScreen s) s.synced();

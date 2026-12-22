@@ -348,6 +348,45 @@
     "/fill ~6 ~ ~19 ~12 ~ ~19 newyearcountdown:luminous_skylight[glass=champagne,lit=true,facing=north,piece=panel]",
     "/fill ~6 ~ ~20 ~12 ~ ~20 newyearcountdown:luminous_skylight[glass=champagne,lit=true,facing=north,piece=panel]"
    ]
+  },
+  {
+   "title": "정문: 방패를 든 사자 한 쌍 (문 가운데에 서서)",
+   "commands": [
+    "/setblock ~-6 ~ ~ newyearcountdown:decorative_statue[facing=south,flip=false,light=8]{Kind:\"lion_shield\",Tall:10,Material:\"white_marble\",Accent:\"gold\",Pedestal:\"high\",Glow:35,GlowColor:\"#ffd694\",Order:0,Base:\"black_marble\",Group:\"카지노\"}",
+    "/setblock ~6 ~ ~ newyearcountdown:decorative_statue[facing=south,flip=true,light=8]{Kind:\"lion_shield\",Tall:10,Material:\"white_marble\",Accent:\"gold\",Pedestal:\"high\",Glow:35,GlowColor:\"#ffd694\",Order:0,Base:\"black_marble\",Group:\"카지노\"}"
+   ]
+  },
+  {
+   "title": "중앙 대계단: 등불을 든 여인 한 쌍 (첫 단 앞 가운데에 서서)",
+   "commands": [
+    "/setblock ~-8 ~ ~ newyearcountdown:decorative_statue[facing=south,flip=false,light=6]{Kind:\"lady_lantern\",Tall:13,Material:\"white_marble\",Accent:\"gold\",Pedestal:\"high\",Glow:20,GlowColor:\"#ffd694\",LanternGlow:80,LanternLight:13,LanternColor:\"#ffc46a\",Order:20,Base:\"black_marble\",Group:\"카지노\"}",
+    "/setblock ~8 ~ ~ newyearcountdown:decorative_statue[facing=south,flip=true,light=6]{Kind:\"lady_lantern\",Tall:13,Material:\"white_marble\",Accent:\"gold\",Pedestal:\"high\",Glow:20,GlowColor:\"#ffd694\",LanternGlow:80,LanternLight:13,LanternColor:\"#ffc46a\",Order:20,Base:\"black_marble\",Group:\"카지노\"}"
+   ]
+  },
+  {
+   "title": "대계단 뒤 벽: 순위 전광판 (벽 바로 앞, 판의 가운데가 될 칸에서)",
+   "commands": [
+    "/setblock ~ ~ ~ newyearcountdown:casino_leaderboard[facing=south,mount=wall,light=11]{Width:9,Height:7,Rows:10,Mode:\"net_profit\",Frame:\"gold\",Background:\"navy\",Accent:\"#ffd27a\",Bulbs:1b,Crown:1b,Group:\"카지노\",Order:30}"
+   ]
+  },
+  {
+   "title": "중앙 홀: 2027 황금 양 (받침이 놓일 가운데에 서서, 옆모습이 남쪽을 보게)",
+   "commands": [
+    "/setblock ~ ~ ~ newyearcountdown:decorative_statue[facing=east,flip=false,light=10]{Kind:\"golden_ram\",Tall:14,Material:\"gold\",Accent:\"silver\",Pedestal:\"high\",Glow:55,GlowColor:\"#ffcf80\",Engraving:\"2027\",Order:10,Base:\"black_marble\",Group:\"카지노\"}"
+   ]
+  },
+  {
+   "title": "2층 라운지: 하프 연주자 (소파나 피아노 옆, 옆모습이 남쪽을 보게)",
+   "commands": [
+    "/setblock ~ ~ ~ newyearcountdown:decorative_statue[facing=east,flip=false,light=7]{Kind:\"harpist\",Tall:9,Material:\"white_marble\",Accent:\"gold\",Pedestal:\"low\",Glow:20,GlowColor:\"#ffd694\",Order:15,Base:\"black_marble\",Group:\"카지노\"}"
+   ]
+  },
+  {
+   "title": "그 밖의 전광판: 천장에 매단 양면 (15초마다 순위를 넘김), 바닥에 세운 작은 안내판",
+   "commands": [
+    "/setblock ~ ~ ~ newyearcountdown:casino_leaderboard[facing=south,mount=ceiling,light=11]{Width:7,Height:5,Rows:5,DoubleSided:1b,Drop:16,AutoCycle:1b,CycleSeconds:15}",
+    "/setblock ~ ~ ~ newyearcountdown:casino_leaderboard[facing=south,mount=floor,light=11]{Width:5,Height:4,Rows:5,Mode:\"biggest_win\",Background:\"burgundy\",Drop:12}"
+   ]
   }
  ],
  "blocks": [
@@ -9641,7 +9680,8 @@
     ],
     "piece": [
      "main",
-     "fill"
+     "fill",
+     "lamp"
     ],
     "light": [
      "0",
@@ -9689,7 +9729,11 @@
       "angel",
       "deer",
       "reindeer",
-      "dice"
+      "dice",
+      "lion_shield",
+      "lady_lantern",
+      "harpist",
+      "golden_ram"
      ]
     },
     {
@@ -9760,6 +9804,35 @@
      "default": "#ffd694"
     },
     {
+     "key": "Engraving",
+     "type": "string",
+     "default": "",
+     "max": 12,
+     "when": "Pedestal=low|high"
+    },
+    {
+     "key": "LanternGlow",
+     "type": "int",
+     "default": 80,
+     "min": 0,
+     "max": 100,
+     "when": "Kind=lady_lantern"
+    },
+    {
+     "key": "LanternLight",
+     "type": "int",
+     "default": 12,
+     "min": 0,
+     "max": 15,
+     "when": "Kind=lady_lantern"
+    },
+    {
+     "key": "LanternColor",
+     "type": "color",
+     "default": "#ffc46a",
+     "when": "Kind=lady_lantern"
+    },
+    {
      "key": "Group",
      "type": "string",
      "default": "",
@@ -9781,6 +9854,12 @@
    "collision": "same",
    "shapes": [
     {
+     "when": {
+      "piece": "lamp"
+     },
+     "boxes": []
+    },
+    {
      "boxes": [
       [
        1,
@@ -9795,7 +9874,411 @@
    ],
    "light": "light 속성 값 그대로 (0–15)",
    "seats": [],
-   "note": "방향 = facing + turn×22.5° (시계). flip=true 는 좌우 반전. Tall 은 받침을 뺀 조각의 높이(반 칸 단위). Tall 이 6 이상이면 몸통 둘레의 빈칸에 piece=fill 이 놓인다."
+   "note": "방향 = facing + turn×22.5° (시계). flip=true 는 좌우 반전. Tall 은 받침을 뺀 조각의 높이(반 칸 단위). 처음 열 가지는 Tall 이 6 이상이면 가운데 기둥만, lion_shield·lady_lantern·harpist·golden_ram 은 크기·방향·반전에 맞춰 몸과 받침이 있는 칸에 piece=fill 이 놓인다. lady_lantern 의 등불 칸에는 부딪히지 않고 빛만 내는 piece=lamp 가 놓인다."
+  },
+  {
+   "id": "newyearcountdown:casino_leaderboard",
+   "name_ko": "카지노 순위 전광판",
+   "name_en": "Casino Leaderboard",
+   "category": "decor_casino",
+   "cells": [
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "model_min": [
+    0.0,
+    0.0,
+    0.41
+   ],
+   "model_max": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "placement": "mount",
+   "properties": {
+    "facing": [
+     "north",
+     "east",
+     "south",
+     "west"
+    ],
+    "mount": [
+     "wall",
+     "ceiling",
+     "floor"
+    ],
+    "light": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "10",
+     "11",
+     "12",
+     "13",
+     "14",
+     "15"
+    ]
+   },
+   "defaults": {
+    "facing": "north",
+    "mount": "wall",
+    "light": "11"
+   },
+   "block_entity": "newyearcountdown:decor",
+   "data": [
+    {
+     "key": "Width",
+     "type": "int",
+     "default": 9,
+     "min": 3,
+     "max": 20
+    },
+    {
+     "key": "Height",
+     "type": "int",
+     "default": 7,
+     "min": 3,
+     "max": 16
+    },
+    {
+     "key": "Rows",
+     "type": "int",
+     "default": 10,
+     "min": 3,
+     "max": 20
+    },
+    {
+     "key": "Mode",
+     "type": "enum",
+     "default": "net_profit",
+     "values": [
+      "net_profit",
+      "biggest_win",
+      "total_wagered",
+      "total_rounds"
+     ]
+    },
+    {
+     "key": "Title",
+     "type": "string",
+     "default": "",
+     "max": 24
+    },
+    {
+     "key": "Frame",
+     "type": "enum",
+     "default": "gold",
+     "values": [
+      "gold",
+      "brass",
+      "silver",
+      "black"
+     ]
+    },
+    {
+     "key": "Background",
+     "type": "enum",
+     "default": "navy",
+     "values": [
+      "black",
+      "navy",
+      "burgundy",
+      "walnut"
+     ]
+    },
+    {
+     "key": "Accent",
+     "type": "color",
+     "default": "#ffd27a"
+    },
+    {
+     "key": "Bulbs",
+     "type": "bool",
+     "default": true
+    },
+    {
+     "key": "Crown",
+     "type": "bool",
+     "default": true
+    },
+    {
+     "key": "ShowHeads",
+     "type": "bool",
+     "default": true
+    },
+    {
+     "key": "ShowChanges",
+     "type": "bool",
+     "default": true
+    },
+    {
+     "key": "Animation",
+     "type": "bool",
+     "default": true
+    },
+    {
+     "key": "Sound",
+     "type": "bool",
+     "default": true
+    },
+    {
+     "key": "DoubleSided",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "key": "AutoCycle",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "key": "CycleSeconds",
+     "type": "int",
+     "default": 20,
+     "min": 5,
+     "max": 300,
+     "when": "AutoCycle=true"
+    },
+    {
+     "key": "Drop",
+     "type": "int",
+     "default": 0,
+     "min": 0,
+     "max": 80,
+     "when": "mount=ceiling|floor"
+    },
+    {
+     "key": "Group",
+     "type": "string",
+     "default": "",
+     "max": 24
+    },
+    {
+     "key": "Order",
+     "type": "int",
+     "default": 0,
+     "min": 0,
+     "max": 127
+    }
+   ],
+   "nbt_example": "{Width:9,Height:7,Rows:10,Mode:\"net_profit\"}",
+   "commands": [
+    "/setblock ~ ~ ~ newyearcountdown:casino_leaderboard[facing=north,mount=wall,light=11]{Width:9,Height:7,Rows:10,Mode:\"net_profit\"}"
+   ],
+   "connects": "",
+   "collision": "none",
+   "shapes": [
+    {
+     "when": {
+      "mount": "wall"
+     },
+     "boxes": [
+      [
+       0,
+       0,
+       14.5,
+       16,
+       16,
+       16
+      ]
+     ]
+    },
+    {
+     "boxes": [
+      [
+       0,
+       0,
+       6.5,
+       16,
+       16,
+       9.5
+      ]
+     ]
+    }
+   ],
+   "light": "light 속성 값 그대로 (0–15)",
+   "seats": [],
+   "note": "순위는 서버의 카지노 정산 기록에서 읽고 블록에는 모양 설정만 저장한다. 한 판이라도 한 사람만 나오며 접속하지 않아도 남는다. 무료 칩·광물 교환·관리자 지급은 들어가지 않는다. 놓은 칸을 가운데로 Width×Height 칸이 판이고, 틀과 왕관 장식은 그 바깥에 붙는다.",
+   "extent": [
+    {
+     "state": {
+      "mount": "wall"
+     },
+     "right_up_front": [
+      "0.5-Width/2-min(max(min(Width,Height)*0.04,0.12),0.32)",
+      "0.5-Height/2-min(max(min(Width,Height)*0.04,0.12),0.32)",
+      "0",
+      "0.5+Width/2+min(max(min(Width,Height)*0.04,0.12),0.32)",
+      "0.5+Height/2+min(max(min(Width,Height)*0.04,0.12),0.32)+Crown*min(max(Width*0.12,0.4),1.5)",
+      "0.42"
+     ]
+    },
+    {
+     "state": {
+      "mount": "ceiling"
+     },
+     "right_up_front": [
+      "0.5-Width/2-min(max(min(Width,Height)*0.04,0.12),0.32)",
+      "1-Drop/16-Height-2*min(max(min(Width,Height)*0.04,0.12),0.32)-Crown*min(max(Width*0.12,0.4),1.5)",
+      "0.25",
+      "0.5+Width/2+min(max(min(Width,Height)*0.04,0.12),0.32)",
+      "1",
+      "0.75"
+     ]
+    },
+    {
+     "state": {
+      "mount": "floor"
+     },
+     "right_up_front": [
+      "0.5-Width/2-min(max(min(Width,Height)*0.04,0.12),0.32)",
+      "0",
+      "0.1",
+      "0.5+Width/2+min(max(min(Width,Height)*0.04,0.12),0.32)",
+      "Drop/16+0.1+Height+2*min(max(min(Width,Height)*0.04,0.12),0.32)+Crown*min(max(Width*0.12,0.4),1.5)",
+      "0.9"
+     ]
+    }
+   ],
+   "extent_samples": [
+    {
+     "state": {
+      "mount": "wall"
+     },
+     "nbt": "{Width:9,Height:7}",
+     "box": [
+      -4.28,
+      -3.28,
+      0.58,
+      5.28,
+      5.36,
+      1
+     ]
+    },
+    {
+     "state": {
+      "mount": "wall"
+     },
+     "nbt": "{Width:3,Height:3}",
+     "box": [
+      -1.12,
+      -1.12,
+      0.58,
+      2.12,
+      2.52,
+      1
+     ]
+    },
+    {
+     "state": {
+      "mount": "wall"
+     },
+     "nbt": "{Width:20,Height:16}",
+     "box": [
+      -9.82,
+      -7.82,
+      0.58,
+      10.82,
+      10.32,
+      1
+     ]
+    },
+    {
+     "state": {
+      "mount": "ceiling"
+     },
+     "nbt": "{Width:9,Height:7,Drop:0}",
+     "box": [
+      -4.28,
+      -7.64,
+      0.25,
+      5.28,
+      1,
+      0.75
+     ]
+    },
+    {
+     "state": {
+      "mount": "ceiling"
+     },
+     "nbt": "{Width:3,Height:3,Drop:0}",
+     "box": [
+      -1.12,
+      -2.64,
+      0.25,
+      2.12,
+      1,
+      0.75
+     ]
+    },
+    {
+     "state": {
+      "mount": "ceiling"
+     },
+     "nbt": "{Width:20,Height:16,Drop:80}",
+     "box": [
+      -9.82,
+      -22.14,
+      0.25,
+      10.82,
+      1,
+      0.75
+     ]
+    },
+    {
+     "state": {
+      "mount": "floor"
+     },
+     "nbt": "{Width:9,Height:7,Drop:0}",
+     "box": [
+      -4.28,
+      0,
+      0.1,
+      5.28,
+      8.74,
+      0.9
+     ]
+    },
+    {
+     "state": {
+      "mount": "floor"
+     },
+     "nbt": "{Width:3,Height:3,Drop:0}",
+     "box": [
+      -1.12,
+      0,
+      0.1,
+      2.12,
+      3.74,
+      0.9
+     ]
+    },
+    {
+     "state": {
+      "mount": "floor"
+     },
+     "nbt": "{Width:20,Height:16,Drop:80}",
+     "box": [
+      -9.82,
+      0,
+      0.1,
+      10.82,
+      23.24,
+      0.9
+     ]
+    }
+   ]
   },
   {
    "id": "newyearcountdown:balcony_swag",

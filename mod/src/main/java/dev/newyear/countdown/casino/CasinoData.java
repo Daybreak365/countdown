@@ -54,7 +54,15 @@ public class CasinoData extends SavedData {
         return accounts;
     }
 
+    private long version;
+
+    /** 기록이 바뀔 때마다 늘어난다. 순위는 이 값이 달라졌을 때만 다시 센다. */
+    public long version() {
+        return version;
+    }
+
     public void touch() {
+        version++;
         setDirty();
     }
 

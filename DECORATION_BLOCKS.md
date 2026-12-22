@@ -101,6 +101,7 @@
 | 야외 | 회전 서치라이트 | `newyearcountdown:searchlight` |
 | 카지노 | 장식 거울 | `newyearcountdown:mirror` |
 | 카지노 | 장식 조각상 | `newyearcountdown:decorative_statue` |
+| 카지노 | 카지노 순위 전광판 | `newyearcountdown:casino_leaderboard` |
 | 카지노 | 발코니 벨벳 드레이프 | `newyearcountdown:balcony_swag` |
 | 카지노 | 고급 천장 패널 | `newyearcountdown:ceiling_panel` |
 | 카지노 | 조명 유리 천장 | `newyearcountdown:luminous_skylight` |
@@ -1675,12 +1676,12 @@
 - 크기: 블록 1칸, 모델 범위 (0.06, 0.0, 0.06) – (0.94, 1.0, 0.94) + 설정에 따른 모양
 - 기준점: 놓은 칸. 놓기: 앞면이 놓는 사람을 본다
 - 방향: north, east, south, west
-- 상태 속성: `facing` = north | east | south | west (기본 north); `turn` = 0 | 1 | 2 | 3 (기본 0); `piece` = main | fill (기본 main); `light` = 0–15 (기본 0); `flip` = true | false (기본 false)
+- 상태 속성: `facing` = north | east | south | west (기본 north); `turn` = 0 | 1 | 2 | 3 (기본 0); `piece` = main | fill | lamp (기본 main); `light` = 0–15 (기본 0); `flip` = true | false (기본 false)
 - 블록 엔티티: `newyearcountdown:decor`
 
   | 키 | 종류 | 기본값 | 허용값 |
   |---|---|---|---|
-  | `Kind` | enum | `"lion_sitting"` | lion_sitting / lion_standing / horse_rearing / eagle / goddess / victory / angel / deer / reindeer / dice |
+  | `Kind` | enum | `"lion_sitting"` | lion_sitting / lion_standing / horse_rearing / eagle / goddess / victory / angel / deer / reindeer / dice / lion_shield / lady_lantern / harpist / golden_ram |
   | `Tall` | int | `4` | 1–20 |
   | `Material` | enum | `"gold"` | gold / silver / bronze / oxidized_bronze / white_marble / black_marble / limestone / ice |
   | `Accent` | enum | `"gold"` | same / gold / silver / black |
@@ -1688,6 +1689,10 @@
   | `Base` | enum | `"black_marble"` | black_marble / white_marble / limestone / walnut / brass |
   | `Glow` | int | `0` | 0–100 |
   | `GlowColor` | color | `"#ffd694"` | #rrggbb |
+  | `Engraving` | string | `""` | 최대 12자, 줄바꿈 \n |
+  | `LanternGlow` | int | `80` | 0–100 |
+  | `LanternLight` | int | `12` | 0–15 |
+  | `LanternColor` | color | `"#ffc46a"` | #rrggbb |
   | `Group` | string | `""` | 최대 24자, 줄바꿈 \n |
   | `Order` | int | `0` | 0–127 |
 
@@ -1700,8 +1705,54 @@
 - 연결: 없음
 - 충돌: 모양대로. 밝기: light 속성 값 그대로 (0–15)
 - 큰 구조물: 한 칸만 놓으면 된다. 큰 모양은 설정(NBT)대로 그 칸 둘레에 그려진다.
-- 주의: 방향 = facing + turn×22.5° (시계). flip=true 는 좌우 반전. Tall 은 받침을 뺀 조각의 높이(반 칸 단위). Tall 이 6 이상이면 몸통 둘레의 빈칸에 piece=fill 이 놓인다.
-- 주의: Tall 이 6(3칸) 이상이면 몸통이 부딪히도록 piece=fill 칸이 저절로 채워진다. 보는 방향은 16가지: `facing`(북=0·동=1·남=2·서=3)×90° + `turn`(0–3)×22.5°, 시계 방향. 좌우 반전은 `flip`.
+- 주의: 방향 = facing + turn×22.5° (시계). flip=true 는 좌우 반전. Tall 은 받침을 뺀 조각의 높이(반 칸 단위). 처음 열 가지는 Tall 이 6 이상이면 가운데 기둥만, lion_shield·lady_lantern·harpist·golden_ram 은 크기·방향·반전에 맞춰 몸과 받침이 있는 칸에 piece=fill 이 놓인다. lady_lantern 의 등불 칸에는 부딪히지 않고 빛만 내는 piece=lamp 가 놓인다.
+- 주의: 처음 열 가지는 Tall 이 6(3칸) 이상이면 가운데 기둥이, 새 네 가지(lion_shield·lady_lantern·harpist·golden_ram)는 크기·방향·반전에 맞춰 몸과 받침이 있는 칸이 piece=fill 로 저절로 채워진다. `lady_lantern` 의 등불 칸에는 piece=lamp(부딪히지 않음, light=LanternLight)가 놓인다. Glow 는 받침의 조명, LanternGlow·LanternColor 는 등불의 불빛이다. 보는 방향은 16가지: `facing`(북=0·동=1·남=2·서=3)×90° + `turn`(0–3)×22.5°, 시계 방향. 좌우 반전은 `flip`.
+
+### 카지노 순위 전광판 — `newyearcountdown:casino_leaderboard`
+
+- 크기: 블록 1칸, 모델 범위 (0.0, 0.0, 0.41) – (1.0, 1.0, 1.0) + 설정에 따른 모양
+- 실제 그려지는 범위 (mount=wall): 앞면을 마주 볼 때 오른쪽 0.5-Width/2-min(max(min(Width,Height)*0.04,0.12),0.32) ~ 0.5+Width/2+min(max(min(Width,Height)*0.04,0.12),0.32), 위 0.5-Height/2-min(max(min(Width,Height)*0.04,0.12),0.32) ~ 0.5+Height/2+min(max(min(Width,Height)*0.04,0.12),0.32)+Crown*min(max(Width*0.12,0.4),1.5), 앞 0 ~ 0.42 (NBT 키로 쓴 식, 칸)
+- 실제 그려지는 범위 (mount=ceiling): 앞면을 마주 볼 때 오른쪽 0.5-Width/2-min(max(min(Width,Height)*0.04,0.12),0.32) ~ 0.5+Width/2+min(max(min(Width,Height)*0.04,0.12),0.32), 위 1-Drop/16-Height-2*min(max(min(Width,Height)*0.04,0.12),0.32)-Crown*min(max(Width*0.12,0.4),1.5) ~ 1, 앞 0.25 ~ 0.75 (NBT 키로 쓴 식, 칸)
+- 실제 그려지는 범위 (mount=floor): 앞면을 마주 볼 때 오른쪽 0.5-Width/2-min(max(min(Width,Height)*0.04,0.12),0.32) ~ 0.5+Width/2+min(max(min(Width,Height)*0.04,0.12),0.32), 위 0 ~ Drop/16+0.1+Height+2*min(max(min(Width,Height)*0.04,0.12),0.32)+Crown*min(max(Width*0.12,0.4),1.5), 앞 0.1 ~ 0.9 (NBT 키로 쓴 식, 칸)
+- 기준점: 놓은 칸. 놓기: 누른 면에 따라 mount 가 벽·천장·바닥으로 정해진다
+- 방향: north, east, south, west
+- 상태 속성: `facing` = north | east | south | west (기본 north); `mount` = wall | ceiling | floor (기본 wall); `light` = 0–15 (기본 11)
+- 블록 엔티티: `newyearcountdown:decor`
+
+  | 키 | 종류 | 기본값 | 허용값 |
+  |---|---|---|---|
+  | `Width` | int | `9` | 3–20 |
+  | `Height` | int | `7` | 3–16 |
+  | `Rows` | int | `10` | 3–20 |
+  | `Mode` | enum | `"net_profit"` | net_profit / biggest_win / total_wagered / total_rounds |
+  | `Title` | string | `""` | 최대 24자, 줄바꿈 \n |
+  | `Frame` | enum | `"gold"` | gold / brass / silver / black |
+  | `Background` | enum | `"navy"` | black / navy / burgundy / walnut |
+  | `Accent` | color | `"#ffd27a"` | #rrggbb |
+  | `Bulbs` | bool | `1b` | 0b / 1b |
+  | `Crown` | bool | `1b` | 0b / 1b |
+  | `ShowHeads` | bool | `1b` | 0b / 1b |
+  | `ShowChanges` | bool | `1b` | 0b / 1b |
+  | `Animation` | bool | `1b` | 0b / 1b |
+  | `Sound` | bool | `1b` | 0b / 1b |
+  | `DoubleSided` | bool | `0b` | 0b / 1b |
+  | `AutoCycle` | bool | `0b` | 0b / 1b |
+  | `CycleSeconds` | int | `20` | 5–300 |
+  | `Drop` | int | `0` | 0–80 |
+  | `Group` | string | `""` | 최대 24자, 줄바꿈 \n |
+  | `Order` | int | `0` | 0–127 |
+
+- NBT 예: `{Width:9,Height:7,Rows:10,Mode:"net_profit"}`
+- 명령 예:
+
+  ```
+  /setblock ~ ~ ~ newyearcountdown:casino_leaderboard[facing=north,mount=wall,light=11]{Width:9,Height:7,Rows:10,Mode:"net_profit"}
+  ```
+- 연결: 없음
+- 충돌: 없음. 밝기: light 속성 값 그대로 (0–15)
+- 큰 구조물: 한 칸만 놓으면 된다. 큰 모양은 설정(NBT)대로 그 칸 둘레에 그려진다.
+- 주의: 순위는 서버의 카지노 정산 기록에서 읽고 블록에는 모양 설정만 저장한다. 한 판이라도 한 사람만 나오며 접속하지 않아도 남는다. 무료 칩·광물 교환·관리자 지급은 들어가지 않는다. 놓은 칸을 가운데로 Width×Height 칸이 판이고, 틀과 왕관 장식은 그 바깥에 붙는다.
+- 주의: 순위 계산은 서버가 정산 기록이 바뀐 뒤 한 번만 하고, 256칸 안에 이 전광판이 있는 사람에게만 바뀐 때에 보낸다. 여러 개를 놓아도 같은 순위는 한 번만 받는다. `/casino top` 과 같은 집계다. `Title` 이 비어 있으면 순위 종류에 맞는 제목이 나온다. `Mode` 는 NBT 에 대문자로 적어도 된다.
 
 ### 발코니 벨벳 드레이프 — `newyearcountdown:balcony_swag`
 
@@ -1919,6 +1970,64 @@
 - piece=fill 칸은 적지 않아도 청크가 불린 뒤 저절로 채워진다 (빈칸일 때만). 본체를 지우면 함께 지운다.
 - 빛: `light` 속성이나 `lit` 을 바꾼 청크는 조명 자료를 지워 다시 계산하게 한다.
 - 샹들리에 빛은 천장 칸에서 나온다. 18칸 높이의 홀 바닥에는 닿지 않으므로 탁자와 회랑에 벽등·바 조명이나 `minecraft:light` 를 둔다.
+
+## 겨울 카지노 배치 가이드 (조각상 6점과 순위 전광판)
+
+**저절로 놓이는 것은 없다.** 명령은 모두 서 있는 자리(`~`)가 기준이고 손님이 남쪽에서 북쪽을 보고 들어온다고 본다. 다른 방향이면 `facing` 과 좌표를 함께 돌린다. 스폰 보호 구역(`/zone`) 안에서 손이나 꾸미기 도구로 놓으려면 관리자가 편집 모드를 켠다.
+
+| 자리 | 놓는 것 | 차지하는 크기 (폭×높이×앞뒤, 받침 포함) | 둘 곳 |
+|---|---|---|---|
+| 정문 양쪽 | `lion_shield` 2 | 약 3.2×6.8×3.7 | 문 중심에서 6칸씩. 문 폭과 사이에 한 칸 이상, 앞으로 2칸 비우기 |
+| 중앙 대계단 양쪽 | `lady_lantern` 2 | 약 3.5×8.8×3.4 | 계단 중심에서 8칸씩, 첫 단 옆. 등불이 계단 쪽을 비춘다 |
+| 대계단 뒤 벽 | `casino_leaderboard` 9×7 | 약 9.6×8.7×0.5 | 판 아래 끝이 계단참 눈높이보다 2칸 이상 위 |
+| 중앙 홀 | `golden_ram` 1 | 약 3.4×9.5×7.1 | 정문–계단 직선에서 옆으로 10칸 이상 비켜서. 사방에 3칸 통로 |
+| 2층 라운지 | `harpist` 1 | 약 2.2×4.9×5.4 | 소파·피아노 옆 벽에서 1칸 띄우고. 천장 6칸 이상 |
+
+- **좌우 대칭**: 마주 보고 왼쪽은 `flip=false`, 오른쪽은 `flip=true`. 방패와 등불이 모두 가운데를 향한다.
+- **시선**: 전광판 9×7 은 앞 8–25칸에서 가장 잘 읽힌다. 여인상을 8칸씩 벌리면 등불(중심에서 약 6.8칸)이 판(중심에서 4.8칸)을 가리지 않는다. 황금 양은 옆모습이 정면이므로 옆구리가 큰길을 보게 둔다.
+- **재질**: 인물과 사자는 `white_marble` + `gold`, 받침은 모두 `black_marble`. 금색 몸체는 황금 양 하나뿐이라야 주인공이 된다.
+- **빛**: 등불 `#ffc46a`, 받침 조명 `#ffd694`(황금 양만 `#ffcf80`)로 온백색 하나에 맞춘다. 차가운 흰색 조명은 이 장식들에서 6칸 이상 띄운다. `light` 가 실제 주변 밝기, `Glow` 는 빛무리다.
+- **카운트다운**: 아래 명령은 모두 `Group:"카지노"` 라 `/decorlights set enabled true 카지노` 로 한꺼번에 연동된다. 순번(`Order`)은 정문 → 홀 → 계단 → 전광판 순서다.
+
+
+### 정문: 방패를 든 사자 한 쌍 (문 가운데에 서서)
+
+```
+/setblock ~-6 ~ ~ newyearcountdown:decorative_statue[facing=south,flip=false,light=8]{Kind:"lion_shield",Tall:10,Material:"white_marble",Accent:"gold",Pedestal:"high",Glow:35,GlowColor:"#ffd694",Order:0,Base:"black_marble",Group:"카지노"}
+/setblock ~6 ~ ~ newyearcountdown:decorative_statue[facing=south,flip=true,light=8]{Kind:"lion_shield",Tall:10,Material:"white_marble",Accent:"gold",Pedestal:"high",Glow:35,GlowColor:"#ffd694",Order:0,Base:"black_marble",Group:"카지노"}
+```
+
+### 중앙 대계단: 등불을 든 여인 한 쌍 (첫 단 앞 가운데에 서서)
+
+```
+/setblock ~-8 ~ ~ newyearcountdown:decorative_statue[facing=south,flip=false,light=6]{Kind:"lady_lantern",Tall:13,Material:"white_marble",Accent:"gold",Pedestal:"high",Glow:20,GlowColor:"#ffd694",LanternGlow:80,LanternLight:13,LanternColor:"#ffc46a",Order:20,Base:"black_marble",Group:"카지노"}
+/setblock ~8 ~ ~ newyearcountdown:decorative_statue[facing=south,flip=true,light=6]{Kind:"lady_lantern",Tall:13,Material:"white_marble",Accent:"gold",Pedestal:"high",Glow:20,GlowColor:"#ffd694",LanternGlow:80,LanternLight:13,LanternColor:"#ffc46a",Order:20,Base:"black_marble",Group:"카지노"}
+```
+
+### 대계단 뒤 벽: 순위 전광판 (벽 바로 앞, 판의 가운데가 될 칸에서)
+
+```
+/setblock ~ ~ ~ newyearcountdown:casino_leaderboard[facing=south,mount=wall,light=11]{Width:9,Height:7,Rows:10,Mode:"net_profit",Frame:"gold",Background:"navy",Accent:"#ffd27a",Bulbs:1b,Crown:1b,Group:"카지노",Order:30}
+```
+
+### 중앙 홀: 2027 황금 양 (받침이 놓일 가운데에 서서, 옆모습이 남쪽을 보게)
+
+```
+/setblock ~ ~ ~ newyearcountdown:decorative_statue[facing=east,flip=false,light=10]{Kind:"golden_ram",Tall:14,Material:"gold",Accent:"silver",Pedestal:"high",Glow:55,GlowColor:"#ffcf80",Engraving:"2027",Order:10,Base:"black_marble",Group:"카지노"}
+```
+
+### 2층 라운지: 하프 연주자 (소파나 피아노 옆, 옆모습이 남쪽을 보게)
+
+```
+/setblock ~ ~ ~ newyearcountdown:decorative_statue[facing=east,flip=false,light=7]{Kind:"harpist",Tall:9,Material:"white_marble",Accent:"gold",Pedestal:"low",Glow:20,GlowColor:"#ffd694",Order:15,Base:"black_marble",Group:"카지노"}
+```
+
+### 그 밖의 전광판: 천장에 매단 양면 (15초마다 순위를 넘김), 바닥에 세운 작은 안내판
+
+```
+/setblock ~ ~ ~ newyearcountdown:casino_leaderboard[facing=south,mount=ceiling,light=11]{Width:7,Height:5,Rows:5,DoubleSided:1b,Drop:16,AutoCycle:1b,CycleSeconds:15}
+/setblock ~ ~ ~ newyearcountdown:casino_leaderboard[facing=south,mount=floor,light=11]{Width:5,Height:4,Rows:5,Mode:"biggest_win",Background:"burgundy",Drop:12}
+```
 
 ## 조립 예시
 

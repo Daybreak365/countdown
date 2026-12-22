@@ -2,11 +2,8 @@ package dev.newyear.countdown.casino;
 
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.context.CommandContext;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
-import java.util.Map;
-import java.util.UUID;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
@@ -60,16 +57,15 @@ public final class CasinoCommands {
     }
 
     private static int top(CommandContext<CommandSourceStack> c) {
-        List<Map.Entry<UUID, CasinoData.Account>> list = new ArrayList<>(CasinoData.get(c.getSource().getServer()).all().entrySet());
-        list.removeIf(e -> e.getValue().rounds == 0);
-        list.sort((x, y) -> Long.compare(y.getValue().net(), x.getValue().net()));
+        // 순위 전광판과 같은 집계
+        List<CasinoRanking.Row> list = CasinoRanking.top(c.getSource().getServer(), CasinoRanking.Mode.NET_PROFIT);
         c.getSource().sendSuccess(() -> Component.translatable("casino.newyearcountdown.top").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD), false);
         if (list.isEmpty()) {
             c.getSource().sendSuccess(() -> Component.translatable("casino.newyearcountdown.top.empty").withStyle(ChatFormatting.GRAY), false);
             return 1;
         }
         for (int i = 0; i < Math.min(10, list.size()); i++) {
-            CasinoData.Account a = list.get(i).getValue();
+            CasinoData.Account a = CasinoData.get(c.getSource().getServer()).account(list.get(i).id());
             int rank = i + 1;
             c.getSource().sendSuccess(() -> Component.translatable("casino.newyearcountdown.top.line", rank, a.name.isEmpty() ? "?" : a.name,
                     signed(a.net()), a.rounds, CasinoChips.format(a.biggest)), false);

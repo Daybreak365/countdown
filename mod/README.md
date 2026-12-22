@@ -493,7 +493,11 @@ Minecraft 26.3, Fabric Loader 0.19.5 이상, Java 25 필요. 서버·클라이�
 
 ## 꾸미기 블록
 
-건축·인테리어 블록 80종. 창작 탭 "꾸미기" 일곱 개에 있다. ID·상태·NBT·명령 예는 저장소 맨 위의 `DECORATION_BLOCKS.md`, 기계용은 `decoration_blocks.json`.
+건축·인테리어 블록 81종. 창작 탭 "꾸미기" 일곱 개에 있다. ID·상태·NBT·명령 예는 저장소 맨 위의 `DECORATION_BLOCKS.md`, 기계용은 `decoration_blocks.json`.
+
+- **카지노 순위 전광판**(`casino_leaderboard`): 정산 기록으로 상위 3~20명을 보여 준다. 집계는 `CasinoRanking`(`/casino top` 과 공용), 전송은 `RankBoards`(256칸 안에 전광판이 있는 사람에게 바뀐 때만), 움직임 계산은 `RankMotion`, 자리 배치는 `RankLayout`, 그리기는 클라이언트 `RankBoard`. 1위 교체 소리는 `tools/sounds/leaderboard.py`.
+- **장식 조각상 14종**: 새 네 가지(방패를 든 사자·등불을 든 여인·하프 연주자·황금 양)는 `tools/decor/statues.py`. 등불 칸에는 빛만 내는 `piece=lamp` 가 놓인다.
+- 배치 가이드와 명령은 `DECORATION_BLOCKS.md` 의 '겨울 카지노 배치 가이드', 미리보기는 `docs/decor/`.
 
 - **꾸미기 도구**: 우클릭 설정 창, SHIFT+우클릭 복사, 좌클릭 붙여넣기.
 - **줄조명·솔가지 줄·벨벳 로프**: 두 곳을 차례로 우클릭 (최대 48칸). 허공 우클릭으로 색·방식·간격·처짐. 같은 두 곳을 다시 이으면 끊긴다.

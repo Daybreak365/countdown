@@ -113,7 +113,7 @@ public final class DecorGpu {
         }
 
         void close() {
-            for (Moving p : moving) for (GpuBuffer b : p.buffers) if (b != null) b.close();
+            for (Moving p : moving) p.close();
             moving = List.of();
             for (int i = 0; i < 3; i++) {
                 if (buffers[i] != null) buffers[i].close();
@@ -125,11 +125,39 @@ public final class DecorGpu {
 
     /** 움직이는 부분: 모양은 그대로이고 매 프레임 행렬만 바뀐다. */
     private static final class Moving {
-        final GpuBuffer[] buffers = new GpuBuffer[3];
-        final int[] quads = new int[3];
+        final GpuBuffer[] buffers = new GpuBuffer[4];
+        final int[] quads = new int[4];
+        DecorMesh.Live live;
+        Object key;
+        net.minecraft.resources.Identifier skin;
+        int light;
         DecorMesh.Motion motion;
         Vector3f at;
         GpuBufferSlice transform;
+
+        void close() {
+            for (int i = 0; i < buffers.length; i++) {
+                if (buffers[i] != null) buffers[i].close();
+                buffers[i] = null;
+                quads[i] = 0;
+            }
+        }
+
+        /** 내용이 달라졌으면 이 부분만 다시 만든다. */
+        void refresh() {
+            if (live == null) return;
+            // 텍스처는 그리는 도중에 올릴 수 없으므로 여기에서 미리 불러 둔다
+            skin = live.skin();
+            if (skin != null) Minecraft.getInstance().getTextureManager().getTexture(skin);
+            Object now = live.key();
+            if (now.equals(key)) return;
+            key = now;
+            close();
+            DecorMesh m = new DecorMesh();
+            m.light = light;
+            live.build(m);
+            upload(m, buffers, quads);
+        }
     }
 
     /** 합쳐 그리는 단위: 32칸 구역 + 조명 그룹 + 순번. */
@@ -295,7 +323,9 @@ public final class DecorGpu {
                 Moving v = new Moving();
                 v.motion = p.motion();
                 v.at = new Vector3f(p.x(), p.y(), p.z());
-                upload(p.mesh(), v.buffers, v.quads);
+                v.live = p.live();
+                v.light = p.mesh().light;
+                if (v.live == null) upload(p.mesh(), v.buffers, v.quads);
                 r.moving.add(v);
             }
         }
@@ -335,7 +365,7 @@ public final class DecorGpu {
     }
 
     private static void upload(DecorMesh m, GpuBuffer[] buffers, int[] quads) {
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < buffers.length; i++) {
             if (m.size[i] == 0) continue;
             ByteBuffer b = MemoryUtil.memAlloc(m.size[i] * 4).order(ByteOrder.nativeOrder());
             try {
@@ -379,6 +409,7 @@ public final class DecorGpu {
             atlasMark = mark;
             DecorMesh.forgetSprites();
             ArchVisuals.forgetShapes();
+            BoardFont.forget();
             rebuildAll();
         }
         frame++;
@@ -425,6 +456,7 @@ public final class DecorGpu {
                 Matrix4f local = new Matrix4f().translation(at.x + p.at.x, at.y + p.at.y, at.z + p.at.z);
                 p.transform = null;
                 if (!p.motion.at(local, look)) continue;
+                p.refresh();
                 p.transform = RenderSystem.getDynamicUniforms().writeTransform(new Matrix4f(cam.viewRotationMatrix).mul(local), clock, new Vector3f(), event(show, look.cut, look.dim));
                 for (int q : p.quads) {
                     maxQuads = Math.max(maxQuads, q);
@@ -452,6 +484,40 @@ public final class DecorGpu {
     /** 불투명 모양: 바닐라의 불투명 묶음 끝에서 (LevelRendererDecorMixin). 유리·물이 이 위에 제대로 겹친다. */
     public static void solid(RenderPass pass) {
         draw(pass, SOLID, DecorMesh.SOLID, 0);
+        skins(pass);
+    }
+
+    /** 순위 전광판의 얼굴: 사람마다 텍스처가 달라 하나씩 그린다. */
+    private static void skins(RenderPass p) {
+        if (broken) return;
+        Minecraft mc = Minecraft.getInstance();
+        boolean first = true;
+        try {
+            for (Region r : VISIBLE) for (Moving v : r.moving) {
+                if (v.transform == null || v.quads[DecorMesh.SKIN] == 0 || v.skin == null) continue;
+                if (first) {
+                    first = false;
+                    RenderSystem.AutoStorageIndexBuffer idx = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
+                    p.setPipeline(RenderSystem.getCompiledPipeline(SOLID));
+                    p.setUniform("Sampler2", mc.gameRenderer.lightmap(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+                    p.setIndexBuffer(idx.getBuffer(maxQuads * 6), idx.type());
+                }
+                p.setUniform("Sampler0", mc.getTextureManager().getTexture(v.skin).getTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
+                p.setUniform("DynamicTransforms", v.transform);
+                p.setVertexBuffer(0, v.buffers[DecorMesh.SKIN].slice());
+                p.drawIndexed(v.quads[DecorMesh.SKIN] * 6, 1, 0, 0, 0);
+            }
+        } catch (RuntimeException e) {
+            broken = true;
+            NewYearCountdown.LOGGER.error("[꾸미기] 순위 전광판의 얼굴을 그리지 못해 끕니다", e);
+        }
+    }
+
+    /** 불려 있는 이 종류의 장식들. */
+    static List<DecorEntity> all(String id) {
+        List<DecorEntity> out = new ArrayList<>();
+        for (DecorEntity be : HOME.keySet()) if (be.def().id.equals(id)) out.add(be);
+        return out;
     }
 
     /** 유리와 불빛: 장면을 다 그린 뒤. */

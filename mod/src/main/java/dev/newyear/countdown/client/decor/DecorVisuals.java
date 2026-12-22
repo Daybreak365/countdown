@@ -34,6 +34,7 @@ final class DecorVisuals {
             case "chandelier" -> be.string("Design").equals("grand") ? GrandChandelier.key(be, eye, was) : null;
             case "countdown_board" -> DecorBoards.countdownKey();
             case "jackpot_board" -> DecorBoards.jackpotKey();
+            case dev.newyear.countdown.decor.RankBoards.ID -> "board";      // 줄은 따로 움직이므로 틀은 다시 만들 것이 없다. 혼자 한 구역을 쓴다
             default -> null;
         };
     }
@@ -50,6 +51,7 @@ final class DecorVisuals {
             case "chandelier" -> Chandeliers.build(be, m);
             case "countdown_board" -> DecorBoards.countdown(be, m, s);
             case "jackpot_board" -> DecorBoards.jackpot(be, m, s);
+            case dev.newyear.countdown.decor.RankBoards.ID -> RankBoard.build(be, m, s);
             case "tower_clock" -> TowerClock.build(be, m, s);
             case "arched_window", "arched_doorway", "roof_spire", "luminous_skylight", "fountain", "mirror", "decorative_statue" -> ArchVisuals.build(be, m, s);
             case "tree_topper", "curtain_lights", "snowflake_light", "giant_bow", "balcony_swag", "searchlight" -> FestiveVisuals.build(be, m, s);
@@ -120,6 +122,7 @@ final class DecorVisuals {
     static String metal(String name) {
         return switch (name) {
             case "chrome" -> "mat/chrome";
+            case "silver" -> "mat/silver";
             case "black" -> "mat/black";
             case "walnut" -> "mat/walnut";
             case "brass" -> "mat/brass";

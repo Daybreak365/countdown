@@ -46,6 +46,17 @@ public final class DecorPackets {
         @Override public Type<? extends CustomPacketPayload> type() { return ID; }
     }
 
+    /** 서버 → 클라이언트: 순위 하나(CasinoRanking.Mode 번호)의 위쪽 줄들. quiet 면 변동 효과 없이 놓는다. */
+    public record RanksS2C(int mode, boolean quiet, java.util.List<dev.newyear.countdown.casino.CasinoRanking.Row> rows) implements CustomPacketPayload {
+        public static final Type<RanksS2C> ID = new Type<>(ModReg.id("decor_ranks"));
+        private static final StreamCodec<io.netty.buffer.ByteBuf, dev.newyear.countdown.casino.CasinoRanking.Row> ROW = StreamCodec.composite(
+                net.minecraft.core.UUIDUtil.STREAM_CODEC, dev.newyear.countdown.casino.CasinoRanking.Row::id, ByteBufCodecs.STRING_UTF8, dev.newyear.countdown.casino.CasinoRanking.Row::name,
+                ByteBufCodecs.VAR_LONG, dev.newyear.countdown.casino.CasinoRanking.Row::value, dev.newyear.countdown.casino.CasinoRanking.Row::new);
+        public static final StreamCodec<RegistryFriendlyByteBuf, RanksS2C> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, RanksS2C::mode, ByteBufCodecs.BOOL, RanksS2C::quiet,
+                ROW.apply(ByteBufCodecs.list(dev.newyear.countdown.casino.CasinoRanking.MAX)).cast(), RanksS2C::rows, RanksS2C::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return ID; }
+    }
+
     /** 서버 → 클라이언트: 조명 그룹 설정과 진행 중인 리허설. 바뀔 때와 접속할 때만. */
     public record GroupsS2C(CompoundTag data) implements CustomPacketPayload {
         public static final Type<GroupsS2C> ID = new Type<>(ModReg.id("decor_groups"));
@@ -88,6 +99,7 @@ public final class DecorPackets {
         ServerPlayNetworking.registerGlobalReceiver(GroupC2S.ID, (p, ctx) -> group(ctx.player(), p));
         PayloadTypeRegistry.clientboundPlay().register(OpenS2C.ID, OpenS2C.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(JackpotS2C.ID, JackpotS2C.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(RanksS2C.ID, RanksS2C.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(EditC2S.ID, EditC2S.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(ItemC2S.ID, ItemC2S.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(EditC2S.ID, (p, ctx) -> DecorTool.edit(ctx.player(), p.pos(), p.state(), p.data(), p.all()));

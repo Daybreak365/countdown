@@ -96,11 +96,22 @@ sign("mirror", "장식 거울", "Decorative Mirror", "decor_casino", sound="glas
      data=[field("Width", "int", 2, min=1, max=9), field("Height", "int", 3, min=1, max=8), field("Outline", "enum", "rect", values=["rect", "oval", "arch"]), field("Frame", "enum", "gold", values=["none", "metal", "gold", "deco", "black"]), field("Glass", "enum", "silver", values=["silver", "smoke"]),
            field("Shine", "int", 60, min=0, max=100), field("JoinLeft", "bool", False), field("JoinRight", "bool", False)])
 
-STATUE = ["lion_sitting", "lion_standing", "horse_rearing", "eagle", "goddess", "victory", "angel", "deer", "reindeer", "dice"]
-sign("decorative_statue", "장식 조각상", "Decorative Statue", "decor_casino", light=0, place="floor", fill=True, turn=True, sound="stone", map="gold", particle="mat/gold", collision="same", props={"flip": B}, defaults={"flip": "false"}, shapes=[dict(boxes=[[1, 0, 1, 15, 16, 15]])],
-     items=[{}], tip=["방향 네 개와 돌리기 네 단계로 16방향입니다. 크기를 키우면 부딪히는 칸이 저절로 채워집니다"], note="방향 = facing + turn×22.5° (시계). flip=true 는 좌우 반전. Tall 은 받침을 뺀 조각의 높이(반 칸 단위). Tall 이 6 이상이면 몸통 둘레의 빈칸에 piece=fill 이 놓인다.",
+STATUE = ["lion_sitting", "lion_standing", "horse_rearing", "eagle", "goddess", "victory", "angel", "deer", "reindeer", "dice", "lion_shield", "lady_lantern", "harpist", "golden_ram"]
+sign("decorative_statue", "장식 조각상", "Decorative Statue", "decor_casino", light=0, place="floor", fill=True, turn=True, sound="stone", map="gold", particle="mat/gold", collision="same", props={"flip": B, "piece": ["main", "fill", "lamp"]}, defaults={"flip": "false"}, shapes=[dict(when={"piece": "lamp"}, boxes=[]), dict(boxes=[[1, 0, 1, 15, 16, 15]])],
+     items=[{}], tip=["방향 네 개와 돌리기 네 단계로 16방향입니다. 크기를 키우면 부딪히는 칸이 저절로 채워집니다", "방패를 든 사자, 등불을 든 여인, 하프 연주자, 황금 양을 포함해 열네 가지입니다"], note="방향 = facing + turn×22.5° (시계). flip=true 는 좌우 반전. Tall 은 받침을 뺀 조각의 높이(반 칸 단위). 처음 열 가지는 Tall 이 6 이상이면 가운데 기둥만, lion_shield·lady_lantern·harpist·golden_ram 은 크기·방향·반전에 맞춰 몸과 받침이 있는 칸에 piece=fill 이 놓인다. lady_lantern 의 등불 칸에는 부딪히지 않고 빛만 내는 piece=lamp 가 놓인다.",
      data=[field("Kind", "enum", "lion_sitting", values=STATUE), field("Tall", "int", 4, min=1, max=20), field("Material", "enum", "gold", values=["gold", "silver", "bronze", "oxidized_bronze", "white_marble", "black_marble", "limestone", "ice"]), field("Accent", "enum", "gold", values=["same", "gold", "silver", "black"]),
-           field("Pedestal", "enum", "low", values=["none", "low", "high"]), field("Base", "enum", "black_marble", values=["black_marble", "white_marble", "limestone", "walnut", "brass"]), field("Glow", "int", 0, min=0, max=100), field("GlowColor", "color", "#ffd694")] + GROUP)
+           field("Pedestal", "enum", "low", values=["none", "low", "high"]), field("Base", "enum", "black_marble", values=["black_marble", "white_marble", "limestone", "walnut", "brass"]), field("Glow", "int", 0, min=0, max=100), field("GlowColor", "color", "#ffd694"),
+           field("Engraving", "string", "", max=12, when="Pedestal=low|high"), field("LanternGlow", "int", 80, min=0, max=100, when="Kind=lady_lantern"), field("LanternLight", "int", 12, min=0, max=15, when="Kind=lady_lantern"),
+           field("LanternColor", "color", "#ffc46a", when="Kind=lady_lantern")] + GROUP)
+
+RANKS = ["net_profit", "biggest_win", "total_wagered", "total_rounds"]
+sign("casino_leaderboard", "카지노 순위 전광판", "Casino Leaderboard", "decor_casino", light=11, mounts=["wall", "ceiling", "floor"], sound="metal", map="gold", particle="mat/gold", shapes=blocks.SIGN["shapes"],
+     tip=["카지노 손님들의 순위를 실시간으로 보여 줍니다. 처음에는 누적 손익 순위입니다", "정산될 때마다 금액이 구르고, 순위가 바뀌면 줄이 통째로 움직입니다"],
+     note="순위는 서버의 카지노 정산 기록에서 읽고 블록에는 모양 설정만 저장한다. 한 판이라도 한 사람만 나오며 접속하지 않아도 남는다. 무료 칩·광물 교환·관리자 지급은 들어가지 않는다. 놓은 칸을 가운데로 Width×Height 칸이 판이고, 틀과 왕관 장식은 그 바깥에 붙는다.",
+     data=[field("Width", "int", 9, min=3, max=20), field("Height", "int", 7, min=3, max=16), field("Rows", "int", 10, min=3, max=20), field("Mode", "enum", "net_profit", values=RANKS), field("Title", "string", "", max=24),
+           field("Frame", "enum", "gold", values=["gold", "brass", "silver", "black"]), field("Background", "enum", "navy", values=["black", "navy", "burgundy", "walnut"]), field("Accent", "color", "#ffd27a"), field("Bulbs", "bool", True), field("Crown", "bool", True),
+           field("ShowHeads", "bool", True), field("ShowChanges", "bool", True), field("Animation", "bool", True), field("Sound", "bool", True), field("DoubleSided", "bool", False), field("AutoCycle", "bool", False),
+           field("CycleSeconds", "int", 20, min=5, max=300, when="AutoCycle=true"), blocks.DROP] + GROUP)
 
 sign("balcony_swag", "발코니 벨벳 드레이프", "Balcony Swag", "decor_casino", sound="wool", map="red", particle="mat/velvet_burgundy", shapes=[dict(boxes=[[0, 8, 12, 16, 16, 16]])],
      tip=["난간 아래 바깥면에 붙입니다. 폭만큼 띄워 이으면 매듭은 한 번만 생깁니다"], note="놓은 칸을 가운데로 가로 Width 칸, 윗변은 놓은 칸의 위 끝. 가운데가 Sag(1/16칸)만큼 처진다. 같은 방향·같은 높이의 드레이프가 끝을 맞대면 왼쪽 것이 매듭을 그린다.",

@@ -508,6 +508,16 @@
       }
     ]
   },
+  "leaderboard_first": {
+    "subtitle": "subtitles.newyearcountdown.leaderboard_first",
+    "sounds": [
+      {
+        "name": "newyearcountdown:leaderboard_first",
+        "stream": false,
+        "attenuation_distance": 24
+      }
+    ]
+  },
   "card_shuffle": {
     "sounds": [
       {

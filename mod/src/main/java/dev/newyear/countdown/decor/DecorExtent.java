@@ -22,10 +22,15 @@ public final class DecorExtent {
         DecorDef def = ((DecorBlock) s.getBlock()).def;
         double w = d.getIntOr("Width", 1), h = d.getIntOr("Height", 1), n = d.getIntOr("Size", 1), px = 1 / 16.0;
         String mount = DecorBlock.get(s, "mount");
-        if (DecorBlock.get(s, "piece").equals("fill")) return new AABB(0, 0, 0, 1, 1, 1);
+        if (DecorBlock.get(s, "piece").equals("fill") || DecorBlock.get(s, "piece").equals("lamp")) return new AABB(0, 0, 0, 1, 1, 1);
         // {오른쪽 x0, 아래 y0, 뒤 z0, x1, y1, z1}: 앞면을 마주 볼 때. z 는 벽 0 → 앞 1
         double[] b = switch (def.id) {
             case "neon_sign", "countdown_board", "jackpot_board", "hanok_plaque" -> board(mount, w, h, d.getIntOr("Drop", 0) * px, 0.14, 0.3);
+            case RankBoards.ID -> {
+                boolean crown = d.getBooleanOr("Crown", true);
+                double f = RankLayout.frame(w, h), top = f + RankLayout.crest(w, crown), y = RankLayout.bottom(mount, w, h, d.getIntOr("Drop", 0) * px, crown), side = w / 2 + f;
+                yield mount.equals("wall") ? new double[]{0.5 - side, y - f, 0, 0.5 + side, y + h + top, 0.42} : mount.equals("ceiling") ? new double[]{0.5 - side, y - f, 0.25, 0.5 + side, 1, 0.75} : new double[]{0.5 - side, 0, 0.1, 0.5 + side, y + h + top, 0.9};
+            }
             case "tower_clock" -> new double[]{0.5 - n / 2, 0.5 - n / 2, 0, 0.5 + n / 2, 0.5 + n / 2, d.getIntOr("Depth", 8) * px + 0.05 + n * 0.02};
             case "arched_window" -> {
                 double t = w * d.getIntOr("Count", 1), x = DecorFill.left((int) t);
@@ -46,7 +51,11 @@ public final class DecorExtent {
             case "decorative_statue" -> {
                 double t = d.getIntOr("Tall", 4) / 2.0, p = DecorFill.pedestal(d);
                 double[] z = DecorFill.statue(d.getStringOr("Kind", ""));
-                yield round(Math.hypot(z[0], z[1]) * t / 2, 0, p + t);
+                // 돌린 각도만큼 넓어진 조각과 받침 (좌우 반전은 가운데 대칭이라 그대로다)
+                double a = Integer.parseInt(DecorBlock.get(s, "turn")) * Math.PI / 8, c = Math.cos(a), n1 = Math.sin(a);
+                double[] q = DecorFill.base(d);
+                double x = Math.max(q[0], z[0] * t / 2), k = Math.max(q[1], z[1] * t / 2);
+                yield new double[]{0.5 - x * c - k * n1, 0, 0.5 - x * n1 - k * c, 0.5 + x * c + k * n1, p + t, 0.5 + x * n1 + k * c};
             }
             case "balcony_swag" -> new double[]{0.5 - w / 2 - 0.2, 0.75 - Math.max(d.getIntOr("Sag", 14) * px + 0.45, 1.35), 0, 0.5 + w / 2 + 0.2, 1, 0.45};
             case "chandelier" -> {

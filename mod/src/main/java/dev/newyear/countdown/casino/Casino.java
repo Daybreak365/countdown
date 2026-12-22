@@ -137,6 +137,8 @@ public final class Casino {
     public static final SoundEvent CHIP = sound("casino_chip");
     public static final SoundEvent SPIN = sound("roulette_spin");
     public static final SoundEvent WIN = sound("casino_win");
+    /** 순위 전광판: 1위가 바뀌었을 때의 짧은 팡파르 (클라이언트가 튼다). */
+    public static final SoundEvent RANK_FIRST = sound("leaderboard_first");
     /** 돌림판 바늘이 못에 걸리는 딸깍 (클라이언트가 못이 지날 때마다 튼다). */
     public static final SoundEvent WHEEL_TICK = sound("fortune_wheel_tick");
     /** 돌림판 레버를 당기는 소리 (톱니 드르륵 + 덜컥 + 용수철). */

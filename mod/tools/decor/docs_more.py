@@ -25,7 +25,8 @@ CONNECT = {
 NOTES = {
     "fountain": "주변 물 블록을 만들거나 바꾸지 않는다. 물줄기는 모델이고 물방울 입자는 분수마다 한 틱에 몇 개뿐이다.",
     "searchlight": "광선은 모델이라 월드에 광원을 놓지 않는다. 천장이나 벽에 막히면 거기서 끊긴다 (화면에서 틱마다 다시 잰다). 불꽃놀이가 터지는 동안에는 어두워진다.",
-    "decorative_statue": "Tall 이 6(3칸) 이상이면 몸통이 부딪히도록 piece=fill 칸이 저절로 채워진다. 보는 방향은 16가지: `facing`(북=0·동=1·남=2·서=3)×90° + `turn`(0–3)×22.5°, 시계 방향. 좌우 반전은 `flip`.",
+    "decorative_statue": "처음 열 가지는 Tall 이 6(3칸) 이상이면 가운데 기둥이, 새 네 가지(lion_shield·lady_lantern·harpist·golden_ram)는 크기·방향·반전에 맞춰 몸과 받침이 있는 칸이 piece=fill 로 저절로 채워진다. `lady_lantern` 의 등불 칸에는 piece=lamp(부딪히지 않음, light=LanternLight)가 놓인다. Glow 는 받침의 조명, LanternGlow·LanternColor 는 등불의 불빛이다. 보는 방향은 16가지: `facing`(북=0·동=1·남=2·서=3)×90° + `turn`(0–3)×22.5°, 시계 방향. 좌우 반전은 `flip`.",
+    "casino_leaderboard": "순위 계산은 서버가 정산 기록이 바뀐 뒤 한 번만 하고, 256칸 안에 이 전광판이 있는 사람에게만 바뀐 때에 보낸다. 여러 개를 놓아도 같은 순위는 한 번만 받는다. `/casino top` 과 같은 집계다. `Title` 이 비어 있으면 순위 종류에 맞는 제목이 나온다. `Mode` 는 NBT 에 대문자로 적어도 된다.",
     "chandelier": "`Length` 는 천장에서 맨 위 고리까지의 줄, `Body` 는 grand 디자인의 장식 높이(칸, 0 = 지름×0.55). 맨 아래 Y = 놓은 칸 Y + 1 − Length/16 − 장식 높이.",
 }
 
@@ -43,7 +44,11 @@ EXTENT = {
     "roof_spire": ["0.3-Thick*0.1", "0", "0.3-Thick*0.1", "0.7+Thick*0.1", "Height", "0.7+Thick*0.1"],
     "searchlight": ["-0.1", "0", "-0.1", "1.1", "1.6", "1.1"],
 }
-SPECIAL = {"curtain_lights": [({"mount": "wall"}, ["0.5-Width/2", "0.9-Length", "0", "0.5+Width/2", "1", "0.25"]), ({"mount": "ceiling"}, ["0.5-Width/2", "0.9-Length", "0.4", "0.5+Width/2", "1", "0.6"])],
+RIM, CREST = "min(max(min(Width,Height)*0.04,0.12),0.32)", "Crown*min(max(Width*0.12,0.4),1.5)"      # 전광판의 틀 폭, 왕관 장식의 높이
+SPECIAL = {"casino_leaderboard": [({"mount": "wall"}, [f"0.5-Width/2-{RIM}", f"0.5-Height/2-{RIM}", "0", f"0.5+Width/2+{RIM}", f"0.5+Height/2+{RIM}+{CREST}", "0.42"]),
+                                  ({"mount": "ceiling"}, [f"0.5-Width/2-{RIM}", f"1-Drop/16-Height-2*{RIM}-{CREST}", "0.25", f"0.5+Width/2+{RIM}", "1", "0.75"]),
+                                  ({"mount": "floor"}, [f"0.5-Width/2-{RIM}", "0", "0.1", f"0.5+Width/2+{RIM}", f"Drop/16+0.1+Height+2*{RIM}+{CREST}", "0.9"])],
+           "curtain_lights": [({"mount": "wall"}, ["0.5-Width/2", "0.9-Length", "0", "0.5+Width/2", "1", "0.25"]), ({"mount": "ceiling"}, ["0.5-Width/2", "0.9-Length", "0.4", "0.5+Width/2", "1", "0.6"])],
            "snowflake_light": [({"mount": "wall"}, ["0.5-Size/2", "0.5-Size/2", "0", "0.5+Size/2", "0.5+Size/2", "0.35"]), ({"mount": "ceiling"}, ["0.5-Size/2", "1-Drop/16-Size", "0.5-Size/2", "0.5+Size/2", "1", "0.5+Size/2"])],
            "luminous_skylight": [({"piece": "rosette"}, ["0.5-Width/2", "0.4", "0.5-Length/2", "0.5+Width/2", "1", "0.5+Length/2"])]}
 
@@ -63,7 +68,7 @@ def samples(b):
             d.update({k: ints[k][how] for k in used})
             if b.id == "luminous_skylight" and d.get("Pattern") == "none":
                 d["Pattern"] = "deco_fan"
-            v = [eval(e, {"floor": math.floor, "max": max}, d) for e in ex]
+            v = [eval(e, {"floor": math.floor, "max": max, "min": min}, d) for e in ex]
             box = [1 - v[3], v[1], 1 - v[5], 1 - v[0], v[4], 1 - v[2]]
             nbt = "{" + ",".join([f"{k}:{d[k]}" for k in used] + (['Pattern:"deco_fan"'] if b.id == "luminous_skylight" else [])) + "}"
             out.append({"state": state, "nbt": nbt, "box": [round(x, 3) for x in box]})
@@ -78,7 +83,7 @@ def extent_lines(b):
     return out
 
 
-EXAMPLE = {
+EXAMPLE = {"casino_leaderboard": {"Width": 9, "Height": 7, "Rows": 10, "Mode": "net_profit"},
     "tower_clock": {"Size": 11, "Style": "classic", "Frame": "brass", "Rings": 3, "Backlight": 80, "Event": 1, "Group": "시계탑"}, "arched_window": {"Width": 3, "Height": 6, "Arch": "gothic", "Glass": "stained", "Count": 3},
     "arched_doorway": {"Width": 7, "Height": 8, "Arch": "round", "Material": "limestone", "Gold": 1, "Lit": 1}, "roof_spire": {"Style": "vane", "Metal": "oxidized", "Height": 5}, "tree_topper": {"Size": 3, "Style": "star8", "Particles": 1, "Group": "광장"},
     "curtain_lights": {"Width": 8, "Length": 6, "Mode": "flow", "Tint": "gold", "Group": "광장", "Order": 0}, "snowflake_light": {"Size": 5, "Design": "fern", "Spin": 2}, "giant_bow": {"Size": 3, "Hue": "burgundy", "Bell": 1}, "fountain": {"Size": 7, "Style": "tier3", "Jet": 4},
@@ -205,8 +210,45 @@ CAUTION = """## 월드 파일을 직접 고칠 때
 """
 
 
+GUIDE = """## 겨울 카지노 배치 가이드 (조각상 6점과 순위 전광판)
+
+**저절로 놓이는 것은 없다.** 명령은 모두 서 있는 자리(`~`)가 기준이고 손님이 남쪽에서 북쪽을 보고 들어온다고 본다. 다른 방향이면 `facing` 과 좌표를 함께 돌린다. 스폰 보호 구역(`/zone`) 안에서 손이나 꾸미기 도구로 놓으려면 관리자가 편집 모드를 켠다.
+
+| 자리 | 놓는 것 | 차지하는 크기 (폭×높이×앞뒤, 받침 포함) | 둘 곳 |
+|---|---|---|---|
+| 정문 양쪽 | `lion_shield` 2 | 약 3.2×6.8×3.7 | 문 중심에서 6칸씩. 문 폭과 사이에 한 칸 이상, 앞으로 2칸 비우기 |
+| 중앙 대계단 양쪽 | `lady_lantern` 2 | 약 3.5×8.8×3.4 | 계단 중심에서 8칸씩, 첫 단 옆. 등불이 계단 쪽을 비춘다 |
+| 대계단 뒤 벽 | `casino_leaderboard` 9×7 | 약 9.6×8.7×0.5 | 판 아래 끝이 계단참 눈높이보다 2칸 이상 위 |
+| 중앙 홀 | `golden_ram` 1 | 약 3.4×9.5×7.1 | 정문–계단 직선에서 옆으로 10칸 이상 비켜서. 사방에 3칸 통로 |
+| 2층 라운지 | `harpist` 1 | 약 2.2×4.9×5.4 | 소파·피아노 옆 벽에서 1칸 띄우고. 천장 6칸 이상 |
+
+- **좌우 대칭**: 마주 보고 왼쪽은 `flip=false`, 오른쪽은 `flip=true`. 방패와 등불이 모두 가운데를 향한다.
+- **시선**: 전광판 9×7 은 앞 8–25칸에서 가장 잘 읽힌다. 여인상을 8칸씩 벌리면 등불(중심에서 약 6.8칸)이 판(중심에서 4.8칸)을 가리지 않는다. 황금 양은 옆모습이 정면이므로 옆구리가 큰길을 보게 둔다.
+- **재질**: 인물과 사자는 `white_marble` + `gold`, 받침은 모두 `black_marble`. 금색 몸체는 황금 양 하나뿐이라야 주인공이 된다.
+- **빛**: 등불 `#ffc46a`, 받침 조명 `#ffd694`(황금 양만 `#ffcf80`)로 온백색 하나에 맞춘다. 차가운 흰색 조명은 이 장식들에서 6칸 이상 띄운다. `light` 가 실제 주변 밝기, `Glow` 는 빛무리다.
+- **카운트다운**: 아래 명령은 모두 `Group:"카지노"` 라 `/decorlights set enabled true 카지노` 로 한꺼번에 연동된다. 순번(`Order`)은 정문 → 홀 → 계단 → 전광판 순서다.
+
+"""
+
+
+def hall():
+    """배치 가이드의 명령들 (조각상 6, 전광판 1)."""
+    st = lambda kind, at, state, nbt: f"/setblock {at} {NS}:decorative_statue[{state}]{{Kind:\"{kind}\",{nbt},Base:\"black_marble\",Group:\"카지노\"}}"
+    lion = 'Tall:10,Material:"white_marble",Accent:"gold",Pedestal:"high",Glow:35,GlowColor:"#ffd694",Order:0'
+    lady = 'Tall:13,Material:"white_marble",Accent:"gold",Pedestal:"high",Glow:20,GlowColor:"#ffd694",LanternGlow:80,LanternLight:13,LanternColor:"#ffc46a",Order:20'
+    return [
+        ("정문: 방패를 든 사자 한 쌍 (문 가운데에 서서)", [st("lion_shield", "~-6 ~ ~", "facing=south,flip=false,light=8", lion), st("lion_shield", "~6 ~ ~", "facing=south,flip=true,light=8", lion)]),
+        ("중앙 대계단: 등불을 든 여인 한 쌍 (첫 단 앞 가운데에 서서)", [st("lady_lantern", "~-8 ~ ~", "facing=south,flip=false,light=6", lady), st("lady_lantern", "~8 ~ ~", "facing=south,flip=true,light=6", lady)]),
+        ("대계단 뒤 벽: 순위 전광판 (벽 바로 앞, 판의 가운데가 될 칸에서)", [f"/setblock ~ ~ ~ {NS}:casino_leaderboard[facing=south,mount=wall,light=11]{{Width:9,Height:7,Rows:10,Mode:\"net_profit\",Frame:\"gold\",Background:\"navy\",Accent:\"#ffd27a\",Bulbs:1b,Crown:1b,Group:\"카지노\",Order:30}}"]),
+        ("중앙 홀: 2027 황금 양 (받침이 놓일 가운데에 서서, 옆모습이 남쪽을 보게)", [st("golden_ram", "~ ~ ~", "facing=east,flip=false,light=10", 'Tall:14,Material:"gold",Accent:"silver",Pedestal:"high",Glow:55,GlowColor:"#ffcf80",Engraving:"2027",Order:10')]),
+        ("2층 라운지: 하프 연주자 (소파나 피아노 옆, 옆모습이 남쪽을 보게)", [st("harpist", "~ ~ ~", "facing=east,flip=false,light=7", 'Tall:9,Material:"white_marble",Accent:"gold",Pedestal:"low",Glow:20,GlowColor:"#ffd694",Order:15')]),
+        ("그 밖의 전광판: 천장에 매단 양면 (15초마다 순위를 넘김), 바닥에 세운 작은 안내판", [f"/setblock ~ ~ ~ {NS}:casino_leaderboard[facing=south,mount=ceiling,light=11]{{Width:7,Height:5,Rows:5,DoubleSided:1b,Drop:16,AutoCycle:1b,CycleSeconds:15}}",
+                                                                 f"/setblock ~ ~ ~ {NS}:casino_leaderboard[facing=south,mount=floor,light=11]{{Width:5,Height:4,Rows:5,Mode:\"biggest_win\",Background:\"burgundy\",Drop:12}}"]),
+    ]
+
+
 def markdown():
-    md = [LIGHTS, TURN, CAUTION, "## 조립 예시\n\n모두 상대 좌표(`~`)라 서 있는 자리에 바로 놓인다. 시험 월드에서 먼저 해 볼 것.\n"]
+    md = [LIGHTS, TURN, CAUTION, GUIDE] + [f"### {t}\n\n```\n" + "\n".join(cs) + "\n```\n" for t, cs in hall()] + ["## 조립 예시\n\n모두 상대 좌표(`~`)라 서 있는 자리에 바로 놓인다. 시험 월드에서 먼저 해 볼 것.\n"]
     for t, cs in recipes():
         md.append(f"### {t}\n\n```\n" + "\n".join(x.replace("\n", "\\n") for x in cs) + "\n```\n")
     md.append("### 개방형 2층 홀 전체\n\n`mod/examples/grand_casino` 폴더를 시험 월드의 `datapacks` 에 넣고, 홀 안쪽 북서 구석에 서서 `/function gala:hall`. 40×67칸, 높이 19칸을 쓴다. 치수는 `mod/tools/decor/gala.py` 맨 위에서 바꾼다. 통행·머리 위 3칸·난간·시야 검사는 `python gala.py`, 실제 배치와의 겹침은 `GRAND_CASINO_2F.md` 참고.\n")
@@ -217,4 +259,4 @@ def data():
     return {"light_groups": {"file": "data/newyearcountdown/decor_lights.dat", "keys": {"enabled": "bool", "preset": ["gold", "christmas", "winter", "rainbow", "elegant", "custom"], "color_a": "color", "color_b": "color", "normal": "color|none", "start": [60, 3600], "end": [10, 3600], "sequence": "bool", "delay": [0, 140], "step": [0, 50], "strength": [0, 100], "speed": [1, 7], "restore": "bool"},
                              "member_with_block_entity": "NBT Group (string), Order (int 0-127)", "member_without_block_entity": "lights.<dimension>[].{group, at (BlockPos.asLong), order}"},
             "rotation": {"clockwise_90": "(x,z) -> (-z,x); facing north>east>south>west", "mirror_left_right": "z -> -z; facing north<>south; slope up_left<>up_right; a = facing*4+turn -> (24-a)%16; flip toggles", "mirror_front_back": "x -> -x; facing east<>west; slope, flip as above; a -> (16-a)%16"},
-            "assemblies": [{"title": t, "commands": c} for t, c in recipes()]}
+            "assemblies": [{"title": t, "commands": c} for t, c in recipes() + hall()]}

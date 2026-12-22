@@ -33,7 +33,7 @@ public record DecorField(String key, Type type, Object def, int min, int max, Li
         return switch (type) {
             case INT -> v instanceof Number n ? Math.max(min, Math.min(max, n.intValue())) : def;
             case BOOL -> v instanceof Boolean b ? b : v instanceof Number n ? n.intValue() != 0 : def;
-            case ENUM -> v instanceof String s && values.contains(s) ? s : def;
+            case ENUM -> v instanceof String s ? values.contains(s) ? s : values.contains(s.toLowerCase(Locale.ROOT)) ? s.toLowerCase(Locale.ROOT) : def : def;
             case COLOR -> v instanceof String s && color(s) >= 0 ? hex(color(s)) : def;
             case STRING -> v instanceof String s ? text(s, max) : def;
         };

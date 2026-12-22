@@ -92,6 +92,17 @@ def draw(id):
         m.box(-3.4, -5, .5, -2.6, 2, .55, "mat/white", 1).box(-1.8, -2, .5, -1.4, 4, .55, "mat/white", 1).ball((0, 8.4, .8), (2, 1.3, .7), G, 8, 5)
     elif id == "decorative_statue":
         m.add(statues.build("lion_sitting"), (0, 3, 0), 13, tex={"$m": G, "$a": "mat/brass"}).box(-4.6, 0, -5.4, 4.6, 3, 5.4, "wall/black_marble")
+    elif id == "casino_leaderboard":
+        m.box(-7, -6, -.6, 7, 5.4, 0, "mat/velvet_navy")
+        for a, b in (((-8, -7), (8, -6)), ((-8, 5.4), (8, 6.4)), ((-8, -6), (-7, 5.4)), ((7, -6), (8, 5.4))): m.box(*a, -.9, *b, 1, G)
+        m.box(-3, 3.6, 0, 3, 4.6, .4, G, 1)
+        for i, t in enumerate((G, "mat/silver", "mat/bronze")):
+            y = 1 - i * 2.6
+            m.box(-6.2, y - .9, 0, -4.4, y + .9, .5, t, 1).box(-3.8, y - .8, 0, -2.2, y + .8, .5, "mat/porcelain", 1).box(-1.6, y - .4, 0, 2 - i, y + .4, .4, "mat/white", 1).box(3 + i * .5, y - .4, 0, 6.2, y + .4, .4, "mat/leaf", 1)
+        m.box(-2.6, 6.4, -.6, 2.6, 7.5, .8, G)
+        for x, h in ((-2, 2), (0, 2.8), (2, 2)): m.slab([(x - .9, 7.4), (x + .9, 7.4), (x * 1.2, 7.4 + h)], -.4, .6, G)
+        for s in (-1, 1):
+            for k in range(3): m.add(Mesh().ball((0, 0, 0), (1.3, .5, .4), G, 6, 4), (s * (3.9 + k * 1.3), 7.3 - k * .25, .2), turn=rot("z", s * (50 - k * 12)))
     elif id == "balcony_swag":
         m.box(-8, 6.4, -.6, 8, 7.4, .2, G)
         for k, (d, t) in enumerate(((7, "mat/velvet_burgundy"), (5.2, "mat/velvet_red"), (3.2, "mat/velvet_burgundy"))):
@@ -105,7 +116,7 @@ def draw(id):
     return m
 
 
-VIEW = {"tower_clock": (12, 8), "arched_window": (18, 10), "arched_doorway": (22, 10), "roof_spire": (15, 12), "tree_topper": (18, 8), "curtain_lights": (12, 6), "snowflake_light": (10, 6), "giant_bow": (14, 8), "mirror": (16, 8), "balcony_swag": (12, 6), "decorative_statue": (35, 14),
+VIEW = {"tower_clock": (12, 8), "arched_window": (18, 10), "arched_doorway": (22, 10), "roof_spire": (15, 12), "tree_topper": (18, 8), "curtain_lights": (12, 6), "snowflake_light": (10, 6), "giant_bow": (14, 8), "mirror": (16, 8), "casino_leaderboard": (16, 8), "balcony_swag": (12, 6), "decorative_statue": (35, 14),
         "ceiling_panel": (210, -38), "luminous_skylight": (210, -38), "sloped_roof": (215, 28), "gallery_bracket": (232, 8), "gallery_fascia": (205, 12), "facade_moulding": (212, 14), "icicles": (200, 8), "balcony_railing": (205, 14), "grand_stair": (215, 28), "card_shoe": (215, 30), "classical_column": (205, 16)}
 
 
