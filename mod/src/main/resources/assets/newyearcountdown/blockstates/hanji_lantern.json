@@ -1,0 +1,72 @@
+{
+ "variants": {
+  "": {
+   "fabric:type": "newyearcountdown:connected",
+   "parts": [
+    {
+     "model": "newyearcountdown:block/decor/hanji_lantern/square",
+     "when": {
+      "shape": "square",
+      "lit": "true"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/hanji_lantern/round",
+     "when": {
+      "shape": "round",
+      "lit": "true"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/hanji_lantern/lotus",
+     "when": {
+      "shape": "lotus",
+      "lit": "true"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/hanji_lantern/square_off",
+     "when": {
+      "shape": "square",
+      "lit": "false"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/hanji_lantern/round_off",
+     "when": {
+      "shape": "round",
+      "lit": "false"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/hanji_lantern/lotus_off",
+     "when": {
+      "shape": "lotus",
+      "lit": "false"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/hanji_lantern/cord_square",
+     "when": {
+      "mount": "ceiling",
+      "shape": "square"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/hanji_lantern/cord_round",
+     "when": {
+      "mount": "ceiling",
+      "shape": "round"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/hanji_lantern/cord_lotus",
+     "when": {
+      "mount": "ceiling",
+      "shape": "lotus"
+     }
+    }
+   ]
+  }
+ }
+}

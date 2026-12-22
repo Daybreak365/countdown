@@ -1,0 +1,4810 @@
+[
+ {
+  "id": "light_hook",
+  "kind": "link",
+  "place": "face",
+  "tab": "decor_lights",
+  "support": true,
+  "collision": "none",
+  "sound": "metal",
+  "map": "none",
+  "props": {
+   "facing": "facing_all",
+   "finish": [
+    "black",
+    "gold",
+    "white"
+   ]
+  },
+  "defaults": {
+   "facing": "up",
+   "finish": "black"
+  },
+  "shapes": [
+   {
+    "boxes": [
+     [
+      6,
+      6,
+      12.4,
+      10,
+      10,
+      16
+     ]
+    ]
+   }
+  ],
+  "data": [
+   {
+    "key": "Kind",
+    "type": "enum",
+    "default": "lights",
+    "values": [
+     "lights",
+     "garland"
+    ]
+   },
+   {
+    "key": "Color",
+    "type": "enum",
+    "default": "warm",
+    "values": [
+     "warm",
+     "cool",
+     "multi",
+     "red_green",
+     "gold",
+     "rgb"
+    ]
+   },
+   {
+    "key": "Bulb",
+    "type": "enum",
+    "default": "globe",
+    "values": [
+     "globe",
+     "candle",
+     "star",
+     "lantern"
+    ]
+   },
+   {
+    "key": "Mode",
+    "type": "enum",
+    "default": "steady",
+    "values": [
+     "steady",
+     "breathe",
+     "twinkle",
+     "chase",
+     "wave",
+     "cycle"
+    ]
+   },
+   {
+    "key": "Speed",
+    "type": "int",
+    "default": 3,
+    "min": 1,
+    "max": 7,
+    "when": "Mode=breathe|twinkle|chase|wave|cycle"
+   },
+   {
+    "key": "Bright",
+    "type": "int",
+    "default": 80,
+    "min": 0,
+    "max": 100
+   },
+   {
+    "key": "Spacing",
+    "type": "int",
+    "default": 10,
+    "min": 4,
+    "max": 64
+   },
+   {
+    "key": "Sag",
+    "type": "int",
+    "default": 6,
+    "min": 0,
+    "max": 50
+   },
+   {
+    "key": "Wire",
+    "type": "enum",
+    "default": "black",
+    "values": [
+     "black",
+     "green",
+     "white"
+    ]
+   }
+  ],
+  "items": [
+   {
+    "finish": "black"
+   },
+   {
+    "finish": "gold"
+   },
+   {
+    "finish": "white"
+   }
+  ]
+ },
+ {
+  "id": "neon_sign",
+  "kind": "sign",
+  "place": "mount",
+  "tab": "decor_lights",
+  "collision": "none",
+  "sound": "metal",
+  "map": "none",
+  "light_prop": "light",
+  "props": {
+   "facing": "facing",
+   "mount": [
+    "wall",
+    "ceiling",
+    "floor"
+   ],
+   "light": {
+    "min": 0,
+    "max": 15
+   }
+  },
+  "defaults": {
+   "facing": "north",
+   "mount": "wall",
+   "light": "10"
+  },
+  "shapes": [
+   {
+    "when": {
+     "mount": "wall"
+    },
+    "boxes": [
+     [
+      0,
+      0,
+      14.5,
+      16,
+      16,
+      16
+     ]
+    ]
+   },
+   {
+    "boxes": [
+     [
+      0,
+      0,
+      6.5,
+      16,
+      16,
+      9.5
+     ]
+    ]
+   }
+  ],
+  "data": [
+   {
+    "key": "Text",
+    "type": "string",
+    "default": "CASINO",
+    "max": 120
+   },
+   {
+    "key": "Color",
+    "type": "color",
+    "default": "#ff3b30"
+   },
+   {
+    "key": "BorderColor",
+    "type": "color",
+    "default": "#ffc93c"
+   },
+   {
+    "key": "Border",
+    "type": "enum",
+    "default": "single",
+    "values": [
+     "none",
+     "single",
+     "double"
+    ]
+   },
+   {
+    "key": "Width",
+    "type": "int",
+    "default": 5,
+    "min": 1,
+    "max": 12
+   },
+   {
+    "key": "Height",
+    "type": "int",
+    "default": 2,
+    "min": 1,
+    "max": 6
+   },
+   {
+    "key": "TextSize",
+    "type": "int",
+    "default": 100,
+    "min": 30,
+    "max": 100
+   },
+   {
+    "key": "Tube",
+    "type": "int",
+    "default": 2,
+    "min": 1,
+    "max": 5
+   },
+   {
+    "key": "Glow",
+    "type": "int",
+    "default": 70,
+    "min": 0,
+    "max": 100
+   },
+   {
+    "key": "Mode",
+    "type": "enum",
+    "default": "steady",
+    "values": [
+     "steady",
+     "blink",
+     "breathe",
+     "twinkle",
+     "chase",
+     "wave",
+     "rainbow"
+    ]
+   },
+   {
+    "key": "Speed",
+    "type": "int",
+    "default": 3,
+    "min": 1,
+    "max": 7,
+    "when": "Mode=blink|breathe|twinkle|chase|wave|rainbow"
+   },
+   {
+    "key": "Back",
+    "type": "enum",
+    "default": "black",
+    "values": [
+     "black",
+     "metal",
+     "walnut",
+     "clear",
+     "none"
+    ]
+   },
+   {
+    "key": "Frame",
+    "type": "enum",
+    "default": "gold",
+    "values": [
+     "gold",
+     "brass",
+     "chrome",
+     "black",
+     "none"
+    ]
+   },
+   {
+    "key": "DoubleSided",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "key": "Drop",
+    "type": "int",
+    "default": 0,
+    "min": 0,
+    "max": 80,
+    "when": "mount=ceiling|floor"
+   }
+  ]
+ },
+ {
+  "id": "marquee_light",
+  "kind": "plain",
+  "place": "face",
+  "tab": "decor_lights",
+  "collision": "none",
+  "sound": "metal",
+  "map": "gold",
+  "light": 10,
+  "props": {
+   "facing": "facing_all",
+   "shape": [
+    "auto",
+    "auto_round",
+    "horizontal",
+    "vertical"
+   ],
+   "mode": [
+    "steady",
+    "chase",
+    "chase_reverse",
+    "bounce",
+    "odd_even",
+    "twinkle",
+    "wave"
+   ],
+   "color": [
+    "warm",
+    "cool",
+    "red",
+    "multi"
+   ],
+   "frame": [
+    "gold",
+    "brass",
+    "chrome",
+    "black"
+   ]
+  },
+  "defaults": {
+   "facing": "north",
+   "shape": "auto",
+   "mode": "chase",
+   "color": "warm",
+   "frame": "gold"
+  },
+  "shapes": [
+   {
+    "when": {
+     "shape": "horizontal"
+    },
+    "boxes": [
+     [
+      0,
+      4,
+      10.7,
+      16,
+      12,
+      16
+     ]
+    ]
+   },
+   {
+    "when": {
+     "shape": "vertical"
+    },
+    "boxes": [
+     [
+      4,
+      0,
+      10.7,
+      12,
+      16,
+      16
+     ]
+    ]
+   },
+   {
+    "boxes": [
+     [
+      0,
+      0,
+      13,
+      16,
+      16,
+      16
+     ]
+    ]
+   }
+  ],
+  "items": [
+   {
+    "frame": "gold",
+    "mode": "chase"
+   },
+   {
+    "frame": "brass",
+    "mode": "chase"
+   },
+   {
+    "frame": "chrome",
+    "mode": "chase"
+   },
+   {
+    "frame": "black",
+    "mode": "chase"
+   },
+   {
+    "frame": "gold",
+    "mode": "steady"
+   },
+   {
+    "frame": "gold",
+    "mode": "bounce"
+   },
+   {
+    "frame": "gold",
+    "mode": "odd_even"
+   },
+   {
+    "frame": "gold",
+    "mode": "twinkle"
+   },
+   {
+    "frame": "gold",
+    "mode": "wave"
+   }
+  ]
+ },
+ {
+  "id": "chandelier",
+  "kind": "sign",
+  "place": "floor",
+  "tab": "decor_lights",
+  "collision": "none",
+  "sound": "glass",
+  "map": "gold",
+  "light_prop": "light",
+  "props": {
+   "light": {
+    "min": 0,
+    "max": 15
+   }
+  },
+  "defaults": {
+   "light": "15"
+  },
+  "shapes": [
+   {
+    "boxes": [
+     [
+      4,
+      9,
+      4,
+      12,
+      16,
+      12
+     ]
+    ]
+   }
+  ],
+  "data": [
+   {
+    "key": "Size",
+    "type": "int",
+    "default": 5,
+    "min": 3,
+    "max": 9
+   },
+   {
+    "key": "Design",
+    "type": "enum",
+    "default": "classic",
+    "values": [
+     "classic",
+     "tiered",
+     "art_deco",
+     "modern",
+     "vintage"
+    ]
+   },
+   {
+    "key": "Length",
+    "type": "int",
+    "default": 24,
+    "min": 4,
+    "max": 128
+   },
+   {
+    "key": "Raise",
+    "type": "int",
+    "default": 0,
+    "min": 0,
+    "max": 16
+   },
+   {
+    "key": "Color",
+    "type": "color",
+    "default": "#ffd694"
+   },
+   {
+    "key": "Bright",
+    "type": "int",
+    "default": 80,
+    "min": 0,
+    "max": 100
+   },
+   {
+    "key": "Mode",
+    "type": "enum",
+    "default": "steady",
+    "values": [
+     "steady",
+     "breathe",
+     "twinkle"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "wall_sconce",
+  "kind": "plain",
+  "place": "wall",
+  "tab": "decor_lights",
+  "collision": "none",
+  "sound": "lantern",
+  "map": "none",
+  "light": 13,
+  "light_prop": "lit",
+  "toggle": "lit",
+  "props": {
+   "facing": "facing",
+   "design": [
+    "hotel",
+    "crystal",
+    "candle"
+   ],
+   "lit": "bool"
+  },
+  "defaults": {
+   "facing": "north",
+   "design": "hotel",
+   "lit": "true"
+  },
+  "shapes": [
+   {
+    "boxes": [
+     [
+      4,
+      2,
+      9,
+      12,
+      14.5,
+      16
+     ]
+    ]
+   }
+  ],
+  "items": [
+   {
+    "design": "hotel"
+   },
+   {
+    "design": "crystal"
+   },
+   {
+    "design": "candle"
+   }
+  ]
+ },
+ {
+  "id": "casino_carpet",
+  "kind": "carpet",
+  "place": "floor",
+  "tab": "decor_casino",
+  "sound": "wool",
+  "map": "red",
+  "full": false,
+  "props": {
+   "color": [
+    "burgundy",
+    "navy",
+    "emerald",
+    "purple",
+    "black",
+    "cream",
+    "red"
+   ],
+   "pattern": [
+    "arabesque",
+    "diamond",
+    "suits",
+    "deco",
+    "floral",
+    "chips",
+    "plain"
+   ],
+   "facing": "facing",
+   "border": [
+    "none",
+    "auto",
+    "edge",
+    "both",
+    "corner",
+    "inner",
+    "end"
+   ]
+  },
+  "defaults": {
+   "color": "burgundy",
+   "pattern": "arabesque",
+   "facing": "north",
+   "border": "auto"
+  },
+  "shapes": [
+   {
+    "boxes": [
+     [
+      0,
+      0,
+      0,
+      16,
+      1,
+      16
+     ]
+    ]
+   }
+  ],
+  "items": [
+   {
+    "color": "burgundy",
+    "pattern": "arabesque"
+   },
+   {
+    "color": "burgundy",
+    "pattern": "diamond"
+   },
+   {
+    "color": "burgundy",
+    "pattern": "suits"
+   },
+   {
+    "color": "burgundy",
+    "pattern": "deco"
+   },
+   {
+    "color": "burgundy",
+    "pattern": "floral"
+   },
+   {
+    "color": "burgundy",
+    "pattern": "chips"
+   },
+   {
+    "color": "navy",
+    "pattern": "arabesque"
+   },
+   {
+    "color": "navy",
+    "pattern": "diamond"
+   },
+   {
+    "color": "navy",
+    "pattern": "suits"
+   },
+   {
+    "color": "navy",
+    "pattern": "deco"
+   },
+   {
+    "color": "navy",
+    "pattern": "floral"
+   },
+   {
+    "color": "navy",
+    "pattern": "chips"
+   },
+   {
+    "color": "emerald",
+    "pattern": "arabesque"
+   },
+   {
+    "color": "emerald",
+    "pattern": "diamond"
+   },
+   {
+    "color": "emerald",
+    "pattern": "suits"
+   },
+   {
+    "color": "emerald",
+    "pattern": "deco"
+   },
+   {
+    "color": "emerald",
+    "pattern": "floral"
+   },
+   {
+    "color": "emerald",
+    "pattern": "chips"
+   },
+   {
+    "color": "purple",
+    "pattern": "arabesque"
+   },
+   {
+    "color": "purple",
+    "pattern": "diamond"
+   },
+   {
+    "color": "purple",
+    "pattern": "suits"
+   },
+   {
+    "color": "purple",
+    "pattern": "deco"
+   },
+   {
+    "color": "purple",
+    "pattern": "floral"
+   },
+   {
+    "color": "purple",
+    "pattern": "chips"
+   },
+   {
+    "color": "black",
+    "pattern": "arabesque"
+   },
+   {
+    "color": "black",
+    "pattern": "diamond"
+   },
+   {
+    "color": "black",
+    "pattern": "suits"
+   },
+   {
+    "color": "black",
+    "pattern": "deco"
+   },
+   {
+    "color": "black",
+    "pattern": "floral"
+   },
+   {
+    "color": "black",
+    "pattern": "chips"
+   },
+   {
+    "color": "cream",
+    "pattern": "arabesque"
+   },
+   {
+    "color": "cream",
+    "pattern": "diamond"
+   },
+   {
+    "color": "cream",
+    "pattern": "suits"
+   },
+   {
+    "color": "cream",
+    "pattern": "deco"
+   },
+   {
+    "color": "cream",
+    "pattern": "floral"
+   },
+   {
+    "color": "cream",
+    "pattern": "chips"
+   },
+   {
+    "color": "red",
+    "pattern": "plain"
+   },
+   {
+    "color": "burgundy",
+    "pattern": "plain"
+   }
+  ]
+ },
+ {
+  "id": "casino_carpet_medallion",
+  "kind": "carpet",
+  "place": "floor",
+  "tab": "decor_casino",
+  "sound": "wool",
+  "map": "red",
+  "full": false,
+  "props": {
+   "color": [
+    "burgundy",
+    "navy",
+    "emerald",
+    "purple",
+    "black",
+    "cream",
+    "red"
+   ],
+   "size": [
+    "5",
+    "7"
+   ],
+   "x": {
+    "min": 0,
+    "max": 6
+   },
+   "z": {
+    "min": 0,
+    "max": 6
+   }
+  },
+  "defaults": {
+   "color": "burgundy",
+   "size": "7",
+   "x": "3",
+   "z": "3"
+  },
+  "shapes": [
+   {
+    "boxes": [
+     [
+      0,
+      0,
+      0,
+      16,
+      1,
+      16
+     ]
+    ]
+   }
+  ],
+  "items": [
+   {
+    "color": "burgundy",
+    "size": "5"
+   },
+   {
+    "color": "burgundy",
+    "size": "7"
+   },
+   {
+    "color": "navy",
+    "size": "5"
+   },
+   {
+    "color": "navy",
+    "size": "7"
+   },
+   {
+    "color": "emerald",
+    "size": "5"
+   },
+   {
+    "color": "emerald",
+    "size": "7"
+   },
+   {
+    "color": "purple",
+    "size": "5"
+   },
+   {
+    "color": "purple",
+    "size": "7"
+   },
+   {
+    "color": "black",
+    "size": "5"
+   },
+   {
+    "color": "black",
+    "size": "7"
+   },
+   {
+    "color": "cream",
+    "size": "5"
+   },
+   {
+    "color": "cream",
+    "size": "7"
+   }
+  ]
+ },
+ {
+  "id": "casino_carpet_block",
+  "kind": "carpet",
+  "place": "floor",
+  "tab": "decor_casino",
+  "sound": "wool",
+  "map": "red",
+  "full": true,
+  "props": {
+   "color": [
+    "burgundy",
+    "navy",
+    "emerald",
+    "purple",
+    "black",
+    "cream",
+    "red"
+   ],
+   "pattern": [
+    "arabesque",
+    "diamond",
+    "suits",
+    "deco",
+    "floral",
+    "chips",
+    "plain"
+   ],
+   "facing": "facing",
+   "border": [
+    "none",
+    "auto",
+    "edge",
+    "both",
+    "corner",
+    "inner",
+    "end"
+   ]
+  },
+  "defaults": {
+   "color": "burgundy",
+   "pattern": "arabesque",
+   "facing": "north",
+   "border": "auto"
+  },
+  "shapes": [
+   {
+    "boxes": [
+     [
+      0,
+      0,
+      0,
+      16,
+      16,
+      16
+     ]
+    ]
+   }
+  ],
+  "items": [
+   {
+    "color": "burgundy",
+    "pattern": "arabesque"
+   },
+   {
+    "color": "burgundy",
+    "pattern": "diamond"
+   },
+   {
+    "color": "burgundy",
+    "pattern": "suits"
+   },
+   {
+    "color": "burgundy",
+    "pattern": "deco"
+   },
+   {
+    "color": "burgundy",
+    "pattern": "floral"
+   },
+   {
+    "color": "burgundy",
+    "pattern": "chips"
+   },
+   {
+    "color": "navy",
+    "pattern": "arabesque"
+   },
+   {
+    "color": "navy",
+    "pattern": "diamond"
+   },
+   {
+    "color": "navy",
+    "pattern": "suits"
+   },
+   {
+    "color": "navy",
+    "pattern": "deco"
+   },
+   {
+    "color": "navy",
+    "pattern": "floral"
+   },
+   {
+    "color": "navy",
+    "pattern": "chips"
+   },
+   {
+    "color": "emerald",
+    "pattern": "arabesque"
+   },
+   {
+    "color": "emerald",
+    "pattern": "diamond"
+   },
+   {
+    "color": "emerald",
+    "pattern": "suits"
+   },
+   {
+    "color": "emerald",
+    "pattern": "deco"
+   },
+   {
+    "color": "emerald",
+    "pattern": "floral"
+   },
+   {
+    "color": "emerald",
+    "pattern": "chips"
+   },
+   {
+    "color": "purple",
+    "pattern": "arabesque"
+   },
+   {
+    "color": "purple",
+    "pattern": "diamond"
+   },
+   {
+    "color": "purple",
+    "pattern": "suits"
+   },
+   {
+    "color": "purple",
+    "pattern": "deco"
+   },
+   {
+    "color": "purple",
+    "pattern": "floral"
+   },
+   {
+    "color": "purple",
+    "pattern": "chips"
+   },
+   {
+    "color": "black",
+    "pattern": "arabesque"
+   },
+   {
+    "color": "black",
+    "pattern": "diamond"
+   },
+   {
+    "color": "black",
+    "pattern": "suits"
+   },
+   {
+    "color": "black",
+    "pattern": "deco"
+   },
+   {
+    "color": "black",
+    "pattern": "floral"
+   },
+   {
+    "color": "black",
+    "pattern": "chips"
+   },
+   {
+    "color": "cream",
+    "pattern": "arabesque"
+   },
+   {
+    "color": "cream",
+    "pattern": "diamond"
+   },
+   {
+    "color": "cream",
+    "pattern": "suits"
+   },
+   {
+    "color": "cream",
+    "pattern": "deco"
+   },
+   {
+    "color": "cream",
+    "pattern": "floral"
+   },
+   {
+    "color": "cream",
+    "pattern": "chips"
+   },
+   {
+    "color": "red",
+    "pattern": "plain"
+   },
+   {
+    "color": "burgundy",
+    "pattern": "plain"
+   }
+  ]
+ },
+ {
+  "id": "casino_carpet_medallion_block",
+  "kind": "carpet",
+  "place": "floor",
+  "tab": "decor_casino",
+  "sound": "wool",
+  "map": "red",
+  "full": true,
+  "props": {
+   "color": [
+    "burgundy",
+    "navy",
+    "emerald",
+    "purple",
+    "black",
+    "cream",
+    "red"
+   ],
+   "size": [
+    "5",
+    "7"
+   ],
+   "x": {
+    "min": 0,
+    "max": 6
+   },
+   "z": {
+    "min": 0,
+    "max": 6
+   }
+  },
+  "defaults": {
+   "color": "burgundy",
+   "size": "7",
+   "x": "3",
+   "z": "3"
+  },
+  "shapes": [
+   {
+    "boxes": [
+     [
+      0,
+      0,
+      0,
+      16,
+      16,
+      16
+     ]
+    ]
+   }
+  ],
+  "items": [
+   {
+    "color": "burgundy",
+    "size": "5"
+   },
+   {
+    "color": "burgundy",
+    "size": "7"
+   },
+   {
+    "color": "navy",
+    "size": "5"
+   },
+   {
+    "color": "navy",
+    "size": "7"
+   },
+   {
+    "color": "emerald",
+    "size": "5"
+   },
+   {
+    "color": "emerald",
+    "size": "7"
+   },
+   {
+    "color": "purple",
+    "size": "5"
+   },
+   {
+    "color": "purple",
+    "size": "7"
+   },
+   {
+    "color": "black",
+    "size": "5"
+   },
+   {
+    "color": "black",
+    "size": "7"
+   },
+   {
+    "color": "cream",
+    "size": "5"
+   },
+   {
+    "color": "cream",
+    "size": "7"
+   }
+  ]
+ },
+ {
+  "id": "wall_panel",
+  "kind": "plain",
+  "place": "floor",
+  "tab": "decor_casino",
+  "full": true,
+  "sound": "stone",
+  "map": "black",
+  "props": {
+   "finish": [
+    "black_marble",
+    "white_marble",
+    "burgundy_quilt",
+    "emerald_quilt",
+    "navy_quilt",
+    "walnut_panel",
+    "gold_stripe"
+   ],
+   "trim": [
+    "auto",
+    "none",
+    "top",
+    "bottom",
+    "both"
+   ]
+  },
+  "defaults": {
+   "finish": "black_marble",
+   "trim": "auto"
+  },
+  "shapes": [
+   {
+    "boxes": [
+     [
+      0,
+      0,
+      0,
+      16,
+      16,
+      16
+     ]
+    ]
+   }
+  ],
+  "items": [
+   {
+    "finish": "black_marble"
+   },
+   {
+    "finish": "white_marble"
+   },
+   {
+    "finish": "burgundy_quilt"
+   },
+   {
+    "finish": "emerald_quilt"
+   },
+   {
+    "finish": "navy_quilt"
+   },
+   {
+    "finish": "walnut_panel"
+   },
+   {
+    "finish": "gold_stripe"
+   }
+  ]
+ },
+ {
+  "id": "pillar",
+  "kind": "plain",
+  "place": "floor",
+  "tab": "decor_casino",
+  "sound": "stone",
+  "map": "gold",
+  "props": {
+   "material": [
+    "brass",
+    "black_marble",
+    "white_marble"
+   ]
+  },
+  "defaults": {
+   "material": "brass"
+  },
+  "shapes": [
+   {
+    "boxes": [
+     [
+      2,
+      0,
+      2,
+      14,
+      16,
+      14
+     ]
+    ]
+   }
+  ],
+  "items": [
+   {
+    "material": "brass"
+   },
+   {
+    "material": "black_marble"
+   },
+   {
+    "material": "white_marble"
+   }
+  ]
+ },
+ {
+  "id": "ceiling_moulding",
+  "kind": "plain",
+  "place": "wall",
+  "tab": "decor_casino",
+  "collision": "none",
+  "sound": "wood",
+  "map": "white",
+  "light": 11,
+  "light_prop": "lit",
+  "toggle": "lit",
+  "props": {
+   "facing": "facing",
+   "finish": [
+    "white",
+    "gold",
+    "walnut"
+   ],
+   "lit": "bool"
+  },
+  "defaults": {
+   "facing": "north",
+   "finish": "white",
+   "lit": "true"
+  },
+  "shapes": [
+   {
+    "boxes": [
+     [
+      0,
+      8,
+      7,
+      16,
+      16,
+      16
+     ]
+    ]
+   }
+  ],
+  "items": [
+   {
+    "finish": "white"
+   },
+   {
+    "finish": "gold"
+   },
+   {
+    "finish": "walnut"
+   }
+  ]
+ },
+ {
+  "id": "velvet_curtain",
+  "kind": "plain",
+  "place": "wall",
+  "tab": "decor_casino",
+  "collision": "none",
+  "sound": "wool",
+  "map": "red",
+  "props": {
+   "facing": "facing",
+   "color": [
+    "burgundy",
+    "navy",
+    "emerald",
+    "black",
+    "red"
+   ],
+   "style": [
+    "closed",
+    "tied_left",
+    "tied_right"
+   ]
+  },
+  "defaults": {
+   "facing": "north",
+   "color": "burgundy",
+   "style": "closed"
+  },
+  "shapes": [
+   {
+    "when": {
+     "style": "tied_left"
+    },
+    "boxes": [
+     [
+      8,
+      0,
+      10,
+      16,
+      16,
+      16
+     ]
+    ]
+   },
+   {
+    "when": {
+     "style": "tied_right"
+    },
+    "boxes": [
+     [
+      0,
+      0,
+      10,
+      8,
+      16,
+      16
+     ]
+    ]
+   },
+   {
+    "boxes": [
+     [
+      0,
+      0,
+      10,
+      16,
+      16,
+      16
+     ]
+    ]
+   }
+  ],
+  "items": [
+   {
+    "color": "burgundy"
+   },
+   {
+    "color": "navy"
+   },
+   {
+    "color": "emerald"
+   },
+   {
+    "color": "black"
+   },
+   {
+    "color": "red"
+   }
+  ]
+ },
+ {
+  "id": "cashier_window",
+  "kind": "cashier",
+  "place": "floor",
+  "tab": "decor_casino",
+  "sound": "wood",
+  "map": "gold",
+  "light": 9,
+  "parts": [
+   [
+    0,
+    0,
+    0
+   ],
+   [
+    1,
+    0,
+    0
+   ],
+   [
+    -1,
+    0,
+    0
+   ],
+   [
+    0,
+    1,
+    0
+   ],
+   [
+    1,
+    1,
+    0
+   ],
+   [
+    -1,
+    1,
+    0
+   ],
+   [
+    0,
+    2,
+    0
+   ],
+   [
+    1,
+    2,
+    0
+   ],
+   [
+    -1,
+    2,
+    0
+   ]
+  ],
+  "props": {
+   "facing": "facing",
+   "part": {
+    "min": 0,
+    "max": 8
+   }
+  },
+  "defaults": {
+   "facing": "north",
+   "part": "0"
+  },
+  "shapes": [
+   {
+    "when": {
+     "part": "0"
+    },
+    "boxes": [
+     [
+      0,
+      0,
+      2,
+      16,
+      16,
+      16
+     ]
+    ]
+   },
+   {
+    "when": {
+     "part": "1"
+    },
+    "boxes": [
+     [
+      0,
+      0,
+      2,
+      16,
+      16,
+      16
+     ]
+    ]
+   },
+   {
+    "when": {
+     "part": "2"
+    },
+    "boxes": [
+     [
+      0,
+      0,
+      2,
+      16,
+      16,
+      16
+     ]
+    ]
+   },
+   {
+    "boxes": [
+     [
+      0,
+      0,
+      6,
+      16,
+      16,
+      16
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "safe",
+  "kind": "plain",
+  "place": "floor",
+  "tab": "decor_casino",
+  "sound": "metal",
+  "map": "metal",
+  "toggle": "open",
+  "props": {
+   "facing": "facing",
+   "open": "bool"
+  },
+  "defaults": {
+   "facing": "north",
+   "open": "false"
+  },
+  "shapes": [
+   {
+    "boxes": [
+     [
+      1,
+      0,
+      2,
+      15,
+      16,
+      16
+     ]
+    ]
+   }
+  ],
+  "items": [
+   {
+    "open": "false"
+   },
+   {
+    "open": "true"
+   }
+  ]
+ },
+ {
+  "id": "chip_pile",
+  "kind": "plain",
+  "place": "floor",
+  "tab": "decor_casino",
+  "collision": "none",
+  "sound": "metal",
+  "map": "none",
+  "props": {
+   "facing": "facing",
+   "kind": [
+    "stacks",
+    "tower",
+    "scattered",
+    "tray"
+   ]
+  },
+  "defaults": {
+   "facing": "north",
+   "kind": "stacks"
+  },
+  "shapes": [
+   {
+    "boxes": [
+     [
+      2,
+      0,
+      2,
+      14,
+      6,
+      14
+     ]
+    ]
+   }
+  ],
+  "items": [
+   {
+    "kind": "stacks"
+   },
+   {
+    "kind": "tower"
+   },
+   {
+    "kind": "scattered"
+   },
+   {
+    "kind": "tray"
+   }
+  ]
+ },
+ {
+  "id": "rope_stanchion",
+  "kind": "link",
+  "place": "floor",
+  "tab": "decor_casino",
+  "sound": "metal",
+  "map": "gold",
+  "props": {
+   "finish": [
+    "gold",
+    "chrome",
+    "black"
+   ]
+  },
+  "defaults": {
+   "finish": "gold"
+  },
+  "shapes": [
+   {
+    "boxes": [
+     [
+      5,
+      0,
+      5,
+      11,
+      16,
+      11
+     ]
+    ],
+    "collision": [
+     [
+      6.5,
+      0,
+      6.5,
+      9.5,
+      16,
+      9.5
+     ]
+    ]
+   }
+  ],
+  "data": [
+   {
+    "key": "Rope",
+    "type": "enum",
+    "default": "red",
+    "values": [
+     "red",
+     "black",
+     "navy",
+     "burgundy",
+     "emerald"
+    ]
+   },
+   {
+    "key": "Sag",
+    "type": "int",
+    "default": 18,
+    "min": 0,
+    "max": 50
+   }
+  ],
+  "items": [
+   {
+    "finish": "gold"
+   },
+   {
+    "finish": "chrome"
+   },
+   {
+    "finish": "black"
+   }
+  ]
+ },
+ {
+  "id": "jackpot_board",
+  "kind": "sign",
+  "place": "mount",
+  "tab": "decor_casino",
+  "collision": "none",
+  "sound": "metal",
+  "map": "none",
+  "light_prop": "light",
+  "props": {
+   "facing": "facing",
+   "mount": [
+    "wall",
+    "ceiling",
+    "floor"
+   ],
+   "light": {
+    "min": 0,
+    "max": 15
+   }
+  },
+  "defaults": {
+   "facing": "north",
+   "mount": "wall",
+   "light": "10"
+  },
+  "shapes": [
+   {
+    "when": {
+     "mount": "wall"
+    },
+    "boxes": [
+     [
+      0,
+      0,
+      14.5,
+      16,
+      16,
+      16
+     ]
+    ]
+   },
+   {
+    "boxes": [
+     [
+      0,
+      0,
+      6.5,
+      16,
+      16,
+      9.5
+     ]
+    ]
+   }
+  ],
+  "data": [
+   {
+    "key": "Width",
+    "type": "int",
+    "default": 5,
+    "min": 2,
+    "max": 12
+   },
+   {
+    "key": "Height",
+    "type": "int",
+    "default": 3,
+    "min": 2,
+    "max": 6
+   },
+   {
+    "key": "Color",
+    "type": "color",
+    "default": "#ffc93c"
+   },
+   {
+    "key": "SubColor",
+    "type": "color",
+    "default": "#ff3b30"
+   },
+   {
+    "key": "Frame",
+    "type": "enum",
+    "default": "gold",
+    "values": [
+     "gold",
+     "brass",
+     "chrome",
+     "black"
+    ]
+   },
+   {
+    "key": "Bulbs",
+    "type": "bool",
+    "default": true
+   },
+   {
+    "key": "DoubleSided",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "key": "Drop",
+    "type": "int",
+    "default": 0,
+    "min": 0,
+    "max": 80,
+    "when": "mount=ceiling|floor"
+   }
+  ]
+ },
+ {
+  "id": "liquor_shelf",
+  "kind": "plain",
+  "place": "wall",
+  "tab": "decor_bar",
+  "sound": "wood",
+  "map": "wood",
+  "light": 9,
+  "light_prop": "lit",
+  "toggle": "lit",
+  "props": {
+   "facing": "facing",
+   "frame": [
+    "walnut",
+    "dark_oak",
+    "black",
+    "brass"
+   ],
+   "contents": [
+    "random",
+    "whiskey",
+    "cognac",
+    "wine",
+    "champagne",
+    "vodka",
+    "gin",
+    "rum",
+    "tequila",
+    "liqueur",
+    "soju_sake",
+    "beer",
+    "mixed",
+    "wine_glasses",
+    "cocktail_glasses",
+    "empty"
+   ],
+   "lit": "bool"
+  },
+  "defaults": {
+   "facing": "north",
+   "frame": "walnut",
+   "contents": "random",
+   "lit": "true"
+  },
+  "shapes": [
+   {
+    "boxes": [
+     [
+      0,
+      0,
+      3,
+      16,
+      16,
+      16
+     ]
+    ]
+   }
+  ],
+  "items": [
+   {
+    "frame": "walnut",
+    "contents": "random"
+   },
+   {
+    "frame": "dark_oak",
+    "contents": "random"
+   },
+   {
+    "frame": "black",
+    "contents": "random"
+   },
+   {
+    "frame": "brass",
+    "contents": "random"
+   },
+   {
+    "frame": "walnut",
+    "contents": "whiskey"
+   },
+   {
+    "frame": "walnut",
+    "contents": "cognac"
+   },
+   {
+    "frame": "walnut",
+    "contents": "wine"
+   },
+   {
+    "frame": "walnut",
+    "contents": "champagne"
+   },
+   {
+    "frame": "walnut",
+    "contents": "vodka"
+   },
+   {
+    "frame": "walnut",
+    "contents": "gin"
+   },
+   {
+    "frame": "walnut",
+    "contents": "rum"
+   },
+   {
+    "frame": "walnut",
+    "contents": "tequila"
+   },
+   {
+    "frame": "walnut",
+    "contents": "liqueur"
+   },
+   {
+    "frame": "walnut",
+    "contents": "soju_sake"
+   },
+   {
+    "frame": "walnut",
+    "contents": "beer"
+   },
+   {
+    "frame": "walnut",
+    "contents": "mixed"
+   },
+   {
+    "frame": "walnut",
+    "contents": "wine_glasses"
+   },
+   {
+    "frame": "walnut",
+    "contents": "cocktail_glasses"
+   },
+   {
+    "frame": "walnut",
+    "contents": "empty"
+   }
+  ]
+ },
+ {
+  "id": "bar_prop",
+  "kind": "plain",
+  "place": "floor",
+  "tab": "decor_bar",
+  "collision": "none",
+  "sound": "glass",
+  "map": "none",
+  "props": {
+   "facing": "facing",
+   "kind": [
+    "shaker",
+    "ice_bucket",
+    "champagne_bucket",
+    "wine",
+    "whiskey",
+    "cocktails",
+    "beer_tap",
+    "bottles",
+    "tray",
+    "menu"
+   ]
+  },
+  "defaults": {
+   "facing": "north",
+   "kind": "shaker"
+  },
+  "shapes": [
+   {
+    "when": {
+     "kind": "beer_tap"
+    },
+    "boxes": [
+     [
+      2,
+      0,
+      4,
+      14,
+      15,
+      12
+     ]
+    ]
+   },
+   {
+    "boxes": [
+     [
+      3,
+      0,
+      3,
+      13,
+      10,
+      13
+     ]
+    ]
+   }
+  ],
+  "items": [
+   {
+    "kind": "shaker"
+   },
+   {
+    "kind": "ice_bucket"
+   },
+   {
+    "kind": "champagne_bucket"
+   },
+   {
+    "kind": "wine"
+   },
+   {
+    "kind": "whiskey"
+   },
+   {
+    "kind": "cocktails"
+   },
+   {
+    "kind": "beer_tap"
+   },
+   {
+    "kind": "bottles"
+   },
+   {
+    "kind": "tray"
+   },
+   {
+    "kind": "menu"
+   }
+  ]
+ },
+ {
+  "id": "bar_set",
+  "kind": "plain",
+  "place": "floor",
+  "tab": "decor_bar",
+  "collision": "none",
+  "sound": "glass",
+  "map": "none",
+  "props": {
+   "facing": "facing",
+   "kind": [
+    "whiskey",
+    "cocktail",
+    "champagne",
+    "wine",
+    "sake"
+   ]
+  },
+  "defaults": {
+   "facing": "north",
+   "kind": "whiskey"
+  },
+  "shapes": [
+   {
+    "boxes": [
+     [
+      1,
+      0,
+      2,
+      15,
+      11,
+      14
+     ]
+    ]
+   }
+  ],
+  "items": [
+   {
+    "kind": "whiskey"
+   },
+   {
+    "kind": "cocktail"
+   },
+   {
+    "kind": "champagne"
+   },
+   {
+    "kind": "wine"
+   },
+   {
+    "kind": "sake"
+   }
+  ]
+ },
+ {
+  "id": "bar_lamp",
+  "kind": "plain",
+  "place": "floor",
+  "tab": "decor_bar",
+  "collision": "none",
+  "sound": "lantern",
+  "map": "none",
+  "light": 10,
+  "light_prop": "lit",
+  "toggle": "lit",
+  "props": {
+   "facing": "facing",
+   "design": [
+    "brass",
+    "crystal",
+    "candle"
+   ],
+   "lit": "bool"
+  },
+  "defaults": {
+   "facing": "north",
+   "design": "brass",
+   "lit": "true"
+  },
+  "shapes": [
+   {
+    "boxes": [
+     [
+      4,
+      0,
+      4,
+      12,
+      11,
+      12
+     ]
+    ]
+   }
+  ],
+  "items": [
+   {
+    "design": "brass"
+   },
+   {
+    "design": "crystal"
+   },
+   {
+    "design": "candle"
+   }
+  ]
+ },
+ {
+  "id": "slot_stool",
+  "kind": "plain",
+  "place": "floor",
+  "tab": "decor_bar",
+  "sound": "wool",
+  "map": "red",
+  "props": {
+   "facing": "facing",
+   "color": [
+    "red",
+    "black",
+    "white"
+   ]
+  },
+  "defaults": {
+   "facing": "north",
+   "color": "red"
+  },
+  "shapes": [
+   {
+    "boxes": [
+     [
+      3,
+      0,
+      3,
+      13,
+      11,
+      13
+     ]
+    ],
+    "collision": [
+     [
+      3.5,
+      0,
+      3.5,
+      12.5,
+      10,
+      12.5
+     ]
+    ]
+   }
+  ],
+  "seats": [
+   [
+    8,
+    10.6,
+    8
+   ]
+  ],
+  "items": [
+   {
+    "color": "red"
+   },
+   {
+    "color": "black"
+   },
+   {
+    "color": "white"
+   }
+  ]
+ },
+ {
+  "id": "swivel_chair",
+  "kind": "plain",
+  "place": "floor",
+  "tab": "decor_bar",
+  "sound": "wool",
+  "map": "black",
+  "props": {
+   "facing": "facing",
+   "color": [
+    "black",
+    "red",
+    "white"
+   ]
+  },
+  "defaults": {
+   "facing": "north",
+   "color": "black"
+  },
+  "shapes": [
+   {
+    "boxes": [
+     [
+      2,
+      0,
+      2,
+      14,
+      16,
+      14
+     ]
+    ],
+    "collision": [
+     [
+      3,
+      0,
+      3,
+      13,
+      9,
+      13
+     ],
+     [
+      3,
+      9,
+      11,
+      13,
+      16,
+      14
+     ]
+    ]
+   }
+  ],
+  "seats": [
+   [
+    8,
+    8.8,
+    7.6
+   ]
+  ],
+  "items": [
+   {
+    "color": "black"
+   },
+   {
+    "color": "red"
+   },
+   {
+    "color": "white"
+   }
+  ]
+ },
+ {
+  "id": "velvet_sofa",
+  "kind": "plain",
+  "place": "floor",
+  "tab": "decor_bar",
+  "sound": "wool",
+  "map": "red",
+  "props": {
+   "facing": "facing",
+   "color": [
+    "burgundy",
+    "emerald",
+    "navy",
+    "black",
+    "cream"
+   ]
+  },
+  "defaults": {
+   "facing": "north",
+   "color": "burgundy"
+  },
+  "shapes": [
+   {
+    "boxes": [
+     [
+      0,
+      0,
+      1,
+      16,
+      8,
+      16
+     ],
+     [
+      0,
+      8,
+      11,
+      16,
+      16,
+      16
+     ]
+    ]
+   }
+  ],
+  "seats": [
+   [
+    8,
+    7.6,
+    7
+   ]
+  ],
+  "items": [
+   {
+    "color": "burgundy"
+   },
+   {
+    "color": "emerald"
+   },
+   {
+    "color": "navy"
+   },
+   {
+    "color": "black"
+   },
+   {
+    "color": "cream"
+   }
+  ]
+ },
+ {
+  "id": "lounge_armchair",
+  "kind": "plain",
+  "place": "floor",
+  "tab": "decor_bar",
+  "sound": "wool",
+  "map": "green",
+  "props": {
+   "facing": "facing",
+   "color": [
+    "burgundy",
+    "emerald",
+    "navy",
+    "black",
+    "cream"
+   ]
+  },
+  "defaults": {
+   "facing": "north",
+   "color": "emerald"
+  },
+  "shapes": [
+   {
+    "boxes": [
+     [
+      1,
+      0,
+      1,
+      15,
+      8,
+      15
+     ],
+     [
+      1,
+      8,
+      10,
+      15,
+      16,
+      15
+     ]
+    ]
+   }
+  ],
+  "seats": [
+   [
+    8,
+    7.8,
+    7
+   ]
+  ],
+  "items": [
+   {
+    "color": "emerald"
+   },
+   {
+    "color": "burgundy"
+   },
+   {
+    "color": "navy"
+   },
+   {
+    "color": "black"
+   },
+   {
+    "color": "cream"
+   }
+  ]
+ },
+ {
+  "id": "coffee_table",
+  "kind": "plain",
+  "place": "floor",
+  "tab": "decor_bar",
+  "sound": "wood",
+  "map": "wood",
+  "props": {
+   "finish": [
+    "walnut",
+    "black_marble",
+    "white_marble",
+    "glass"
+   ]
+  },
+  "defaults": {
+   "finish": "black_marble"
+  },
+  "shapes": [
+   {
+    "boxes": [
+     [
+      1,
+      0,
+      1,
+      15,
+      8,
+      15
+     ]
+    ]
+   }
+  ],
+  "items": [
+   {
+    "finish": "walnut"
+   },
+   {
+    "finish": "black_marble"
+   },
+   {
+    "finish": "white_marble"
+   },
+   {
+    "finish": "glass"
+   }
+  ]
+ },
+ {
+  "id": "cocktail_table",
+  "kind": "plain",
+  "place": "floor",
+  "tab": "decor_bar",
+  "sound": "wood",
+  "map": "wood",
+  "props": {
+   "style": [
+    "walnut",
+    "marble",
+    "white_cloth",
+    "black_cloth",
+    "red_cloth"
+   ]
+  },
+  "defaults": {
+   "style": "walnut"
+  },
+  "shapes": [
+   {
+    "boxes": [
+     [
+      2,
+      0,
+      2,
+      14,
+      16,
+      14
+     ]
+    ]
+   }
+  ],
+  "items": [
+   {
+    "style": "walnut"
+   },
+   {
+    "style": "marble"
+   },
+   {
+    "style": "white_cloth"
+   },
+   {
+    "style": "black_cloth"
+   },
+   {
+    "style": "red_cloth"
+   }
+  ]
+ },
+ {
+  "id": "tree_ornament",
+  "kind": "ornament",
+  "place": "face",
+  "tab": "decor_christmas",
+  "collision": "none",
+  "sound": "glass",
+  "map": "none",
+  "light": 9,
+  "light_when": "kind=star|light",
+  "props": {
+   "kind": [
+    "ball_red",
+    "ball_green",
+    "ball_gold",
+    "ball_silver",
+    "ball_blue",
+    "matte_red",
+    "matte_green",
+    "matte_gold",
+    "matte_silver",
+    "matte_blue",
+    "bell",
+    "ribbon",
+    "snowflake",
+    "candy_cane",
+    "star",
+    "light"
+   ],
+   "down": "bool",
+   "up": "bool",
+   "north": "bool",
+   "south": "bool",
+   "east": "bool",
+   "west": "bool"
+  },
+  "defaults": {
+   "kind": "ball_red",
+   "down": "true",
+   "up": "false",
+   "north": "false",
+   "south": "false",
+   "east": "false",
+   "west": "false"
+  },
+  "shapes": [
+   {
+    "boxes": [
+     [
+      0,
+      0,
+      0,
+      16,
+      16,
+      16
+     ]
+    ]
+   }
+  ],
+  "items": [
+   {
+    "kind": "ball_red"
+   },
+   {
+    "kind": "ball_green"
+   },
+   {
+    "kind": "ball_gold"
+   },
+   {
+    "kind": "ball_silver"
+   },
+   {
+    "kind": "ball_blue"
+   },
+   {
+    "kind": "matte_red"
+   },
+   {
+    "kind": "matte_green"
+   },
+   {
+    "kind": "matte_gold"
+   },
+   {
+    "kind": "matte_silver"
+   },
+   {
+    "kind": "matte_blue"
+   },
+   {
+    "kind": "bell"
+   },
+   {
+    "kind": "ribbon"
+   },
+   {
+    "kind": "snowflake"
+   },
+   {
+    "kind": "candy_cane"
+   },
+   {
+    "kind": "star"
+   },
+   {
+    "kind": "light"
+   }
+  ]
+ },
+ {
+  "id": "gift_box",
+  "kind": "plain",
+  "place": "floor",
+  "tab": "decor_christmas",
+  "sound": "wool",
+  "map": "red",
+  "props": {
+   "facing": "facing",
+   "size": [
+    "small",
+    "medium",
+    "large",
+    "pile"
+   ],
+   "color": [
+    "red",
+    "green",
+    "gold",
+    "blue",
+    "white"
+   ]
+  },
+  "defaults": {
+   "facing": "north",
+   "size": "medium",
+   "color": "red"
+  },
+  "shapes": [
+   {
+    "when": {
+     "size": "small"
+    },
+    "boxes": [
+     [
+      4.5,
+      0,
+      4.5,
+      11.5,
+      7,
+      11.5
+     ]
+    ]
+   },
+   {
+    "when": {
+     "size": "medium"
+    },
+    "boxes": [
+     [
+      3,
+      0,
+      3,
+      13,
+      10,
+      13
+     ]
+    ]
+   },
+   {
+    "when": {
+     "size": "large"
+    },
+    "boxes": [
+     [
+      1,
+      0,
+      1,
+      15,
+      13,
+      15
+     ]
+    ]
+   },
+   {
+    "boxes": [
+     [
+      0,
+      0,
+      0,
+      16,
+      9,
+      16
+     ]
+    ]
+   }
+  ],
+  "items": [
+   {
+    "size": "small",
+    "color": "red"
+   },
+   {
+    "size": "small",
+    "color": "green"
+   },
+   {
+    "size": "small",
+    "color": "gold"
+   },
+   {
+    "size": "small",
+    "color": "blue"
+   },
+   {
+    "size": "small",
+    "color": "white"
+   },
+   {
+    "size": "medium",
+    "color": "red"
+   },
+   {
+    "size": "medium",
+    "color": "green"
+   },
+   {
+    "size": "medium",
+    "color": "gold"
+   },
+   {
+    "size": "medium",
+    "color": "blue"
+   },
+   {
+    "size": "medium",
+    "color": "white"
+   },
+   {
+    "size": "large",
+    "color": "red"
+   },
+   {
+    "size": "large",
+    "color": "green"
+   },
+   {
+    "size": "large",
+    "color": "gold"
+   },
+   {
+    "size": "large",
+    "color": "blue"
+   },
+   {
+    "size": "large",
+    "color": "white"
+   },
+   {
+    "size": "pile",
+    "color": "red"
+   },
+   {
+    "size": "pile",
+    "color": "gold"
+   }
+  ]
+ },
+ {
+  "id": "gift_chest",
+  "kind": "storage",
+  "place": "floor",
+  "tab": "decor_christmas",
+  "sound": "wool",
+  "map": "red",
+  "props": {
+   "facing": "facing",
+   "color": [
+    "red",
+    "green",
+    "gold",
+    "blue",
+    "white"
+   ]
+  },
+  "defaults": {
+   "facing": "north",
+   "color": "red"
+  },
+  "shapes": [
+   {
+    "boxes": [
+     [
+      1,
+      0,
+      1,
+      15,
+      14,
+      15
+     ]
+    ]
+   }
+  ],
+  "items": [
+   {
+    "color": "red"
+   },
+   {
+    "color": "green"
+   },
+   {
+    "color": "gold"
+   },
+   {
+    "color": "blue"
+   },
+   {
+    "color": "white"
+   }
+  ]
+ },
+ {
+  "id": "wreath",
+  "kind": "plain",
+  "place": "wall",
+  "tab": "decor_christmas",
+  "support": true,
+  "collision": "none",
+  "sound": "leaves",
+  "map": "green",
+  "light": 8,
+  "light_prop": "lit",
+  "toggle": "lit",
+  "props": {
+   "facing": "facing",
+   "ribbon": [
+    "red",
+    "gold",
+    "none"
+   ],
+   "lit": "bool"
+  },
+  "defaults": {
+   "facing": "north",
+   "ribbon": "red",
+   "lit": "true"
+  },
+  "shapes": [
+   {
+    "boxes": [
+     [
+      1,
+      1,
+      12.5,
+      15,
+      15,
+      16
+     ]
+    ]
+   }
+  ],
+  "items": [
+   {
+    "ribbon": "red",
+    "lit": "true"
+   },
+   {
+    "ribbon": "gold",
+    "lit": "true"
+   },
+   {
+    "ribbon": "red",
+    "lit": "false"
+   }
+  ]
+ },
+ {
+  "id": "pine_garland",
+  "kind": "plain",
+  "place": "wall",
+  "tab": "decor_christmas",
+  "collision": "none",
+  "sound": "leaves",
+  "map": "green",
+  "light": 8,
+  "light_prop": "lit",
+  "toggle": "lit",
+  "props": {
+   "facing": "facing",
+   "style": [
+    "swag",
+    "straight",
+    "rail"
+   ],
+   "lit": "bool"
+  },
+  "defaults": {
+   "facing": "north",
+   "style": "swag",
+   "lit": "true"
+  },
+  "shapes": [
+   {
+    "when": {
+     "style": "rail"
+    },
+    "boxes": [
+     [
+      0,
+      0,
+      5,
+      16,
+      6,
+      11
+     ]
+    ]
+   },
+   {
+    "boxes": [
+     [
+      0,
+      7,
+      11,
+      16,
+      16,
+      16
+     ]
+    ]
+   }
+  ],
+  "items": [
+   {
+    "style": "swag",
+    "lit": "true"
+   },
+   {
+    "style": "swag",
+    "lit": "false"
+   },
+   {
+    "style": "straight",
+    "lit": "true"
+   },
+   {
+    "style": "straight",
+    "lit": "false"
+   },
+   {
+    "style": "rail",
+    "lit": "true"
+   },
+   {
+    "style": "rail",
+    "lit": "false"
+   }
+  ]
+ },
+ {
+  "id": "countdown_board",
+  "kind": "sign",
+  "place": "mount",
+  "tab": "decor_christmas",
+  "collision": "none",
+  "sound": "metal",
+  "map": "none",
+  "light_prop": "light",
+  "props": {
+   "facing": "facing",
+   "mount": [
+    "wall",
+    "ceiling",
+    "floor"
+   ],
+   "light": {
+    "min": 0,
+    "max": 15
+   }
+  },
+  "defaults": {
+   "facing": "north",
+   "mount": "wall",
+   "light": "12"
+  },
+  "shapes": [
+   {
+    "when": {
+     "mount": "wall"
+    },
+    "boxes": [
+     [
+      0,
+      0,
+      14.5,
+      16,
+      16,
+      16
+     ]
+    ]
+   },
+   {
+    "boxes": [
+     [
+      0,
+      0,
+      6.5,
+      16,
+      16,
+      9.5
+     ]
+    ]
+   }
+  ],
+  "data": [
+   {
+    "key": "Style",
+    "type": "enum",
+    "default": "led",
+    "values": [
+     "led",
+     "clock"
+    ]
+   },
+   {
+    "key": "Width",
+    "type": "int",
+    "default": 7,
+    "min": 2,
+    "max": 16
+   },
+   {
+    "key": "Height",
+    "type": "int",
+    "default": 3,
+    "min": 1,
+    "max": 8
+   },
+   {
+    "key": "Color",
+    "type": "color",
+    "default": "#ff8a2a"
+   },
+   {
+    "key": "SubColor",
+    "type": "color",
+    "default": "#ffd694"
+   },
+   {
+    "key": "Frame",
+    "type": "enum",
+    "default": "black",
+    "values": [
+     "gold",
+     "brass",
+     "chrome",
+     "black"
+    ]
+   },
+   {
+    "key": "DoubleSided",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "key": "Drop",
+    "type": "int",
+    "default": 0,
+    "min": 0,
+    "max": 80,
+    "when": "mount=ceiling|floor"
+   }
+  ]
+ },
+ {
+  "id": "potted_fir",
+  "kind": "plain",
+  "place": "floor",
+  "tab": "decor_christmas",
+  "sound": "leaves",
+  "map": "green",
+  "light": 8,
+  "light_prop": "lit",
+  "toggle": "lit",
+  "props": {
+   "pot": [
+    "terracotta",
+    "basket",
+    "black"
+   ],
+   "snowy": "bool",
+   "lit": "bool"
+  },
+  "defaults": {
+   "pot": "terracotta",
+   "snowy": "false",
+   "lit": "false"
+  },
+  "shapes": [
+   {
+    "boxes": [
+     [
+      3,
+      0,
+      3,
+      13,
+      16,
+      13
+     ]
+    ]
+   }
+  ],
+  "items": [
+   {
+    "snowy": "false",
+    "lit": "false"
+   },
+   {
+    "snowy": "true",
+    "lit": "false"
+   },
+   {
+    "snowy": "false",
+    "lit": "true"
+   },
+   {
+    "snowy": "true",
+    "lit": "true"
+   }
+  ]
+ },
+ {
+  "id": "poinsettia",
+  "kind": "plain",
+  "place": "floor",
+  "tab": "decor_christmas",
+  "collision": "none",
+  "sound": "leaves",
+  "map": "red",
+  "props": {
+   "color": [
+    "red",
+    "white",
+    "pink"
+   ]
+  },
+  "defaults": {
+   "color": "red"
+  },
+  "shapes": [
+   {
+    "boxes": [
+     [
+      4,
+      0,
+      4,
+      12,
+      11,
+      12
+     ]
+    ]
+   }
+  ],
+  "items": [
+   {
+    "color": "red"
+   },
+   {
+    "color": "white"
+   },
+   {
+    "color": "pink"
+   }
+  ]
+ },
+ {
+  "id": "cheongsachorong",
+  "kind": "plain",
+  "place": "mount",
+  "tab": "decor_korean",
+  "collision": "none",
+  "sound": "lantern",
+  "map": "red",
+  "light": 13,
+  "light_prop": "lit",
+  "toggle": "lit",
+  "props": {
+   "facing": "facing",
+   "mount": [
+    "ceiling",
+    "wall",
+    "floor"
+   ],
+   "lit": "bool"
+  },
+  "defaults": {
+   "facing": "north",
+   "mount": "ceiling",
+   "lit": "true"
+  },
+  "shapes": [
+   {
+    "boxes": [
+     [
+      3.5,
+      0,
+      3.5,
+      12.5,
+      16,
+      12.5
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "hanji_lantern",
+  "kind": "plain",
+  "place": "mount",
+  "tab": "decor_korean",
+  "sound": "lantern",
+  "map": "white",
+  "light": 12,
+  "light_prop": "lit",
+  "toggle": "lit",
+  "collision": "none",
+  "props": {
+   "facing": "facing",
+   "mount": [
+    "floor",
+    "ceiling"
+   ],
+   "shape": [
+    "square",
+    "round",
+    "lotus"
+   ],
+   "lit": "bool"
+  },
+  "defaults": {
+   "facing": "north",
+   "mount": "floor",
+   "shape": "square",
+   "lit": "true"
+  },
+  "shapes": [
+   {
+    "boxes": [
+     [
+      3,
+      0,
+      3,
+      13,
+      14,
+      13
+     ]
+    ]
+   }
+  ],
+  "items": [
+   {
+    "shape": "square"
+   },
+   {
+    "shape": "round"
+   },
+   {
+    "shape": "lotus"
+   }
+  ]
+ },
+ {
+  "id": "dancheong_block",
+  "kind": "plain",
+  "place": "floor",
+  "tab": "decor_korean",
+  "full": true,
+  "sound": "wood",
+  "map": "green",
+  "props": {
+   "pattern": [
+    "beam",
+    "flower",
+    "wave",
+    "pillar"
+   ]
+  },
+  "defaults": {
+   "pattern": "beam"
+  },
+  "shapes": [
+   {
+    "boxes": [
+     [
+      0,
+      0,
+      0,
+      16,
+      16,
+      16
+     ]
+    ]
+   }
+  ],
+  "items": [
+   {
+    "pattern": "beam"
+   },
+   {
+    "pattern": "flower"
+   },
+   {
+    "pattern": "wave"
+   },
+   {
+    "pattern": "pillar"
+   }
+  ]
+ },
+ {
+  "id": "giwa_roof",
+  "kind": "plain",
+  "place": "floor",
+  "tab": "decor_korean",
+  "sound": "stone",
+  "map": "black",
+  "props": {
+   "facing": "facing",
+   "piece": [
+    "slope",
+    "eave",
+    "ridge",
+    "flat"
+   ]
+  },
+  "defaults": {
+   "facing": "north",
+   "piece": "slope"
+  },
+  "shapes": [
+   {
+    "when": {
+     "piece": "flat"
+    },
+    "boxes": [
+     [
+      0,
+      0,
+      0,
+      16,
+      5,
+      16
+     ]
+    ]
+   },
+   {
+    "when": {
+     "piece": "ridge"
+    },
+    "boxes": [
+     [
+      0,
+      0,
+      3,
+      16,
+      14,
+      13
+     ]
+    ]
+   },
+   {
+    "boxes": [
+     [
+      0,
+      0,
+      0,
+      16,
+      5,
+      16
+     ],
+     [
+      0,
+      5,
+      4,
+      16,
+      9,
+      16
+     ],
+     [
+      0,
+      9,
+      8,
+      16,
+      13,
+      16
+     ],
+     [
+      0,
+      13,
+      12,
+      16,
+      16,
+      16
+     ]
+    ]
+   }
+  ],
+  "items": [
+   {
+    "piece": "slope"
+   },
+   {
+    "piece": "eave"
+   },
+   {
+    "piece": "ridge"
+   },
+   {
+    "piece": "flat"
+   }
+  ]
+ },
+ {
+  "id": "munsal_window",
+  "kind": "plain",
+  "place": "floor",
+  "tab": "decor_korean",
+  "sound": "wood",
+  "map": "white",
+  "light": 8,
+  "light_prop": "lit",
+  "toggle": "lit",
+  "props": {
+   "facing": "facing",
+   "pattern": [
+    "grid",
+    "diamond",
+    "band",
+    "flower"
+   ],
+   "lit": "bool"
+  },
+  "defaults": {
+   "facing": "north",
+   "pattern": "grid",
+   "lit": "true"
+  },
+  "shapes": [
+   {
+    "boxes": [
+     [
+      0,
+      0,
+      6.4,
+      16,
+      16,
+      9.6
+     ]
+    ]
+   }
+  ],
+  "items": [
+   {
+    "pattern": "grid"
+   },
+   {
+    "pattern": "diamond"
+   },
+   {
+    "pattern": "band"
+   },
+   {
+    "pattern": "flower"
+   }
+  ]
+ },
+ {
+  "id": "hanok_plaque",
+  "kind": "sign",
+  "place": "mount",
+  "tab": "decor_korean",
+  "collision": "none",
+  "sound": "wood",
+  "map": "wood",
+  "light_prop": "light",
+  "props": {
+   "facing": "facing",
+   "mount": [
+    "wall",
+    "ceiling",
+    "floor"
+   ],
+   "light": {
+    "min": 0,
+    "max": 15
+   }
+  },
+  "defaults": {
+   "facing": "north",
+   "mount": "wall",
+   "light": "0"
+  },
+  "shapes": [
+   {
+    "when": {
+     "mount": "wall"
+    },
+    "boxes": [
+     [
+      0,
+      0,
+      14.5,
+      16,
+      16,
+      16
+     ]
+    ]
+   },
+   {
+    "boxes": [
+     [
+      0,
+      0,
+      6.5,
+      16,
+      16,
+      9.5
+     ]
+    ]
+   }
+  ],
+  "data": [
+   {
+    "key": "Text",
+    "type": "string",
+    "default": "보신각",
+    "max": 40
+   },
+   {
+    "key": "Color",
+    "type": "color",
+    "default": "#e8c46a"
+   },
+   {
+    "key": "Width",
+    "type": "int",
+    "default": 3,
+    "min": 1,
+    "max": 9
+   },
+   {
+    "key": "Height",
+    "type": "int",
+    "default": 1,
+    "min": 1,
+    "max": 4
+   },
+   {
+    "key": "Back",
+    "type": "enum",
+    "default": "black",
+    "values": [
+     "black",
+     "blue",
+     "walnut"
+    ]
+   },
+   {
+    "key": "Lit",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "key": "DoubleSided",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "key": "Drop",
+    "type": "int",
+    "default": 0,
+    "min": 0,
+    "max": 80,
+    "when": "mount=ceiling|floor"
+   }
+  ]
+ },
+ {
+  "id": "bokjumeoni",
+  "kind": "plain",
+  "place": "mount",
+  "tab": "decor_korean",
+  "collision": "none",
+  "sound": "wool",
+  "map": "red",
+  "props": {
+   "facing": "facing",
+   "mount": [
+    "wall",
+    "ceiling",
+    "floor"
+   ],
+   "color": [
+    "red",
+    "blue",
+    "gold",
+    "green",
+    "pink"
+   ]
+  },
+  "defaults": {
+   "facing": "north",
+   "mount": "wall",
+   "color": "red"
+  },
+  "shapes": [
+   {
+    "when": {
+     "mount": "wall"
+    },
+    "boxes": [
+     [
+      3,
+      1,
+      11,
+      13,
+      15,
+      16
+     ]
+    ]
+   },
+   {
+    "boxes": [
+     [
+      3,
+      0,
+      5,
+      13,
+      14,
+      11
+     ]
+    ]
+   }
+  ],
+  "items": [
+   {
+    "color": "red"
+   },
+   {
+    "color": "blue"
+   },
+   {
+    "color": "gold"
+   },
+   {
+    "color": "green"
+   },
+   {
+    "color": "pink"
+   }
+  ]
+ },
+ {
+  "id": "norigae_knot",
+  "kind": "plain",
+  "place": "mount",
+  "tab": "decor_korean",
+  "collision": "none",
+  "sound": "wool",
+  "map": "red",
+  "props": {
+   "facing": "facing",
+   "mount": [
+    "wall",
+    "ceiling"
+   ],
+   "color": [
+    "red",
+    "blue",
+    "gold",
+    "green",
+    "pink"
+   ]
+  },
+  "defaults": {
+   "facing": "north",
+   "mount": "wall",
+   "color": "red"
+  },
+  "shapes": [
+   {
+    "when": {
+     "mount": "wall"
+    },
+    "boxes": [
+     [
+      4,
+      0,
+      13,
+      12,
+      16,
+      16
+     ]
+    ]
+   },
+   {
+    "boxes": [
+     [
+      4,
+      0,
+      6.5,
+      12,
+      16,
+      9.5
+     ]
+    ]
+   }
+  ],
+  "items": [
+   {
+    "color": "red"
+   },
+   {
+    "color": "blue"
+   },
+   {
+    "color": "gold"
+   },
+   {
+    "color": "green"
+   },
+   {
+    "color": "pink"
+   }
+  ]
+ },
+ {
+  "id": "fire_pit",
+  "kind": "plain",
+  "place": "floor",
+  "tab": "decor_outdoor",
+  "sound": "stone",
+  "map": "stone",
+  "light": 15,
+  "light_prop": "lit",
+  "toggle": "lit",
+  "props": {
+   "lit": "bool"
+  },
+  "defaults": {
+   "lit": "true"
+  },
+  "shapes": [
+   {
+    "boxes": [
+     [
+      0,
+      0,
+      0,
+      16,
+      7,
+      16
+     ]
+    ]
+   }
+  ],
+  "items": [
+   {
+    "lit": "true"
+   }
+  ]
+ },
+ {
+  "id": "firewood_stack",
+  "kind": "plain",
+  "place": "floor",
+  "tab": "decor_outdoor",
+  "sound": "wood",
+  "map": "wood",
+  "props": {
+   "facing": "facing",
+   "snowy": "bool"
+  },
+  "defaults": {
+   "facing": "north",
+   "snowy": "false"
+  },
+  "shapes": [
+   {
+    "boxes": [
+     [
+      0,
+      0,
+      2,
+      16,
+      14,
+      14
+     ]
+    ]
+   }
+  ],
+  "items": [
+   {
+    "snowy": "false"
+   },
+   {
+    "snowy": "true"
+   }
+  ]
+ },
+ {
+  "id": "log_bench",
+  "kind": "plain",
+  "place": "floor",
+  "tab": "decor_outdoor",
+  "sound": "wood",
+  "map": "wood",
+  "props": {
+   "facing": "facing",
+   "snowy": "bool"
+  },
+  "defaults": {
+   "facing": "north",
+   "snowy": "false"
+  },
+  "shapes": [
+   {
+    "boxes": [
+     [
+      0,
+      0,
+      4,
+      16,
+      8,
+      12
+     ]
+    ]
+   }
+  ],
+  "seats": [
+   [
+    8,
+    7.8,
+    7.6
+   ]
+  ],
+  "items": [
+   {
+    "snowy": "false"
+   },
+   {
+    "snowy": "true"
+   }
+  ]
+ },
+ {
+  "id": "park_bench",
+  "kind": "plain",
+  "place": "floor",
+  "tab": "decor_outdoor",
+  "sound": "wood",
+  "map": "wood",
+  "props": {
+   "facing": "facing",
+   "snowy": "bool"
+  },
+  "defaults": {
+   "facing": "north",
+   "snowy": "true"
+  },
+  "shapes": [
+   {
+    "boxes": [
+     [
+      0,
+      0,
+      2,
+      16,
+      8,
+      13
+     ],
+     [
+      0,
+      8,
+      11,
+      16,
+      16,
+      14
+     ]
+    ]
+   }
+  ],
+  "seats": [
+   [
+    8,
+    8,
+    7
+   ]
+  ],
+  "items": [
+   {
+    "snowy": "true"
+   },
+   {
+    "snowy": "false"
+   }
+  ]
+ },
+ {
+  "id": "street_lamp",
+  "kind": "plain",
+  "place": "floor",
+  "tab": "decor_outdoor",
+  "sound": "metal",
+  "map": "black",
+  "light": 15,
+  "light_when": "part=2",
+  "parts": [
+   [
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    1,
+    0
+   ],
+   [
+    0,
+    2,
+    0
+   ]
+  ],
+  "props": {
+   "facing": "facing",
+   "style": [
+    "single",
+    "double"
+   ],
+   "snowy": "bool",
+   "part": {
+    "min": 0,
+    "max": 2
+   }
+  },
+  "defaults": {
+   "facing": "north",
+   "style": "single",
+   "snowy": "true",
+   "part": "0"
+  },
+  "shapes": [
+   {
+    "when": {
+     "part": "2"
+    },
+    "boxes": [
+     [
+      3,
+      0,
+      3,
+      13,
+      16,
+      13
+     ]
+    ]
+   },
+   {
+    "boxes": [
+     [
+      5,
+      0,
+      5,
+      11,
+      16,
+      11
+     ]
+    ],
+    "collision": [
+     [
+      6,
+      0,
+      6,
+      10,
+      16,
+      10
+     ]
+    ]
+   }
+  ],
+  "items": [
+   {
+    "style": "single",
+    "snowy": "true"
+   },
+   {
+    "style": "double",
+    "snowy": "true"
+   },
+   {
+    "style": "single",
+    "snowy": "false"
+   }
+  ]
+ },
+ {
+  "id": "patio_heater",
+  "kind": "plain",
+  "place": "floor",
+  "tab": "decor_outdoor",
+  "sound": "metal",
+  "map": "metal",
+  "light": 12,
+  "light_prop": "lit",
+  "toggle": "lit",
+  "parts": [
+   [
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    1,
+    0
+   ]
+  ],
+  "props": {
+   "lit": "bool",
+   "part": {
+    "min": 0,
+    "max": 1
+   }
+  },
+  "defaults": {
+   "lit": "true",
+   "part": "0"
+  },
+  "shapes": [
+   {
+    "when": {
+     "part": "0"
+    },
+    "boxes": [
+     [
+      3,
+      0,
+      3,
+      13,
+      16,
+      13
+     ]
+    ]
+   },
+   {
+    "boxes": [
+     [
+      1,
+      0,
+      1,
+      15,
+      16,
+      15
+     ]
+    ],
+    "collision": [
+     [
+      5,
+      0,
+      5,
+      11,
+      16,
+      11
+     ]
+    ]
+   }
+  ],
+  "items": [
+   {
+    "lit": "true"
+   }
+  ]
+ },
+ {
+  "id": "aframe_sign",
+  "kind": "sign",
+  "place": "floor",
+  "tab": "decor_outdoor",
+  "sound": "wood",
+  "map": "wood",
+  "props": {
+   "facing": "facing"
+  },
+  "defaults": {
+   "facing": "north"
+  },
+  "shapes": [
+   {
+    "boxes": [
+     [
+      1,
+      0,
+      2,
+      15,
+      16,
+      14
+     ]
+    ]
+   }
+  ],
+  "data": [
+   {
+    "key": "Text",
+    "type": "string",
+    "default": "오늘의 메뉴\n뱅쇼 · 핫초코\n군밤 · 어묵",
+    "max": 80
+   },
+   {
+    "key": "Color",
+    "type": "color",
+    "default": "#f4ead2"
+   }
+  ]
+ },
+ {
+  "id": "signpost",
+  "kind": "sign",
+  "place": "floor",
+  "tab": "decor_outdoor",
+  "sound": "wood",
+  "map": "wood",
+  "props": {
+   "facing": "facing"
+  },
+  "defaults": {
+   "facing": "north"
+  },
+  "shapes": [
+   {
+    "boxes": [
+     [
+      5,
+      0,
+      5,
+      11,
+      16,
+      11
+     ]
+    ],
+    "collision": [
+     [
+      6.5,
+      0,
+      6.5,
+      9.5,
+      16,
+      9.5
+     ]
+    ]
+   }
+  ],
+  "data": [
+   {
+    "key": "Text1",
+    "type": "string",
+    "default": "카지노",
+    "max": 16
+   },
+   {
+    "key": "Dir1",
+    "type": "enum",
+    "default": "right",
+    "values": [
+     "right",
+     "left",
+     "front",
+     "back"
+    ]
+   },
+   {
+    "key": "Text2",
+    "type": "string",
+    "default": "보신각",
+    "max": 16
+   },
+   {
+    "key": "Dir2",
+    "type": "enum",
+    "default": "left",
+    "values": [
+     "right",
+     "left",
+     "front",
+     "back"
+    ]
+   },
+   {
+    "key": "Text3",
+    "type": "string",
+    "default": "아이스링크",
+    "max": 16
+   },
+   {
+    "key": "Dir3",
+    "type": "enum",
+    "default": "right",
+    "values": [
+     "right",
+     "left",
+     "front",
+     "back"
+    ]
+   },
+   {
+    "key": "Text4",
+    "type": "string",
+    "default": "",
+    "max": 16
+   },
+   {
+    "key": "Dir4",
+    "type": "enum",
+    "default": "left",
+    "values": [
+     "right",
+     "left",
+     "front",
+     "back"
+    ]
+   },
+   {
+    "key": "Color",
+    "type": "color",
+    "default": "#f4ead2"
+   }
+  ]
+ },
+ {
+  "id": "stall_awning",
+  "kind": "plain",
+  "place": "wall",
+  "tab": "decor_outdoor",
+  "collision": "none",
+  "sound": "wool",
+  "map": "red",
+  "props": {
+   "facing": "facing",
+   "color": [
+    "red",
+    "green",
+    "navy"
+   ],
+   "snowy": "bool"
+  },
+  "defaults": {
+   "facing": "north",
+   "color": "red",
+   "snowy": "true"
+  },
+  "shapes": [
+   {
+    "boxes": [
+     [
+      0,
+      4,
+      0,
+      16,
+      16,
+      16
+     ]
+    ]
+   }
+  ],
+  "items": [
+   {
+    "color": "red",
+    "snowy": "true"
+   },
+   {
+    "color": "green",
+    "snowy": "true"
+   },
+   {
+    "color": "navy",
+    "snowy": "true"
+   },
+   {
+    "color": "red",
+    "snowy": "false"
+   }
+  ]
+ },
+ {
+  "id": "market_stall",
+  "kind": "plain",
+  "place": "floor",
+  "tab": "decor_outdoor",
+  "sound": "wood",
+  "map": "wood",
+  "light": 11,
+  "light_when": "part=6|7|8",
+  "parts": [
+   [
+    0,
+    0,
+    0
+   ],
+   [
+    1,
+    0,
+    0
+   ],
+   [
+    -1,
+    0,
+    0
+   ],
+   [
+    0,
+    1,
+    0
+   ],
+   [
+    1,
+    1,
+    0
+   ],
+   [
+    -1,
+    1,
+    0
+   ],
+   [
+    0,
+    2,
+    0
+   ],
+   [
+    1,
+    2,
+    0
+   ],
+   [
+    -1,
+    2,
+    0
+   ]
+  ],
+  "props": {
+   "facing": "facing",
+   "goods": [
+    "chestnut",
+    "cocoa",
+    "ornament",
+    "empty"
+   ],
+   "part": {
+    "min": 0,
+    "max": 8
+   }
+  },
+  "defaults": {
+   "facing": "north",
+   "goods": "chestnut",
+   "part": "0"
+  },
+  "shapes": [
+   {
+    "when": {
+     "part": "0"
+    },
+    "boxes": [
+     [
+      0,
+      0,
+      0,
+      16,
+      16,
+      16
+     ]
+    ]
+   },
+   {
+    "when": {
+     "part": "1"
+    },
+    "boxes": [
+     [
+      0,
+      0,
+      0,
+      16,
+      16,
+      16
+     ]
+    ]
+   },
+   {
+    "when": {
+     "part": "2"
+    },
+    "boxes": [
+     [
+      0,
+      0,
+      0,
+      16,
+      16,
+      16
+     ]
+    ]
+   },
+   {
+    "when": {
+     "part": "3"
+    },
+    "boxes": [
+     [
+      0,
+      0,
+      0,
+      16,
+      16,
+      16
+     ]
+    ],
+    "collision": [
+     [
+      0,
+      0,
+      13,
+      16,
+      16,
+      16
+     ]
+    ]
+   },
+   {
+    "when": {
+     "part": "4"
+    },
+    "boxes": [
+     [
+      0,
+      0,
+      0,
+      16,
+      16,
+      16
+     ]
+    ],
+    "collision": [
+     [
+      0,
+      0,
+      13,
+      16,
+      16,
+      16
+     ]
+    ]
+   },
+   {
+    "when": {
+     "part": "5"
+    },
+    "boxes": [
+     [
+      0,
+      0,
+      0,
+      16,
+      16,
+      16
+     ]
+    ],
+    "collision": [
+     [
+      0,
+      0,
+      13,
+      16,
+      16,
+      16
+     ]
+    ]
+   },
+   {
+    "boxes": [
+     [
+      0,
+      0,
+      0,
+      16,
+      16,
+      16
+     ]
+    ]
+   }
+  ],
+  "items": [
+   {
+    "goods": "chestnut"
+   },
+   {
+    "goods": "cocoa"
+   },
+   {
+    "goods": "ornament"
+   },
+   {
+    "goods": "empty"
+   }
+  ]
+ },
+ {
+  "id": "picnic_table",
+  "kind": "plain",
+  "place": "floor",
+  "tab": "decor_outdoor",
+  "sound": "wood",
+  "map": "wood",
+  "parts": [
+   [
+    0,
+    0,
+    0
+   ],
+   [
+    1,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    1
+   ],
+   [
+    1,
+    0,
+    1
+   ]
+  ],
+  "props": {
+   "facing": "facing",
+   "snowy": "bool",
+   "part": {
+    "min": 0,
+    "max": 3
+   }
+  },
+  "defaults": {
+   "facing": "north",
+   "snowy": "false",
+   "part": "0"
+  },
+  "shapes": [
+   {
+    "when": {
+     "part": "0"
+    },
+    "boxes": [
+     [
+      0,
+      6,
+      0,
+      16,
+      8,
+      5
+     ],
+     [
+      0,
+      12,
+      6,
+      16,
+      14,
+      16
+     ]
+    ]
+   },
+   {
+    "when": {
+     "part": "1"
+    },
+    "boxes": [
+     [
+      0,
+      6,
+      0,
+      16,
+      8,
+      5
+     ],
+     [
+      0,
+      12,
+      6,
+      16,
+      14,
+      16
+     ]
+    ]
+   },
+   {
+    "when": {
+     "part": "2"
+    },
+    "boxes": [
+     [
+      0,
+      6,
+      11,
+      16,
+      8,
+      16
+     ],
+     [
+      0,
+      12,
+      0,
+      16,
+      14,
+      10
+     ]
+    ]
+   },
+   {
+    "when": {
+     "part": "3"
+    },
+    "boxes": [
+     [
+      0,
+      6,
+      11,
+      16,
+      8,
+      16
+     ],
+     [
+      0,
+      12,
+      0,
+      16,
+      14,
+      10
+     ]
+    ]
+   }
+  ],
+  "seats": [
+   [
+    8,
+    8,
+    2.6,
+    0
+   ],
+   [
+    8,
+    8,
+    2.6,
+    1
+   ],
+   [
+    8,
+    8,
+    13.4,
+    2
+   ],
+   [
+    8,
+    8,
+    13.4,
+    3
+   ]
+  ],
+  "items": [
+   {
+    "snowy": "false"
+   },
+   {
+    "snowy": "true"
+   }
+  ]
+ },
+ {
+  "id": "snowy_bush",
+  "kind": "plain",
+  "place": "floor",
+  "tab": "decor_outdoor",
+  "sound": "leaves",
+  "map": "snow",
+  "props": {
+   "kind": [
+    "round",
+    "holly",
+    "hedge",
+    "cone"
+   ]
+  },
+  "defaults": {
+   "kind": "round"
+  },
+  "shapes": [
+   {
+    "when": {
+     "kind": "hedge"
+    },
+    "boxes": [
+     [
+      0,
+      0,
+      0,
+      16,
+      15,
+      16
+     ]
+    ]
+   },
+   {
+    "boxes": [
+     [
+      2,
+      0,
+      2,
+      14,
+      13,
+      14
+     ]
+    ]
+   }
+  ],
+  "items": [
+   {
+    "kind": "round"
+   },
+   {
+    "kind": "holly"
+   },
+   {
+    "kind": "hedge"
+   },
+   {
+    "kind": "cone"
+   }
+  ]
+ }
+]

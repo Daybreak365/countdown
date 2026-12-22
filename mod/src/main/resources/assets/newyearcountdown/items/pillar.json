@@ -1,0 +1,86 @@
+{
+ "model": {
+  "type": "minecraft:select",
+  "property": "minecraft:block_state",
+  "block_state_property": "material",
+  "cases": [
+   {
+    "when": "brass",
+    "model": {
+     "type": "minecraft:composite",
+     "models": [
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/pillar/brass_shaft"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/pillar/brass_base"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/pillar/brass_cap"
+      }
+     ]
+    }
+   },
+   {
+    "when": "black_marble",
+    "model": {
+     "type": "minecraft:composite",
+     "models": [
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/pillar/black_marble_shaft"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/pillar/black_marble_base"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/pillar/black_marble_cap"
+      }
+     ]
+    }
+   },
+   {
+    "when": "white_marble",
+    "model": {
+     "type": "minecraft:composite",
+     "models": [
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/pillar/white_marble_shaft"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/pillar/white_marble_base"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/pillar/white_marble_cap"
+      }
+     ]
+    }
+   }
+  ],
+  "fallback": {
+   "type": "minecraft:composite",
+   "models": [
+    {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:block/decor/pillar/brass_shaft"
+    },
+    {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:block/decor/pillar/brass_base"
+    },
+    {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:block/decor/pillar/brass_cap"
+    }
+   ]
+  }
+ }
+}

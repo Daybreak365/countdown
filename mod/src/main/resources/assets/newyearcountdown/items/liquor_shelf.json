@@ -1,0 +1,1492 @@
+{
+ "model": {
+  "type": "minecraft:select",
+  "property": "minecraft:block_state",
+  "block_state_property": "frame",
+  "cases": [
+   {
+    "when": "walnut",
+    "model": {
+     "type": "minecraft:select",
+     "property": "minecraft:block_state",
+     "block_state_property": "contents",
+     "cases": [
+      {
+       "when": "random",
+       "model": {
+        "type": "minecraft:composite",
+        "models": [
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_boards"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_back"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_top"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_foot"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_left"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_right"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/backlight"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/whiskey_0"
+         }
+        ]
+       }
+      },
+      {
+       "when": "whiskey",
+       "model": {
+        "type": "minecraft:composite",
+        "models": [
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_boards"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_back"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_top"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_foot"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_left"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_right"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/backlight"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/whiskey_0"
+         }
+        ]
+       }
+      },
+      {
+       "when": "cognac",
+       "model": {
+        "type": "minecraft:composite",
+        "models": [
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_boards"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_back"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_top"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_foot"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_left"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_right"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/backlight"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/cognac_0"
+         }
+        ]
+       }
+      },
+      {
+       "when": "wine",
+       "model": {
+        "type": "minecraft:composite",
+        "models": [
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_boards"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_back"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_top"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_foot"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_left"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_right"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/backlight"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/wine_0"
+         }
+        ]
+       }
+      },
+      {
+       "when": "champagne",
+       "model": {
+        "type": "minecraft:composite",
+        "models": [
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_boards"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_back"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_top"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_foot"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_left"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_right"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/backlight"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/champagne_0"
+         }
+        ]
+       }
+      },
+      {
+       "when": "vodka",
+       "model": {
+        "type": "minecraft:composite",
+        "models": [
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_boards"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_back"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_top"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_foot"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_left"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_right"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/backlight"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/vodka_0"
+         }
+        ]
+       }
+      },
+      {
+       "when": "gin",
+       "model": {
+        "type": "minecraft:composite",
+        "models": [
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_boards"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_back"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_top"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_foot"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_left"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_right"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/backlight"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/gin_0"
+         }
+        ]
+       }
+      },
+      {
+       "when": "rum",
+       "model": {
+        "type": "minecraft:composite",
+        "models": [
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_boards"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_back"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_top"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_foot"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_left"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_right"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/backlight"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/rum_0"
+         }
+        ]
+       }
+      },
+      {
+       "when": "tequila",
+       "model": {
+        "type": "minecraft:composite",
+        "models": [
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_boards"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_back"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_top"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_foot"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_left"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_right"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/backlight"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/tequila_0"
+         }
+        ]
+       }
+      },
+      {
+       "when": "liqueur",
+       "model": {
+        "type": "minecraft:composite",
+        "models": [
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_boards"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_back"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_top"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_foot"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_left"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_right"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/backlight"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/liqueur_0"
+         }
+        ]
+       }
+      },
+      {
+       "when": "soju_sake",
+       "model": {
+        "type": "minecraft:composite",
+        "models": [
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_boards"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_back"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_top"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_foot"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_left"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_right"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/backlight"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/soju_sake_0"
+         }
+        ]
+       }
+      },
+      {
+       "when": "beer",
+       "model": {
+        "type": "minecraft:composite",
+        "models": [
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_boards"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_back"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_top"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_foot"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_left"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_right"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/backlight"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/beer_0"
+         }
+        ]
+       }
+      },
+      {
+       "when": "mixed",
+       "model": {
+        "type": "minecraft:composite",
+        "models": [
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_boards"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_back"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_top"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_foot"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_left"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_right"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/backlight"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/mixed_0"
+         }
+        ]
+       }
+      },
+      {
+       "when": "wine_glasses",
+       "model": {
+        "type": "minecraft:composite",
+        "models": [
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_boards"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_back"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_top"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_foot"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_left"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_right"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/backlight"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/wine_glasses_0"
+         }
+        ]
+       }
+      },
+      {
+       "when": "cocktail_glasses",
+       "model": {
+        "type": "minecraft:composite",
+        "models": [
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_boards"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_back"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_top"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_foot"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_left"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_right"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/backlight"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/cocktail_glasses_0"
+         }
+        ]
+       }
+      },
+      {
+       "when": "empty",
+       "model": {
+        "type": "minecraft:composite",
+        "models": [
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_boards"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_back"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_top"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_foot"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_left"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/walnut_right"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/liquor_shelf/backlight"
+         }
+        ]
+       }
+      }
+     ],
+     "fallback": {
+      "type": "minecraft:composite",
+      "models": [
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_boards"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_back"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_top"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_foot"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_left"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_right"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/backlight"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/whiskey_0"
+       }
+      ]
+     }
+    }
+   },
+   {
+    "when": "dark_oak",
+    "model": {
+     "type": "minecraft:composite",
+     "models": [
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/liquor_shelf/dark_oak_boards"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/liquor_shelf/dark_oak_back"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/liquor_shelf/dark_oak_top"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/liquor_shelf/dark_oak_foot"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/liquor_shelf/dark_oak_left"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/liquor_shelf/dark_oak_right"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/liquor_shelf/backlight"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/liquor_shelf/whiskey_0"
+      }
+     ]
+    }
+   },
+   {
+    "when": "black",
+    "model": {
+     "type": "minecraft:composite",
+     "models": [
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/liquor_shelf/black_boards"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/liquor_shelf/black_back"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/liquor_shelf/black_top"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/liquor_shelf/black_foot"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/liquor_shelf/black_left"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/liquor_shelf/black_right"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/liquor_shelf/backlight"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/liquor_shelf/whiskey_0"
+      }
+     ]
+    }
+   },
+   {
+    "when": "brass",
+    "model": {
+     "type": "minecraft:composite",
+     "models": [
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/liquor_shelf/brass_boards"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/liquor_shelf/brass_back"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/liquor_shelf/brass_top"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/liquor_shelf/brass_foot"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/liquor_shelf/brass_left"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/liquor_shelf/brass_right"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/liquor_shelf/backlight"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/liquor_shelf/whiskey_0"
+      }
+     ]
+    }
+   }
+  ],
+  "fallback": {
+   "type": "minecraft:select",
+   "property": "minecraft:block_state",
+   "block_state_property": "contents",
+   "cases": [
+    {
+     "when": "random",
+     "model": {
+      "type": "minecraft:composite",
+      "models": [
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_boards"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_back"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_top"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_foot"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_left"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_right"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/backlight"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/whiskey_0"
+       }
+      ]
+     }
+    },
+    {
+     "when": "whiskey",
+     "model": {
+      "type": "minecraft:composite",
+      "models": [
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_boards"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_back"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_top"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_foot"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_left"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_right"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/backlight"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/whiskey_0"
+       }
+      ]
+     }
+    },
+    {
+     "when": "cognac",
+     "model": {
+      "type": "minecraft:composite",
+      "models": [
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_boards"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_back"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_top"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_foot"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_left"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_right"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/backlight"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/cognac_0"
+       }
+      ]
+     }
+    },
+    {
+     "when": "wine",
+     "model": {
+      "type": "minecraft:composite",
+      "models": [
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_boards"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_back"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_top"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_foot"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_left"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_right"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/backlight"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/wine_0"
+       }
+      ]
+     }
+    },
+    {
+     "when": "champagne",
+     "model": {
+      "type": "minecraft:composite",
+      "models": [
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_boards"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_back"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_top"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_foot"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_left"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_right"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/backlight"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/champagne_0"
+       }
+      ]
+     }
+    },
+    {
+     "when": "vodka",
+     "model": {
+      "type": "minecraft:composite",
+      "models": [
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_boards"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_back"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_top"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_foot"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_left"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_right"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/backlight"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/vodka_0"
+       }
+      ]
+     }
+    },
+    {
+     "when": "gin",
+     "model": {
+      "type": "minecraft:composite",
+      "models": [
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_boards"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_back"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_top"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_foot"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_left"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_right"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/backlight"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/gin_0"
+       }
+      ]
+     }
+    },
+    {
+     "when": "rum",
+     "model": {
+      "type": "minecraft:composite",
+      "models": [
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_boards"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_back"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_top"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_foot"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_left"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_right"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/backlight"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/rum_0"
+       }
+      ]
+     }
+    },
+    {
+     "when": "tequila",
+     "model": {
+      "type": "minecraft:composite",
+      "models": [
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_boards"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_back"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_top"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_foot"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_left"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_right"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/backlight"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/tequila_0"
+       }
+      ]
+     }
+    },
+    {
+     "when": "liqueur",
+     "model": {
+      "type": "minecraft:composite",
+      "models": [
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_boards"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_back"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_top"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_foot"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_left"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_right"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/backlight"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/liqueur_0"
+       }
+      ]
+     }
+    },
+    {
+     "when": "soju_sake",
+     "model": {
+      "type": "minecraft:composite",
+      "models": [
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_boards"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_back"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_top"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_foot"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_left"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_right"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/backlight"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/soju_sake_0"
+       }
+      ]
+     }
+    },
+    {
+     "when": "beer",
+     "model": {
+      "type": "minecraft:composite",
+      "models": [
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_boards"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_back"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_top"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_foot"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_left"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_right"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/backlight"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/beer_0"
+       }
+      ]
+     }
+    },
+    {
+     "when": "mixed",
+     "model": {
+      "type": "minecraft:composite",
+      "models": [
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_boards"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_back"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_top"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_foot"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_left"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_right"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/backlight"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/mixed_0"
+       }
+      ]
+     }
+    },
+    {
+     "when": "wine_glasses",
+     "model": {
+      "type": "minecraft:composite",
+      "models": [
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_boards"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_back"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_top"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_foot"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_left"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_right"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/backlight"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/wine_glasses_0"
+       }
+      ]
+     }
+    },
+    {
+     "when": "cocktail_glasses",
+     "model": {
+      "type": "minecraft:composite",
+      "models": [
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_boards"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_back"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_top"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_foot"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_left"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_right"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/backlight"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/cocktail_glasses_0"
+       }
+      ]
+     }
+    },
+    {
+     "when": "empty",
+     "model": {
+      "type": "minecraft:composite",
+      "models": [
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_boards"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_back"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_top"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_foot"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_left"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/walnut_right"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/liquor_shelf/backlight"
+       }
+      ]
+     }
+    }
+   ],
+   "fallback": {
+    "type": "minecraft:composite",
+    "models": [
+     {
+      "type": "minecraft:model",
+      "model": "newyearcountdown:block/decor/liquor_shelf/walnut_boards"
+     },
+     {
+      "type": "minecraft:model",
+      "model": "newyearcountdown:block/decor/liquor_shelf/walnut_back"
+     },
+     {
+      "type": "minecraft:model",
+      "model": "newyearcountdown:block/decor/liquor_shelf/walnut_top"
+     },
+     {
+      "type": "minecraft:model",
+      "model": "newyearcountdown:block/decor/liquor_shelf/walnut_foot"
+     },
+     {
+      "type": "minecraft:model",
+      "model": "newyearcountdown:block/decor/liquor_shelf/walnut_left"
+     },
+     {
+      "type": "minecraft:model",
+      "model": "newyearcountdown:block/decor/liquor_shelf/walnut_right"
+     },
+     {
+      "type": "minecraft:model",
+      "model": "newyearcountdown:block/decor/liquor_shelf/backlight"
+     },
+     {
+      "type": "minecraft:model",
+      "model": "newyearcountdown:block/decor/liquor_shelf/whiskey_0"
+     }
+    ]
+   }
+  }
+ }
+}

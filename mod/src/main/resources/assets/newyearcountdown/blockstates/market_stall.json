@@ -1,0 +1,252 @@
+{
+ "variants": {
+  "": {
+   "fabric:type": "newyearcountdown:connected",
+   "parts": [
+    {
+     "model": "newyearcountdown:block/decor/market_stall/stall_0",
+     "when": {
+      "part": "0"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/market_stall/stall_1",
+     "when": {
+      "part": "1"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/market_stall/stall_2",
+     "when": {
+      "part": "2"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/market_stall/stall_3",
+     "when": {
+      "part": "3"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/market_stall/stall_4",
+     "when": {
+      "part": "4"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/market_stall/stall_5",
+     "when": {
+      "part": "5"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/market_stall/stall_6",
+     "when": {
+      "part": "6"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/market_stall/stall_7",
+     "when": {
+      "part": "7"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/market_stall/stall_8",
+     "when": {
+      "part": "8"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/market_stall/chestnut_0",
+     "when": {
+      "goods": "chestnut",
+      "part": "0"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/market_stall/chestnut_1",
+     "when": {
+      "goods": "chestnut",
+      "part": "1"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/market_stall/chestnut_2",
+     "when": {
+      "goods": "chestnut",
+      "part": "2"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/market_stall/chestnut_3",
+     "when": {
+      "goods": "chestnut",
+      "part": "3"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/market_stall/chestnut_4",
+     "when": {
+      "goods": "chestnut",
+      "part": "4"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/market_stall/chestnut_5",
+     "when": {
+      "goods": "chestnut",
+      "part": "5"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/market_stall/chestnut_6",
+     "when": {
+      "goods": "chestnut",
+      "part": "6"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/market_stall/chestnut_7",
+     "when": {
+      "goods": "chestnut",
+      "part": "7"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/market_stall/chestnut_8",
+     "when": {
+      "goods": "chestnut",
+      "part": "8"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/market_stall/cocoa_0",
+     "when": {
+      "goods": "cocoa",
+      "part": "0"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/market_stall/cocoa_1",
+     "when": {
+      "goods": "cocoa",
+      "part": "1"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/market_stall/cocoa_2",
+     "when": {
+      "goods": "cocoa",
+      "part": "2"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/market_stall/cocoa_3",
+     "when": {
+      "goods": "cocoa",
+      "part": "3"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/market_stall/cocoa_4",
+     "when": {
+      "goods": "cocoa",
+      "part": "4"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/market_stall/cocoa_5",
+     "when": {
+      "goods": "cocoa",
+      "part": "5"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/market_stall/cocoa_6",
+     "when": {
+      "goods": "cocoa",
+      "part": "6"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/market_stall/cocoa_7",
+     "when": {
+      "goods": "cocoa",
+      "part": "7"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/market_stall/cocoa_8",
+     "when": {
+      "goods": "cocoa",
+      "part": "8"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/market_stall/ornament_0",
+     "when": {
+      "goods": "ornament",
+      "part": "0"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/market_stall/ornament_1",
+     "when": {
+      "goods": "ornament",
+      "part": "1"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/market_stall/ornament_2",
+     "when": {
+      "goods": "ornament",
+      "part": "2"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/market_stall/ornament_3",
+     "when": {
+      "goods": "ornament",
+      "part": "3"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/market_stall/ornament_4",
+     "when": {
+      "goods": "ornament",
+      "part": "4"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/market_stall/ornament_5",
+     "when": {
+      "goods": "ornament",
+      "part": "5"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/market_stall/ornament_6",
+     "when": {
+      "goods": "ornament",
+      "part": "6"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/market_stall/ornament_7",
+     "when": {
+      "goods": "ornament",
+      "part": "7"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/market_stall/ornament_8",
+     "when": {
+      "goods": "ornament",
+      "part": "8"
+     }
+    }
+   ]
+  }
+ }
+}

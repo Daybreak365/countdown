@@ -1,0 +1,37 @@
+{
+ "variants": {
+  "": {
+   "fabric:type": "newyearcountdown:connected",
+   "parts": [
+    {
+     "model": "newyearcountdown:block/decor/patio_heater/heater_0",
+     "when": {
+      "lit": "true",
+      "part": "0"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/patio_heater/heater_1",
+     "when": {
+      "lit": "true",
+      "part": "1"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/patio_heater/heater_off_0",
+     "when": {
+      "lit": "false",
+      "part": "0"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/patio_heater/heater_off_1",
+     "when": {
+      "lit": "false",
+      "part": "1"
+     }
+    }
+   ]
+  }
+ }
+}

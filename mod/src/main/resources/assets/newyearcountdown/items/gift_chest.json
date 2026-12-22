@@ -1,0 +1,48 @@
+{
+ "model": {
+  "type": "minecraft:select",
+  "property": "minecraft:block_state",
+  "block_state_property": "color",
+  "cases": [
+   {
+    "when": "red",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:block/decor/gift_chest/red"
+    }
+   },
+   {
+    "when": "green",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:block/decor/gift_chest/green"
+    }
+   },
+   {
+    "when": "gold",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:block/decor/gift_chest/gold"
+    }
+   },
+   {
+    "when": "blue",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:block/decor/gift_chest/blue"
+    }
+   },
+   {
+    "when": "white",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:block/decor/gift_chest/white"
+    }
+   }
+  ],
+  "fallback": {
+   "type": "minecraft:model",
+   "model": "newyearcountdown:block/decor/gift_chest/red"
+  }
+ }
+}

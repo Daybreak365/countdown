@@ -1,0 +1,179 @@
+{
+ "variants": {
+  "": {
+   "fabric:type": "newyearcountdown:connected",
+   "parts": [
+    {
+     "model": "newyearcountdown:block/decor/velvet_sofa/burgundy_seat",
+     "when": {
+      "color": "burgundy"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_sofa/burgundy_arm_l",
+     "when": {
+      "color": "burgundy"
+     },
+     "near": "!left,!inner_left"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_sofa/burgundy_arm_r",
+     "when": {
+      "color": "burgundy"
+     },
+     "near": "!right,!inner_right"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_sofa/burgundy_corner_r",
+     "when": {
+      "color": "burgundy"
+     },
+     "near": "inner_right"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_sofa/burgundy_corner_l",
+     "when": {
+      "color": "burgundy"
+     },
+     "near": "inner_left"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_sofa/emerald_seat",
+     "when": {
+      "color": "emerald"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_sofa/emerald_arm_l",
+     "when": {
+      "color": "emerald"
+     },
+     "near": "!left,!inner_left"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_sofa/emerald_arm_r",
+     "when": {
+      "color": "emerald"
+     },
+     "near": "!right,!inner_right"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_sofa/emerald_corner_r",
+     "when": {
+      "color": "emerald"
+     },
+     "near": "inner_right"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_sofa/emerald_corner_l",
+     "when": {
+      "color": "emerald"
+     },
+     "near": "inner_left"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_sofa/navy_seat",
+     "when": {
+      "color": "navy"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_sofa/navy_arm_l",
+     "when": {
+      "color": "navy"
+     },
+     "near": "!left,!inner_left"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_sofa/navy_arm_r",
+     "when": {
+      "color": "navy"
+     },
+     "near": "!right,!inner_right"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_sofa/navy_corner_r",
+     "when": {
+      "color": "navy"
+     },
+     "near": "inner_right"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_sofa/navy_corner_l",
+     "when": {
+      "color": "navy"
+     },
+     "near": "inner_left"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_sofa/black_seat",
+     "when": {
+      "color": "black"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_sofa/black_arm_l",
+     "when": {
+      "color": "black"
+     },
+     "near": "!left,!inner_left"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_sofa/black_arm_r",
+     "when": {
+      "color": "black"
+     },
+     "near": "!right,!inner_right"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_sofa/black_corner_r",
+     "when": {
+      "color": "black"
+     },
+     "near": "inner_right"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_sofa/black_corner_l",
+     "when": {
+      "color": "black"
+     },
+     "near": "inner_left"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_sofa/cream_seat",
+     "when": {
+      "color": "cream"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_sofa/cream_arm_l",
+     "when": {
+      "color": "cream"
+     },
+     "near": "!left,!inner_left"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_sofa/cream_arm_r",
+     "when": {
+      "color": "cream"
+     },
+     "near": "!right,!inner_right"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_sofa/cream_corner_r",
+     "when": {
+      "color": "cream"
+     },
+     "near": "inner_right"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_sofa/cream_corner_l",
+     "when": {
+      "color": "cream"
+     },
+     "near": "inner_left"
+    }
+   ]
+  }
+ }
+}

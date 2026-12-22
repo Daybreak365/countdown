@@ -1,0 +1,91 @@
+{
+ "variants": {
+  "": {
+   "fabric:type": "newyearcountdown:connected",
+   "parts": [
+    {
+     "model": "newyearcountdown:block/decor/giwa_roof/slope",
+     "when": {
+      "piece": "slope"
+     },
+     "near": "!inner_left,!inner_right,!outer_left,!outer_right"
+    },
+    {
+     "model": "newyearcountdown:block/decor/giwa_roof/slope_inner_r",
+     "when": {
+      "piece": "slope"
+     },
+     "near": "inner_right"
+    },
+    {
+     "model": "newyearcountdown:block/decor/giwa_roof/slope_inner_l",
+     "when": {
+      "piece": "slope"
+     },
+     "near": "inner_left,!inner_right"
+    },
+    {
+     "model": "newyearcountdown:block/decor/giwa_roof/slope_outer_r",
+     "when": {
+      "piece": "slope"
+     },
+     "near": "outer_right,!inner_right,!inner_left"
+    },
+    {
+     "model": "newyearcountdown:block/decor/giwa_roof/slope_outer_l",
+     "when": {
+      "piece": "slope"
+     },
+     "near": "outer_left,!outer_right,!inner_right,!inner_left"
+    },
+    {
+     "model": "newyearcountdown:block/decor/giwa_roof/eave",
+     "when": {
+      "piece": "eave"
+     },
+     "near": "!inner_left,!inner_right,!outer_left,!outer_right"
+    },
+    {
+     "model": "newyearcountdown:block/decor/giwa_roof/eave_inner_r",
+     "when": {
+      "piece": "eave"
+     },
+     "near": "inner_right"
+    },
+    {
+     "model": "newyearcountdown:block/decor/giwa_roof/eave_inner_l",
+     "when": {
+      "piece": "eave"
+     },
+     "near": "inner_left,!inner_right"
+    },
+    {
+     "model": "newyearcountdown:block/decor/giwa_roof/eave_outer_r",
+     "when": {
+      "piece": "eave"
+     },
+     "near": "outer_right,!inner_right,!inner_left"
+    },
+    {
+     "model": "newyearcountdown:block/decor/giwa_roof/eave_outer_l",
+     "when": {
+      "piece": "eave"
+     },
+     "near": "outer_left,!outer_right,!inner_right,!inner_left"
+    },
+    {
+     "model": "newyearcountdown:block/decor/giwa_roof/ridge",
+     "when": {
+      "piece": "ridge"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/giwa_roof/flat",
+     "when": {
+      "piece": "flat"
+     }
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,33 @@
+{
+ "variants": {
+  "": {
+   "fabric:type": "newyearcountdown:connected",
+   "parts": [
+    {
+     "model": "newyearcountdown:block/decor/chip_pile/stacks",
+     "when": {
+      "kind": "stacks"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/chip_pile/tower",
+     "when": {
+      "kind": "tower"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/chip_pile/scattered",
+     "when": {
+      "kind": "scattered"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/chip_pile/tray",
+     "when": {
+      "kind": "tray"
+     }
+    }
+   ]
+  }
+ }
+}

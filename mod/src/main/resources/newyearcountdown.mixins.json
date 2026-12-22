@@ -32,6 +32,7 @@
     "LivingEntityRendererMixin",
     "FireworksLightmapMixin",
     "LevelRendererPhaseMixin",
+    "LevelRendererDecorMixin",
     "LevelRendererDrawListMixin",
     "SectionRenderDispatcherMixin",
     "GameRendererMixin",

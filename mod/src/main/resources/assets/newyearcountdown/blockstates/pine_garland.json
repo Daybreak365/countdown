@@ -1,0 +1,51 @@
+{
+ "variants": {
+  "": {
+   "fabric:type": "newyearcountdown:connected",
+   "parts": [
+    {
+     "model": "newyearcountdown:block/decor/pine_garland/swag_lit",
+     "when": {
+      "style": "swag",
+      "lit": "true"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/pine_garland/swag",
+     "when": {
+      "style": "swag",
+      "lit": "false"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/pine_garland/straight_lit",
+     "when": {
+      "style": "straight",
+      "lit": "true"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/pine_garland/straight",
+     "when": {
+      "style": "straight",
+      "lit": "false"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/pine_garland/rail_lit",
+     "when": {
+      "style": "rail",
+      "lit": "true"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/pine_garland/rail",
+     "when": {
+      "style": "rail",
+      "lit": "false"
+     }
+    }
+   ]
+  }
+ }
+}

@@ -76,6 +76,12 @@ public final class ModItemGroup {
             for (net.minecraft.world.item.Item seed : dev.newyear.countdown.farm.OreFarm.SEEDS) out.accept(seed);
             out.accept(dev.newyear.countdown.farm.OreFarm.DIAMOND_SHARD);
         });
+        // 꾸미기 블록: 갈래마다 한 탭 (아이콘은 그 갈래의 대표 블록)
+        for (String[] t : new String[][]{{"decor_lights", "chandelier"}, {"decor_casino", "casino_carpet"}, {"decor_bar", "liquor_shelf"},
+                {"decor_christmas", "wreath"}, {"decor_korean", "cheongsachorong"}, {"decor_outdoor", "fire_pit"}}) {
+            tab(t[0], () -> dev.newyear.countdown.decor.Decor.stacks(dev.newyear.countdown.decor.Decor.block(t[1])).getFirst(),
+                    out -> dev.newyear.countdown.decor.Decor.fill(t[0], out));
+        }
     }
 
     private static void tab(String name, Supplier<ItemStack> icon, java.util.function.Consumer<CreativeModeTab.Output> items) {

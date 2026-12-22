@@ -278,6 +278,9 @@ public class SlotBlockEntity extends BlockEntity {
         if (jackpotLine >= 0) {
             lastJackpot = SlotRules.jackpotShare(data.slotJackpotCents, lineBet);
             data.slotJackpotCents = Math.max(SlotRules.JACKPOT_SEED * 100, data.slotJackpotCents - lastJackpot * 100);
+            data.jackpotWinner = playerName;
+            data.jackpotAmount = lastJackpot;
+            data.jackpotTime = System.currentTimeMillis();
             data.touch();
             win += lastJackpot;
         }

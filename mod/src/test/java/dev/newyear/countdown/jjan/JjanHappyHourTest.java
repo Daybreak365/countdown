@@ -6,17 +6,27 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.newyear.countdown.jjan.JjanHappyHour.Clock;
 import com.mojang.brigadier.CommandDispatcher;
+import net.minecraft.SharedConstants;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.Bootstrap;
 import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 class JjanHappyHourTest {
     private static final long MIN = 60_000;
+
+    /** 명령 권한이 게임 레지스트리를 쓴다. 다른 시험이 먼저 켜 두기를 기대하지 않는다. */
+    @BeforeAll
+    static void boot() {
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
+    }
 
     @Test
     void opensForFiveMinutesAndEndsByItself() {

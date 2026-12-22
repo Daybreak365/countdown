@@ -1,0 +1,33 @@
+{
+ "variants": {
+  "": {
+   "fabric:type": "newyearcountdown:connected",
+   "parts": [
+    {
+     "model": "newyearcountdown:block/decor/wreath/ring_lit",
+     "when": {
+      "lit": "true"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/wreath/ring",
+     "when": {
+      "lit": "false"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/wreath/ribbon_red",
+     "when": {
+      "ribbon": "red"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/wreath/ribbon_gold",
+     "when": {
+      "ribbon": "gold"
+     }
+    }
+   ]
+  }
+ }
+}

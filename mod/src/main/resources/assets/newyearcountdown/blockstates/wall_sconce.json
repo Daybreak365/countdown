@@ -1,0 +1,51 @@
+{
+ "variants": {
+  "": {
+   "fabric:type": "newyearcountdown:connected",
+   "parts": [
+    {
+     "model": "newyearcountdown:block/decor/wall_sconce/hotel",
+     "when": {
+      "lit": "true",
+      "design": "hotel"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/wall_sconce/crystal",
+     "when": {
+      "lit": "true",
+      "design": "crystal"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/wall_sconce/candle",
+     "when": {
+      "lit": "true",
+      "design": "candle"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/wall_sconce/hotel_off",
+     "when": {
+      "lit": "false",
+      "design": "hotel"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/wall_sconce/crystal_off",
+     "when": {
+      "lit": "false",
+      "design": "crystal"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/wall_sconce/candle_off",
+     "when": {
+      "lit": "false",
+      "design": "candle"
+     }
+    }
+   ]
+  }
+ }
+}

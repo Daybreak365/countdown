@@ -1,0 +1,419 @@
+{
+ "model": {
+  "type": "minecraft:select",
+  "property": "minecraft:block_state",
+  "block_state_property": "color",
+  "cases": [
+   {
+    "when": "burgundy",
+    "model": {
+     "type": "minecraft:select",
+     "property": "minecraft:block_state",
+     "block_state_property": "pattern",
+     "cases": [
+      {
+       "when": "arabesque",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/casino_carpet/burgundy_arabesque"
+       }
+      },
+      {
+       "when": "diamond",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/casino_carpet/burgundy_diamond"
+       }
+      },
+      {
+       "when": "suits",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/casino_carpet/burgundy_suits"
+       }
+      },
+      {
+       "when": "deco",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/casino_carpet/burgundy_deco"
+       }
+      },
+      {
+       "when": "floral",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/casino_carpet/burgundy_floral"
+       }
+      },
+      {
+       "when": "chips",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/casino_carpet/burgundy_chips"
+       }
+      },
+      {
+       "when": "plain",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/casino_carpet/burgundy_plain"
+       }
+      }
+     ],
+     "fallback": {
+      "type": "minecraft:model",
+      "model": "newyearcountdown:item/decor/casino_carpet/burgundy_arabesque"
+     }
+    }
+   },
+   {
+    "when": "navy",
+    "model": {
+     "type": "minecraft:select",
+     "property": "minecraft:block_state",
+     "block_state_property": "pattern",
+     "cases": [
+      {
+       "when": "arabesque",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/casino_carpet/navy_arabesque"
+       }
+      },
+      {
+       "when": "diamond",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/casino_carpet/navy_diamond"
+       }
+      },
+      {
+       "when": "suits",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/casino_carpet/navy_suits"
+       }
+      },
+      {
+       "when": "deco",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/casino_carpet/navy_deco"
+       }
+      },
+      {
+       "when": "floral",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/casino_carpet/navy_floral"
+       }
+      },
+      {
+       "when": "chips",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/casino_carpet/navy_chips"
+       }
+      }
+     ],
+     "fallback": {
+      "type": "minecraft:model",
+      "model": "newyearcountdown:item/decor/casino_carpet/navy_arabesque"
+     }
+    }
+   },
+   {
+    "when": "emerald",
+    "model": {
+     "type": "minecraft:select",
+     "property": "minecraft:block_state",
+     "block_state_property": "pattern",
+     "cases": [
+      {
+       "when": "arabesque",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/casino_carpet/emerald_arabesque"
+       }
+      },
+      {
+       "when": "diamond",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/casino_carpet/emerald_diamond"
+       }
+      },
+      {
+       "when": "suits",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/casino_carpet/emerald_suits"
+       }
+      },
+      {
+       "when": "deco",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/casino_carpet/emerald_deco"
+       }
+      },
+      {
+       "when": "floral",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/casino_carpet/emerald_floral"
+       }
+      },
+      {
+       "when": "chips",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/casino_carpet/emerald_chips"
+       }
+      }
+     ],
+     "fallback": {
+      "type": "minecraft:model",
+      "model": "newyearcountdown:item/decor/casino_carpet/emerald_arabesque"
+     }
+    }
+   },
+   {
+    "when": "purple",
+    "model": {
+     "type": "minecraft:select",
+     "property": "minecraft:block_state",
+     "block_state_property": "pattern",
+     "cases": [
+      {
+       "when": "arabesque",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/casino_carpet/purple_arabesque"
+       }
+      },
+      {
+       "when": "diamond",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/casino_carpet/purple_diamond"
+       }
+      },
+      {
+       "when": "suits",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/casino_carpet/purple_suits"
+       }
+      },
+      {
+       "when": "deco",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/casino_carpet/purple_deco"
+       }
+      },
+      {
+       "when": "floral",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/casino_carpet/purple_floral"
+       }
+      },
+      {
+       "when": "chips",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/casino_carpet/purple_chips"
+       }
+      }
+     ],
+     "fallback": {
+      "type": "minecraft:model",
+      "model": "newyearcountdown:item/decor/casino_carpet/purple_arabesque"
+     }
+    }
+   },
+   {
+    "when": "black",
+    "model": {
+     "type": "minecraft:select",
+     "property": "minecraft:block_state",
+     "block_state_property": "pattern",
+     "cases": [
+      {
+       "when": "arabesque",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/casino_carpet/black_arabesque"
+       }
+      },
+      {
+       "when": "diamond",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/casino_carpet/black_diamond"
+       }
+      },
+      {
+       "when": "suits",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/casino_carpet/black_suits"
+       }
+      },
+      {
+       "when": "deco",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/casino_carpet/black_deco"
+       }
+      },
+      {
+       "when": "floral",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/casino_carpet/black_floral"
+       }
+      },
+      {
+       "when": "chips",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/casino_carpet/black_chips"
+       }
+      }
+     ],
+     "fallback": {
+      "type": "minecraft:model",
+      "model": "newyearcountdown:item/decor/casino_carpet/black_arabesque"
+     }
+    }
+   },
+   {
+    "when": "cream",
+    "model": {
+     "type": "minecraft:select",
+     "property": "minecraft:block_state",
+     "block_state_property": "pattern",
+     "cases": [
+      {
+       "when": "arabesque",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/casino_carpet/cream_arabesque"
+       }
+      },
+      {
+       "when": "diamond",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/casino_carpet/cream_diamond"
+       }
+      },
+      {
+       "when": "suits",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/casino_carpet/cream_suits"
+       }
+      },
+      {
+       "when": "deco",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/casino_carpet/cream_deco"
+       }
+      },
+      {
+       "when": "floral",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/casino_carpet/cream_floral"
+       }
+      },
+      {
+       "when": "chips",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/casino_carpet/cream_chips"
+       }
+      }
+     ],
+     "fallback": {
+      "type": "minecraft:model",
+      "model": "newyearcountdown:item/decor/casino_carpet/cream_arabesque"
+     }
+    }
+   },
+   {
+    "when": "red",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:item/decor/casino_carpet/red_plain"
+    }
+   }
+  ],
+  "fallback": {
+   "type": "minecraft:select",
+   "property": "minecraft:block_state",
+   "block_state_property": "pattern",
+   "cases": [
+    {
+     "when": "arabesque",
+     "model": {
+      "type": "minecraft:model",
+      "model": "newyearcountdown:item/decor/casino_carpet/burgundy_arabesque"
+     }
+    },
+    {
+     "when": "diamond",
+     "model": {
+      "type": "minecraft:model",
+      "model": "newyearcountdown:item/decor/casino_carpet/burgundy_diamond"
+     }
+    },
+    {
+     "when": "suits",
+     "model": {
+      "type": "minecraft:model",
+      "model": "newyearcountdown:item/decor/casino_carpet/burgundy_suits"
+     }
+    },
+    {
+     "when": "deco",
+     "model": {
+      "type": "minecraft:model",
+      "model": "newyearcountdown:item/decor/casino_carpet/burgundy_deco"
+     }
+    },
+    {
+     "when": "floral",
+     "model": {
+      "type": "minecraft:model",
+      "model": "newyearcountdown:item/decor/casino_carpet/burgundy_floral"
+     }
+    },
+    {
+     "when": "chips",
+     "model": {
+      "type": "minecraft:model",
+      "model": "newyearcountdown:item/decor/casino_carpet/burgundy_chips"
+     }
+    },
+    {
+     "when": "plain",
+     "model": {
+      "type": "minecraft:model",
+      "model": "newyearcountdown:item/decor/casino_carpet/burgundy_plain"
+     }
+    }
+   ],
+   "fallback": {
+    "type": "minecraft:model",
+    "model": "newyearcountdown:item/decor/casino_carpet/burgundy_arabesque"
+   }
+  }
+ }
+}

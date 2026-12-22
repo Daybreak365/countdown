@@ -1,0 +1,41 @@
+{
+ "model": {
+  "type": "minecraft:select",
+  "property": "minecraft:block_state",
+  "block_state_property": "goods",
+  "cases": [
+   {
+    "when": "chestnut",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:item/decor/market_stall/0"
+    }
+   },
+   {
+    "when": "cocoa",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:item/decor/market_stall/1"
+    }
+   },
+   {
+    "when": "ornament",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:item/decor/market_stall/2"
+    }
+   },
+   {
+    "when": "empty",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:item/decor/market_stall/3"
+    }
+   }
+  ],
+  "fallback": {
+   "type": "minecraft:model",
+   "model": "newyearcountdown:item/decor/market_stall/0"
+  }
+ }
+}

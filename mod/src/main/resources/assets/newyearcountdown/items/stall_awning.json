@@ -1,0 +1,180 @@
+{
+ "model": {
+  "type": "minecraft:select",
+  "property": "minecraft:block_state",
+  "block_state_property": "color",
+  "cases": [
+   {
+    "when": "red",
+    "model": {
+     "type": "minecraft:select",
+     "property": "minecraft:block_state",
+     "block_state_property": "snowy",
+     "cases": [
+      {
+       "when": "true",
+       "model": {
+        "type": "minecraft:composite",
+        "models": [
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/stall_awning/red_snow"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/stall_awning/arm_l"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/stall_awning/arm_r"
+         }
+        ]
+       }
+      },
+      {
+       "when": "false",
+       "model": {
+        "type": "minecraft:composite",
+        "models": [
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/stall_awning/red"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/stall_awning/arm_l"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/stall_awning/arm_r"
+         }
+        ]
+       }
+      }
+     ],
+     "fallback": {
+      "type": "minecraft:composite",
+      "models": [
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/stall_awning/red_snow"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/stall_awning/arm_l"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/stall_awning/arm_r"
+       }
+      ]
+     }
+    }
+   },
+   {
+    "when": "green",
+    "model": {
+     "type": "minecraft:composite",
+     "models": [
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/stall_awning/green_snow"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/stall_awning/arm_l"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/stall_awning/arm_r"
+      }
+     ]
+    }
+   },
+   {
+    "when": "navy",
+    "model": {
+     "type": "minecraft:composite",
+     "models": [
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/stall_awning/navy_snow"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/stall_awning/arm_l"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/stall_awning/arm_r"
+      }
+     ]
+    }
+   }
+  ],
+  "fallback": {
+   "type": "minecraft:select",
+   "property": "minecraft:block_state",
+   "block_state_property": "snowy",
+   "cases": [
+    {
+     "when": "true",
+     "model": {
+      "type": "minecraft:composite",
+      "models": [
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/stall_awning/red_snow"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/stall_awning/arm_l"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/stall_awning/arm_r"
+       }
+      ]
+     }
+    },
+    {
+     "when": "false",
+     "model": {
+      "type": "minecraft:composite",
+      "models": [
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/stall_awning/red"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/stall_awning/arm_l"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/stall_awning/arm_r"
+       }
+      ]
+     }
+    }
+   ],
+   "fallback": {
+    "type": "minecraft:composite",
+    "models": [
+     {
+      "type": "minecraft:model",
+      "model": "newyearcountdown:block/decor/stall_awning/red_snow"
+     },
+     {
+      "type": "minecraft:model",
+      "model": "newyearcountdown:block/decor/stall_awning/arm_l"
+     },
+     {
+      "type": "minecraft:model",
+      "model": "newyearcountdown:block/decor/stall_awning/arm_r"
+     }
+    ]
+   }
+  }
+ }
+}

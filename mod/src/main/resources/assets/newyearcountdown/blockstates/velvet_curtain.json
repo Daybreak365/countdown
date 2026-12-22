@@ -1,0 +1,439 @@
+{
+ "variants": {
+  "": {
+   "fabric:type": "newyearcountdown:connected",
+   "parts": [
+    {
+     "model": "newyearcountdown:block/decor/velvet_curtain/burgundy",
+     "when": {
+      "color": "burgundy",
+      "style": "closed"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_curtain/burgundy_tied_left",
+     "when": {
+      "color": "burgundy",
+      "style": "tied_left"
+     },
+     "near": "down,!up"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_curtain/burgundy_tied_left_mid",
+     "when": {
+      "color": "burgundy",
+      "style": "tied_left"
+     },
+     "near": "up"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_curtain/burgundy_tied_left_one",
+     "when": {
+      "color": "burgundy",
+      "style": "tied_left"
+     },
+     "near": "!down,!up"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_curtain/burgundy_tied_right",
+     "when": {
+      "color": "burgundy",
+      "style": "tied_right"
+     },
+     "near": "down,!up"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_curtain/burgundy_tied_right_mid",
+     "when": {
+      "color": "burgundy",
+      "style": "tied_right"
+     },
+     "near": "up"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_curtain/burgundy_tied_right_one",
+     "when": {
+      "color": "burgundy",
+      "style": "tied_right"
+     },
+     "near": "!down,!up"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_curtain/burgundy_top",
+     "when": {
+      "color": "burgundy"
+     },
+     "near": "!up"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_curtain/burgundy_hem",
+     "when": {
+      "color": "burgundy",
+      "style": "closed"
+     },
+     "near": "!down"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_curtain/burgundy_hem_l",
+     "when": {
+      "color": "burgundy",
+      "style": "tied_left"
+     },
+     "near": "!down"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_curtain/burgundy_hem_r",
+     "when": {
+      "color": "burgundy",
+      "style": "tied_right"
+     },
+     "near": "!down"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_curtain/navy",
+     "when": {
+      "color": "navy",
+      "style": "closed"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_curtain/navy_tied_left",
+     "when": {
+      "color": "navy",
+      "style": "tied_left"
+     },
+     "near": "down,!up"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_curtain/navy_tied_left_mid",
+     "when": {
+      "color": "navy",
+      "style": "tied_left"
+     },
+     "near": "up"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_curtain/navy_tied_left_one",
+     "when": {
+      "color": "navy",
+      "style": "tied_left"
+     },
+     "near": "!down,!up"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_curtain/navy_tied_right",
+     "when": {
+      "color": "navy",
+      "style": "tied_right"
+     },
+     "near": "down,!up"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_curtain/navy_tied_right_mid",
+     "when": {
+      "color": "navy",
+      "style": "tied_right"
+     },
+     "near": "up"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_curtain/navy_tied_right_one",
+     "when": {
+      "color": "navy",
+      "style": "tied_right"
+     },
+     "near": "!down,!up"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_curtain/navy_top",
+     "when": {
+      "color": "navy"
+     },
+     "near": "!up"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_curtain/navy_hem",
+     "when": {
+      "color": "navy",
+      "style": "closed"
+     },
+     "near": "!down"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_curtain/navy_hem_l",
+     "when": {
+      "color": "navy",
+      "style": "tied_left"
+     },
+     "near": "!down"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_curtain/navy_hem_r",
+     "when": {
+      "color": "navy",
+      "style": "tied_right"
+     },
+     "near": "!down"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_curtain/emerald",
+     "when": {
+      "color": "emerald",
+      "style": "closed"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_curtain/emerald_tied_left",
+     "when": {
+      "color": "emerald",
+      "style": "tied_left"
+     },
+     "near": "down,!up"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_curtain/emerald_tied_left_mid",
+     "when": {
+      "color": "emerald",
+      "style": "tied_left"
+     },
+     "near": "up"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_curtain/emerald_tied_left_one",
+     "when": {
+      "color": "emerald",
+      "style": "tied_left"
+     },
+     "near": "!down,!up"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_curtain/emerald_tied_right",
+     "when": {
+      "color": "emerald",
+      "style": "tied_right"
+     },
+     "near": "down,!up"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_curtain/emerald_tied_right_mid",
+     "when": {
+      "color": "emerald",
+      "style": "tied_right"
+     },
+     "near": "up"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_curtain/emerald_tied_right_one",
+     "when": {
+      "color": "emerald",
+      "style": "tied_right"
+     },
+     "near": "!down,!up"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_curtain/emerald_top",
+     "when": {
+      "color": "emerald"
+     },
+     "near": "!up"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_curtain/emerald_hem",
+     "when": {
+      "color": "emerald",
+      "style": "closed"
+     },
+     "near": "!down"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_curtain/emerald_hem_l",
+     "when": {
+      "color": "emerald",
+      "style": "tied_left"
+     },
+     "near": "!down"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_curtain/emerald_hem_r",
+     "when": {
+      "color": "emerald",
+      "style": "tied_right"
+     },
+     "near": "!down"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_curtain/black",
+     "when": {
+      "color": "black",
+      "style": "closed"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_curtain/black_tied_left",
+     "when": {
+      "color": "black",
+      "style": "tied_left"
+     },
+     "near": "down,!up"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_curtain/black_tied_left_mid",
+     "when": {
+      "color": "black",
+      "style": "tied_left"
+     },
+     "near": "up"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_curtain/black_tied_left_one",
+     "when": {
+      "color": "black",
+      "style": "tied_left"
+     },
+     "near": "!down,!up"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_curtain/black_tied_right",
+     "when": {
+      "color": "black",
+      "style": "tied_right"
+     },
+     "near": "down,!up"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_curtain/black_tied_right_mid",
+     "when": {
+      "color": "black",
+      "style": "tied_right"
+     },
+     "near": "up"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_curtain/black_tied_right_one",
+     "when": {
+      "color": "black",
+      "style": "tied_right"
+     },
+     "near": "!down,!up"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_curtain/black_top",
+     "when": {
+      "color": "black"
+     },
+     "near": "!up"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_curtain/black_hem",
+     "when": {
+      "color": "black",
+      "style": "closed"
+     },
+     "near": "!down"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_curtain/black_hem_l",
+     "when": {
+      "color": "black",
+      "style": "tied_left"
+     },
+     "near": "!down"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_curtain/black_hem_r",
+     "when": {
+      "color": "black",
+      "style": "tied_right"
+     },
+     "near": "!down"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_curtain/red",
+     "when": {
+      "color": "red",
+      "style": "closed"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_curtain/red_tied_left",
+     "when": {
+      "color": "red",
+      "style": "tied_left"
+     },
+     "near": "down,!up"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_curtain/red_tied_left_mid",
+     "when": {
+      "color": "red",
+      "style": "tied_left"
+     },
+     "near": "up"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_curtain/red_tied_left_one",
+     "when": {
+      "color": "red",
+      "style": "tied_left"
+     },
+     "near": "!down,!up"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_curtain/red_tied_right",
+     "when": {
+      "color": "red",
+      "style": "tied_right"
+     },
+     "near": "down,!up"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_curtain/red_tied_right_mid",
+     "when": {
+      "color": "red",
+      "style": "tied_right"
+     },
+     "near": "up"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_curtain/red_tied_right_one",
+     "when": {
+      "color": "red",
+      "style": "tied_right"
+     },
+     "near": "!down,!up"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_curtain/red_top",
+     "when": {
+      "color": "red"
+     },
+     "near": "!up"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_curtain/red_hem",
+     "when": {
+      "color": "red",
+      "style": "closed"
+     },
+     "near": "!down"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_curtain/red_hem_l",
+     "when": {
+      "color": "red",
+      "style": "tied_left"
+     },
+     "near": "!down"
+    },
+    {
+     "model": "newyearcountdown:block/decor/velvet_curtain/red_hem_r",
+     "when": {
+      "color": "red",
+      "style": "tied_right"
+     },
+     "near": "!down"
+    }
+   ]
+  }
+ }
+}

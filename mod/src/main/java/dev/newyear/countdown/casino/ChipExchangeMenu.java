@@ -171,7 +171,8 @@ public final class ChipExchangeMenu extends AbstractContainerMenu {
         if (stillValid(access, player, Casino.ROULETTE) || stillValid(access, player, Casino.BLACKJACK) || stillValid(access, player, Casino.POKER) || stillValid(access, player, Casino.FARKLE)
                 || stillValid(access, player, Casino.BACCARAT.block) || stillValid(access, player, Casino.CHINCHIRO.block)
                 || stillValid(access, player, Casino.SICBO.block) || stillValid(access, player, Casino.CRAPS.block)
-                || stillValid(access, player, Casino.SLOT) || stillValid(access, player, Casino.LOTTERY)) return true;
+                || stillValid(access, player, Casino.SLOT) || stillValid(access, player, Casino.LOTTERY)
+                || stillValid(access, player, dev.newyear.countdown.decor.Decor.block("cashier_window"))) return true;
         for (var wheel : Casino.WHEELS) if (stillValid(access, player, wheel)) return true;
         return false;
     }

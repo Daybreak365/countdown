@@ -144,6 +144,7 @@ public class NewYearCountdownClient implements ClientModInitializer {
         ChinchiroClient.init();  // 카지노 친치로: 렌더러(둥근 테이블·사발·주사위·눈사람), 화면 표시
         dev.newyear.countdown.client.fishing.FishingClient.init();   // 겨울 낚시: 낚싯대·찌·물고기 모양, 조작과 줄다리기, 어판장
         LotteryClient.init(); // 카지노 복권: 판매대 렌더러(눈사람 점원·진열장·전광판·간판), 긁는 화면, 화면 표시
+        dev.newyear.countdown.client.decor.DecorClient.init();   // 건축·인테리어 꾸미기: 카펫·벽·마키 모델, 줄조명·네온·샹들리에·전광판 그리기, 설정 창
         JjanClient.init(CATEGORY);   // 짠: 테이블 렌더러, 스냅숏 수신, 잔 들기·메뉴 키, 좌클릭 한 모금
         ItemAnim.register();   // 캡슐/기념품 모델 상태 전환 (흔들림·열림·불꽃…)
         ClientPlayNetworking.registerGlobalReceiver(OmikujiPackets.AnimS2C.ID, (payload, context) -> {

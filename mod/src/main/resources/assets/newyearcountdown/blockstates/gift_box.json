@@ -1,0 +1,149 @@
+{
+ "variants": {
+  "": {
+   "fabric:type": "newyearcountdown:connected",
+   "parts": [
+    {
+     "model": "newyearcountdown:block/decor/gift_box/small_red",
+     "when": {
+      "size": "small",
+      "color": "red"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/gift_box/medium_red",
+     "when": {
+      "size": "medium",
+      "color": "red"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/gift_box/large_red",
+     "when": {
+      "size": "large",
+      "color": "red"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/gift_box/pile_red",
+     "when": {
+      "size": "pile",
+      "color": "red"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/gift_box/small_green",
+     "when": {
+      "size": "small",
+      "color": "green"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/gift_box/medium_green",
+     "when": {
+      "size": "medium",
+      "color": "green"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/gift_box/large_green",
+     "when": {
+      "size": "large",
+      "color": "green"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/gift_box/pile_green",
+     "when": {
+      "size": "pile",
+      "color": "green"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/gift_box/small_gold",
+     "when": {
+      "size": "small",
+      "color": "gold"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/gift_box/medium_gold",
+     "when": {
+      "size": "medium",
+      "color": "gold"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/gift_box/large_gold",
+     "when": {
+      "size": "large",
+      "color": "gold"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/gift_box/pile_gold",
+     "when": {
+      "size": "pile",
+      "color": "gold"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/gift_box/small_blue",
+     "when": {
+      "size": "small",
+      "color": "blue"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/gift_box/medium_blue",
+     "when": {
+      "size": "medium",
+      "color": "blue"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/gift_box/large_blue",
+     "when": {
+      "size": "large",
+      "color": "blue"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/gift_box/pile_blue",
+     "when": {
+      "size": "pile",
+      "color": "blue"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/gift_box/small_white",
+     "when": {
+      "size": "small",
+      "color": "white"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/gift_box/medium_white",
+     "when": {
+      "size": "medium",
+      "color": "white"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/gift_box/large_white",
+     "when": {
+      "size": "large",
+      "color": "white"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/gift_box/pile_white",
+     "when": {
+      "size": "pile",
+      "color": "white"
+     }
+    }
+   ]
+  }
+ }
+}

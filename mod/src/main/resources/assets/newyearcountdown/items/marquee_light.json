@@ -1,0 +1,139 @@
+{
+ "model": {
+  "type": "minecraft:select",
+  "property": "minecraft:block_state",
+  "block_state_property": "frame",
+  "cases": [
+   {
+    "when": "gold",
+    "model": {
+     "type": "minecraft:select",
+     "property": "minecraft:block_state",
+     "block_state_property": "mode",
+     "cases": [
+      {
+       "when": "chase",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/marquee_light/gold"
+       }
+      },
+      {
+       "when": "steady",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/marquee_light/gold"
+       }
+      },
+      {
+       "when": "bounce",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/marquee_light/gold"
+       }
+      },
+      {
+       "when": "odd_even",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/marquee_light/gold"
+       }
+      },
+      {
+       "when": "twinkle",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/marquee_light/gold"
+       }
+      },
+      {
+       "when": "wave",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/marquee_light/gold"
+       }
+      }
+     ],
+     "fallback": {
+      "type": "minecraft:model",
+      "model": "newyearcountdown:item/decor/marquee_light/gold"
+     }
+    }
+   },
+   {
+    "when": "brass",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:item/decor/marquee_light/brass"
+    }
+   },
+   {
+    "when": "chrome",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:item/decor/marquee_light/chrome"
+    }
+   },
+   {
+    "when": "black",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:item/decor/marquee_light/black"
+    }
+   }
+  ],
+  "fallback": {
+   "type": "minecraft:select",
+   "property": "minecraft:block_state",
+   "block_state_property": "mode",
+   "cases": [
+    {
+     "when": "chase",
+     "model": {
+      "type": "minecraft:model",
+      "model": "newyearcountdown:item/decor/marquee_light/gold"
+     }
+    },
+    {
+     "when": "steady",
+     "model": {
+      "type": "minecraft:model",
+      "model": "newyearcountdown:item/decor/marquee_light/gold"
+     }
+    },
+    {
+     "when": "bounce",
+     "model": {
+      "type": "minecraft:model",
+      "model": "newyearcountdown:item/decor/marquee_light/gold"
+     }
+    },
+    {
+     "when": "odd_even",
+     "model": {
+      "type": "minecraft:model",
+      "model": "newyearcountdown:item/decor/marquee_light/gold"
+     }
+    },
+    {
+     "when": "twinkle",
+     "model": {
+      "type": "minecraft:model",
+      "model": "newyearcountdown:item/decor/marquee_light/gold"
+     }
+    },
+    {
+     "when": "wave",
+     "model": {
+      "type": "minecraft:model",
+      "model": "newyearcountdown:item/decor/marquee_light/gold"
+     }
+    }
+   ],
+   "fallback": {
+    "type": "minecraft:model",
+    "model": "newyearcountdown:item/decor/marquee_light/gold"
+   }
+  }
+ }
+}

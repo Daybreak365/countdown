@@ -1,0 +1,48 @@
+{
+ "model": {
+  "type": "minecraft:select",
+  "property": "minecraft:block_state",
+  "block_state_property": "style",
+  "cases": [
+   {
+    "when": "walnut",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:block/decor/cocktail_table/walnut"
+    }
+   },
+   {
+    "when": "marble",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:block/decor/cocktail_table/marble"
+    }
+   },
+   {
+    "when": "white_cloth",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:block/decor/cocktail_table/white_cloth"
+    }
+   },
+   {
+    "when": "black_cloth",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:block/decor/cocktail_table/black_cloth"
+    }
+   },
+   {
+    "when": "red_cloth",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:block/decor/cocktail_table/red_cloth"
+    }
+   }
+  ],
+  "fallback": {
+   "type": "minecraft:model",
+   "model": "newyearcountdown:block/decor/cocktail_table/walnut"
+  }
+ }
+}

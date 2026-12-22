@@ -1,0 +1,230 @@
+{
+ "model": {
+  "type": "minecraft:select",
+  "property": "minecraft:block_state",
+  "block_state_property": "size",
+  "cases": [
+   {
+    "when": "small",
+    "model": {
+     "type": "minecraft:select",
+     "property": "minecraft:block_state",
+     "block_state_property": "color",
+     "cases": [
+      {
+       "when": "red",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/gift_box/0_0"
+       }
+      },
+      {
+       "when": "green",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/gift_box/1_0"
+       }
+      },
+      {
+       "when": "gold",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/gift_box/2_0"
+       }
+      },
+      {
+       "when": "blue",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/gift_box/3_0"
+       }
+      },
+      {
+       "when": "white",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/gift_box/4_0"
+       }
+      }
+     ],
+     "fallback": {
+      "type": "minecraft:model",
+      "model": "newyearcountdown:item/decor/gift_box/0_0"
+     }
+    }
+   },
+   {
+    "when": "medium",
+    "model": {
+     "type": "minecraft:select",
+     "property": "minecraft:block_state",
+     "block_state_property": "color",
+     "cases": [
+      {
+       "when": "red",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/gift_box/5_0"
+       }
+      },
+      {
+       "when": "green",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/gift_box/6_0"
+       }
+      },
+      {
+       "when": "gold",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/gift_box/7_0"
+       }
+      },
+      {
+       "when": "blue",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/gift_box/8_0"
+       }
+      },
+      {
+       "when": "white",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/gift_box/9_0"
+       }
+      }
+     ],
+     "fallback": {
+      "type": "minecraft:model",
+      "model": "newyearcountdown:item/decor/gift_box/5_0"
+     }
+    }
+   },
+   {
+    "when": "large",
+    "model": {
+     "type": "minecraft:select",
+     "property": "minecraft:block_state",
+     "block_state_property": "color",
+     "cases": [
+      {
+       "when": "red",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/gift_box/large_red"
+       }
+      },
+      {
+       "when": "green",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/gift_box/large_green"
+       }
+      },
+      {
+       "when": "gold",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/gift_box/large_gold"
+       }
+      },
+      {
+       "when": "blue",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/gift_box/large_blue"
+       }
+      },
+      {
+       "when": "white",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/gift_box/large_white"
+       }
+      }
+     ],
+     "fallback": {
+      "type": "minecraft:model",
+      "model": "newyearcountdown:block/decor/gift_box/large_red"
+     }
+    }
+   },
+   {
+    "when": "pile",
+    "model": {
+     "type": "minecraft:select",
+     "property": "minecraft:block_state",
+     "block_state_property": "color",
+     "cases": [
+      {
+       "when": "red",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/gift_box/pile_red"
+       }
+      },
+      {
+       "when": "gold",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/gift_box/pile_gold"
+       }
+      }
+     ],
+     "fallback": {
+      "type": "minecraft:model",
+      "model": "newyearcountdown:block/decor/gift_box/pile_red"
+     }
+    }
+   }
+  ],
+  "fallback": {
+   "type": "minecraft:select",
+   "property": "minecraft:block_state",
+   "block_state_property": "color",
+   "cases": [
+    {
+     "when": "red",
+     "model": {
+      "type": "minecraft:model",
+      "model": "newyearcountdown:item/decor/gift_box/5_0"
+     }
+    },
+    {
+     "when": "green",
+     "model": {
+      "type": "minecraft:model",
+      "model": "newyearcountdown:item/decor/gift_box/6_0"
+     }
+    },
+    {
+     "when": "gold",
+     "model": {
+      "type": "minecraft:model",
+      "model": "newyearcountdown:item/decor/gift_box/7_0"
+     }
+    },
+    {
+     "when": "blue",
+     "model": {
+      "type": "minecraft:model",
+      "model": "newyearcountdown:item/decor/gift_box/8_0"
+     }
+    },
+    {
+     "when": "white",
+     "model": {
+      "type": "minecraft:model",
+      "model": "newyearcountdown:item/decor/gift_box/9_0"
+     }
+    }
+   ],
+   "fallback": {
+    "type": "minecraft:model",
+    "model": "newyearcountdown:item/decor/gift_box/5_0"
+   }
+  }
+ }
+}

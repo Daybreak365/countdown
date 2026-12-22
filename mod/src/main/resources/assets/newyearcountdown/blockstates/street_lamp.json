@@ -1,0 +1,105 @@
+{
+ "variants": {
+  "": {
+   "fabric:type": "newyearcountdown:connected",
+   "parts": [
+    {
+     "model": "newyearcountdown:block/decor/street_lamp/single_snow_0",
+     "when": {
+      "style": "single",
+      "snowy": "true",
+      "part": "0"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/street_lamp/single_snow_1",
+     "when": {
+      "style": "single",
+      "snowy": "true",
+      "part": "1"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/street_lamp/single_snow_2",
+     "when": {
+      "style": "single",
+      "snowy": "true",
+      "part": "2"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/street_lamp/single_0",
+     "when": {
+      "style": "single",
+      "snowy": "false",
+      "part": "0"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/street_lamp/single_1",
+     "when": {
+      "style": "single",
+      "snowy": "false",
+      "part": "1"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/street_lamp/single_2",
+     "when": {
+      "style": "single",
+      "snowy": "false",
+      "part": "2"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/street_lamp/double_snow_0",
+     "when": {
+      "style": "double",
+      "snowy": "true",
+      "part": "0"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/street_lamp/double_snow_1",
+     "when": {
+      "style": "double",
+      "snowy": "true",
+      "part": "1"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/street_lamp/double_snow_2",
+     "when": {
+      "style": "double",
+      "snowy": "true",
+      "part": "2"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/street_lamp/double_0",
+     "when": {
+      "style": "double",
+      "snowy": "false",
+      "part": "0"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/street_lamp/double_1",
+     "when": {
+      "style": "double",
+      "snowy": "false",
+      "part": "1"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/street_lamp/double_2",
+     "when": {
+      "style": "double",
+      "snowy": "false",
+      "part": "2"
+     }
+    }
+   ]
+  }
+ }
+}

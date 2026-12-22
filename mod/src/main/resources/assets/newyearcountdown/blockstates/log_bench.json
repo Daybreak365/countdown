@@ -1,0 +1,30 @@
+{
+ "variants": {
+  "": {
+   "fabric:type": "newyearcountdown:connected",
+   "parts": [
+    {
+     "model": "newyearcountdown:block/decor/log_bench/log"
+    },
+    {
+     "model": "newyearcountdown:block/decor/log_bench/leg_l",
+     "near": "!left"
+    },
+    {
+     "model": "newyearcountdown:block/decor/log_bench/leg_r",
+     "near": "!right"
+    },
+    {
+     "model": "newyearcountdown:block/decor/log_bench/leg_mid",
+     "near": "left,right"
+    },
+    {
+     "model": "newyearcountdown:block/decor/log_bench/snow",
+     "when": {
+      "snowy": "true"
+     }
+    }
+   ]
+  }
+ }
+}

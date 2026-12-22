@@ -1,0 +1,69 @@
+{
+ "variants": {
+  "": {
+   "fabric:type": "newyearcountdown:connected",
+   "parts": [
+    {
+     "model": "newyearcountdown:block/decor/bar_prop/shaker",
+     "when": {
+      "kind": "shaker"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/bar_prop/ice_bucket",
+     "when": {
+      "kind": "ice_bucket"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/bar_prop/champagne_bucket",
+     "when": {
+      "kind": "champagne_bucket"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/bar_prop/wine",
+     "when": {
+      "kind": "wine"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/bar_prop/whiskey",
+     "when": {
+      "kind": "whiskey"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/bar_prop/cocktails",
+     "when": {
+      "kind": "cocktails"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/bar_prop/beer_tap",
+     "when": {
+      "kind": "beer_tap"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/bar_prop/bottles",
+     "when": {
+      "kind": "bottles"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/bar_prop/tray",
+     "when": {
+      "kind": "tray"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/bar_prop/menu",
+     "when": {
+      "kind": "menu"
+     }
+    }
+   ]
+  }
+ }
+}

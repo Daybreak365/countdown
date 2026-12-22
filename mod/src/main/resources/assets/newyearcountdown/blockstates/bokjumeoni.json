@@ -1,0 +1,114 @@
+{
+ "variants": {
+  "": {
+   "fabric:type": "newyearcountdown:connected",
+   "parts": [
+    {
+     "model": "newyearcountdown:block/decor/bokjumeoni/red_wall",
+     "when": {
+      "color": "red",
+      "mount": "wall"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/bokjumeoni/red_ceiling",
+     "when": {
+      "color": "red",
+      "mount": "ceiling"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/bokjumeoni/red_floor",
+     "when": {
+      "color": "red",
+      "mount": "floor"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/bokjumeoni/blue_wall",
+     "when": {
+      "color": "blue",
+      "mount": "wall"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/bokjumeoni/blue_ceiling",
+     "when": {
+      "color": "blue",
+      "mount": "ceiling"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/bokjumeoni/blue_floor",
+     "when": {
+      "color": "blue",
+      "mount": "floor"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/bokjumeoni/gold_wall",
+     "when": {
+      "color": "gold",
+      "mount": "wall"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/bokjumeoni/gold_ceiling",
+     "when": {
+      "color": "gold",
+      "mount": "ceiling"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/bokjumeoni/gold_floor",
+     "when": {
+      "color": "gold",
+      "mount": "floor"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/bokjumeoni/green_wall",
+     "when": {
+      "color": "green",
+      "mount": "wall"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/bokjumeoni/green_ceiling",
+     "when": {
+      "color": "green",
+      "mount": "ceiling"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/bokjumeoni/green_floor",
+     "when": {
+      "color": "green",
+      "mount": "floor"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/bokjumeoni/pink_wall",
+     "when": {
+      "color": "pink",
+      "mount": "wall"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/bokjumeoni/pink_ceiling",
+     "when": {
+      "color": "pink",
+      "mount": "ceiling"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/bokjumeoni/pink_floor",
+     "when": {
+      "color": "pink",
+      "mount": "floor"
+     }
+    }
+   ]
+  }
+ }
+}

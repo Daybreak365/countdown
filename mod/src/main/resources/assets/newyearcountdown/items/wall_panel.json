@@ -1,0 +1,62 @@
+{
+ "model": {
+  "type": "minecraft:select",
+  "property": "minecraft:block_state",
+  "block_state_property": "finish",
+  "cases": [
+   {
+    "when": "black_marble",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:item/decor/wall_panel/black_marble"
+    }
+   },
+   {
+    "when": "white_marble",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:item/decor/wall_panel/white_marble"
+    }
+   },
+   {
+    "when": "burgundy_quilt",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:item/decor/wall_panel/burgundy_quilt"
+    }
+   },
+   {
+    "when": "emerald_quilt",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:item/decor/wall_panel/emerald_quilt"
+    }
+   },
+   {
+    "when": "navy_quilt",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:item/decor/wall_panel/navy_quilt"
+    }
+   },
+   {
+    "when": "walnut_panel",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:item/decor/wall_panel/walnut_panel"
+    }
+   },
+   {
+    "when": "gold_stripe",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:item/decor/wall_panel/gold_stripe"
+    }
+   }
+  ],
+  "fallback": {
+   "type": "minecraft:model",
+   "model": "newyearcountdown:item/decor/wall_panel/black_marble"
+  }
+ }
+}

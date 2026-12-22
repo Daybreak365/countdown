@@ -1,0 +1,202 @@
+{
+ "model": {
+  "type": "minecraft:select",
+  "property": "minecraft:block_state",
+  "block_state_property": "color",
+  "cases": [
+   {
+    "when": "burgundy",
+    "model": {
+     "type": "minecraft:select",
+     "property": "minecraft:block_state",
+     "block_state_property": "size",
+     "cases": [
+      {
+       "when": "5",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/casino_carpet_medallion_block/burgundy_5"
+       }
+      },
+      {
+       "when": "7",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/casino_carpet_medallion_block/burgundy_7"
+       }
+      }
+     ],
+     "fallback": {
+      "type": "minecraft:model",
+      "model": "newyearcountdown:item/decor/casino_carpet_medallion_block/burgundy_7"
+     }
+    }
+   },
+   {
+    "when": "navy",
+    "model": {
+     "type": "minecraft:select",
+     "property": "minecraft:block_state",
+     "block_state_property": "size",
+     "cases": [
+      {
+       "when": "5",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/casino_carpet_medallion_block/navy_5"
+       }
+      },
+      {
+       "when": "7",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/casino_carpet_medallion_block/navy_7"
+       }
+      }
+     ],
+     "fallback": {
+      "type": "minecraft:model",
+      "model": "newyearcountdown:item/decor/casino_carpet_medallion_block/navy_7"
+     }
+    }
+   },
+   {
+    "when": "emerald",
+    "model": {
+     "type": "minecraft:select",
+     "property": "minecraft:block_state",
+     "block_state_property": "size",
+     "cases": [
+      {
+       "when": "5",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/casino_carpet_medallion_block/emerald_5"
+       }
+      },
+      {
+       "when": "7",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/casino_carpet_medallion_block/emerald_7"
+       }
+      }
+     ],
+     "fallback": {
+      "type": "minecraft:model",
+      "model": "newyearcountdown:item/decor/casino_carpet_medallion_block/emerald_7"
+     }
+    }
+   },
+   {
+    "when": "purple",
+    "model": {
+     "type": "minecraft:select",
+     "property": "minecraft:block_state",
+     "block_state_property": "size",
+     "cases": [
+      {
+       "when": "5",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/casino_carpet_medallion_block/purple_5"
+       }
+      },
+      {
+       "when": "7",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/casino_carpet_medallion_block/purple_7"
+       }
+      }
+     ],
+     "fallback": {
+      "type": "minecraft:model",
+      "model": "newyearcountdown:item/decor/casino_carpet_medallion_block/purple_7"
+     }
+    }
+   },
+   {
+    "when": "black",
+    "model": {
+     "type": "minecraft:select",
+     "property": "minecraft:block_state",
+     "block_state_property": "size",
+     "cases": [
+      {
+       "when": "5",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/casino_carpet_medallion_block/black_5"
+       }
+      },
+      {
+       "when": "7",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/casino_carpet_medallion_block/black_7"
+       }
+      }
+     ],
+     "fallback": {
+      "type": "minecraft:model",
+      "model": "newyearcountdown:item/decor/casino_carpet_medallion_block/black_7"
+     }
+    }
+   },
+   {
+    "when": "cream",
+    "model": {
+     "type": "minecraft:select",
+     "property": "minecraft:block_state",
+     "block_state_property": "size",
+     "cases": [
+      {
+       "when": "5",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/casino_carpet_medallion_block/cream_5"
+       }
+      },
+      {
+       "when": "7",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/casino_carpet_medallion_block/cream_7"
+       }
+      }
+     ],
+     "fallback": {
+      "type": "minecraft:model",
+      "model": "newyearcountdown:item/decor/casino_carpet_medallion_block/cream_7"
+     }
+    }
+   }
+  ],
+  "fallback": {
+   "type": "minecraft:select",
+   "property": "minecraft:block_state",
+   "block_state_property": "size",
+   "cases": [
+    {
+     "when": "5",
+     "model": {
+      "type": "minecraft:model",
+      "model": "newyearcountdown:item/decor/casino_carpet_medallion_block/burgundy_5"
+     }
+    },
+    {
+     "when": "7",
+     "model": {
+      "type": "minecraft:model",
+      "model": "newyearcountdown:item/decor/casino_carpet_medallion_block/burgundy_7"
+     }
+    }
+   ],
+   "fallback": {
+    "type": "minecraft:model",
+    "model": "newyearcountdown:item/decor/casino_carpet_medallion_block/burgundy_7"
+   }
+  }
+ }
+}

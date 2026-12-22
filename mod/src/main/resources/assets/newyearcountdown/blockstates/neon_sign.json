@@ -1,0 +1,12 @@
+{
+ "variants": {
+  "": {
+   "fabric:type": "newyearcountdown:connected",
+   "parts": [
+    {
+     "model": "newyearcountdown:block/decor/neon_sign/empty"
+    }
+   ]
+  }
+ }
+}

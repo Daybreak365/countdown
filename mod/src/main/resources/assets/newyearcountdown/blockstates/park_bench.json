@@ -1,0 +1,30 @@
+{
+ "variants": {
+  "": {
+   "fabric:type": "newyearcountdown:connected",
+   "parts": [
+    {
+     "model": "newyearcountdown:block/decor/park_bench/slats"
+    },
+    {
+     "model": "newyearcountdown:block/decor/park_bench/end_l",
+     "near": "!left"
+    },
+    {
+     "model": "newyearcountdown:block/decor/park_bench/end_r",
+     "near": "!right"
+    },
+    {
+     "model": "newyearcountdown:block/decor/park_bench/mid",
+     "near": "left,right"
+    },
+    {
+     "model": "newyearcountdown:block/decor/park_bench/snow",
+     "when": {
+      "snowy": "true"
+     }
+    }
+   ]
+  }
+ }
+}

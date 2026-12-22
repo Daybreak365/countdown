@@ -1,0 +1,41 @@
+{
+ "model": {
+  "type": "minecraft:select",
+  "property": "minecraft:block_state",
+  "block_state_property": "pattern",
+  "cases": [
+   {
+    "when": "beam",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:block/decor/dancheong_block/beam"
+    }
+   },
+   {
+    "when": "flower",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:block/decor/dancheong_block/flower"
+    }
+   },
+   {
+    "when": "wave",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:block/decor/dancheong_block/wave"
+    }
+   },
+   {
+    "when": "pillar",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:block/decor/dancheong_block/pillar"
+    }
+   }
+  ],
+  "fallback": {
+   "type": "minecraft:model",
+   "model": "newyearcountdown:block/decor/dancheong_block/beam"
+  }
+ }
+}

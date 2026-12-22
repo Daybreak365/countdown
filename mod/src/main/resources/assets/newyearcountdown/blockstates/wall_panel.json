@@ -1,0 +1,16 @@
+{
+ "variants": {
+  "": {
+   "fabric:type": "newyearcountdown:panel",
+   "finishes": [
+    "black_marble",
+    "white_marble",
+    "burgundy_quilt",
+    "emerald_quilt",
+    "navy_quilt",
+    "walnut_panel",
+    "gold_stripe"
+   ]
+  }
+ }
+}

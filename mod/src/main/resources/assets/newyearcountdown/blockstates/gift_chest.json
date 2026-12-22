@@ -1,0 +1,39 @@
+{
+ "variants": {
+  "": {
+   "fabric:type": "newyearcountdown:connected",
+   "parts": [
+    {
+     "model": "newyearcountdown:block/decor/gift_chest/red",
+     "when": {
+      "color": "red"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/gift_chest/green",
+     "when": {
+      "color": "green"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/gift_chest/gold",
+     "when": {
+      "color": "gold"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/gift_chest/blue",
+     "when": {
+      "color": "blue"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/gift_chest/white",
+     "when": {
+      "color": "white"
+     }
+    }
+   ]
+  }
+ }
+}

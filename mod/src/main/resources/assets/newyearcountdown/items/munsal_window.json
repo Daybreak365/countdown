@@ -1,0 +1,166 @@
+{
+ "model": {
+  "type": "minecraft:select",
+  "property": "minecraft:block_state",
+  "block_state_property": "pattern",
+  "cases": [
+   {
+    "when": "grid",
+    "model": {
+     "type": "minecraft:composite",
+     "models": [
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/munsal_window/paper"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/munsal_window/grid"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/munsal_window/frame_l"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/munsal_window/frame_r"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/munsal_window/frame_t"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/munsal_window/frame_b"
+      }
+     ]
+    }
+   },
+   {
+    "when": "diamond",
+    "model": {
+     "type": "minecraft:composite",
+     "models": [
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:item/decor/munsal_window/1_0"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:item/decor/munsal_window/1_1"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:item/decor/munsal_window/1_2"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:item/decor/munsal_window/1_3"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:item/decor/munsal_window/1_4"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:item/decor/munsal_window/1_5"
+      }
+     ]
+    }
+   },
+   {
+    "when": "band",
+    "model": {
+     "type": "minecraft:composite",
+     "models": [
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/munsal_window/paper"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/munsal_window/band"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/munsal_window/frame_l"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/munsal_window/frame_r"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/munsal_window/frame_t"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/munsal_window/frame_b"
+      }
+     ]
+    }
+   },
+   {
+    "when": "flower",
+    "model": {
+     "type": "minecraft:composite",
+     "models": [
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:item/decor/munsal_window/3_0"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:item/decor/munsal_window/3_1"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:item/decor/munsal_window/3_2"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:item/decor/munsal_window/3_3"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:item/decor/munsal_window/3_4"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:item/decor/munsal_window/3_5"
+      }
+     ]
+    }
+   }
+  ],
+  "fallback": {
+   "type": "minecraft:composite",
+   "models": [
+    {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:block/decor/munsal_window/paper"
+    },
+    {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:block/decor/munsal_window/grid"
+    },
+    {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:block/decor/munsal_window/frame_l"
+    },
+    {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:block/decor/munsal_window/frame_r"
+    },
+    {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:block/decor/munsal_window/frame_t"
+    },
+    {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:block/decor/munsal_window/frame_b"
+    }
+   ]
+  }
+ }
+}

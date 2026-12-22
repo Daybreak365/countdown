@@ -1,0 +1,39 @@
+{
+ "variants": {
+  "": {
+   "fabric:type": "newyearcountdown:connected",
+   "parts": [
+    {
+     "model": "newyearcountdown:block/decor/cocktail_table/walnut",
+     "when": {
+      "style": "walnut"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/cocktail_table/marble",
+     "when": {
+      "style": "marble"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/cocktail_table/white_cloth",
+     "when": {
+      "style": "white_cloth"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/cocktail_table/black_cloth",
+     "when": {
+      "style": "black_cloth"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/cocktail_table/red_cloth",
+     "when": {
+      "style": "red_cloth"
+     }
+    }
+   ]
+  }
+ }
+}

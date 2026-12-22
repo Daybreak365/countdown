@@ -1,0 +1,27 @@
+{
+ "model": {
+  "type": "minecraft:select",
+  "property": "minecraft:block_state",
+  "block_state_property": "open",
+  "cases": [
+   {
+    "when": "false",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:block/decor/safe/closed"
+    }
+   },
+   {
+    "when": "true",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:item/decor/safe/1_0"
+    }
+   }
+  ],
+  "fallback": {
+   "type": "minecraft:model",
+   "model": "newyearcountdown:block/decor/safe/closed"
+  }
+ }
+}

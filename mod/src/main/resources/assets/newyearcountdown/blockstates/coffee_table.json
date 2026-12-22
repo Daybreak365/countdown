@@ -1,0 +1,33 @@
+{
+ "variants": {
+  "": {
+   "fabric:type": "newyearcountdown:connected",
+   "parts": [
+    {
+     "model": "newyearcountdown:block/decor/coffee_table/walnut",
+     "when": {
+      "finish": "walnut"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/coffee_table/black_marble",
+     "when": {
+      "finish": "black_marble"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/coffee_table/white_marble",
+     "when": {
+      "finish": "white_marble"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/coffee_table/glass",
+     "when": {
+      "finish": "glass"
+     }
+    }
+   ]
+  }
+ }
+}

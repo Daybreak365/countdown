@@ -1,0 +1,36 @@
+{
+ "model": {
+  "type": "minecraft:select",
+  "property": "minecraft:block_state",
+  "block_state_property": "snowy",
+  "cases": [
+   {
+    "when": "false",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:block/decor/firewood_stack/logs"
+    }
+   },
+   {
+    "when": "true",
+    "model": {
+     "type": "minecraft:composite",
+     "models": [
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/firewood_stack/logs"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/firewood_stack/snow"
+      }
+     ]
+    }
+   }
+  ],
+  "fallback": {
+   "type": "minecraft:model",
+   "model": "newyearcountdown:block/decor/firewood_stack/logs"
+  }
+ }
+}

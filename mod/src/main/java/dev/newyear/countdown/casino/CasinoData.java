@@ -38,6 +38,9 @@ public class CasinoData extends SavedData {
     private final Map<UUID, Account> accounts = new HashMap<>();
     /** 슬롯머신 잭팟 (서버 전체 공용, 1/100 칩 단위). */
     public long slotJackpotCents = SlotRules.JACKPOT_SEED * 100;
+    /** 마지막 잭팟: 받은 사람 이름, 칩, 시각(ms). 잭팟 전광판이 보여 준다. 아직 없으면 빈 이름. */
+    public String jackpotWinner = "";
+    public long jackpotAmount, jackpotTime;
 
     public static CasinoData get(MinecraftServer server) {
         return server.getDataStorage().computeIfAbsent(TYPE);
@@ -75,6 +78,9 @@ public class CasinoData extends SavedData {
         }
         nbt.put("Accounts", list);
         nbt.putLong("SlotJackpot", slotJackpotCents);
+        nbt.putString("JackpotWinner", jackpotWinner);
+        nbt.putLong("JackpotAmount", jackpotAmount);
+        nbt.putLong("JackpotTime", jackpotTime);
         return nbt;
     }
 
@@ -99,6 +105,9 @@ public class CasinoData extends SavedData {
             data.accounts.put(id, a);
         }
         data.slotJackpotCents = Math.max(SlotRules.JACKPOT_SEED * 100, nbt.getLongOr("SlotJackpot", SlotRules.JACKPOT_SEED * 100));
+        data.jackpotWinner = nbt.getStringOr("JackpotWinner", "");
+        data.jackpotAmount = nbt.getLongOr("JackpotAmount", 0);
+        data.jackpotTime = nbt.getLongOr("JackpotTime", 0);
         return data;
     }
 }

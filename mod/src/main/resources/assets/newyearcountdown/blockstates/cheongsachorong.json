@@ -1,0 +1,39 @@
+{
+ "variants": {
+  "": {
+   "fabric:type": "newyearcountdown:connected",
+   "parts": [
+    {
+     "model": "newyearcountdown:block/decor/cheongsachorong/body",
+     "when": {
+      "lit": "true"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/cheongsachorong/body_off",
+     "when": {
+      "lit": "false"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/cheongsachorong/cord",
+     "when": {
+      "mount": "ceiling"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/cheongsachorong/arm",
+     "when": {
+      "mount": "wall"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/cheongsachorong/stand",
+     "when": {
+      "mount": "floor"
+     }
+    }
+   ]
+  }
+ }
+}

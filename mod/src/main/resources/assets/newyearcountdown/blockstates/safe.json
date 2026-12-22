@@ -1,0 +1,21 @@
+{
+ "variants": {
+  "": {
+   "fabric:type": "newyearcountdown:connected",
+   "parts": [
+    {
+     "model": "newyearcountdown:block/decor/safe/closed",
+     "when": {
+      "open": "false"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/safe/open",
+     "when": {
+      "open": "true"
+     }
+    }
+   ]
+  }
+ }
+}

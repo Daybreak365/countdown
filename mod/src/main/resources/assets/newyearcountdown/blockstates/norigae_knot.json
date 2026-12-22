@@ -1,0 +1,79 @@
+{
+ "variants": {
+  "": {
+   "fabric:type": "newyearcountdown:connected",
+   "parts": [
+    {
+     "model": "newyearcountdown:block/decor/norigae_knot/red_ceiling",
+     "when": {
+      "color": "red",
+      "mount": "ceiling"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/norigae_knot/red_wall",
+     "when": {
+      "color": "red",
+      "mount": "wall"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/norigae_knot/blue_ceiling",
+     "when": {
+      "color": "blue",
+      "mount": "ceiling"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/norigae_knot/blue_wall",
+     "when": {
+      "color": "blue",
+      "mount": "wall"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/norigae_knot/gold_ceiling",
+     "when": {
+      "color": "gold",
+      "mount": "ceiling"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/norigae_knot/gold_wall",
+     "when": {
+      "color": "gold",
+      "mount": "wall"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/norigae_knot/green_ceiling",
+     "when": {
+      "color": "green",
+      "mount": "ceiling"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/norigae_knot/green_wall",
+     "when": {
+      "color": "green",
+      "mount": "wall"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/norigae_knot/pink_ceiling",
+     "when": {
+      "color": "pink",
+      "mount": "ceiling"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/norigae_knot/pink_wall",
+     "when": {
+      "color": "pink",
+      "mount": "wall"
+     }
+    }
+   ]
+  }
+ }
+}

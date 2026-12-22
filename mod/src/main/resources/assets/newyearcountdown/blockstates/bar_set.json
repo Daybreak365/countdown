@@ -1,0 +1,39 @@
+{
+ "variants": {
+  "": {
+   "fabric:type": "newyearcountdown:connected",
+   "parts": [
+    {
+     "model": "newyearcountdown:block/decor/bar_set/whiskey",
+     "when": {
+      "kind": "whiskey"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/bar_set/cocktail",
+     "when": {
+      "kind": "cocktail"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/bar_set/champagne",
+     "when": {
+      "kind": "champagne"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/bar_set/wine",
+     "when": {
+      "kind": "wine"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/bar_set/sake",
+     "when": {
+      "kind": "sake"
+     }
+    }
+   ]
+  }
+ }
+}

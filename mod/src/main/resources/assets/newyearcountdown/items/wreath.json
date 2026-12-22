@@ -1,0 +1,132 @@
+{
+ "model": {
+  "type": "minecraft:select",
+  "property": "minecraft:block_state",
+  "block_state_property": "ribbon",
+  "cases": [
+   {
+    "when": "red",
+    "model": {
+     "type": "minecraft:select",
+     "property": "minecraft:block_state",
+     "block_state_property": "lit",
+     "cases": [
+      {
+       "when": "true",
+       "model": {
+        "type": "minecraft:composite",
+        "models": [
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/wreath/ring_lit"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/wreath/ribbon_red"
+         }
+        ]
+       }
+      },
+      {
+       "when": "false",
+       "model": {
+        "type": "minecraft:composite",
+        "models": [
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/wreath/ring"
+         },
+         {
+          "type": "minecraft:model",
+          "model": "newyearcountdown:block/decor/wreath/ribbon_red"
+         }
+        ]
+       }
+      }
+     ],
+     "fallback": {
+      "type": "minecraft:composite",
+      "models": [
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/wreath/ring_lit"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/wreath/ribbon_red"
+       }
+      ]
+     }
+    }
+   },
+   {
+    "when": "gold",
+    "model": {
+     "type": "minecraft:composite",
+     "models": [
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/wreath/ring_lit"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/wreath/ribbon_gold"
+      }
+     ]
+    }
+   }
+  ],
+  "fallback": {
+   "type": "minecraft:select",
+   "property": "minecraft:block_state",
+   "block_state_property": "lit",
+   "cases": [
+    {
+     "when": "true",
+     "model": {
+      "type": "minecraft:composite",
+      "models": [
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/wreath/ring_lit"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/wreath/ribbon_red"
+       }
+      ]
+     }
+    },
+    {
+     "when": "false",
+     "model": {
+      "type": "minecraft:composite",
+      "models": [
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/wreath/ring"
+       },
+       {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/wreath/ribbon_red"
+       }
+      ]
+     }
+    }
+   ],
+   "fallback": {
+    "type": "minecraft:composite",
+    "models": [
+     {
+      "type": "minecraft:model",
+      "model": "newyearcountdown:block/decor/wreath/ring_lit"
+     },
+     {
+      "type": "minecraft:model",
+      "model": "newyearcountdown:block/decor/wreath/ribbon_red"
+     }
+    ]
+   }
+  }
+ }
+}

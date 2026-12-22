@@ -1,0 +1,135 @@
+{
+ "variants": {
+  "": {
+   "fabric:type": "newyearcountdown:connected",
+   "parts": [
+    {
+     "model": "newyearcountdown:block/decor/light_hook/black_side",
+     "when": {
+      "facing": "north",
+      "finish": "black"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/light_hook/black_side",
+     "when": {
+      "facing": "east",
+      "finish": "black"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/light_hook/black_side",
+     "when": {
+      "facing": "south",
+      "finish": "black"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/light_hook/black_side",
+     "when": {
+      "facing": "west",
+      "finish": "black"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/light_hook/black_up",
+     "when": {
+      "facing": "up",
+      "finish": "black"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/light_hook/black_down",
+     "when": {
+      "facing": "down",
+      "finish": "black"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/light_hook/gold_side",
+     "when": {
+      "facing": "north",
+      "finish": "gold"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/light_hook/gold_side",
+     "when": {
+      "facing": "east",
+      "finish": "gold"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/light_hook/gold_side",
+     "when": {
+      "facing": "south",
+      "finish": "gold"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/light_hook/gold_side",
+     "when": {
+      "facing": "west",
+      "finish": "gold"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/light_hook/gold_up",
+     "when": {
+      "facing": "up",
+      "finish": "gold"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/light_hook/gold_down",
+     "when": {
+      "facing": "down",
+      "finish": "gold"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/light_hook/white_side",
+     "when": {
+      "facing": "north",
+      "finish": "white"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/light_hook/white_side",
+     "when": {
+      "facing": "east",
+      "finish": "white"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/light_hook/white_side",
+     "when": {
+      "facing": "south",
+      "finish": "white"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/light_hook/white_side",
+     "when": {
+      "facing": "west",
+      "finish": "white"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/light_hook/white_up",
+     "when": {
+      "facing": "up",
+      "finish": "white"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/light_hook/white_down",
+     "when": {
+      "facing": "down",
+      "finish": "white"
+     }
+    }
+   ]
+  }
+ }
+}

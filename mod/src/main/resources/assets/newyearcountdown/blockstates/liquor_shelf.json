@@ -1,0 +1,807 @@
+{
+ "variants": {
+  "": {
+   "fabric:type": "newyearcountdown:connected",
+   "parts": [
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/walnut_boards",
+     "when": {
+      "frame": "walnut"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/walnut_back",
+     "when": {
+      "frame": "walnut"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/walnut_top",
+     "when": {
+      "frame": "walnut"
+     },
+     "near": "!up"
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/walnut_foot",
+     "when": {
+      "frame": "walnut"
+     },
+     "near": "!down"
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/walnut_left",
+     "when": {
+      "frame": "walnut"
+     },
+     "near": "!left"
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/walnut_right",
+     "when": {
+      "frame": "walnut"
+     },
+     "near": "!right"
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/dark_oak_boards",
+     "when": {
+      "frame": "dark_oak"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/dark_oak_back",
+     "when": {
+      "frame": "dark_oak"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/dark_oak_top",
+     "when": {
+      "frame": "dark_oak"
+     },
+     "near": "!up"
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/dark_oak_foot",
+     "when": {
+      "frame": "dark_oak"
+     },
+     "near": "!down"
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/dark_oak_left",
+     "when": {
+      "frame": "dark_oak"
+     },
+     "near": "!left"
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/dark_oak_right",
+     "when": {
+      "frame": "dark_oak"
+     },
+     "near": "!right"
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/black_boards",
+     "when": {
+      "frame": "black"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/black_back",
+     "when": {
+      "frame": "black"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/black_top",
+     "when": {
+      "frame": "black"
+     },
+     "near": "!up"
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/black_foot",
+     "when": {
+      "frame": "black"
+     },
+     "near": "!down"
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/black_left",
+     "when": {
+      "frame": "black"
+     },
+     "near": "!left"
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/black_right",
+     "when": {
+      "frame": "black"
+     },
+     "near": "!right"
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/brass_boards",
+     "when": {
+      "frame": "brass"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/brass_back",
+     "when": {
+      "frame": "brass"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/brass_top",
+     "when": {
+      "frame": "brass"
+     },
+     "near": "!up"
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/brass_foot",
+     "when": {
+      "frame": "brass"
+     },
+     "near": "!down"
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/brass_left",
+     "when": {
+      "frame": "brass"
+     },
+     "near": "!left"
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/brass_right",
+     "when": {
+      "frame": "brass"
+     },
+     "near": "!right"
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/backlight",
+     "when": {
+      "lit": "true"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/whiskey_0",
+     "when": {
+      "contents": "whiskey"
+     },
+     "pick": 0,
+     "of": 3
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/whiskey_1",
+     "when": {
+      "contents": "whiskey"
+     },
+     "pick": 1,
+     "of": 3
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/whiskey_2",
+     "when": {
+      "contents": "whiskey"
+     },
+     "pick": 2,
+     "of": 3
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/cognac_0",
+     "when": {
+      "contents": "cognac"
+     },
+     "pick": 0,
+     "of": 3
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/cognac_1",
+     "when": {
+      "contents": "cognac"
+     },
+     "pick": 1,
+     "of": 3
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/cognac_2",
+     "when": {
+      "contents": "cognac"
+     },
+     "pick": 2,
+     "of": 3
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/wine_0",
+     "when": {
+      "contents": "wine"
+     },
+     "pick": 0,
+     "of": 3
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/wine_1",
+     "when": {
+      "contents": "wine"
+     },
+     "pick": 1,
+     "of": 3
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/wine_2",
+     "when": {
+      "contents": "wine"
+     },
+     "pick": 2,
+     "of": 3
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/champagne_0",
+     "when": {
+      "contents": "champagne"
+     },
+     "pick": 0,
+     "of": 3
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/champagne_1",
+     "when": {
+      "contents": "champagne"
+     },
+     "pick": 1,
+     "of": 3
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/champagne_2",
+     "when": {
+      "contents": "champagne"
+     },
+     "pick": 2,
+     "of": 3
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/vodka_0",
+     "when": {
+      "contents": "vodka"
+     },
+     "pick": 0,
+     "of": 3
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/vodka_1",
+     "when": {
+      "contents": "vodka"
+     },
+     "pick": 1,
+     "of": 3
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/vodka_2",
+     "when": {
+      "contents": "vodka"
+     },
+     "pick": 2,
+     "of": 3
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/gin_0",
+     "when": {
+      "contents": "gin"
+     },
+     "pick": 0,
+     "of": 3
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/gin_1",
+     "when": {
+      "contents": "gin"
+     },
+     "pick": 1,
+     "of": 3
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/gin_2",
+     "when": {
+      "contents": "gin"
+     },
+     "pick": 2,
+     "of": 3
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/rum_0",
+     "when": {
+      "contents": "rum"
+     },
+     "pick": 0,
+     "of": 3
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/rum_1",
+     "when": {
+      "contents": "rum"
+     },
+     "pick": 1,
+     "of": 3
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/rum_2",
+     "when": {
+      "contents": "rum"
+     },
+     "pick": 2,
+     "of": 3
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/tequila_0",
+     "when": {
+      "contents": "tequila"
+     },
+     "pick": 0,
+     "of": 3
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/tequila_1",
+     "when": {
+      "contents": "tequila"
+     },
+     "pick": 1,
+     "of": 3
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/tequila_2",
+     "when": {
+      "contents": "tequila"
+     },
+     "pick": 2,
+     "of": 3
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/liqueur_0",
+     "when": {
+      "contents": "liqueur"
+     },
+     "pick": 0,
+     "of": 3
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/liqueur_1",
+     "when": {
+      "contents": "liqueur"
+     },
+     "pick": 1,
+     "of": 3
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/liqueur_2",
+     "when": {
+      "contents": "liqueur"
+     },
+     "pick": 2,
+     "of": 3
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/soju_sake_0",
+     "when": {
+      "contents": "soju_sake"
+     },
+     "pick": 0,
+     "of": 3
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/soju_sake_1",
+     "when": {
+      "contents": "soju_sake"
+     },
+     "pick": 1,
+     "of": 3
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/soju_sake_2",
+     "when": {
+      "contents": "soju_sake"
+     },
+     "pick": 2,
+     "of": 3
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/beer_0",
+     "when": {
+      "contents": "beer"
+     },
+     "pick": 0,
+     "of": 3
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/beer_1",
+     "when": {
+      "contents": "beer"
+     },
+     "pick": 1,
+     "of": 3
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/beer_2",
+     "when": {
+      "contents": "beer"
+     },
+     "pick": 2,
+     "of": 3
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/mixed_0",
+     "when": {
+      "contents": "mixed"
+     },
+     "pick": 0,
+     "of": 5
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/mixed_1",
+     "when": {
+      "contents": "mixed"
+     },
+     "pick": 1,
+     "of": 5
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/mixed_2",
+     "when": {
+      "contents": "mixed"
+     },
+     "pick": 2,
+     "of": 5
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/mixed_3",
+     "when": {
+      "contents": "mixed"
+     },
+     "pick": 3,
+     "of": 5
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/mixed_4",
+     "when": {
+      "contents": "mixed"
+     },
+     "pick": 4,
+     "of": 5
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/wine_glasses_0",
+     "when": {
+      "contents": "wine_glasses"
+     },
+     "pick": 0,
+     "of": 2
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/wine_glasses_1",
+     "when": {
+      "contents": "wine_glasses"
+     },
+     "pick": 1,
+     "of": 2
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/cocktail_glasses_0",
+     "when": {
+      "contents": "cocktail_glasses"
+     },
+     "pick": 0,
+     "of": 2
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/cocktail_glasses_1",
+     "when": {
+      "contents": "cocktail_glasses"
+     },
+     "pick": 1,
+     "of": 2
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/whiskey_0",
+     "when": {
+      "contents": "random"
+     },
+     "pick": 0,
+     "of": 37
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/mixed_0",
+     "when": {
+      "contents": "random"
+     },
+     "pick": 1,
+     "of": 37
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/wine_0",
+     "when": {
+      "contents": "random"
+     },
+     "pick": 2,
+     "of": 37
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/gin_0",
+     "when": {
+      "contents": "random"
+     },
+     "pick": 3,
+     "of": 37
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/cognac_0",
+     "when": {
+      "contents": "random"
+     },
+     "pick": 4,
+     "of": 37
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/mixed_2",
+     "when": {
+      "contents": "random"
+     },
+     "pick": 5,
+     "of": 37
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/champagne_0",
+     "when": {
+      "contents": "random"
+     },
+     "pick": 6,
+     "of": 37
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/liqueur_0",
+     "when": {
+      "contents": "random"
+     },
+     "pick": 7,
+     "of": 37
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/vodka_0",
+     "when": {
+      "contents": "random"
+     },
+     "pick": 8,
+     "of": 37
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/rum_0",
+     "when": {
+      "contents": "random"
+     },
+     "pick": 9,
+     "of": 37
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/tequila_0",
+     "when": {
+      "contents": "random"
+     },
+     "pick": 10,
+     "of": 37
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/whiskey_1",
+     "when": {
+      "contents": "random"
+     },
+     "pick": 11,
+     "of": 37
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/mixed_1",
+     "when": {
+      "contents": "random"
+     },
+     "pick": 12,
+     "of": 37
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/wine_1",
+     "when": {
+      "contents": "random"
+     },
+     "pick": 13,
+     "of": 37
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/gin_1",
+     "when": {
+      "contents": "random"
+     },
+     "pick": 14,
+     "of": 37
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/cognac_1",
+     "when": {
+      "contents": "random"
+     },
+     "pick": 15,
+     "of": 37
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/mixed_3",
+     "when": {
+      "contents": "random"
+     },
+     "pick": 16,
+     "of": 37
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/champagne_1",
+     "when": {
+      "contents": "random"
+     },
+     "pick": 17,
+     "of": 37
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/liqueur_1",
+     "when": {
+      "contents": "random"
+     },
+     "pick": 18,
+     "of": 37
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/vodka_1",
+     "when": {
+      "contents": "random"
+     },
+     "pick": 19,
+     "of": 37
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/rum_1",
+     "when": {
+      "contents": "random"
+     },
+     "pick": 20,
+     "of": 37
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/tequila_1",
+     "when": {
+      "contents": "random"
+     },
+     "pick": 21,
+     "of": 37
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/whiskey_2",
+     "when": {
+      "contents": "random"
+     },
+     "pick": 22,
+     "of": 37
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/mixed_2",
+     "when": {
+      "contents": "random"
+     },
+     "pick": 23,
+     "of": 37
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/wine_2",
+     "when": {
+      "contents": "random"
+     },
+     "pick": 24,
+     "of": 37
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/gin_2",
+     "when": {
+      "contents": "random"
+     },
+     "pick": 25,
+     "of": 37
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/cognac_2",
+     "when": {
+      "contents": "random"
+     },
+     "pick": 26,
+     "of": 37
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/mixed_4",
+     "when": {
+      "contents": "random"
+     },
+     "pick": 27,
+     "of": 37
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/champagne_2",
+     "when": {
+      "contents": "random"
+     },
+     "pick": 28,
+     "of": 37
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/liqueur_2",
+     "when": {
+      "contents": "random"
+     },
+     "pick": 29,
+     "of": 37
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/vodka_2",
+     "when": {
+      "contents": "random"
+     },
+     "pick": 30,
+     "of": 37
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/rum_2",
+     "when": {
+      "contents": "random"
+     },
+     "pick": 31,
+     "of": 37
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/tequila_2",
+     "when": {
+      "contents": "random"
+     },
+     "pick": 32,
+     "of": 37
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/cocktail_glasses_0",
+     "when": {
+      "contents": "random"
+     },
+     "pick": 33,
+     "of": 37
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/wine_glasses_0",
+     "when": {
+      "contents": "random"
+     },
+     "pick": 34,
+     "of": 37
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/beer_0",
+     "when": {
+      "contents": "random"
+     },
+     "pick": 35,
+     "of": 37
+    },
+    {
+     "model": "newyearcountdown:block/decor/liquor_shelf/soju_sake_1",
+     "when": {
+      "contents": "random"
+     },
+     "pick": 36,
+     "of": 37
+    }
+   ]
+  }
+ }
+}

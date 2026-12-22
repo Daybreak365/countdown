@@ -1,0 +1,25 @@
+{
+ "variants": {
+  "": {
+   "fabric:type": "newyearcountdown:carpet",
+   "colors": [
+    "burgundy",
+    "navy",
+    "emerald",
+    "purple",
+    "black",
+    "cream",
+    "red"
+   ],
+   "patterns": [
+    "arabesque",
+    "diamond",
+    "suits",
+    "deco",
+    "floral",
+    "chips",
+    "plain"
+   ]
+  }
+ }
+}

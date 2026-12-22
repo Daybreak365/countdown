@@ -1,0 +1,41 @@
+{
+ "model": {
+  "type": "minecraft:select",
+  "property": "minecraft:block_state",
+  "block_state_property": "finish",
+  "cases": [
+   {
+    "when": "walnut",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:block/decor/coffee_table/walnut"
+    }
+   },
+   {
+    "when": "black_marble",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:block/decor/coffee_table/black_marble"
+    }
+   },
+   {
+    "when": "white_marble",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:block/decor/coffee_table/white_marble"
+    }
+   },
+   {
+    "when": "glass",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:block/decor/coffee_table/glass"
+    }
+   }
+  ],
+  "fallback": {
+   "type": "minecraft:model",
+   "model": "newyearcountdown:block/decor/coffee_table/black_marble"
+  }
+ }
+}

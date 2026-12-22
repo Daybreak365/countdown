@@ -1,0 +1,18 @@
+{
+ "variants": {
+  "": {
+   "fabric:type": "newyearcountdown:connected",
+   "parts": [
+    {
+     "model": "newyearcountdown:block/decor/fire_pit/pit"
+    },
+    {
+     "model": "newyearcountdown:block/decor/fire_pit/fire",
+     "when": {
+      "lit": "true"
+     }
+    }
+   ]
+  }
+ }
+}

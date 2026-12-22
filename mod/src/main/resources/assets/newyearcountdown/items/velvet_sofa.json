@@ -1,0 +1,126 @@
+{
+ "model": {
+  "type": "minecraft:select",
+  "property": "minecraft:block_state",
+  "block_state_property": "color",
+  "cases": [
+   {
+    "when": "burgundy",
+    "model": {
+     "type": "minecraft:composite",
+     "models": [
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/velvet_sofa/burgundy_seat"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/velvet_sofa/burgundy_arm_l"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/velvet_sofa/burgundy_arm_r"
+      }
+     ]
+    }
+   },
+   {
+    "when": "emerald",
+    "model": {
+     "type": "minecraft:composite",
+     "models": [
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/velvet_sofa/emerald_seat"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/velvet_sofa/emerald_arm_l"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/velvet_sofa/emerald_arm_r"
+      }
+     ]
+    }
+   },
+   {
+    "when": "navy",
+    "model": {
+     "type": "minecraft:composite",
+     "models": [
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/velvet_sofa/navy_seat"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/velvet_sofa/navy_arm_l"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/velvet_sofa/navy_arm_r"
+      }
+     ]
+    }
+   },
+   {
+    "when": "black",
+    "model": {
+     "type": "minecraft:composite",
+     "models": [
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/velvet_sofa/black_seat"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/velvet_sofa/black_arm_l"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/velvet_sofa/black_arm_r"
+      }
+     ]
+    }
+   },
+   {
+    "when": "cream",
+    "model": {
+     "type": "minecraft:composite",
+     "models": [
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/velvet_sofa/cream_seat"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/velvet_sofa/cream_arm_l"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/velvet_sofa/cream_arm_r"
+      }
+     ]
+    }
+   }
+  ],
+  "fallback": {
+   "type": "minecraft:composite",
+   "models": [
+    {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:block/decor/velvet_sofa/burgundy_seat"
+    },
+    {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:block/decor/velvet_sofa/burgundy_arm_l"
+    },
+    {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:block/decor/velvet_sofa/burgundy_arm_r"
+    }
+   ]
+  }
+ }
+}

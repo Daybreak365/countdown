@@ -1,0 +1,729 @@
+{
+ "variants": {
+  "": {
+   "fabric:type": "newyearcountdown:connected",
+   "parts": [
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/ball_red_side",
+     "when": {
+      "kind": "ball_red",
+      "north": "true"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/ball_red_side",
+     "when": {
+      "kind": "ball_red",
+      "east": "true"
+     },
+     "turn": 1
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/ball_red_side",
+     "when": {
+      "kind": "ball_red",
+      "south": "true"
+     },
+     "turn": 2
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/ball_red_side",
+     "when": {
+      "kind": "ball_red",
+      "west": "true"
+     },
+     "turn": 3
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/ball_red_up",
+     "when": {
+      "kind": "ball_red",
+      "up": "true"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/ball_red_down",
+     "when": {
+      "kind": "ball_red",
+      "down": "true"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/ball_green_side",
+     "when": {
+      "kind": "ball_green",
+      "north": "true"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/ball_green_side",
+     "when": {
+      "kind": "ball_green",
+      "east": "true"
+     },
+     "turn": 1
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/ball_green_side",
+     "when": {
+      "kind": "ball_green",
+      "south": "true"
+     },
+     "turn": 2
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/ball_green_side",
+     "when": {
+      "kind": "ball_green",
+      "west": "true"
+     },
+     "turn": 3
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/ball_green_up",
+     "when": {
+      "kind": "ball_green",
+      "up": "true"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/ball_green_down",
+     "when": {
+      "kind": "ball_green",
+      "down": "true"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/ball_gold_side",
+     "when": {
+      "kind": "ball_gold",
+      "north": "true"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/ball_gold_side",
+     "when": {
+      "kind": "ball_gold",
+      "east": "true"
+     },
+     "turn": 1
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/ball_gold_side",
+     "when": {
+      "kind": "ball_gold",
+      "south": "true"
+     },
+     "turn": 2
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/ball_gold_side",
+     "when": {
+      "kind": "ball_gold",
+      "west": "true"
+     },
+     "turn": 3
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/ball_gold_up",
+     "when": {
+      "kind": "ball_gold",
+      "up": "true"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/ball_gold_down",
+     "when": {
+      "kind": "ball_gold",
+      "down": "true"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/ball_silver_side",
+     "when": {
+      "kind": "ball_silver",
+      "north": "true"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/ball_silver_side",
+     "when": {
+      "kind": "ball_silver",
+      "east": "true"
+     },
+     "turn": 1
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/ball_silver_side",
+     "when": {
+      "kind": "ball_silver",
+      "south": "true"
+     },
+     "turn": 2
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/ball_silver_side",
+     "when": {
+      "kind": "ball_silver",
+      "west": "true"
+     },
+     "turn": 3
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/ball_silver_up",
+     "when": {
+      "kind": "ball_silver",
+      "up": "true"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/ball_silver_down",
+     "when": {
+      "kind": "ball_silver",
+      "down": "true"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/ball_blue_side",
+     "when": {
+      "kind": "ball_blue",
+      "north": "true"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/ball_blue_side",
+     "when": {
+      "kind": "ball_blue",
+      "east": "true"
+     },
+     "turn": 1
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/ball_blue_side",
+     "when": {
+      "kind": "ball_blue",
+      "south": "true"
+     },
+     "turn": 2
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/ball_blue_side",
+     "when": {
+      "kind": "ball_blue",
+      "west": "true"
+     },
+     "turn": 3
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/ball_blue_up",
+     "when": {
+      "kind": "ball_blue",
+      "up": "true"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/ball_blue_down",
+     "when": {
+      "kind": "ball_blue",
+      "down": "true"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/matte_red_side",
+     "when": {
+      "kind": "matte_red",
+      "north": "true"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/matte_red_side",
+     "when": {
+      "kind": "matte_red",
+      "east": "true"
+     },
+     "turn": 1
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/matte_red_side",
+     "when": {
+      "kind": "matte_red",
+      "south": "true"
+     },
+     "turn": 2
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/matte_red_side",
+     "when": {
+      "kind": "matte_red",
+      "west": "true"
+     },
+     "turn": 3
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/matte_red_up",
+     "when": {
+      "kind": "matte_red",
+      "up": "true"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/matte_red_down",
+     "when": {
+      "kind": "matte_red",
+      "down": "true"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/matte_green_side",
+     "when": {
+      "kind": "matte_green",
+      "north": "true"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/matte_green_side",
+     "when": {
+      "kind": "matte_green",
+      "east": "true"
+     },
+     "turn": 1
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/matte_green_side",
+     "when": {
+      "kind": "matte_green",
+      "south": "true"
+     },
+     "turn": 2
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/matte_green_side",
+     "when": {
+      "kind": "matte_green",
+      "west": "true"
+     },
+     "turn": 3
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/matte_green_up",
+     "when": {
+      "kind": "matte_green",
+      "up": "true"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/matte_green_down",
+     "when": {
+      "kind": "matte_green",
+      "down": "true"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/matte_gold_side",
+     "when": {
+      "kind": "matte_gold",
+      "north": "true"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/matte_gold_side",
+     "when": {
+      "kind": "matte_gold",
+      "east": "true"
+     },
+     "turn": 1
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/matte_gold_side",
+     "when": {
+      "kind": "matte_gold",
+      "south": "true"
+     },
+     "turn": 2
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/matte_gold_side",
+     "when": {
+      "kind": "matte_gold",
+      "west": "true"
+     },
+     "turn": 3
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/matte_gold_up",
+     "when": {
+      "kind": "matte_gold",
+      "up": "true"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/matte_gold_down",
+     "when": {
+      "kind": "matte_gold",
+      "down": "true"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/matte_silver_side",
+     "when": {
+      "kind": "matte_silver",
+      "north": "true"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/matte_silver_side",
+     "when": {
+      "kind": "matte_silver",
+      "east": "true"
+     },
+     "turn": 1
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/matte_silver_side",
+     "when": {
+      "kind": "matte_silver",
+      "south": "true"
+     },
+     "turn": 2
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/matte_silver_side",
+     "when": {
+      "kind": "matte_silver",
+      "west": "true"
+     },
+     "turn": 3
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/matte_silver_up",
+     "when": {
+      "kind": "matte_silver",
+      "up": "true"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/matte_silver_down",
+     "when": {
+      "kind": "matte_silver",
+      "down": "true"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/matte_blue_side",
+     "when": {
+      "kind": "matte_blue",
+      "north": "true"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/matte_blue_side",
+     "when": {
+      "kind": "matte_blue",
+      "east": "true"
+     },
+     "turn": 1
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/matte_blue_side",
+     "when": {
+      "kind": "matte_blue",
+      "south": "true"
+     },
+     "turn": 2
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/matte_blue_side",
+     "when": {
+      "kind": "matte_blue",
+      "west": "true"
+     },
+     "turn": 3
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/matte_blue_up",
+     "when": {
+      "kind": "matte_blue",
+      "up": "true"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/matte_blue_down",
+     "when": {
+      "kind": "matte_blue",
+      "down": "true"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/bell_side",
+     "when": {
+      "kind": "bell",
+      "north": "true"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/bell_side",
+     "when": {
+      "kind": "bell",
+      "east": "true"
+     },
+     "turn": 1
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/bell_side",
+     "when": {
+      "kind": "bell",
+      "south": "true"
+     },
+     "turn": 2
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/bell_side",
+     "when": {
+      "kind": "bell",
+      "west": "true"
+     },
+     "turn": 3
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/bell_up",
+     "when": {
+      "kind": "bell",
+      "up": "true"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/bell_down",
+     "when": {
+      "kind": "bell",
+      "down": "true"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/ribbon_side",
+     "when": {
+      "kind": "ribbon",
+      "north": "true"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/ribbon_side",
+     "when": {
+      "kind": "ribbon",
+      "east": "true"
+     },
+     "turn": 1
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/ribbon_side",
+     "when": {
+      "kind": "ribbon",
+      "south": "true"
+     },
+     "turn": 2
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/ribbon_side",
+     "when": {
+      "kind": "ribbon",
+      "west": "true"
+     },
+     "turn": 3
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/ribbon_up",
+     "when": {
+      "kind": "ribbon",
+      "up": "true"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/ribbon_down",
+     "when": {
+      "kind": "ribbon",
+      "down": "true"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/snowflake_side",
+     "when": {
+      "kind": "snowflake",
+      "north": "true"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/snowflake_side",
+     "when": {
+      "kind": "snowflake",
+      "east": "true"
+     },
+     "turn": 1
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/snowflake_side",
+     "when": {
+      "kind": "snowflake",
+      "south": "true"
+     },
+     "turn": 2
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/snowflake_side",
+     "when": {
+      "kind": "snowflake",
+      "west": "true"
+     },
+     "turn": 3
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/snowflake_up",
+     "when": {
+      "kind": "snowflake",
+      "up": "true"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/snowflake_down",
+     "when": {
+      "kind": "snowflake",
+      "down": "true"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/candy_cane_side",
+     "when": {
+      "kind": "candy_cane",
+      "north": "true"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/candy_cane_side",
+     "when": {
+      "kind": "candy_cane",
+      "east": "true"
+     },
+     "turn": 1
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/candy_cane_side",
+     "when": {
+      "kind": "candy_cane",
+      "south": "true"
+     },
+     "turn": 2
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/candy_cane_side",
+     "when": {
+      "kind": "candy_cane",
+      "west": "true"
+     },
+     "turn": 3
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/candy_cane_up",
+     "when": {
+      "kind": "candy_cane",
+      "up": "true"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/candy_cane_down",
+     "when": {
+      "kind": "candy_cane",
+      "down": "true"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/star_side",
+     "when": {
+      "kind": "star",
+      "north": "true"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/star_side",
+     "when": {
+      "kind": "star",
+      "east": "true"
+     },
+     "turn": 1
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/star_side",
+     "when": {
+      "kind": "star",
+      "south": "true"
+     },
+     "turn": 2
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/star_side",
+     "when": {
+      "kind": "star",
+      "west": "true"
+     },
+     "turn": 3
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/star_up",
+     "when": {
+      "kind": "star",
+      "up": "true"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/star_down",
+     "when": {
+      "kind": "star",
+      "down": "true"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/light_side",
+     "when": {
+      "kind": "light",
+      "north": "true"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/light_side",
+     "when": {
+      "kind": "light",
+      "east": "true"
+     },
+     "turn": 1
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/light_side",
+     "when": {
+      "kind": "light",
+      "south": "true"
+     },
+     "turn": 2
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/light_side",
+     "when": {
+      "kind": "light",
+      "west": "true"
+     },
+     "turn": 3
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/light_up",
+     "when": {
+      "kind": "light",
+      "up": "true"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/tree_ornament/light_down",
+     "when": {
+      "kind": "light",
+      "down": "true"
+     }
+    }
+   ]
+  }
+ }
+}

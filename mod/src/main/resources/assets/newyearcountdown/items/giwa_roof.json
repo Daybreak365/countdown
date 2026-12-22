@@ -1,0 +1,41 @@
+{
+ "model": {
+  "type": "minecraft:select",
+  "property": "minecraft:block_state",
+  "block_state_property": "piece",
+  "cases": [
+   {
+    "when": "slope",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:block/decor/giwa_roof/slope"
+    }
+   },
+   {
+    "when": "eave",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:item/decor/giwa_roof/1_0"
+    }
+   },
+   {
+    "when": "ridge",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:block/decor/giwa_roof/ridge"
+    }
+   },
+   {
+    "when": "flat",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:block/decor/giwa_roof/flat"
+    }
+   }
+  ],
+  "fallback": {
+   "type": "minecraft:model",
+   "model": "newyearcountdown:block/decor/giwa_roof/slope"
+  }
+ }
+}

@@ -1,0 +1,27 @@
+{
+ "model": {
+  "type": "minecraft:select",
+  "property": "minecraft:block_state",
+  "block_state_property": "snowy",
+  "cases": [
+   {
+    "when": "false",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:item/decor/picnic_table/0"
+    }
+   },
+   {
+    "when": "true",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:item/decor/picnic_table/1"
+    }
+   }
+  ],
+  "fallback": {
+   "type": "minecraft:model",
+   "model": "newyearcountdown:item/decor/picnic_table/0"
+  }
+ }
+}

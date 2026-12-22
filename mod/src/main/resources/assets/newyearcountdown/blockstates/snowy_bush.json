@@ -1,0 +1,33 @@
+{
+ "variants": {
+  "": {
+   "fabric:type": "newyearcountdown:connected",
+   "parts": [
+    {
+     "model": "newyearcountdown:block/decor/snowy_bush/round",
+     "when": {
+      "kind": "round"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/snowy_bush/holly",
+     "when": {
+      "kind": "holly"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/snowy_bush/hedge",
+     "when": {
+      "kind": "hedge"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/snowy_bush/cone",
+     "when": {
+      "kind": "cone"
+     }
+    }
+   ]
+  }
+ }
+}

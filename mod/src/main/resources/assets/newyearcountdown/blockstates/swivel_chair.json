@@ -1,0 +1,27 @@
+{
+ "variants": {
+  "": {
+   "fabric:type": "newyearcountdown:connected",
+   "parts": [
+    {
+     "model": "newyearcountdown:block/decor/swivel_chair/black",
+     "when": {
+      "color": "black"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/swivel_chair/red",
+     "when": {
+      "color": "red"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/swivel_chair/white",
+     "when": {
+      "color": "white"
+     }
+    }
+   ]
+  }
+ }
+}

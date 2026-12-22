@@ -1,0 +1,39 @@
+{
+ "variants": {
+  "": {
+   "fabric:type": "newyearcountdown:connected",
+   "parts": [
+    {
+     "model": "newyearcountdown:block/decor/lounge_armchair/burgundy",
+     "when": {
+      "color": "burgundy"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/lounge_armchair/emerald",
+     "when": {
+      "color": "emerald"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/lounge_armchair/navy",
+     "when": {
+      "color": "navy"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/lounge_armchair/black",
+     "when": {
+      "color": "black"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/lounge_armchair/cream",
+     "when": {
+      "color": "cream"
+     }
+    }
+   ]
+  }
+ }
+}

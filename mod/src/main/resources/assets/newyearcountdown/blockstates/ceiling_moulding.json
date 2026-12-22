@@ -1,0 +1,249 @@
+{
+ "variants": {
+  "": {
+   "fabric:type": "newyearcountdown:connected",
+   "parts": [
+    {
+     "model": "newyearcountdown:block/decor/ceiling_moulding/white",
+     "when": {
+      "finish": "white",
+      "lit": "true"
+     },
+     "near": "!inner_left,!inner_right,!outer_left,!outer_right"
+    },
+    {
+     "model": "newyearcountdown:block/decor/ceiling_moulding/white_inner_r",
+     "when": {
+      "finish": "white",
+      "lit": "true"
+     },
+     "near": "inner_right"
+    },
+    {
+     "model": "newyearcountdown:block/decor/ceiling_moulding/white_inner_l",
+     "when": {
+      "finish": "white",
+      "lit": "true"
+     },
+     "near": "inner_left,!inner_right"
+    },
+    {
+     "model": "newyearcountdown:block/decor/ceiling_moulding/white_outer_r",
+     "when": {
+      "finish": "white",
+      "lit": "true"
+     },
+     "near": "outer_right,!inner_right,!inner_left"
+    },
+    {
+     "model": "newyearcountdown:block/decor/ceiling_moulding/white_outer_l",
+     "when": {
+      "finish": "white",
+      "lit": "true"
+     },
+     "near": "outer_left,!outer_right,!inner_right,!inner_left"
+    },
+    {
+     "model": "newyearcountdown:block/decor/ceiling_moulding/white_off",
+     "when": {
+      "finish": "white",
+      "lit": "false"
+     },
+     "near": "!inner_left,!inner_right,!outer_left,!outer_right"
+    },
+    {
+     "model": "newyearcountdown:block/decor/ceiling_moulding/white_off_inner_r",
+     "when": {
+      "finish": "white",
+      "lit": "false"
+     },
+     "near": "inner_right"
+    },
+    {
+     "model": "newyearcountdown:block/decor/ceiling_moulding/white_off_inner_l",
+     "when": {
+      "finish": "white",
+      "lit": "false"
+     },
+     "near": "inner_left,!inner_right"
+    },
+    {
+     "model": "newyearcountdown:block/decor/ceiling_moulding/white_off_outer_r",
+     "when": {
+      "finish": "white",
+      "lit": "false"
+     },
+     "near": "outer_right,!inner_right,!inner_left"
+    },
+    {
+     "model": "newyearcountdown:block/decor/ceiling_moulding/white_off_outer_l",
+     "when": {
+      "finish": "white",
+      "lit": "false"
+     },
+     "near": "outer_left,!outer_right,!inner_right,!inner_left"
+    },
+    {
+     "model": "newyearcountdown:block/decor/ceiling_moulding/gold",
+     "when": {
+      "finish": "gold",
+      "lit": "true"
+     },
+     "near": "!inner_left,!inner_right,!outer_left,!outer_right"
+    },
+    {
+     "model": "newyearcountdown:block/decor/ceiling_moulding/gold_inner_r",
+     "when": {
+      "finish": "gold",
+      "lit": "true"
+     },
+     "near": "inner_right"
+    },
+    {
+     "model": "newyearcountdown:block/decor/ceiling_moulding/gold_inner_l",
+     "when": {
+      "finish": "gold",
+      "lit": "true"
+     },
+     "near": "inner_left,!inner_right"
+    },
+    {
+     "model": "newyearcountdown:block/decor/ceiling_moulding/gold_outer_r",
+     "when": {
+      "finish": "gold",
+      "lit": "true"
+     },
+     "near": "outer_right,!inner_right,!inner_left"
+    },
+    {
+     "model": "newyearcountdown:block/decor/ceiling_moulding/gold_outer_l",
+     "when": {
+      "finish": "gold",
+      "lit": "true"
+     },
+     "near": "outer_left,!outer_right,!inner_right,!inner_left"
+    },
+    {
+     "model": "newyearcountdown:block/decor/ceiling_moulding/gold_off",
+     "when": {
+      "finish": "gold",
+      "lit": "false"
+     },
+     "near": "!inner_left,!inner_right,!outer_left,!outer_right"
+    },
+    {
+     "model": "newyearcountdown:block/decor/ceiling_moulding/gold_off_inner_r",
+     "when": {
+      "finish": "gold",
+      "lit": "false"
+     },
+     "near": "inner_right"
+    },
+    {
+     "model": "newyearcountdown:block/decor/ceiling_moulding/gold_off_inner_l",
+     "when": {
+      "finish": "gold",
+      "lit": "false"
+     },
+     "near": "inner_left,!inner_right"
+    },
+    {
+     "model": "newyearcountdown:block/decor/ceiling_moulding/gold_off_outer_r",
+     "when": {
+      "finish": "gold",
+      "lit": "false"
+     },
+     "near": "outer_right,!inner_right,!inner_left"
+    },
+    {
+     "model": "newyearcountdown:block/decor/ceiling_moulding/gold_off_outer_l",
+     "when": {
+      "finish": "gold",
+      "lit": "false"
+     },
+     "near": "outer_left,!outer_right,!inner_right,!inner_left"
+    },
+    {
+     "model": "newyearcountdown:block/decor/ceiling_moulding/walnut",
+     "when": {
+      "finish": "walnut",
+      "lit": "true"
+     },
+     "near": "!inner_left,!inner_right,!outer_left,!outer_right"
+    },
+    {
+     "model": "newyearcountdown:block/decor/ceiling_moulding/walnut_inner_r",
+     "when": {
+      "finish": "walnut",
+      "lit": "true"
+     },
+     "near": "inner_right"
+    },
+    {
+     "model": "newyearcountdown:block/decor/ceiling_moulding/walnut_inner_l",
+     "when": {
+      "finish": "walnut",
+      "lit": "true"
+     },
+     "near": "inner_left,!inner_right"
+    },
+    {
+     "model": "newyearcountdown:block/decor/ceiling_moulding/walnut_outer_r",
+     "when": {
+      "finish": "walnut",
+      "lit": "true"
+     },
+     "near": "outer_right,!inner_right,!inner_left"
+    },
+    {
+     "model": "newyearcountdown:block/decor/ceiling_moulding/walnut_outer_l",
+     "when": {
+      "finish": "walnut",
+      "lit": "true"
+     },
+     "near": "outer_left,!outer_right,!inner_right,!inner_left"
+    },
+    {
+     "model": "newyearcountdown:block/decor/ceiling_moulding/walnut_off",
+     "when": {
+      "finish": "walnut",
+      "lit": "false"
+     },
+     "near": "!inner_left,!inner_right,!outer_left,!outer_right"
+    },
+    {
+     "model": "newyearcountdown:block/decor/ceiling_moulding/walnut_off_inner_r",
+     "when": {
+      "finish": "walnut",
+      "lit": "false"
+     },
+     "near": "inner_right"
+    },
+    {
+     "model": "newyearcountdown:block/decor/ceiling_moulding/walnut_off_inner_l",
+     "when": {
+      "finish": "walnut",
+      "lit": "false"
+     },
+     "near": "inner_left,!inner_right"
+    },
+    {
+     "model": "newyearcountdown:block/decor/ceiling_moulding/walnut_off_outer_r",
+     "when": {
+      "finish": "walnut",
+      "lit": "false"
+     },
+     "near": "outer_right,!inner_right,!inner_left"
+    },
+    {
+     "model": "newyearcountdown:block/decor/ceiling_moulding/walnut_off_outer_l",
+     "when": {
+      "finish": "walnut",
+      "lit": "false"
+     },
+     "near": "outer_left,!outer_right,!inner_right,!inner_left"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,1 @@
+{"parent":"minecraft:block/block","textures":{"t0":"newyearcountdown:block/decor/mat/hanji","particle":"newyearcountdown:block/decor/mat/hanji"},"elements":[{"from":[0,0,7.8],"to":[16,16,8.2],"faces":{"north":{"uv":[0.0,0.0,16.0,16.0],"texture":"#t0"},"south":{"uv":[0.0,0.0,16.0,16.0],"texture":"#t0"}},"light_emission":12,"shade":false}]}

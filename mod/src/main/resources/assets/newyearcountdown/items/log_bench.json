@@ -1,0 +1,70 @@
+{
+ "model": {
+  "type": "minecraft:select",
+  "property": "minecraft:block_state",
+  "block_state_property": "snowy",
+  "cases": [
+   {
+    "when": "false",
+    "model": {
+     "type": "minecraft:composite",
+     "models": [
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/log_bench/log"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/log_bench/leg_l"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/log_bench/leg_r"
+      }
+     ]
+    }
+   },
+   {
+    "when": "true",
+    "model": {
+     "type": "minecraft:composite",
+     "models": [
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/log_bench/log"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/log_bench/leg_l"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/log_bench/leg_r"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/log_bench/snow"
+      }
+     ]
+    }
+   }
+  ],
+  "fallback": {
+   "type": "minecraft:composite",
+   "models": [
+    {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:block/decor/log_bench/log"
+    },
+    {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:block/decor/log_bench/leg_l"
+    },
+    {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:block/decor/log_bench/leg_r"
+    }
+   ]
+  }
+ }
+}

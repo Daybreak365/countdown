@@ -1,0 +1,118 @@
+{
+ "model": {
+  "type": "minecraft:select",
+  "property": "minecraft:block_state",
+  "block_state_property": "style",
+  "cases": [
+   {
+    "when": "swag",
+    "model": {
+     "type": "minecraft:select",
+     "property": "minecraft:block_state",
+     "block_state_property": "lit",
+     "cases": [
+      {
+       "when": "true",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/pine_garland/0_0"
+       }
+      },
+      {
+       "when": "false",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:item/decor/pine_garland/1_0"
+       }
+      }
+     ],
+     "fallback": {
+      "type": "minecraft:model",
+      "model": "newyearcountdown:item/decor/pine_garland/0_0"
+     }
+    }
+   },
+   {
+    "when": "straight",
+    "model": {
+     "type": "minecraft:select",
+     "property": "minecraft:block_state",
+     "block_state_property": "lit",
+     "cases": [
+      {
+       "when": "true",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/pine_garland/straight_lit"
+       }
+      },
+      {
+       "when": "false",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/pine_garland/straight"
+       }
+      }
+     ],
+     "fallback": {
+      "type": "minecraft:model",
+      "model": "newyearcountdown:block/decor/pine_garland/straight_lit"
+     }
+    }
+   },
+   {
+    "when": "rail",
+    "model": {
+     "type": "minecraft:select",
+     "property": "minecraft:block_state",
+     "block_state_property": "lit",
+     "cases": [
+      {
+       "when": "true",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/pine_garland/rail_lit"
+       }
+      },
+      {
+       "when": "false",
+       "model": {
+        "type": "minecraft:model",
+        "model": "newyearcountdown:block/decor/pine_garland/rail"
+       }
+      }
+     ],
+     "fallback": {
+      "type": "minecraft:model",
+      "model": "newyearcountdown:block/decor/pine_garland/rail_lit"
+     }
+    }
+   }
+  ],
+  "fallback": {
+   "type": "minecraft:select",
+   "property": "minecraft:block_state",
+   "block_state_property": "lit",
+   "cases": [
+    {
+     "when": "true",
+     "model": {
+      "type": "minecraft:model",
+      "model": "newyearcountdown:item/decor/pine_garland/0_0"
+     }
+    },
+    {
+     "when": "false",
+     "model": {
+      "type": "minecraft:model",
+      "model": "newyearcountdown:item/decor/pine_garland/1_0"
+     }
+    }
+   ],
+   "fallback": {
+    "type": "minecraft:model",
+    "model": "newyearcountdown:item/decor/pine_garland/0_0"
+   }
+  }
+ }
+}

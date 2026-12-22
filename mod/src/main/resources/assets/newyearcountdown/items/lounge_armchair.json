@@ -1,0 +1,48 @@
+{
+ "model": {
+  "type": "minecraft:select",
+  "property": "minecraft:block_state",
+  "block_state_property": "color",
+  "cases": [
+   {
+    "when": "emerald",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:block/decor/lounge_armchair/emerald"
+    }
+   },
+   {
+    "when": "burgundy",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:block/decor/lounge_armchair/burgundy"
+    }
+   },
+   {
+    "when": "navy",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:block/decor/lounge_armchair/navy"
+    }
+   },
+   {
+    "when": "black",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:block/decor/lounge_armchair/black"
+    }
+   },
+   {
+    "when": "cream",
+    "model": {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:block/decor/lounge_armchair/cream"
+    }
+   }
+  ],
+  "fallback": {
+   "type": "minecraft:model",
+   "model": "newyearcountdown:block/decor/lounge_armchair/emerald"
+  }
+ }
+}

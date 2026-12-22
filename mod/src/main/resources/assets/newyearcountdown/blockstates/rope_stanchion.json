@@ -1,0 +1,27 @@
+{
+ "variants": {
+  "": {
+   "fabric:type": "newyearcountdown:connected",
+   "parts": [
+    {
+     "model": "newyearcountdown:block/decor/rope_stanchion/gold",
+     "when": {
+      "finish": "gold"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/rope_stanchion/chrome",
+     "when": {
+      "finish": "chrome"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/rope_stanchion/black",
+     "when": {
+      "finish": "black"
+     }
+    }
+   ]
+  }
+ }
+}

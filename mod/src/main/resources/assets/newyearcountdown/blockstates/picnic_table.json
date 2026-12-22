@@ -1,0 +1,61 @@
+{
+ "variants": {
+  "": {
+   "fabric:type": "newyearcountdown:connected",
+   "parts": [
+    {
+     "model": "newyearcountdown:block/decor/picnic_table/table_0",
+     "when": {
+      "part": "0"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/picnic_table/table_1",
+     "when": {
+      "part": "1"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/picnic_table/table_2",
+     "when": {
+      "part": "2"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/picnic_table/table_3",
+     "when": {
+      "part": "3"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/picnic_table/snow_0",
+     "when": {
+      "snowy": "true",
+      "part": "0"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/picnic_table/snow_1",
+     "when": {
+      "snowy": "true",
+      "part": "1"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/picnic_table/snow_2",
+     "when": {
+      "snowy": "true",
+      "part": "2"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/picnic_table/snow_3",
+     "when": {
+      "snowy": "true",
+      "part": "3"
+     }
+    }
+   ]
+  }
+ }
+}

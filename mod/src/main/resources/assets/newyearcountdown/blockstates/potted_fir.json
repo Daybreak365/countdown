@@ -1,0 +1,42 @@
+{
+ "variants": {
+  "": {
+   "fabric:type": "newyearcountdown:connected",
+   "parts": [
+    {
+     "model": "newyearcountdown:block/decor/potted_fir/tree"
+    },
+    {
+     "model": "newyearcountdown:block/decor/potted_fir/pot_terracotta",
+     "when": {
+      "pot": "terracotta"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/potted_fir/pot_basket",
+     "when": {
+      "pot": "basket"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/potted_fir/pot_black",
+     "when": {
+      "pot": "black"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/potted_fir/snow",
+     "when": {
+      "snowy": "true"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/potted_fir/lights",
+     "when": {
+      "lit": "true"
+     }
+    }
+   ]
+  }
+ }
+}

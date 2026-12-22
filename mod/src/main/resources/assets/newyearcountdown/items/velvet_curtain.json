@@ -1,0 +1,126 @@
+{
+ "model": {
+  "type": "minecraft:select",
+  "property": "minecraft:block_state",
+  "block_state_property": "color",
+  "cases": [
+   {
+    "when": "burgundy",
+    "model": {
+     "type": "minecraft:composite",
+     "models": [
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/velvet_curtain/burgundy"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/velvet_curtain/burgundy_top"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/velvet_curtain/burgundy_hem"
+      }
+     ]
+    }
+   },
+   {
+    "when": "navy",
+    "model": {
+     "type": "minecraft:composite",
+     "models": [
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/velvet_curtain/navy"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/velvet_curtain/navy_top"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/velvet_curtain/navy_hem"
+      }
+     ]
+    }
+   },
+   {
+    "when": "emerald",
+    "model": {
+     "type": "minecraft:composite",
+     "models": [
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/velvet_curtain/emerald"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/velvet_curtain/emerald_top"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/velvet_curtain/emerald_hem"
+      }
+     ]
+    }
+   },
+   {
+    "when": "black",
+    "model": {
+     "type": "minecraft:composite",
+     "models": [
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/velvet_curtain/black"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/velvet_curtain/black_top"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/velvet_curtain/black_hem"
+      }
+     ]
+    }
+   },
+   {
+    "when": "red",
+    "model": {
+     "type": "minecraft:composite",
+     "models": [
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/velvet_curtain/red"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/velvet_curtain/red_top"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "newyearcountdown:block/decor/velvet_curtain/red_hem"
+      }
+     ]
+    }
+   }
+  ],
+  "fallback": {
+   "type": "minecraft:composite",
+   "models": [
+    {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:block/decor/velvet_curtain/burgundy"
+    },
+    {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:block/decor/velvet_curtain/burgundy_top"
+    },
+    {
+     "type": "minecraft:model",
+     "model": "newyearcountdown:block/decor/velvet_curtain/burgundy_hem"
+    }
+   ]
+  }
+ }
+}

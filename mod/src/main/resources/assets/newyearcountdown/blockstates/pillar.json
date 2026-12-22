@@ -1,0 +1,69 @@
+{
+ "variants": {
+  "": {
+   "fabric:type": "newyearcountdown:connected",
+   "parts": [
+    {
+     "model": "newyearcountdown:block/decor/pillar/brass_shaft",
+     "when": {
+      "material": "brass"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/pillar/brass_base",
+     "when": {
+      "material": "brass"
+     },
+     "near": "!down"
+    },
+    {
+     "model": "newyearcountdown:block/decor/pillar/brass_cap",
+     "when": {
+      "material": "brass"
+     },
+     "near": "!up"
+    },
+    {
+     "model": "newyearcountdown:block/decor/pillar/black_marble_shaft",
+     "when": {
+      "material": "black_marble"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/pillar/black_marble_base",
+     "when": {
+      "material": "black_marble"
+     },
+     "near": "!down"
+    },
+    {
+     "model": "newyearcountdown:block/decor/pillar/black_marble_cap",
+     "when": {
+      "material": "black_marble"
+     },
+     "near": "!up"
+    },
+    {
+     "model": "newyearcountdown:block/decor/pillar/white_marble_shaft",
+     "when": {
+      "material": "white_marble"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/pillar/white_marble_base",
+     "when": {
+      "material": "white_marble"
+     },
+     "near": "!down"
+    },
+    {
+     "model": "newyearcountdown:block/decor/pillar/white_marble_cap",
+     "when": {
+      "material": "white_marble"
+     },
+     "near": "!up"
+    }
+   ]
+  }
+ }
+}

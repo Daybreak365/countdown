@@ -1,0 +1,61 @@
+{
+ "variants": {
+  "": {
+   "fabric:type": "newyearcountdown:connected",
+   "parts": [
+    {
+     "model": "newyearcountdown:block/decor/munsal_window/paper",
+     "when": {
+      "lit": "true"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/munsal_window/paper_off",
+     "when": {
+      "lit": "false"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/munsal_window/grid",
+     "when": {
+      "pattern": "grid"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/munsal_window/diamond",
+     "when": {
+      "pattern": "diamond"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/munsal_window/band",
+     "when": {
+      "pattern": "band"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/munsal_window/flower",
+     "when": {
+      "pattern": "flower"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/munsal_window/frame_l",
+     "near": "!left"
+    },
+    {
+     "model": "newyearcountdown:block/decor/munsal_window/frame_r",
+     "near": "!right"
+    },
+    {
+     "model": "newyearcountdown:block/decor/munsal_window/frame_t",
+     "near": "!up"
+    },
+    {
+     "model": "newyearcountdown:block/decor/munsal_window/frame_b",
+     "near": "!down"
+    }
+   ]
+  }
+ }
+}

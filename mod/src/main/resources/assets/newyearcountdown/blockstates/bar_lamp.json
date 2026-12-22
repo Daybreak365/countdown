@@ -1,0 +1,51 @@
+{
+ "variants": {
+  "": {
+   "fabric:type": "newyearcountdown:connected",
+   "parts": [
+    {
+     "model": "newyearcountdown:block/decor/bar_lamp/brass",
+     "when": {
+      "lit": "true",
+      "design": "brass"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/bar_lamp/crystal",
+     "when": {
+      "lit": "true",
+      "design": "crystal"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/bar_lamp/candle",
+     "when": {
+      "lit": "true",
+      "design": "candle"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/bar_lamp/brass_off",
+     "when": {
+      "lit": "false",
+      "design": "brass"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/bar_lamp/crystal_off",
+     "when": {
+      "lit": "false",
+      "design": "crystal"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/bar_lamp/candle_off",
+     "when": {
+      "lit": "false",
+      "design": "candle"
+     }
+    }
+   ]
+  }
+ }
+}

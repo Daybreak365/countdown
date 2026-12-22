@@ -1,0 +1,33 @@
+{
+ "variants": {
+  "": {
+   "fabric:type": "newyearcountdown:connected",
+   "parts": [
+    {
+     "model": "newyearcountdown:block/decor/dancheong_block/beam",
+     "when": {
+      "pattern": "beam"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/dancheong_block/flower",
+     "when": {
+      "pattern": "flower"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/dancheong_block/wave",
+     "when": {
+      "pattern": "wave"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/dancheong_block/pillar",
+     "when": {
+      "pattern": "pillar"
+     }
+    }
+   ]
+  }
+ }
+}

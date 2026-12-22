@@ -1,0 +1,18 @@
+{
+ "variants": {
+  "": {
+   "fabric:type": "newyearcountdown:connected",
+   "parts": [
+    {
+     "model": "newyearcountdown:block/decor/firewood_stack/logs"
+    },
+    {
+     "model": "newyearcountdown:block/decor/firewood_stack/snow",
+     "when": {
+      "snowy": "true"
+     }
+    }
+   ]
+  }
+ }
+}

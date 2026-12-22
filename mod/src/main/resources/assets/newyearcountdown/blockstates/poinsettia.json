@@ -1,0 +1,27 @@
+{
+ "variants": {
+  "": {
+   "fabric:type": "newyearcountdown:connected",
+   "parts": [
+    {
+     "model": "newyearcountdown:block/decor/poinsettia/red",
+     "when": {
+      "color": "red"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/poinsettia/white",
+     "when": {
+      "color": "white"
+     }
+    },
+    {
+     "model": "newyearcountdown:block/decor/poinsettia/pink",
+     "when": {
+      "color": "pink"
+     }
+    }
+   ]
+  }
+ }
+}
