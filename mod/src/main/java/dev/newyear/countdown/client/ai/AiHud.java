@@ -161,6 +161,9 @@ public final class AiHud {
         if (AiClientState.firstInteraction() != null) {
             msg = Josa.iGa(spirit) + " 대답을 기다린다" + key;
             color = WishUi.WARNING;
+        } else if (AiClientState.rescueOffer) {
+            msg = Josa.iGa(spirit) + " 칩을 건네려 한다" + key;
+            color = WishUi.WARNING;
         } else if (AiClientState.unread > 0) {
             msg = spirit + "의 말 " + AiClientState.unread + key;
         } else if (AiClientState.thinking) {

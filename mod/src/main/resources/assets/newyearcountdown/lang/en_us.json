@@ -616,6 +616,7 @@
   "casino.newyearcountdown.claim.starter": "Welcome to the winter casino! You got %s in starter chips",
   "casino.newyearcountdown.claim.used": "The free chips are a one-time gift. Trade materials for chips at the chip exchange",
   "casino.newyearcountdown.rescue": "%1$s handed you %3$s × %2$s (%4$s in chips)",
+  "casino.newyearcountdown.rescue.offer": "%2$s × %1$s (%3$s in chips)",
   "wish.newyearcountdown.rescue.1": "You have lost all your chips. That must hurt.",
   "wish.newyearcountdown.rescue.2": "Do not be too hard on yourself. Everyone has days when luck stays away.",
   "wish.newyearcountdown.rescue.3": "I do not want you to end the year empty-handed. Here, take this.",

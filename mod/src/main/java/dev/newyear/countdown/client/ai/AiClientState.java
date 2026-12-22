@@ -6,6 +6,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.newyear.countdown.ai.net.AiPackets;
+import dev.newyear.countdown.casino.CasinoRescue;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.sounds.SoundEvents;
@@ -125,6 +126,13 @@ public final class AiClientState {
     public static long thinkingSince;
     public static final List<String> quick = new ArrayList<>();
     public static boolean expectReply;
+    /** 파산 구제의 정해진 대사. 서버의 대화 기록에는 없으므로 대화를 다시 받아도 뒤에 붙여 남긴다 (내가 말하면 비운다). */
+    private static final List<Line> rescue = new ArrayList<>();
+    private static long rescueUntil;
+    /** 이번 대사로 창을 이미 띄웠다 (닫으면 다시 띄우지 않는다). */
+    private static boolean rescueShown;
+    /** 첫눈이 칩을 내밀고 [수령] 을 기다린다. */
+    public static boolean rescueOffer;
     /** 화면이 닫혀 있는 동안 도착한 정령의 말 수. */
     public static int unread;
 
@@ -144,6 +152,9 @@ public final class AiClientState {
         wishState = "";
         wishText = "";
         lines.clear();
+        rescue.clear();
+        rescueUntil = 0;
+        rescueOffer = false;
         thinking = false;
         thinkingLabel = "";
         thinkingSince = 0;
@@ -170,7 +181,7 @@ public final class AiClientState {
     public static boolean sendChat(String text, byte[] photoJpeg) {
         boolean photo = photoJpeg != null && photoJpeg.length > 0 && imagesEnabled
                 && photoJpeg.length <= WishPhoto.CHUNK_BYTES * WishPhoto.MAX_CHUNKS && ClientPlayNetworking.canSend(AiPackets.ImageC2S.ID);
-        if (thinking || (text.isBlank() && !photo) || !ClientPlayNetworking.canSend(AiPackets.ChatC2S.ID)) return false;
+        if (thinking || rescuing() || (text.isBlank() && !photo) || !ClientPlayNetworking.canSend(AiPackets.ChatC2S.ID)) return false;
         beginInput();
         quick.clear();
         if (photo) {
@@ -197,6 +208,7 @@ public final class AiClientState {
         thinking = true; // lock immediately, including the round trip before the server responds
         thinkingSince = System.currentTimeMillis();
         thinkingLabel = "대답을 준비하는 중";
+        rescue.clear();
     }
 
     public static void action(String action, String arg) {
@@ -204,7 +216,8 @@ public final class AiClientState {
     }
 
     public static void newWish() {
-        if (thinking) return;
+        if (thinking || rescuing()) return;
+        rescue.clear();
         action("new", "");
         wishId = "";
         wishState = "";
@@ -212,6 +225,38 @@ public final class AiClientState {
         lines.clear();
         quick.clear();
         expectReply = false;
+    }
+
+    /** 첫눈이 정해진 대사를 하는 중 (그동안은 소원을 보내지 않는다). */
+    public static boolean rescuing() {
+        return System.currentTimeMillis() < rescueUntil;
+    }
+
+    /** 대사 한 마디나 수령 버튼. 창은 한 번만 저절로 열고(quiet 면 안 연다), 닫혀 있으면 HUD 의 '첫눈의 말' 로 알린다. */
+    private static void rescueLine(int step, boolean quiet) {
+        Minecraft mc = Minecraft.getInstance();
+        if (step == CasinoRescue.FIRST_LINE) {
+            rescue.clear();
+            rescueShown = quiet;
+            if (wishState.isEmpty() || WishUi.terminalState(wishState)) {   // 끝난 소원의 대화는 치운다
+                wishId = "";
+                wishState = "";
+                wishText = "";
+                lines.clear();
+                quick.clear();
+                expectReply = false;
+            }
+        }
+        rescueOffer = step == CasinoRescue.OFFER;
+        if (!rescueOffer) {
+            Line l = new Line(step == CasinoRescue.GIFT_TEXT ? "gift" : "spirit", CasinoRescue.text(step, spiritName).getString(), "");
+            lines.add(l);
+            rescue.add(l);
+        }
+        rescueUntil = quiet || rescueOffer || step == CasinoRescue.LAST_LINE ? 0 : System.currentTimeMillis() + 10_000;
+        if (!rescueShown && mc.gui.screen() == null) mc.gui.setScreen(new WishChatScreen());
+        if (mc.gui.screen() instanceof WishChatScreen) rescueShown = true;
+        else if (!quiet && !rescueOffer) unread++;
     }
 
     // ---------------------------------------------------------------- 받기
@@ -230,6 +275,7 @@ public final class AiClientState {
             case "chips" -> {
                 if (o.has("chips")) applyChips(o.getAsJsonObject("chips"));
             }
+            case "rescue" -> rescueLine((int) Json.lng(o, "step", CasinoRescue.FIRST_LINE), Json.bool(o, "quiet"));
             case "cooldowns" -> CooldownHud.apply(o);
             case "sync" -> {
                 String spirit = Json.str(o, "spirit");
@@ -388,6 +434,7 @@ public final class AiClientState {
             JsonObject l = e.getAsJsonObject();
             lines.add(new Line(Json.str(l, "role"), Json.str(l, "text"), ""));
         }
+        lines.addAll(rescue);
     }
 
     private static Quest putQuest(JsonObject j) {

@@ -34,6 +34,7 @@ class CasinoRescueTest {
         assertEquals(State.NO, CasinoRescue.state(lost(x -> x.rounds = 0), 0, 0, false));
         assertEquals(State.NO, CasinoRescue.state(lost(x -> x.starter = false), 0, 0, false));
         assertEquals(State.NO, CasinoRescue.state(lost(x -> x.rescue = CasinoRescue.DONE), 0, 0, false));
+        assertEquals(State.NO, CasinoRescue.state(lost(x -> x.rescue = CasinoRescue.OFFERED), 0, 0, false), "내민 칩을 아직 안 받은 사람");
         assertEquals(State.YES, CasinoRescue.state(lost(x -> x.rescue = CasinoRescue.TALKING), 0, 0, false), "대사 도중에 나갔다 온 사람");
     }
 
@@ -43,9 +44,12 @@ class CasinoRescueTest {
         UUID done = new UUID(0, 1), fresh = new UUID(0, 2);
         d.account(done).rescue = CasinoRescue.DONE;
         d.account(fresh);
+        UUID offered = new UUID(0, 3);
+        d.account(offered).rescue = CasinoRescue.OFFERED;
         var nbt = d.toNbt();
         assertEquals(CasinoRescue.DONE, CasinoData.fromNbt(nbt).account(done).rescue);
         assertEquals(CasinoRescue.NONE, CasinoData.fromNbt(nbt).account(fresh).rescue);
+        assertEquals(CasinoRescue.OFFERED, CasinoData.fromNbt(nbt).account(offered).rescue);
         nbt.getListOrEmpty("Accounts").forEach(t -> ((net.minecraft.nbt.CompoundTag) t).remove("Rescue"));   // 예전 월드
         assertEquals(CasinoRescue.NONE, CasinoData.fromNbt(nbt).account(done).rescue);
         assertEquals(2000, CasinoRescue.CHIPS * CasinoChips.VALUES[CasinoChips.TIERS - 1]);

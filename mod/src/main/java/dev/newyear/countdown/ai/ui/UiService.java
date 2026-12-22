@@ -189,6 +189,14 @@ public final class UiService {
         send(p, o);
     }
 
+    /** 파산 구제의 정해진 대사 한 마디(또는 수령 버튼)를 소원 창에 띄운다. 글은 클라이언트가 {@code CasinoRescue.text} 로 만든다. quiet = 창을 저절로 열지 않는다. */
+    public void rescueLine(ServerPlayer p, int step, boolean quiet) {
+        JsonObject o = op("rescue");
+        o.addProperty("step", step);
+        o.addProperty("quiet", quiet);
+        send(p, o);
+    }
+
     public void notify(ServerPlayer p, String title, String text, String kind, int seconds) {
         if (p == null) return;
         if (hasModClient(p)) {

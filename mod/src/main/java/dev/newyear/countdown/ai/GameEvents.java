@@ -221,6 +221,7 @@ public final class GameEvents {
             switch (payload.action()) {
                 case "ability_input" -> dev.newyear.countdown.ai.script.RuntimeControls.input(p,payload.arg());
                 case "sync" -> e.ui().syncPlayer(p);
+                case "rescue_claim" -> dev.newyear.countdown.casino.CasinoRescue.claim(p);
                 case "texture_get" -> e.ui().sendTexture(p, payload.arg());
                 case "build_site" -> dev.newyear.countdown.ai.ui.BuildPlacement.handle(e,p,payload.arg());
                 case "build_preview_get" -> dev.newyear.countdown.ai.ui.BuildPlacement.sync(e,p);

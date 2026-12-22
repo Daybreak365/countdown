@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.NativeImage;
 import dev.newyear.countdown.NewYearCountdown;
 import dev.newyear.countdown.ai.Josa;
+import dev.newyear.countdown.casino.CasinoRescue;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
@@ -86,11 +87,13 @@ public class WishChatScreen extends Screen {
     }
 
     private void updateHint() {
-        input.setEditable(!AiClientState.thinking);
         AiClientState.Interaction it = AiClientState.firstInteraction();
+        boolean telling = AiClientState.rescuing() && !answering();
+        input.setEditable(!AiClientState.thinking && !telling);
         String spirit = AiClientState.spiritName;
         String hint;
         if (AiClientState.thinking) hint = Josa.iGa(spirit) + " 대답을 준비하고 있어요…";
+        else if (telling) hint = Josa.iGa(spirit) + " 말하고 있어요…";
         else if (it != null && it.kind.equals("input")) hint = it.placeholder.isEmpty() ? "답을 적어라…" : it.placeholder;
         else if (!wishOpen()) hint = spirit + "에게 소원을 빌어 보세요…";
         else hint = "대답하기…";
@@ -125,6 +128,7 @@ public class WishChatScreen extends Screen {
         if (it != null && it.kind.equals("input")) {
             if (!AiClientState.answer(it, 0, t)) return;
         } else {
+            if (AiClientState.rescuing()) return;
             if (WishUi.terminalState(AiClientState.wishState)) AiClientState.newWish();
             if (!AiClientState.sendChat(t, withPhoto ? photo.jpeg() : null)) return;
             if (withPhoto) photo = null;
@@ -383,17 +387,19 @@ public class WishChatScreen extends Screen {
         int cardH = it == null ? 0 : interactionHeight(it);
         int quickH = AiClientState.quick.isEmpty() || it != null ? 0 : 14;
         int photoH = photo != null && AiClientState.imagesEnabled ? PHOTO_STRIP_H : 0;
-        int areaBottom = inputY - 6 - cardH - quickH - photoH;
+        int offerH = AiClientState.rescueOffer ? 26 : 0;
+        int areaBottom = inputY - 6 - cardH - quickH - photoH - offerH;
 
         drawLines(g, top, areaBottom, open, t);
         if (quickH > 0 && !AiClientState.thinking) drawQuickReplies(g, mx, my, areaBottom + 2, open);
+        if (offerH > 0) drawOffer(g, mx, my, inputY - 4 - cardH - photoH - offerH, open);
         if (photoH > 0) drawPhoto(g, mx, my, inputY - 4 - cardH - photoH + 2, open);
         if (it != null) drawInteraction(g, it, mx, my, inputY - 4 - cardH, cardH, open);
         drawInputRow(g, mx, my, inputY, it != null && it.kind.equals("input"), open);
 
         // 아래 버튼
         int by = bottom - 22, bw = BOTTOM_BUTTON_W;
-        WishUi.button(g, font, "새 소원", x0 + 12, by, bw, 14, mx, my, !AiClientState.thinking, WishUi.FROST, open);
+        WishUi.button(g, font, "새 소원", x0 + 12, by, bw, 14, mx, my, !AiClientState.thinking && !AiClientState.rescuing(), WishUi.FROST, open);
         hits.add(x0 + 12, by, bw, 14, () -> {
             AiClientState.newWish();
             updateHint();
@@ -459,38 +465,43 @@ public class WishChatScreen extends Screen {
         return lines.size() * 10 + 8;
     }
 
-    /** 정령은 왼쪽(전나무색, 눈빛 띠), 플레이어는 오른쪽(붉은색, 등불빛 띠). 새 말풍선은 옆에서 미끄러져 들어온다. */
+    /** 정령은 왼쪽(전나무색, 눈빛 띠), 플레이어는 오른쪽(붉은색, 등불빛 띠), 받은 칩은 가운데. 새 말풍선은 옆에서 미끄러져 들어온다. */
     private void drawBubble(GuiGraphicsExtractor g, int index, AiClientState.Line line, List<FormattedCharSequence> ws, int y, int h, float open) {
         int w = 12;
         for (FormattedCharSequence s : ws) w = Math.max(w, font.width(s) + 12);
         float age = WishUi.easeOut((System.currentTimeMillis() - line.at) / 260f);
         float a = open * age;
-        boolean spirit = line.role.equals("spirit");
-        int bx = spirit ? x0 + 12 - Math.round((1 - age) * 6) : x1 - 12 - w + Math.round((1 - age) * 6);
-        int bg = spirit ? WishUi.SPIRIT_BUBBLE : WishUi.PLAYER_BUBBLE;
+        boolean spirit = line.role.equals("spirit"), gift = line.role.equals("gift");
+        int icon = gift ? font.width(CHIP) : 0;
+        w += icon;
+        int bx = gift ? (x0 + x1 - w) / 2 : spirit ? x0 + 12 - Math.round((1 - age) * 6) : x1 - 12 - w + Math.round((1 - age) * 6);
+        int bg = spirit || gift ? WishUi.SPIRIT_BUBBLE : WishUi.PLAYER_BUBBLE;
         g.fill(bx + 1, y, bx + w - 1, y + h, WishUi.alpha(bg, a));
         g.fill(bx, y + 1, bx + 1, y + h - 1, WishUi.alpha(bg, a));
         g.fill(bx + w - 1, y + 1, bx + w, y + h - 1, WishUi.alpha(bg, a));
         int stripeX = spirit ? bx : bx + w - 2;
-        g.fill(stripeX, y + 2, stripeX + 2, y + h - 2, WishUi.alpha(spirit ? WishUi.SNOW : WishUi.LANTERN, a * 0.85f));
+        if (gift) g.text(font, CHIP, bx + 6, y + 4, WishUi.textAlpha(0xFFFFFFFF, a), false);
+        else g.fill(stripeX, y + 2, stripeX + 2, y + h - 2, WishUi.alpha(spirit ? WishUi.SNOW : WishUi.LANTERN, a * 0.85f));
         List<String> plain = new ArrayList<>(ws.size());
         for (FormattedCharSequence s : ws) plain.add(plain(s));
         int[] starts = TextSelection.rowStarts(line.text, plain);
-        int ly = y + 4;
+        int ly = y + 4, tx = bx + 6 + icon;
         for (int k = 0; k < ws.size(); k++) {
             String row = plain.get(k);
-            rows.add(new Row(index, starts[k], row, bx + 6, ly));
+            rows.add(new Row(index, starts[k], row, tx, ly));
             int[] sel = hasSelection() ? TextSelection.rowRange(index, starts[k], row.length(), anchor, focus) : null;
             if (sel != null) {
-                int sx = bx + 6 + font.width(row.substring(0, sel[0])), ex = bx + 6 + font.width(row.substring(0, sel[1]));
+                int sx = tx + font.width(row.substring(0, sel[0])), ex = tx + font.width(row.substring(0, sel[1]));
                 g.fill(sx, ly - 1, ex, ly + 9, WishUi.alpha(SELECTION, a));
             }
-            g.text(font, ws.get(k), bx + 6, ly, WishUi.textAlpha(spirit ? WishUi.TEXT : WishUi.PLAYER_TEXT, a), false);
+            g.text(font, ws.get(k), tx, ly, WishUi.textAlpha(gift ? WishUi.GOLD : spirit ? WishUi.TEXT : WishUi.PLAYER_TEXT, a), false);
             ly += 10;
         }
     }
 
     private static final int SELECTION = 0x8C3E78C9;
+    /** 칩 아이콘 (받은 칩을 알리는 줄 앞). */
+    private static final String CHIP = "\uE9A3 ";
 
     private static String plain(FormattedCharSequence s) {
         StringBuilder b = new StringBuilder();
@@ -499,6 +510,17 @@ public class WishChatScreen extends Screen {
             return true;
         });
         return b.toString();
+    }
+
+    /** 첫눈이 내미는 칩: 이름 · 값 · [수령]. */
+    private void drawOffer(GuiGraphicsExtractor g, int mx, int my, int y, float open) {
+        int cx0 = x0 + 10, cx1 = x1 - 10, bw = 60, bx = cx1 - 4 - bw;
+        g.fillGradient(cx0, y, cx1, y + 22, WishUi.alpha(WishUi.CARD_TOP, open), WishUi.alpha(WishUi.CARD_BOTTOM, open));
+        g.outline(cx0, y, cx1 - cx0, 22, WishUi.alpha(WishUi.GOLD, open));
+        g.text(font, CHIP, cx0 + 8, y + 7, WishUi.textAlpha(0xFFFFFFFF, open), false);
+        g.text(font, CasinoRescue.text(CasinoRescue.OFFER, AiClientState.spiritName), cx0 + 8 + font.width(CHIP), y + 7, WishUi.textAlpha(WishUi.TEXT, open), false);
+        WishUi.button(g, font, "수령", bx, y + 4, bw, 14, mx, my, true, WishUi.GOLD, open);
+        hits.add(bx, y + 4, bw, 14, () -> AiClientState.action("rescue_claim", ""));
     }
 
     /** 붙인 사진: 미리보기 · 크기 · 예상 토큰 · [빼기]. */
@@ -542,7 +564,7 @@ public class WishChatScreen extends Screen {
         input.setWidth(fieldW - 4);
         int sendX = x1 - 12 - SEND_W;
         String label = AiClientState.thinking ? "준비 중" : answering ? "답하기" : "보내기";
-        boolean canSend = !AiClientState.thinking && (!input.getValue().isBlank() || photo != null && photoUsable());
+        boolean canSend = !AiClientState.thinking && (answering || !AiClientState.rescuing()) && (!input.getValue().isBlank() || photo != null && photoUsable());
         WishUi.button(g, font, label, sendX, inputY - 3, SEND_W, 16, mx, my, canSend, WishUi.GOLD, open);
         hits.add(sendX, inputY - 3, SEND_W, 16, this::submit);
         if (photos) {
