@@ -25,6 +25,8 @@ public final class DecorClient {
         CustomUnbakedBlockStateModel.register(ModReg.id("mesh"), MeshModel.Unbaked.CODEC);
         CustomUnbakedBlockStateModel.register(ModReg.id("marquee"), MarqueeModel.Unbaked.CODEC);
         DecorGpu.init();
+        dev.newyear.countdown.client.MeshGpu.init();
+        dev.newyear.countdown.client.RenderScale.init();
         EntityRenderers.register(Decor.SEAT, NoopRenderer::new);
 
         dev.newyear.countdown.decor.DecorEffects.particles = () -> ClientLights.effects() > 0;

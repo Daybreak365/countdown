@@ -91,8 +91,8 @@ public class CrapsRenderer extends ZoneTableRenderer<CrapsBlockEntity> {
             double u = time - be.settledAt, hold = Mth.clamp(u / 4, 0, 1) * Mth.clamp((26 - u) / 6, 0, 1);
             left = BlackjackRenderer.lerp3(left, BlackjackRenderer.dir(CrapsTable.SNOW_X + sx, sy, sz, be.spots[0][0], CrapsTable.TOP + 0.1, be.spots[0][1]), hold);
         }
-        BlackjackRenderer.arm(f.solid(), f.m(), CrapsTable.SNOW_X + sx, sy, sz, left, f.light());
-        BlackjackRenderer.arm(f.solid(), f.m(), CrapsTable.SNOW_X - sx, sy, sz, right, f.light());
+        BlackjackRenderer.arm(f.buffers(), f.m(), CrapsTable.SNOW_X + sx, sy, sz, left, f.light());
+        BlackjackRenderer.arm(f.buffers(), f.m(), CrapsTable.SNOW_X - sx, sy, sz, right, f.light());
     }
 
     // ------------------------------------------------------------------ 주사위

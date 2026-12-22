@@ -215,8 +215,8 @@ public class FishMarketRenderer implements BlockEntityRenderer<FishMarketBlockEn
             double[] to = BlackjackRenderer.dir(FishStall.SNOW_X + sx, sy, sz, FishStall.SCALE_X, FishStall.PAN_Y + 0.1, FishStall.SCALE_Z);
             left = BlackjackRenderer.lerp3(left, to, Math.min(1, Math.min(sale / 5, (34 - sale) / 8)));
         }
-        BlackjackRenderer.arm(vc, m, FishStall.SNOW_X + sx, sy, sz, left, light);
-        BlackjackRenderer.arm(vc, m, FishStall.SNOW_X - sx, sy, sz, right, light);
+        BlackjackRenderer.arm(buffers, m, FishStall.SNOW_X + sx, sy, sz, left, light);
+        BlackjackRenderer.arm(buffers, m, FishStall.SNOW_X - sx, sy, sz, right, light);
     }
 
     // ------------------------------------------------------------------ 등과 글자

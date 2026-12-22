@@ -352,6 +352,7 @@ public final class BellModel {
                 e.transformNormal(nm.m01(), nm.m11(), nm.m21(), normal);
             } else {
                 e.transformNormal(nx, ny, nz, normal);
+                if (GeoBuffers.turned(vc, e, ox, oy, oz, normal.x, normal.y, normal.z)) return;
             }
             if (fullUv) {
                 // 바깥에서 볼 때 반시계 방향(앞면)이 되도록 넣는다. 반대로 넣으면 양면 렌더 타입의 면별 조명이 법선을 뒤집어 윗면이 아랫면처럼 어두워진다

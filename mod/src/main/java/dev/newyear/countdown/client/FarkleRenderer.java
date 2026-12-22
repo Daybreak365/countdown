@@ -94,6 +94,7 @@ public class FarkleRenderer implements BlockEntityRenderer<FarkleBlockEntity, Be
         double time = world.getGameTime() + state.partialTicks;
         double dist = camera.pos.distanceTo(Vec3.atCenterOf(be.getBlockPos()));
         CasinoHud.seen(be.getBlockPos(), dist);
+        dist = GeoBuffers.lod(dist);
         if (!GeoBuffers.inView(camera, be.getBlockPos())) return;
         GeoBuffers buffers = new GeoBuffers();
         int light = LightCoordsUtil.getLightCoords(world, be.getBlockPos().above());
@@ -190,8 +191,8 @@ public class FarkleRenderer implements BlockEntityRenderer<FarkleBlockEntity, Be
                 left = BlackjackRenderer.dir(FarkleTable.SHOULDER_X, sy, sz, 0.1 * Math.sin(time * 0.25), FarkleTable.TOP + 0.05, -0.5);
             }
         }
-        BlackjackRenderer.arm(vc, m, FarkleTable.SHOULDER_X, sy, sz, left, light);
-        BlackjackRenderer.arm(vc, m, -FarkleTable.SHOULDER_X, sy, sz, right, light);
+        BlackjackRenderer.arm(buffers, m, FarkleTable.SHOULDER_X, sy, sz, left, light);
+        BlackjackRenderer.arm(buffers, m, -FarkleTable.SHOULDER_X, sy, sz, right, light);
     }
 
     // ------------------------------------------------------------------ 컵·판돈

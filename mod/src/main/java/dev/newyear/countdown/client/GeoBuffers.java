@@ -1,10 +1,12 @@
 package dev.newyear.countdown.client;
 
+import com.google.common.base.Suppliers;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -12,6 +14,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -56,7 +59,10 @@ public final class GeoBuffers {
 
     public VertexConsumer getBuffer(RenderType type) {
         Recorder r = recorders.get(type);
-        if (r == null) recorders.put(type, r = baking ? new Recorder(true) : take(type));
+        if (r == null) {
+            recorders.put(type, r = baking ? new Recorder(true) : take(type));
+            r.closed = !baking && type == WHITE_BOXES.get();
+        }
         return r;
     }
 
@@ -64,12 +70,38 @@ public final class GeoBuffers {
     VertexConsumer cutout(Identifier texture) {
         VertexConsumer vc = getBuffer(RenderTypes.entityCutout(texture));
         if (baking) ((Recorder) vc).texture = texture;
+        else ((Recorder) vc).closed = !holes(texture);
         return vc;
+    }
+
+    private static final Supplier<RenderType> WHITE_BOXES = Suppliers.memoize(() -> RenderTypes.entityCutout(JjanTableRenderer.WHITE));
+
+    /**
+     * 불투명한 닫힌 상자의 이 면이 카메라를 등졌는가 (기록할 필요가 없다). (ox oy oz) = 면 위의 한 점, n = 변환을 마친 법선.
+     * 월드를 그리는 동안에만 카메라가 변환의 원점에 있다. 구멍이 있는 텍스처와 반투명은 안쪽 면도 보이므로 늘 그린다.
+     */
+    static boolean turned(VertexConsumer vc, PoseStack.Pose e, float ox, float oy, float oz, float nx, float ny, float nz) {
+        if (!(vc instanceof Recorder r) || !r.closed || !MeshGpu.collecting()) return false;
+        Matrix4f m = e.pose();
+        float x = m.m00() * ox + m.m10() * oy + m.m20() * oz + m.m30(), y = m.m01() * ox + m.m11() * oy + m.m21() * oz + m.m31();
+        float z = m.m02() * ox + m.m12() * oy + m.m22() * oz + m.m32();
+        return x * nx + y * ny + z * nz > Layer.BEHIND;
     }
 
     /** 미리 만들어 둔 움직이지 않는 부분을 지금 변환과 밝기로 그린다. */
     public void mesh(Mesh mesh, PoseStack m, int light) {
         meshes.add(new MeshCmd(mesh, new Matrix4f(m.last().pose()), new Matrix3f(m.last().normal()), light));
+    }
+
+    /** 큰 것부터 늘어놓은 크기에서 size 이상인 것의 수. */
+    public static int atLeast(float[] sizes, float size) {
+        int lo = 0, hi = sizes.length;
+        while (lo < hi) {
+            int mid = (lo + hi) >>> 1;
+            if (sizes[mid] >= size) lo = mid + 1;
+            else hi = mid;
+        }
+        return lo;
     }
 
     /** 카지노 기기 하나(위에 뜨는 글자까지)가 기준 블록에서 뻗는 거리. 가장 긴 룰렛 테이블이 반 길이 3.5칸이다. */
@@ -83,9 +115,16 @@ public final class GeoBuffers {
         return inView(camera, pos, REACH);
     }
 
+    /** 세부 설정에 따라 실제보다 멀게 친 거리: 렌더러가 '몇 칸 안에서만 그린다' 를 이 거리로 정한다. */
+    static double lod(double distance) {
+        return distance * switch (ClientConfig.get().machineDetail) { case 0 -> 2.5; case 1 -> 1.5; default -> 1; };
+    }
+
     /** reach = 기준 블록에서 모양·글자가 가장 멀리 뻗는 거리(칸). */
     public static boolean inView(CameraRenderState camera, BlockPos pos, double reach) {
-        return camera.cullFrustum.isVisible(new AABB(pos).inflate(reach));
+        AABB box = new AABB(pos).inflate(reach);
+        double far = ClientConfig.get().machineDistance + reach;
+        return pos.distToCenterSqr(camera.pos) < far * far && camera.cullFrustum.isVisible(box) && MeshGpu.reachable(box);
     }
 
     /** 월드 안 글자 (현재 변환 기준). */
@@ -94,13 +133,17 @@ public final class GeoBuffers {
     }
 
     public void text(PoseStack m, FormattedCharSequence text, float x, float y, int color, boolean shadow, int background, int light) {
+        if (MeshGpu.tooSmall(m.last().pose())) return;
         texts.add(new TextCmd(m.last().copy(), text, x, y, color, shadow, background, light));
     }
 
     public void flush(SubmitNodeCollector collector) {
         PoseStack pose = new PoseStack();
         for (MeshCmd c : meshes) {
-            for (Layer l : c.mesh.layers) collector.submitCustomGeometry(pose, l.type, (p, vc) -> l.emit(vc, c.pose, c.normal, c.light));
+            boolean gpu = MeshGpu.collecting();
+            if (gpu && MeshGpu.outside(c.mesh, c.pose)) continue;
+            for (Layer l : c.mesh.layers) if (gpu && l.batch != null) MeshGpu.add(l.batch, c.pose, c.light);
+            else collector.submitCustomGeometry(pose, l.type, (p, vc) -> l.emit(vc, c.pose, c.normal, c.light));
         }
         for (Map.Entry<RenderType, Recorder> e : recorders.entrySet()) {
             Recorder r = e.getValue();
@@ -208,7 +251,7 @@ public final class GeoBuffers {
 
     /** 텍스처에 비치는 점이 있는가 (나뭇잎처럼). 있으면 앞면 구멍으로 안쪽 뒷면이 보인다. 읽지 못하면 있다고 친다. */
     private static boolean holes(@Nullable Identifier texture) {
-        if (texture == null) return true;
+        if (texture == null || Minecraft.getInstance() == null) return true;
         return HOLES.computeIfAbsent(texture, t -> {
             try (InputStream in = Minecraft.getInstance().getResourceManager().open(t); NativeImage image = NativeImage.read(in)) {
                 for (int y = 0; y < image.getHeight(); y++) {
@@ -228,6 +271,9 @@ public final class GeoBuffers {
      */
     public static final class Mesh {
         private final List<Layer> layers = new ArrayList<>();
+        /** 모양을 감싸는 공 (모델 좌표). 비었으면 반지름이 음수다. */
+        final Vector3f center = new Vector3f();
+        float radius = -1;
 
         static Mesh bake(Consumer<BellModel.Painter> draw) {
             GeoBuffers b = new GeoBuffers(true);
@@ -236,6 +282,16 @@ public final class GeoBuffers {
             Mesh mesh = new Mesh();
             for (Map.Entry<RenderType, Recorder> e : b.recorders.entrySet()) {
                 if (e.getValue().count > 0) mesh.layers.add(new Layer(e.getKey(), e.getValue()));
+            }
+            Vector3f lo = new Vector3f(Float.MAX_VALUE), hi = new Vector3f(-Float.MAX_VALUE), v = new Vector3f();
+            for (Layer l : mesh.layers) for (int o = 0; o < l.corners.length; o += 5) {
+                v.set(l.corners[o], l.corners[o + 1], l.corners[o + 2]);
+                lo.min(v);
+                hi.max(v);
+            }
+            if (!mesh.layers.isEmpty()) {
+                lo.add(hi, mesh.center).mul(0.5f);
+                mesh.radius = hi.distance(mesh.center);
             }
             return mesh;
         }
@@ -260,10 +316,15 @@ public final class GeoBuffers {
             if (mesh == null) mesh = Mesh.bake(shape);
             p.providers.mesh(mesh, p.m, p.light);
         }
+
+        void draw(GeoBuffers buffers, PoseStack m, int light) {
+            if (mesh == null) mesh = Mesh.bake(shape);
+            buffers.mesh(mesh, m, light);
+        }
     }
 
     /** 렌더 타입 하나의 사각형들. 불투명하면 같은 쪽을 보는 면끼리 묶고, 묶음 안에서는 면의 자리(법선 방향 거리) 순으로 둔다. */
-    private static final class Layer {
+    static final class Layer {
         /** 만들 때 쓰는 가짜 밝기: 그릴 때 블록의 밝기로 바꾼다. */
         static final int LIT = 0x7FFF7FFF;
         /** 카메라가 면 뒤로 이만큼(칸) 넘게 있어야 건너뛴다: 걸을 때 화면이 흔들리는 만큼의 여유. */
@@ -273,7 +334,9 @@ public final class GeoBuffers {
         private record Side(float nx, float ny, float nz, float gx, float gy, float gz, float[] at, int first) {}
 
         final RenderType type;
-        private final @Nullable Identifier texture;
+        final @Nullable Identifier texture;
+        /** 그래픽 카드에 올려 두고 그릴 수 있는 것 (불투명한 텍스처 면). 아니면 null. */
+        final MeshGpu.@Nullable Batch batch;
         private boolean solidTexture;
         private int checked;
         private final Side[] sides;
@@ -289,6 +352,7 @@ public final class GeoBuffers {
             boolean solid = true;
             for (int i = 0; i < r.count; i++) solid &= r.data[i * Recorder.INTS + 3] >>> 24 == 0xFF;
             opaque = solid;
+            batch = opaque && texture != null ? new MeshGpu.Batch(this) : null;
 
             record Key(float nx, float ny, float nz, float gx, float gy, float gz, int run) {}
             Map<Key, List<Integer>> groups = new LinkedHashMap<>();
@@ -330,14 +394,89 @@ public final class GeoBuffers {
             }
         }
 
-        void emit(VertexConsumer vc, Matrix4f p, Matrix3f n, int lit) {
-            // 카메라(변환의 원점)가 모델 좌표로 어디인지: 면마다 변환하지 않고 거리 하나로 등졌는지 안다
-            Vector3f cam = new Matrix4f(p).invertAffine().getTranslation(new Vector3f());
+        int quads() {
+            return color.length;
+        }
+
+        /** 구멍 없이 닫힌 모양이라 등진 면을 건너뛰어도 되는지. */
+        boolean solid() {
             if (checked != holesAge) {
                 checked = holesAge;
                 solidTexture = !holes(texture);
             }
-            boolean skipBacks = opaque && solidTexture;
+            return opaque && solidTexture;
+        }
+
+        /** 큰 면부터 늘어놓은 크기 (vertices 의 차례). 멀리서는 앞의 몇 개만 그린다. */
+        private float[] sizes;
+
+        /** 이 크기보다 작은 면을 뺀 수. */
+        int atLeast(float size) {
+            return GeoBuffers.atLeast(sizes, size);
+        }
+
+        /** 엔티티 정점 형식 그대로 (모델 좌표), 큰 면부터. 다 쓰면 memFree 한다. */
+        ByteBuffer vertices() {
+            int n = color.length;
+            float[] size = new float[n];
+            int[] normal = new int[n];
+            Integer[] order = new Integer[n];
+            for (Side s : sides) {
+                for (int k = s.at.length - 1; k >= 0; k--) {
+                    int q = s.first + k;
+                    order[q] = q;
+                    normal[q] = snorm(s.nx) | snorm(s.ny) << 8 | snorm(s.nz) << 16;
+                    float a = edge(q, 0, 1), b = edge(q, 1, 2);
+                    // 가늘고 긴 면(난간·줄)은 한 점보다 가늘어도 선으로 보이므로 조금 크게 친다
+                    size[q] = Math.min(Math.max(a, b), Math.min(a, b) * 6);
+                    // 같은 평면에서 뒤에 그려 이 면을 덮는 것보다 먼저 그려지게 한다 (겹친 면은 나중 것이 보인다)
+                    for (int j = k + 1; j < s.at.length && s.at[j] - s.at[k] < 1e-4f; j++) if (size[s.first + j] > size[q] && overlap(q, s.first + j)) size[q] = size[s.first + j];
+                }
+            }
+            Arrays.sort(order, (x, y) -> Float.compare(size[y], size[x]));
+            sizes = new float[n];
+            ByteBuffer b = MemoryUtil.memAlloc(n * 4 * BulkVertices.BYTES);
+            for (int i = 0; i < n; i++) {
+                int q = order[i];
+                sizes[i] = size[q];
+                for (int c = 0, o = q * 20; c < 4; c++, o += 5) {
+                    b.putFloat(corners[o]).putFloat(corners[o + 1]).putFloat(corners[o + 2]).putInt(color[q]).putFloat(corners[o + 3]).putFloat(corners[o + 4]);
+                    b.putInt(OverlayTexture.NO_OVERLAY).putInt(light[q]).putInt(normal[q]);
+                }
+            }
+            return b.flip();
+        }
+
+        private float edge(int q, int a, int b) {
+            int i = q * 20 + a * 5, j = q * 20 + b * 5;
+            float x = corners[i] - corners[j], y = corners[i + 1] - corners[j + 1], z = corners[i + 2] - corners[j + 2];
+            return (float) Math.sqrt(x * x + y * y + z * z);
+        }
+
+        /** 두 면을 감싼 상자가 겹치는가. */
+        private boolean overlap(int p, int q) {
+            for (int f = 0; f < 3; f++) {
+                float a0 = Float.MAX_VALUE, a1 = -a0, b0 = a0, b1 = a1;
+                for (int c = 0; c < 4; c++) {
+                    float a = corners[p * 20 + c * 5 + f], b = corners[q * 20 + c * 5 + f];
+                    a0 = Math.min(a0, a);
+                    a1 = Math.max(a1, a);
+                    b0 = Math.min(b0, b);
+                    b1 = Math.max(b1, b);
+                }
+                if (a1 < b0 - 1e-4f || b1 < a0 - 1e-4f) return false;
+            }
+            return true;
+        }
+
+        private static int snorm(float c) {
+            return Math.round(Mth.clamp(c, -1f, 1f) * 127f) & 0xFF;
+        }
+
+        void emit(VertexConsumer vc, Matrix4f p, Matrix3f n, int lit) {
+            // 카메라(변환의 원점)가 모델 좌표로 어디인지: 면마다 변환하지 않고 거리 하나로 등졌는지 안다
+            Vector3f cam = new Matrix4f(p).invertAffine().getTranslation(new Vector3f());
+            boolean skipBacks = solid();
             int[] show = new int[sides.length];
             int total = 0;
             for (int i = 0; i < sides.length; i++) {
@@ -417,6 +556,8 @@ public final class GeoBuffers {
         float @Nullable [] normals;
         @Nullable Identifier texture;
         int count;
+        /** 이 버퍼에 들어오는 상자들은 불투명하고 구멍이 없다: 등진 면을 빼도 된다. */
+        boolean closed;
         int base = -INTS;
         private final Vector3f tmp = new Vector3f();
 

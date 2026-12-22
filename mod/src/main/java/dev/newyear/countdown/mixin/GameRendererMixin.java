@@ -2,6 +2,7 @@ package dev.newyear.countdown.mixin;
 
 import dev.newyear.countdown.client.fireworks.Sparklers;
 import dev.newyear.countdown.client.replay.ReplayExport;
+import dev.newyear.countdown.client.RenderScale;
 import net.minecraft.client.renderer.GameRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -12,6 +13,17 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 /** 1인칭 손을 그리는 동안: 스파클러 끝 위치를 손 카메라 좌표로 받는다. 영상 장면을 그리는 동안에는 손·흔들림·블록 테두리를 뺀다. */
 @Mixin(GameRenderer.class)
 public abstract class GameRendererMixin {
+    /** 3D 화면을 낮은 해상도로 그렸다가 키운다 (RenderScale). 손까지 모두 끝난 뒤에 키우도록 월드 그리기의 바깥에 둔다. */
+    @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;renderLevel()V"))
+    private void newyearcountdown$smallScreen(CallbackInfo ci) {
+        RenderScale.begin((GameRenderer) (Object) this);
+    }
+
+    @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;renderLevel()V", shift = At.Shift.AFTER))
+    private void newyearcountdown$fullScreen(CallbackInfo ci) {
+        RenderScale.end((GameRenderer) (Object) this);
+    }
+
     @Inject(method = "render3dHud", at = @At("HEAD"), cancellable = true)
     private void newyearcountdown$handPhase(CallbackInfo ci) {
         if (ReplayExport.inPass()) {

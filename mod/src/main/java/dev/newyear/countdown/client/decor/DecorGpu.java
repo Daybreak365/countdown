@@ -16,7 +16,10 @@ import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import dev.newyear.countdown.ModReg;
 import dev.newyear.countdown.NewYearCountdown;
+import dev.newyear.countdown.client.ClientConfig;
 import dev.newyear.countdown.client.ClientCountdown;
+import dev.newyear.countdown.client.GeoBuffers;
+import dev.newyear.countdown.client.MeshGpu;
 import dev.newyear.countdown.decor.DecorEntity;
 import dev.newyear.countdown.decor.LightShow;
 import java.nio.ByteBuffer;
@@ -94,12 +97,16 @@ public final class DecorGpu {
         String key;
         final GpuBuffer[] buffers = new GpuBuffer[3];
         final int[] quads = new int[3];
+        /** 불투명 면의 크기, 큰 것부터 (버퍼의 차례). */
+        float[] sizes = {};
         AABB box;
         boolean dirty = true, waiting;
         /** 밝기를 재 둔 곳들 {위치, 밝기}. */
         final List<long[]> lights = new ArrayList<>();
         GpuBufferSlice transform;
         double distance;
+        /** 이번에 그릴 불투명 면 수. */
+        int solid;
 
         Region(BlockPos origin) {
             this.origin = origin;
@@ -280,6 +287,7 @@ public final class DecorGpu {
         r.close();
         r.box = null;
         r.range = m.range;
+        r.sizes = bySize(m);
         upload(m, r.buffers, r.quads);
         if (!m.parts.isEmpty()) {
             r.moving = new ArrayList<>();
@@ -294,6 +302,36 @@ public final class DecorGpu {
         if (m.maxX >= m.minX) {
             r.box = new AABB(m.minX, m.minY, m.minZ, m.maxX, m.maxY, m.maxZ).move(r.origin).inflate(0.5);
         }
+    }
+
+    /**
+     * 불투명 면을 큰 것부터 늘어놓는다: 먼 구역은 앞의 몇 개만 그려, 한 점도 안 되는 작은 조각을 그리느라 쓰는 시간을 던다.
+     * 유리와 불빛은 겹치는 차례가 색을 바꾸므로 건드리지 않는다.
+     */
+    private static float[] bySize(DecorMesh m) {
+        int stride = DecorMesh.INTS * 4, n = m.size[DecorMesh.SOLID] / stride;
+        int[] from = m.data[DecorMesh.SOLID];
+        long[] order = new long[n];
+        for (int q = 0; q < n; q++) {
+            float a = edge(from, q * stride, q * stride + DecorMesh.INTS), b = edge(from, q * stride + DecorMesh.INTS, q * stride + 2 * DecorMesh.INTS);
+            float size = Math.min(Math.max(a, b), Math.min(a, b) * 6);
+            order[q] = (long) (0x7FFFFFFF - Float.floatToIntBits(size)) << 32 | q;
+        }
+        java.util.Arrays.sort(order);
+        int[] to = new int[from.length];
+        float[] sizes = new float[n];
+        for (int i = 0; i < n; i++) {
+            System.arraycopy(from, (int) order[i] * stride, to, i * stride, stride);
+            sizes[i] = Float.intBitsToFloat(0x7FFFFFFF - (int) (order[i] >>> 32));
+        }
+        m.data[DecorMesh.SOLID] = to;
+        return sizes;
+    }
+
+    private static float edge(int[] d, int a, int b) {
+        float x = Float.intBitsToFloat(d[a]) - Float.intBitsToFloat(d[b]), y = Float.intBitsToFloat(d[a + 1]) - Float.intBitsToFloat(d[b + 1]);
+        float z = Float.intBitsToFloat(d[a + 2]) - Float.intBitsToFloat(d[b + 2]);
+        return (float) Math.sqrt(x * x + y * y + z * z);
     }
 
     private static void upload(DecorMesh m, GpuBuffer[] buffers, int[] quads) {
@@ -376,8 +414,9 @@ public final class DecorGpu {
             }
             if (r.dirty && (r.box == null || key != null || System.nanoTime() < until)) build(r);
             if (r.box == null) continue;
-            r.distance = Math.sqrt(r.box.distanceToSqr(cam.pos));
-            if (r.distance > Math.max(GLOW_RANGE, r.range) || !cam.cullFrustum.isVisible(r.box)) continue;
+            // 거리를 줄이는 설정은 거리를 그만큼 멀게 치는 것과 같다
+            r.distance = Math.sqrt(r.box.distanceToSqr(cam.pos)) * 100 / ClientConfig.get().decorDistance;
+            if (r.distance > Math.max(ClientConfig.get().decorGlow ? GLOW_RANGE : 0, r.range) || !cam.cullFrustum.isVisible(r.box)) continue;
             Vector3f at = new Vector3f((float) (r.origin.getX() - cam.pos.x), (float) (r.origin.getY() - cam.pos.y), (float) (r.origin.getZ() - cam.pos.z));
             r.transform = RenderSystem.getDynamicUniforms().writeTransform(new Matrix4f(cam.viewRotationMatrix), clock, at, event(show, 1, 1));
             VISIBLE.add(r);
@@ -392,9 +431,11 @@ public final class DecorGpu {
                     drawnQuads += q;
                 }
             }
-            for (int q : r.quads) {
-                maxQuads = Math.max(maxQuads, q);
-                drawnQuads += q;
+            r.solid = r.quads[DecorMesh.SOLID];
+            if (r.distance > 4) r.solid = GeoBuffers.atLeast(r.sizes, MeshGpu.smallest(cam, r.distance));
+            for (int i = 0; i < 3; i++) {
+                maxQuads = Math.max(maxQuads, r.quads[i]);
+                drawnQuads += i == DecorMesh.SOLID ? r.solid : r.quads[i];
             }
         }
         drawnRegions = VISIBLE.size();
@@ -424,7 +465,7 @@ public final class DecorGpu {
                 main.getDepthTextureView(), OptionalDouble.empty())) {
             RenderSystem.bindDefaultUniforms(p);
             draw(p, GLASS, DecorMesh.GLASS, 0);
-            draw(p, GLOW, DecorMesh.GLOW, GLOW_RANGE);
+            if (ClientConfig.get().decorGlow) draw(p, GLOW, DecorMesh.GLOW, GLOW_RANGE);
         }
     }
 
@@ -435,7 +476,8 @@ public final class DecorGpu {
             RenderSystem.AutoStorageIndexBuffer idx = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
             for (Region r : VISIBLE) {
                 if (r.distance > Math.max(range, r.range)) continue;
-                boolean some = r.quads[layer] > 0;
+                int quads = layer == DecorMesh.SOLID ? r.solid : r.quads[layer];
+                boolean some = quads > 0;
                 for (Moving v : r.moving) some |= v.transform != null && v.quads[layer] > 0;
                 if (!some) continue;
                 if (first) {
@@ -448,10 +490,10 @@ public final class DecorGpu {
                     }
                     p.setIndexBuffer(idx.getBuffer(maxQuads * 6), idx.type());
                 }
-                if (r.quads[layer] > 0) {
+                if (quads > 0) {
                     p.setUniform("DynamicTransforms", r.transform);
                     p.setVertexBuffer(0, r.buffers[layer].slice());
-                    p.drawIndexed(r.quads[layer] * 6, 1, 0, 0, 0);
+                    p.drawIndexed(quads * 6, 1, 0, 0, 0);
                 }
                 for (Moving v : r.moving) if (v.transform != null && v.quads[layer] > 0) {
                     p.setUniform("DynamicTransforms", v.transform);

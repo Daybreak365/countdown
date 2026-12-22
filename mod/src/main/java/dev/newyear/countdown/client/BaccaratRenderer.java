@@ -108,8 +108,8 @@ public class BaccaratRenderer extends ZoneTableRenderer<BaccaratBlockEntity> {
             double[] to = BlackjackRenderer.dir(-sx, sy, sz, open[0], BaccaratTable.TOP + 0.05, open[1]);
             right = u < 0 ? BlackjackRenderer.lerp3(restR, to, (u + 3) / 3) : u < 7 ? to : BlackjackRenderer.lerp3(to, restR, (u - 7) / 7.0);
         }
-        BlackjackRenderer.arm(f.solid(), f.m(), sx, sy, sz, left, f.light());
-        BlackjackRenderer.arm(f.solid(), f.m(), -sx, sy, sz, right, f.light());
+        BlackjackRenderer.arm(f.buffers(), f.m(), sx, sy, sz, left, f.light());
+        BlackjackRenderer.arm(f.buffers(), f.m(), -sx, sy, sz, right, f.light());
     }
 
     // ------------------------------------------------------------------ 카드

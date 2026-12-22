@@ -58,6 +58,8 @@ public class RouletteRenderer implements BlockEntityRenderer<RouletteBlockEntity
     /** 움직이지 않는 부분 (처음 그릴 때 한 번 만든다). */
     private static final Supplier<GeoBuffers.Mesh> STATIC = Suppliers.memoize(() -> GeoBuffers.Mesh.bake(RouletteRenderer::drawStatic));
 
+    private static final GeoBuffers.Part ROTOR_PART = new GeoBuffers.Part(p -> rotor(p.providers, p.m, p.light));
+
     private final Font font;
 
     public RouletteRenderer(BlockEntityRendererProvider.Context ctx) {
@@ -98,6 +100,7 @@ public class RouletteRenderer implements BlockEntityRenderer<RouletteBlockEntity
         float yaw = be.facing().toYRot();
         double dist = camera.pos.distanceTo(Vec3.atCenterOf(be.getBlockPos()));
         CasinoHud.seen(be.getBlockPos(), dist);
+        dist = GeoBuffers.lod(dist);
         if (!GeoBuffers.inView(camera, be.getBlockPos())) return;
 
         m.pushPose();
@@ -185,9 +188,15 @@ public class RouletteRenderer implements BlockEntityRenderer<RouletteBlockEntity
         m.pushPose();
         m.translate(RouletteTable.WX, 0, RouletteTable.WZ);
         m.rotate(Axis.YP.rotation((float) angle));
+        ROTOR_PART.draw(buffers, m, light);
+        m.popPose();
+    }
+
+    /** 돌아가는 부분의 모양 (휠 가운데가 원점). */
+    private static void rotor(GeoBuffers buffers, PoseStack m, int light) {
         float r = (float) RouletteTable.R_ROTOR;
-        quadUp(buffers.getBuffer(RenderTypes.entityCutout(ROTOR)), m.last(), -r, -r, r, r, (float) RouletteTable.Y_ROTOR, 0, 0, 1, 1, 0xFFFFFFFF, light);
-        VertexConsumer vc = buffers.getBuffer(RenderTypes.entityCutout(WHITE));
+        quadUp(buffers.cutout(ROTOR), m.last(), -r, -r, r, r, (float) RouletteTable.Y_ROTOR, 0, 0, 1, 1, 0xFFFFFFFF, light);
+        VertexConsumer vc = buffers.cutout(WHITE);
         // 칸 사이 놋쇠 프렛
         float y = (float) RouletteTable.Y_ROTOR;
         for (int i = 0; i < RouletteRules.POCKETS; i++) {
@@ -227,7 +236,6 @@ public class RouletteRenderer implements BlockEntityRenderer<RouletteBlockEntity
             m.popPose();
         }
         box(vc, m, -0.035, top + 0.13, -0.035, 0.035, top + 0.165, 0.035, RouletteTable.GOLD, light);
-        m.popPose();
     }
 
     private static void drawBall(GeoBuffers buffers, PoseStack m, int light, RouletteBlockEntity be, double time, double rotor) {

@@ -53,6 +53,8 @@ public class PokerRenderer implements BlockEntityRenderer<PokerBlockEntity, BeSt
     /** 움직이지 않는 부분 (처음 그릴 때 한 번 만든다). */
     private static final Supplier<GeoBuffers.Mesh> STATIC = Suppliers.memoize(() -> GeoBuffers.Mesh.bake(PokerRenderer::drawStatic));
 
+    private static final GeoBuffers.Part SNOW_HEAD = new GeoBuffers.Part(p -> CasinoTableRenderer.parts(p, PokerTable.HEAD));
+
     private final Font font;
     private static final Map<BlockPos, float[]> HEAD = new HashMap<>();
 
@@ -94,6 +96,7 @@ public class PokerRenderer implements BlockEntityRenderer<PokerBlockEntity, BeSt
         float yaw = be.facing().toYRot();
         double dist = camera.pos.distanceTo(Vec3.atCenterOf(be.getBlockPos()));
         CasinoHud.seen(be.getBlockPos(), dist);
+        dist = GeoBuffers.lod(dist);
         if (!GeoBuffers.inView(camera, be.getBlockPos())) return;
         Vec3 camLocal = be.local(camera.pos);
 
@@ -205,10 +208,7 @@ public class PokerRenderer implements BlockEntityRenderer<PokerBlockEntity, BeSt
         m.translate(PokerTable.SNOW_X, PokerTable.NECK_Y + Math.sin(time / 22.0) * 0.006, PokerTable.SNOW_Z);
         m.rotate(Axis.YP.rotation(head[0]));
         m.translate(-PokerTable.SNOW_X, -PokerTable.NECK_Y, -PokerTable.SNOW_Z);
-        for (RouletteTable.Part part : PokerTable.HEAD) {
-            p.use(RouletteRenderer.tex(part.texture()), part.color());
-            p.box(part.x0(), part.y0(), part.z0(), part.x1(), part.y1(), part.z1());
-        }
+        SNOW_HEAD.draw(p);
         m.popPose();
 
         // 팔: 왼팔(+X, 카드 더미 쪽)은 카드를 집어 던지고, 오른팔은 딜러 카드를 뒤집는다. 섞을 때는 두 팔이 번갈아 오르내린다
@@ -234,8 +234,8 @@ public class PokerRenderer implements BlockEntityRenderer<PokerBlockEntity, BeSt
             double[] toHole = BlackjackRenderer.dir(-PokerTable.SHOULDER_X, sy, sz, 0, PokerTable.TOP + 0.05, PokerTable.DEALER_Z);
             right = rev < 8 ? toHole : BlackjackRenderer.lerp3(toHole, restR, (rev - 8) / 6.0);
         }
-        BlackjackRenderer.arm(vc, m, PokerTable.SHOULDER_X, sy, sz, left, light);
-        BlackjackRenderer.arm(vc, m, -PokerTable.SHOULDER_X, sy, sz, right, light);
+        BlackjackRenderer.arm(buffers, m, PokerTable.SHOULDER_X, sy, sz, left, light);
+        BlackjackRenderer.arm(buffers, m, -PokerTable.SHOULDER_X, sy, sz, right, light);
         if (be.phase == PokerBlockEntity.SHUFFLE) {
             VertexConsumer cards = buffers.getBuffer(RenderTypes.entityCutout(CARDS));
             double w = Math.sin((time - be.shuffleAt) * 0.9);

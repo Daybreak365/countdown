@@ -86,6 +86,7 @@ public class NewYearCountdownClient implements ClientModInitializer {
             else client.execute(dev.newyear.countdown.client.ai.AiClientState::clear);
         });
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
+            client.execute(() -> GraphicsLevel.suggest(client));
             DebugAccess.sendAuth();
             dev.newyear.countdown.client.ai.AiClientState.action("sync", "");
         });

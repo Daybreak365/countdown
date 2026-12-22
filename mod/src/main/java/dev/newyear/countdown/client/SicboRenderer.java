@@ -139,8 +139,8 @@ public class SicboRenderer extends ZoneTableRenderer<SicboBlockEntity> {
             double hold = be.phase == SicboBlockEntity.LIFT ? Mth.clamp((time - (be.phaseEnd - SicboBlockEntity.LIFT_TICKS)) / 3, 0, 1) : 1;
             left = BlackjackRenderer.lerp3(left, BlackjackRenderer.dir(sx, sy, sz, lid[0], lid[1] + SicboTable.LID_H + 0.05, lid[2]), hold);
         }
-        BlackjackRenderer.arm(f.solid(), f.m(), sx, sy, sz, left, f.light());
-        BlackjackRenderer.arm(f.solid(), f.m(), -sx, sy, sz, right, f.light());
+        BlackjackRenderer.arm(f.buffers(), f.m(), sx, sy, sz, left, f.light());
+        BlackjackRenderer.arm(f.buffers(), f.m(), -sx, sy, sz, right, f.light());
     }
 
     // ------------------------------------------------------------------ 칸·버튼·글

@@ -86,8 +86,8 @@ public class ChinchiroRenderer extends CasinoTableRenderer<ChinchiroBlockEntity>
             left = BlackjackRenderer.lerp3(BlackjackRenderer.dir(sx, sy, sz, c[0] + 0.05, c[1] + wob, c[2]), left, back);
             right = BlackjackRenderer.lerp3(BlackjackRenderer.dir(-sx, sy, sz, c[0] - 0.05, c[1] + wob, c[2]), right, back);
         }
-        BlackjackRenderer.arm(f.solid(), f.m(), sx, sy, sz, left, f.light());
-        BlackjackRenderer.arm(f.solid(), f.m(), -sx, sy, sz, right, f.light());
+        BlackjackRenderer.arm(f.buffers(), f.m(), sx, sy, sz, left, f.light());
+        BlackjackRenderer.arm(f.buffers(), f.m(), -sx, sy, sz, right, f.light());
     }
 
     // ------------------------------------------------------------------ 주사위

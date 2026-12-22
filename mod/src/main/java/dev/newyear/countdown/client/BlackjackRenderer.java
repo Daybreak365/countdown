@@ -55,6 +55,8 @@ public class BlackjackRenderer implements BlockEntityRenderer<BlackjackBlockEnti
     /** 움직이지 않는 부분 (처음 그릴 때 한 번 만든다). */
     private static final Supplier<GeoBuffers.Mesh> STATIC = Suppliers.memoize(() -> GeoBuffers.Mesh.bake(BlackjackRenderer::drawStatic));
 
+    private static final GeoBuffers.Part SNOW_HEAD = new GeoBuffers.Part(p -> CasinoTableRenderer.parts(p, BlackjackTable.HEAD));
+
     private final Font font;
 
     /** 눈사람 머리가 보는 방향 (부드럽게 돌린다). */
@@ -98,6 +100,7 @@ public class BlackjackRenderer implements BlockEntityRenderer<BlackjackBlockEnti
         float yaw = be.facing().toYRot();
         double dist = camera.pos.distanceTo(Vec3.atCenterOf(be.getBlockPos()));
         CasinoHud.seen(be.getBlockPos(), dist);
+        dist = GeoBuffers.lod(dist);
         if (!GeoBuffers.inView(camera, be.getBlockPos())) return;
         Vec3 camLocal = be.local(camera.pos);
 
@@ -211,10 +214,7 @@ public class BlackjackRenderer implements BlockEntityRenderer<BlackjackBlockEnti
         m.translate(BlackjackTable.SNOW_X, BlackjackTable.NECK_Y + Math.sin(time / 22.0) * 0.006, BlackjackTable.SNOW_Z);
         m.rotate(Axis.YP.rotation(head[0]));
         m.translate(-BlackjackTable.SNOW_X, -BlackjackTable.NECK_Y, -BlackjackTable.SNOW_Z);
-        for (RouletteTable.Part part : BlackjackTable.HEAD) {
-            p.use(RouletteRenderer.tex(part.texture()), part.color());
-            p.box(part.x0(), part.y0(), part.z0(), part.x1(), part.y1(), part.z1());
-        }
+        SNOW_HEAD.draw(p);
         m.popPose();
 
         // 팔: 왼팔(+X, 슈 쪽)은 카드를 집어 던지고, 오른팔은 딜러 카드를 뒤집는다. 섞을 때는 두 팔이 번갈아 오르내린다
@@ -240,8 +240,8 @@ public class BlackjackRenderer implements BlockEntityRenderer<BlackjackBlockEnti
             double[] toHole = dir(-BlackjackTable.SHOULDER_X, sy, sz, dealerPos(1)[0], BlackjackTable.TOP + 0.05, dealerPos(1)[1]);
             right = rev < 8 ? toHole : lerp3(toHole, restR, (rev - 8) / 6.0);
         }
-        arm(vc, m, BlackjackTable.SHOULDER_X, sy, sz, left, light);
-        arm(vc, m, -BlackjackTable.SHOULDER_X, sy, sz, right, light);
+        arm(buffers, m, BlackjackTable.SHOULDER_X, sy, sz, left, light);
+        arm(buffers, m, -BlackjackTable.SHOULDER_X, sy, sz, right, light);
         // 섞을 때: 딜러 앞의 카드 두 더미가 번갈아 들썩인다
         if (be.phase == BlackjackBlockEntity.SHUFFLE) {
             VertexConsumer cards = buffers.getBuffer(RenderTypes.entityCutout(CARDS));
@@ -269,20 +269,27 @@ public class BlackjackRenderer implements BlockEntityRenderer<BlackjackBlockEnti
     }
 
     /** 나뭇가지 팔: 어깨에서 d 방향으로, 끝에 잔가지 손가락 둘. */
-    static void arm(VertexConsumer vc, PoseStack m, double x, double y, double z, double[] d, int light) {
+    static void arm(GeoBuffers buffers, PoseStack m, double x, double y, double z, double[] d, int light) {
         double h = Math.hypot(d[0], d[2]);
         float yaw = (float) Math.atan2(-d[2], d[0]), pitch = (float) Math.atan2(d[1], h);
-        double len = BlackjackTable.ARM_LEN, t = 0.018;
         m.pushPose();
         m.translate(x, y, z);
         m.rotate(Axis.YP.rotation(yaw));
         m.rotate(Axis.ZP.rotation(pitch));
+        ARM.draw(buffers, m, light);
+        m.popPose();
+    }
+
+    private static final GeoBuffers.Part ARM = new GeoBuffers.Part(p -> armShape(p.providers.cutout(WHITE), p.m, p.light));
+
+    /** 어깨를 원점으로 +X 로 뻗은 팔의 모양. */
+    private static void armShape(VertexConsumer vc, PoseStack m, int light) {
+        double len = BlackjackTable.ARM_LEN, t = 0.018;
         box(vc, m, 0, -t, -t, len, t, t, BlackjackTable.STICK, light);
         box(vc, m, len * 0.55, t * 0.4, -t * 0.6, len * 0.55 + 0.012, t + 0.05, t * 0.6, BlackjackTable.STICK, light);
         box(vc, m, len - 0.01, -t * 0.7, -t * 0.7, len + 0.07, t * 0.7, t * 0.7, BlackjackTable.STICK, light);
         box(vc, m, len - 0.02, t * 0.5, -t * 0.6, len + 0.03, t + 0.045, t * 0.6, BlackjackTable.STICK, light);
         box(vc, m, len - 0.02, -t * 0.6, t * 0.5, len + 0.035, t * 0.6, t + 0.04, BlackjackTable.STICK, light);
-        m.popPose();
     }
 
     // ------------------------------------------------------------------ 카드

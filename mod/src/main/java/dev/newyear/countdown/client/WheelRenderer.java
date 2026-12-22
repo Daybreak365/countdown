@@ -95,6 +95,7 @@ public class WheelRenderer implements BlockEntityRenderer<WheelBlockEntity, BeSt
         double dist = camera.pos.distanceTo(Vec3.atCenterOf(be.getBlockPos()));
         CasinoHud.seen(be.getBlockPos(), dist);
         WheelClient.tick(be, time, dist);
+        dist = GeoBuffers.lod(dist);
         if (!GeoBuffers.inView(camera, be.getBlockPos())) return;
 
         m.pushPose();
@@ -105,7 +106,11 @@ public class WheelRenderer implements BlockEntityRenderer<WheelBlockEntity, BeSt
         drawWheel(buffers, m, light, angle, game);
         drawPointer(buffers, m, light, WheelSpin.pointerTilt(angle, game.segments));
         double lever = leverAngle(be, time);
-        drawLever(buffers.getBuffer(RenderTypes.entityCutout(WHITE)), m, light, lever, 0);
+        m.pushPose();
+        m.translate(WheelStand.LEVER_X, WheelStand.LEVER_Y, WheelStand.LEVER_Z);
+        m.rotate(Axis.XP.rotation((float) lever));
+        LEVER.draw(buffers, m, light);
+        m.popPose();
         drawBulbs(buffers, m, light, be, time);
         WheelClient.Hover hover = WheelClient.hover();
         boolean hovered = hover != null && hover.pos().equals(be.getBlockPos());
@@ -186,10 +191,16 @@ public class WheelRenderer implements BlockEntityRenderer<WheelBlockEntity, BeSt
         m.pushPose();
         m.translate(WheelStand.WX, WheelStand.WY, 0);
         m.rotate(Axis.ZP.rotation((float) -angle));
+        WHEELS.computeIfAbsent(game, g -> new GeoBuffers.Part(p -> wheel(p.providers, p.m, p.light, g))).draw(buffers, m, light);
+        m.popPose();
+    }
+
+    /** 휠 가운데를 원점으로 한 원판과 못의 모양. */
+    private static void wheel(GeoBuffers buffers, PoseStack m, int light, WheelGame game) {
         float r = (float) WheelStand.R_FACE, z = (float) WheelStand.FACE_Z + 0.0005f;
-        quadFront(buffers.getBuffer(RenderTypes.entityCutout(face(game))), m.last(), new float[]{-r, r, r, -r}, new float[]{-r, -r, r, r}, z,
+        quadFront(buffers.cutout(face(game)), m.last(), new float[]{-r, r, r, -r}, new float[]{-r, -r, r, r}, z,
                 new float[]{0, 1, 1, 0}, new float[]{1, 1, 0, 0}, 0xFFFFFFFF, light);
-        VertexConsumer vc = buffers.getBuffer(RenderTypes.entityCutout(WHITE));
+        VertexConsumer vc = buffers.cutout(WHITE);
         // 칸 경계의 금 못: 판에 박힌 기둥 + 둥근 머리
         double h = WheelStand.PEG / 2;
         for (int i = 0; i < game.segments; i++) {
@@ -203,16 +214,20 @@ public class WheelRenderer implements BlockEntityRenderer<WheelBlockEntity, BeSt
         boolean ice = game.luck();
         box(vc, m, -0.024, -0.024, fz, 0.024, 0.024, fz + 0.026, ice ? 0xFFBFDDF5 : 0xFFE8C46A, light);
         box(vc, m, -0.013, -0.013, fz + 0.026, 0.013, 0.013, fz + 0.036, ice ? 0xFFF4FBFF : 0xFFF3D98A, light);
-        m.popPose();
     }
 
     /** 가죽 바늘: 꼭대기 경첩에서 늘어져 못이 지나갈 때 휠이 도는 쪽으로 밀렸다 튕겨 돌아온다. */
     private static void drawPointer(GeoBuffers buffers, PoseStack m, int light, double tilt) {
-        VertexConsumer vc = buffers.getBuffer(RenderTypes.entityCutout(WHITE));
-        double z0 = WheelStand.POINTER_Z0, z1 = WheelStand.POINTER_Z1;
         m.pushPose();
         m.translate(WheelStand.WX, WheelStand.PIVOT_Y, 0);
         m.rotate(Axis.ZP.rotation((float) tilt));
+        POINTER.draw(buffers, m, light);
+        m.popPose();
+    }
+
+    /** 경첩을 원점으로 한 바늘의 모양. */
+    private static void pointer(VertexConsumer vc, PoseStack m, int light) {
+        double z0 = WheelStand.POINTER_Z0, z1 = WheelStand.POINTER_Z1;
         box(vc, m, -0.036, -0.04, z0 - 0.008, 0.036, 0.012, z1 + 0.008, 0xFFE8C46A, light);   // 경첩 금 덮개
         double len = WheelStand.POINTER_LEN;
         int steps = 4;
@@ -223,7 +238,6 @@ public class WheelRenderer implements BlockEntityRenderer<WheelBlockEntity, BeSt
         }
         box(vc, m, -0.012, -len, z0 - 0.003, 0.012, flapEnd, z1 + 0.003, 0xFFE8C46A, light);   // 금 끝
         box(vc, m, -0.004, flapEnd, z1, 0.004, top, z1 + 0.003, 0xFFE8C46A, light);           // 가운데 금 바느질 선
-        m.popPose();
     }
 
     /**
@@ -254,10 +268,20 @@ public class WheelRenderer implements BlockEntityRenderer<WheelBlockEntity, BeSt
      * ghost 가 0 이 아니면 그 색 홀로그램으로.
      */
     static void drawLever(VertexConsumer vc, PoseStack m, int light, double angle, int ghost) {
-        double len = WheelStand.LEVER_LEN, k = WheelStand.LEVER_KNOB;
         m.pushPose();
         m.translate(WheelStand.LEVER_X, WheelStand.LEVER_Y, WheelStand.LEVER_Z);
         m.rotate(Axis.XP.rotation((float) angle));
+        lever(vc, m, light, ghost);
+        m.popPose();
+    }
+
+    private static final GeoBuffers.Part LEVER = new GeoBuffers.Part(p -> lever(p.providers.cutout(WHITE), p.m, p.light, 0));
+    private static final GeoBuffers.Part POINTER = new GeoBuffers.Part(p -> pointer(p.providers.cutout(WHITE), p.m, p.light));
+    private static final java.util.Map<WheelGame, GeoBuffers.Part> WHEELS = new java.util.HashMap<>();
+
+    /** 축을 원점으로 한 레버의 모양. */
+    private static void lever(VertexConsumer vc, PoseStack m, int light, int ghost) {
+        double len = WheelStand.LEVER_LEN, k = WheelStand.LEVER_KNOB;
         int arm = ghost != 0 ? ghost : ARM, armDark = ghost != 0 ? ghost : ARM_DARK;
         int knob = ghost != 0 ? ghost : KNOB, knobHi = ghost != 0 ? ghost : KNOB_HI;
         box(vc, m, -0.032, -0.032, -0.032, 0.032, 0.05, 0.032, armDark, light);          // 축 소매
@@ -268,7 +292,6 @@ public class WheelRenderer implements BlockEntityRenderer<WheelBlockEntity, BeSt
         box(vc, m, -k * 0.72, len - k, -k * 0.72, k * 0.72, len + k, k * 0.72, knob, light);
         box(vc, m, -k * 0.72, len - k * 0.72, -k, k * 0.72, len + k * 0.72, k, knob, light);
         box(vc, m, -k * 0.3, len + k * 0.3, k * 0.55, k * 0.15, len + k * 0.75, k * 0.76, knobHi, light);   // 윤 (앞쪽 위)
-        m.popPose();
     }
 
     /** 전구 하나가 지금 켜졌는지와 색. 진행마다 무늬가 다르다. */

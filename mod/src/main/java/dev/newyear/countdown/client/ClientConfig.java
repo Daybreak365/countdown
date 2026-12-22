@@ -51,6 +51,20 @@ public final class ClientConfig {
     public boolean fireworksSmoke = true;
     /** 불꽃 쇼 동안 구름을 걷는다 (쇼 15초 전부터 천천히, 끝나고 10초 뒤 다시 덮임). */
     public boolean fireworksClearClouds = true;
+    /** 3D 화면 해상도 (%, 50~100). 글자와 메뉴는 늘 원래 해상도다. */
+    public int renderScale = 100;
+    /** 노트북 수준이 낮춘 마인크래프트 비디오 설정의 원래 값 (GraphicsLevel). */
+    java.util.Map<String, GraphicsLevel.Saved> vanillaBefore;
+    /** 내장 그래픽에서 노트북 수준을 권했는지 (한 번만 알린다). */
+    boolean laptopSuggested;
+    /** 카지노 기기·탁자의 세부: 2 자세히, 1 보통, 0 간단히 (작은 조각·작은 글자·먼 곳의 움직임을 얼마나 일찍 빼는지). */
+    public int machineDetail = 2;
+    /** 카지노 기기·탁자가 보이는 거리 (칸, 최대 96). */
+    public int machineDistance = 96;
+    /** 꾸미기 블록이 보이는 거리 (%, 25~100). */
+    public int decorDistance = 100;
+    /** 꾸미기 조명 둘레의 불빛 번짐. */
+    public boolean decorGlow = true;
     /** 꾸미기 조명·시계의 움직임: 2 모두, 1 깜빡임을 줄임, 0 깜빡임과 입자 없음. */
     public int decorEffects = 2;
     /** 음악이 붙은 불꽃 쇼(/fireworks music)의 곡을 튼다 (음량은 fireworksMusicVolume). */
@@ -87,6 +101,12 @@ public final class ClientConfig {
             if (loaded != null) {
                 if (loaded.position == null) loaded.position = Position.TOP_LEFT;
                 if (loaded.theme == null) loaded.theme = HudTheme.CHRISTMAS;
+                loaded.renderScale = Math.clamp(loaded.renderScale, 50, 100);
+                loaded.machineDetail = Math.clamp(loaded.machineDetail, 0, 2);
+                loaded.machineDistance = Math.clamp(loaded.machineDistance, 16, 96);
+                loaded.decorDistance = Math.clamp(loaded.decorDistance, 25, 100);
+                loaded.decorEffects = Math.clamp(loaded.decorEffects, 0, 2);
+                loaded.fireworksQuality = Math.clamp(loaded.fireworksQuality, 0, 4);
                 loaded.fireworksSoundVolume = unit(loaded.fireworksSoundVolume);
                 loaded.fireworksMusicVolume = unit(loaded.fireworksMusicVolume);
                 instance = loaded;

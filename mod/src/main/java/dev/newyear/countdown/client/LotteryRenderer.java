@@ -100,6 +100,7 @@ public class LotteryRenderer implements BlockEntityRenderer<LotteryBlockEntity, 
         float yaw = be.facing().toYRot();
         double dist = camera.pos.distanceTo(Vec3.atCenterOf(be.getBlockPos()));
         CasinoHud.seen(be.getBlockPos(), dist);
+        dist = GeoBuffers.lod(dist);
         if (!GeoBuffers.inView(camera, be.getBlockPos())) return;
         Vec3 cam = be.local(camera.pos);
         LotteryClient.Hover h = LotteryClient.hover();
@@ -296,8 +297,8 @@ public class LotteryRenderer implements BlockEntityRenderer<LotteryBlockEntity, 
                 tip = new double[]{LotteryBooth.SNOW_X + ax + arm[0] * reach, sy + arm[1] * reach, sz + arm[2] * reach};
             }
         }
-        BlackjackRenderer.arm(vc, m, LotteryBooth.SNOW_X + sx, sy, sz, left, light);
-        BlackjackRenderer.arm(vc, m, LotteryBooth.SNOW_X - sx, sy, sz, right, light);
+        BlackjackRenderer.arm(buffers, m, LotteryBooth.SNOW_X + sx, sy, sz, left, light);
+        BlackjackRenderer.arm(buffers, m, LotteryBooth.SNOW_X - sx, sy, sz, right, light);
 
         // 건네는 복권: 손끝에 붙었다가 계산대 앞 가장자리로 미끄러져 나온다
         if (selling && sale >= 5) {

@@ -23,6 +23,9 @@ public interface GameRendererAccessor {
     @Accessor("mainRenderTarget")
     void newyearcountdown$setMainRenderTarget(RenderTarget target);
 
+    @Accessor("hud3DTarget")
+    RenderTarget newyearcountdown$hud3DTarget();
+
     @Accessor("lightmap")
     Lightmap newyearcountdown$lightmap();
 

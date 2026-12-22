@@ -449,6 +449,7 @@ public final class JjanGlassMesh {
     private static void quad(VertexConsumer vc, PoseStack.Pose e, float ax, float ay, float az, float bx, float by, float bz,
                              float cx, float cy, float cz, float dx, float dy, float dz, float nx, float ny, float nz, int argb, int light) {
         Vector3f n = e.transformNormal(nx, ny, nz, new Vector3f()), p = new Vector3f();
+        if (GeoBuffers.turned(vc, e, ax, ay, az, n.x, n.y, n.z)) return;
         Matrix4f at = e.pose();
         at.transformPosition(ax, ay, az, p);
         vc.addVertex(p.x, p.y, p.z, argb, 0.25f, 0.75f, OverlayTexture.NO_OVERLAY, light, n.x, n.y, n.z);

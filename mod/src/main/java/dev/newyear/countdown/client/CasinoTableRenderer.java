@@ -84,6 +84,7 @@ abstract class CasinoTableRenderer<T extends CasinoTableEntity> implements Block
         if (world == null) return;
         double dist = camera.pos.distanceTo(Vec3.atCenterOf(be.getBlockPos()));
         CasinoHud.seen(be.getBlockPos(), dist);
+        dist = GeoBuffers.lod(dist);
         if (!GeoBuffers.inView(camera, be.getBlockPos())) return;
         GeoBuffers buffers = new GeoBuffers();
         float yaw = be.facing().toYRot();

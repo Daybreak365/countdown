@@ -638,7 +638,7 @@ public final class SelfTest {
             return false;
         }, () -> "requests=" + mockRequests.size());
         then(1, () -> {
-            boolean refused = mockRequests.stream().anyMatch(r -> r.toString().contains("is never free"));
+            boolean refused = mockRequests.stream().anyMatch(r -> r.toString().contains("requires a condition for lasting:true"));
             check("server refuses a free permanent ability (no contract/quest yet)", refused, "");
             boolean sawError = false;
             for (JsonObject req : mockRequests) if (req.toString().contains("fireworkz")) sawError = req.toString().contains("did you mean") || req.toString().contains("has no member");
@@ -885,7 +885,7 @@ public final class SelfTest {
             boolean item = false;
             for (int i = 0; i < a.getInventory().getContainerSize(); i++) {
                 ItemStack st = a.getInventory().getItem(i);
-                if (st.is(Items.PAPER) && McUtil.TEXTURE_MODEL.equals(st.get(net.minecraft.core.component.DataComponents.ITEM_MODEL))) item = true;
+                if (st.is(Items.PAPER) && dev.newyear.countdown.ModReg.id("wish_flat").equals(st.get(net.minecraft.core.component.DataComponents.ITEM_MODEL))) item = true;
             }
             check("AI texture stored, synced and worn by an item", res.ok() && stored && sent && item, "stored=" + stored + " sent=" + sent + " item=" + item + " " + res.error());
             var bad = ScriptValidator.validate(script("tex-bad", "owner.give('paper', 1, {texture: 'nope_missing'});", a, -1), List.of(), 0);

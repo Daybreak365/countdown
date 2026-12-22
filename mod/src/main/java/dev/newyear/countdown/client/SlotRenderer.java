@@ -85,13 +85,18 @@ public class SlotRenderer implements BlockEntityRenderer<SlotBlockEntity, BeStat
         float yaw = be.facing().toYRot();
         double dist = camera.pos.distanceTo(Vec3.atCenterOf(be.getBlockPos()));
         CasinoHud.seen(be.getBlockPos(), dist);
+        dist = GeoBuffers.lod(dist);
         if (!GeoBuffers.inView(camera, be.getBlockPos())) return;
 
         m.pushPose();
         m.translate(0.5, 0, 0.5);
         m.rotate(Axis.YP.rotationDegrees(-yaw));
         buffers.mesh(STATIC.get(), m, light);
-        drawLever(buffers.getBuffer(RenderTypes.entityCutout(WHITE)), m, light, leverAngle(be, time), 0);
+        m.pushPose();
+        m.translate(SlotCabinet.LEVER_X, SlotCabinet.LEVER_Y, SlotCabinet.LEVER_Z);
+        m.rotate(Axis.XP.rotation((float) leverAngle(be, time)));
+        LEVER.draw(buffers, m, light);
+        m.popPose();
         drawReels(buffers, m, be, time);
         drawBulbs(buffers, m, be, time, light);
         if (dist < 40) {
@@ -354,10 +359,18 @@ public class SlotRenderer implements BlockEntityRenderer<SlotBlockEntity, BeStat
 
     /** 레버: 옆 받침의 축에서 뻗은 금 팔과 붉은 손잡이 공 (돌림판 레버와 같은 모양). angle 만큼 앞으로 눕는다. */
     static void drawLever(VertexConsumer vc, PoseStack m, int light, double angle, int ghost) {
-        double len = SlotCabinet.LEVER_LEN, k = SlotCabinet.LEVER_KNOB;
         m.pushPose();
         m.translate(SlotCabinet.LEVER_X, SlotCabinet.LEVER_Y, SlotCabinet.LEVER_Z);
         m.rotate(Axis.XP.rotation((float) angle));
+        lever(vc, m, light, ghost);
+        m.popPose();
+    }
+
+    private static final GeoBuffers.Part LEVER = new GeoBuffers.Part(p -> lever(p.providers.cutout(WHITE), p.m, p.light, 0));
+
+    /** 축을 원점으로 한 레버의 모양. */
+    private static void lever(VertexConsumer vc, PoseStack m, int light, int ghost) {
+        double len = SlotCabinet.LEVER_LEN, k = SlotCabinet.LEVER_KNOB;
         int arm = ghost != 0 ? ghost : ARM, armDark = ghost != 0 ? ghost : ARM_DARK;
         int knob = ghost != 0 ? ghost : KNOB, knobHi = ghost != 0 ? ghost : KNOB_HI;
         box(vc, m, -0.03, -0.03, -0.03, 0.03, 0.045, 0.03, armDark, light);
@@ -367,6 +380,5 @@ public class SlotRenderer implements BlockEntityRenderer<SlotBlockEntity, BeStat
         box(vc, m, -k * 0.72, len - k, -k * 0.72, k * 0.72, len + k, k * 0.72, knob, light);
         box(vc, m, -k * 0.72, len - k * 0.72, -k, k * 0.72, len + k * 0.72, k, knob, light);
         box(vc, m, -k * 0.3, len + k * 0.3, k * 0.55, k * 0.15, len + k * 0.75, k * 0.76, knobHi, light);
-        m.popPose();
     }
 }
