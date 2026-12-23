@@ -186,8 +186,8 @@ public abstract class ZoneTableEntity extends CasinoTableEntity {
             return;
         }
         int tier = Casino.tierOf(chip);
-        if (stakeOf(p.getUUID()) + CasinoChips.VALUES[tier] > MAX_STAKE) {
-            p.sendOverlayMessage(Component.translatable(K + "limit", CasinoChips.format(MAX_STAKE)));
+        if (stakeOf(p.getUUID()) + CasinoChips.VALUES[tier] > maxStake()) {
+            p.sendOverlayMessage(Component.translatable(K + "limit", CasinoChips.format(maxStake())));
             return;
         }
         chip.consume(1, p);
@@ -221,6 +221,11 @@ public abstract class ZoneTableEntity extends CasinoTableEntity {
 
     protected void onBet(ServerPlayer p) {}
 
+    /** 한 사람이 한 판에 걸 수 있는 칩. */
+    public long maxStake() {
+        return MAX_STAKE;
+    }
+
     protected void betAgain(ServerPlayer p, Vec3 hit) {
         List<Again> last = again.get(p.getUUID());
         if (last == null || stakeOf(p.getUUID()) > 0) return;
@@ -229,6 +234,10 @@ public abstract class ZoneTableEntity extends CasinoTableEntity {
             return;
         }
         long need = againValue(p.getUUID());
+        if (need > maxStake()) {
+            p.sendOverlayMessage(Component.translatable(K + "limit", CasinoChips.format(maxStake())));
+            return;
+        }
         if (!CasinoBank.pay(p, need)) {
             p.sendOverlayMessage(Component.translatable(K + "zone.cant_afford", CasinoChips.format(need)));
             return;

@@ -205,9 +205,10 @@ public class PusherBlockEntity extends CasinoTableEntity {
             qk[i] = sim.dropKind[i];
             qt[i] = (int) (sim.dropAt[i] - sim.tick);
         }
-        out.putIntArray("x", bits(sim.x, n));
-        out.putIntArray("z", bits(sim.z, n));
-        out.putIntArray("y", bits(sim.y, n));
+        // x·y·z 는 블록 엔티티의 좌표가 쓰는 이름이라 겹치면 지워진다
+        out.putIntArray("chip_x", bits(sim.x, n));
+        out.putIntArray("chip_z", bits(sim.z, n));
+        out.putIntArray("chip_y", bits(sim.y, n));
         out.putIntArray("k", kinds);
         out.putIntArray("qx", bits(sim.dropX, q));
         out.putIntArray("qk", qk);
@@ -236,9 +237,12 @@ public class PusherBlockEntity extends CasinoTableEntity {
         super.loadAdditional(in);
         int[] kinds = in.getIntArray("k").orElse(new int[0]), qk = in.getIntArray("qk").orElse(new int[0]), qt = in.getIntArray("qt").orElse(new int[0]);
         sim.n = Math.min(PusherSim.MAX, kinds.length);
-        floats(in, "x", sim.x);
-        floats(in, "z", sim.z);
-        floats(in, "y", sim.y);
+        floats(in, "chip_x", sim.x);
+        floats(in, "chip_z", sim.z);
+        floats(in, "chip_y", sim.y);
+        // 예전에 자리를 잃고 저장된 기계: 비워 두면 새 더미로 채운다
+        boolean lost = in.getIntArray("chip_x").isEmpty();
+        if (lost) sim.n = 0;
         for (int i = 0; i < sim.n; i++) {
             sim.on[i] = (byte) (kinds[i] & 1);
             sim.layer[i] = (byte) Math.min(PusherSim.LAYERS - 1, kinds[i] >> 4 & 15);
@@ -249,6 +253,7 @@ public class PusherBlockEntity extends CasinoTableEntity {
         sim.moved = in.getLongOr("moved", 0);
         sim.queued = Math.min(sim.dropAt.length, Math.min(qk.length, qt.length));
         floats(in, "qx", sim.dropX);
+        if (lost) sim.queued = 0;
         for (int i = 0; i < sim.queued; i++) {
             sim.dropKind[i] = (byte) qk[i];
             sim.dropAt[i] = sim.tick + qt[i];

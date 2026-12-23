@@ -3,6 +3,7 @@ package dev.newyear.countdown.casino;
 import dev.newyear.countdown.ModSounds;
 import java.security.SecureRandom;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -25,9 +26,9 @@ import net.minecraft.world.phys.Vec3;
  * 불꽃 크래시 한 판의 진행 (서버 권위).
  *
  * 열림(OPEN) — 누구나 난간에 칩을 놓는다. 첫 칩 뒤 15초에, 또는 건 사람이 모두 "발사"를 누르면 마감한다.
- * → 비행(FLY): 도화선이 타고 불꽃이 오르며 배수가 자란다. 건 사람은 우클릭한 순간의 배수로 바로 받는다. 모두 내리면 남은 길을 빨리 감아 보여 준다.
+ * → 비행(FLY): 도화선이 타고 불꽃이 0.5배에서 떠나 오르내린다(CrashFlight). 건 사람은 우클릭한 순간의 배수로 바로 받는다. 모두 내리면 남은 길을 빨리 감아 보여 준다.
  * → 끝(BURST): 큰 불꽃이 터지고, 그때까지 내리지 못한 칩은 잃는다.
- * 터지는 배수는 떠날 때 정해지지만 클라이언트에는 보내지 않는다 (getUpdateTag 에서 뺀다). 내린 순간도 서버가 판정한다.
+ * 비행은 떠날 때 모두 정해지지만, 앞으로 꺾일 곳과 터질 때는 클라이언트에 보내지 않는다 (getUpdateTag 에서 뺀다). 내린 순간도 서버가 판정한다.
  */
 public class CrashBlockEntity extends ZoneTableEntity {
     public static final int OPEN = 0, FLY = 1, BURST = 2;
@@ -46,8 +47,14 @@ public class CrashBlockEntity extends ZoneTableEntity {
     /** 내린 사람과 그때 (떠난 뒤 틱). */
     public final Map<UUID, Integer> outs = new HashMap<>();
     public final List<Integer> history = new ArrayList<>();
-    /** 터지는 배수 (서버만 안다). */
-    private double burst;
+    /** 꺾인 곳들 (CrashFlight.turns). 서버는 앞일까지 알고, 클라이언트는 지나온 것만 안다. */
+    public int[] turns = {};
+    /** 끝나는 틱과, 터지지 않고 끝까지 가는지 (클라이언트에는 끝난 뒤에야 온다, 그 전에는 -1). */
+    public int end = -1;
+    public boolean top;
+    /** 알린 꺾임의 수. 예전 규칙으로 저장된 판이면 첫 틱에 칩을 돌려준다. */
+    private int told;
+    private boolean old;
     /** 클라이언트가 이 기계의 작은 불꽃 쇼를 달아 두는 자리. */
     public Object fx;
 
@@ -76,6 +83,11 @@ public class CrashBlockEntity extends ZoneTableEntity {
     }
 
     @Override
+    public long maxStake() {
+        return CrashRules.MAX_STAKE;
+    }
+
+    @Override
     protected int betTicks() {
         return 300;
     }
@@ -97,7 +109,25 @@ public class CrashBlockEntity extends ZoneTableEntity {
 
     /** 떠난 뒤 흐른 틱 (빨리 감기까지 넣은 것). time 은 소수 가능. */
     public double flown(double time) {
-        return CrashRules.flown(time - flyAt, rushAt);
+        double t = CrashRules.flown(time - flyAt, rushAt);
+        return phase == BURST && end >= 0 ? Math.min(t, end) : t;
+    }
+
+    public int cents(double t) {
+        return CrashFlight.cents(turns, t);
+    }
+
+    /** 새로 꺾였으면 소리를 내고 true. */
+    private boolean turned(long e) {
+        int n = CrashFlight.known(turns, e);
+        if (n == told) return false;
+        double[] r = CrashFlight.rocket(turns, seed, e);
+        if (CrashFlight.factor(turns[n - 1]) < 1) {
+            playAt(world(r[0], r[1], r[2]), Casino.PINBALL_DRAIN, 0.9f, 0.9f);
+            playAt(world(r[0], r[1], r[2]), ModSounds.FW_CRACKLE, 0.3f, 1.5f);
+        } else playAt(world(r[0], r[1], r[2]), ModSounds.FW_LIFT, 0.5f, 1.8f);
+        told = n;
+        return true;
     }
 
     /** 이 사람이 아직 타고 있는지 (걸었고, 내리지 않았고, 터지지 않았다). */
@@ -136,10 +166,11 @@ public class CrashBlockEntity extends ZoneTableEntity {
         }
         long e = now - flyAt;
         if (e < 0) return;
-        if (!CrashRules.flying(burst, e)) {
+        if (e >= end) {
             burst(now);   // 이 틱에 이미 터졌다
             return;
         }
+        turned(e);
         pay(b, (int) e);
         boolean all = true;
         for (Bet o : bets) all &= o.back >= 0;
@@ -148,7 +179,7 @@ public class CrashBlockEntity extends ZoneTableEntity {
     }
 
     private void pay(Bet b, int e) {
-        int cents = CrashRules.cents(e);
+        int cents = cents(e);
         b.back = CrashRules.returned(b.value(), cents);
         outs.put(b.player, e);
         settle(b.player, b.name, b.value(), b.back, Component.translatable(K + "result.out", CrashRules.format(cents)));
@@ -160,6 +191,14 @@ public class CrashBlockEntity extends ZoneTableEntity {
 
     @Override
     protected void tick(ServerLevel sl, long now) {
+        if (old) {
+            old = false;
+            if (phase == FLY) {
+                refundAll();
+                sync();
+                return;
+            }
+        }
         if (phase == OPEN) {
             if (!due(now, world(0, CrashTable.TOP + 0.3, 0))) return;
             closeBets();
@@ -167,7 +206,11 @@ public class CrashBlockEntity extends ZoneTableEntity {
             flyAt = now + FUSE_TICKS;
             rushAt = -1;
             outs.clear();
-            burst = CrashRules.burstAt(RNG.nextDouble());
+            CrashFlight f = CrashFlight.plan(RNG);
+            turns = f.turns();
+            end = f.end();
+            top = f.top();
+            told = 0;
             seed = RNG.nextInt(1 << 20);
             playAt(world(0, CrashTable.LAUNCH_Y, 0), ModSounds.FW_SPARKLER_LIGHT, 0.6f, 1.2f);
             sync();
@@ -175,7 +218,8 @@ public class CrashBlockEntity extends ZoneTableEntity {
             if (now < flyAt) return;
             if (now == flyAt) playAt(world(0, CrashTable.LAUNCH_Y, 0), ModSounds.FW_LIFT, 0.4f, 1.5f);
             long e = Math.round(flown(now));
-            if (!CrashRules.flying(burst, e) || e >= CrashRules.LAST) burst(now);
+            if (e >= end) burst(now);
+            else if (e > 0 && turned(e)) sync();
         } else if (now >= phaseEnd) {
             bets.clear();
             outs.clear();
@@ -189,10 +233,8 @@ public class CrashBlockEntity extends ZoneTableEntity {
     }
 
     private void burst(long now) {
-        long e = Math.round(flown(now));
-        boolean top = CrashRules.flying(burst, CrashRules.LAST) && e >= CrashRules.LAST;
-        if (top) for (Bet b : bets) if (b.back < 0) pay(b, CrashRules.LAST);
-        lastCents = top ? CrashRules.MAX * 100 : Math.min(CrashRules.cents(e), Math.max(100, (int) Math.floor(burst * 100)));
+        if (top) for (Bet b : bets) if (b.back < 0) pay(b, end);
+        lastCents = cents(end);
         phase = BURST;
         burstAt = now;
         int tier = CrashRules.tier(lastCents);
@@ -204,7 +246,8 @@ public class CrashBlockEntity extends ZoneTableEntity {
             b.back = 0;
             settle(b.player, b.name, b.value(), 0, text);
         }
-        Vec3 at = world(0, CrashTable.rocketY(e), 0);
+        double[] r = CrashFlight.rocket(turns, seed, end);
+        Vec3 at = world(r[0], r[1], r[2]);
         if (tier == 0) playAt(at, ModSounds.FW_CRACKLE, 0.45f, 1.3f);
         playAt(at, ModSounds.FW_BURST_NEAR, tier == 0 ? 0.35f : 0.6f, tier == 0 ? 1.8f : 1.35f - tier * 0.08f);
         if (tier >= 2) playAt(at, ModSounds.FW_CRACKLE, 0.6f, 1.1f);
@@ -219,11 +262,15 @@ public class CrashBlockEntity extends ZoneTableEntity {
 
     // ------------------------------------------------------------------ 저장·동기화
 
-    /** 클라이언트에는 터지는 배수를 뺀 상태를 보낸다. */
+    /** 날고 있는 동안 클라이언트에는 앞일을 뺀 상태를 보낸다. */
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider lookup) {
         CompoundTag tag = super.getUpdateTag(lookup);
-        tag.remove("burst");
+        if (phase == FLY) {
+            tag.remove("end");
+            tag.remove("top");
+            tag.putIntArray("turns", Arrays.copyOf(turns, level == null ? 0 : CrashFlight.known(turns, flown(level.getGameTime()))));
+        }
         return tag;
     }
 
@@ -237,7 +284,9 @@ public class CrashBlockEntity extends ZoneTableEntity {
         out.putLong("rushAt", rushAt);
         out.putInt("lastCents", lastCents);
         out.putInt("seed", seed);
-        out.putDouble("burst", burst);
+        out.putIntArray("turns", turns.clone());
+        out.putInt("end", end);
+        out.putBoolean("top", top);
         out.putIntArray("history", ints(history));
         ValueOutput.ValueOutputList list = out.childrenList("outs");
         for (Map.Entry<UUID, Integer> e : outs.entrySet()) {
@@ -257,7 +306,11 @@ public class CrashBlockEntity extends ZoneTableEntity {
         rushAt = in.getLongOr("rushAt", -1);
         lastCents = in.getIntOr("lastCents", 100);
         seed = in.getIntOr("seed", 0);
-        burst = in.getDoubleOr("burst", 1);
+        turns = in.getIntArray("turns").orElse(new int[0]).clone();
+        end = in.getIntOr("end", -1);
+        top = in.getBooleanOr("top", false);
+        told = 0;
+        old = end < 0;
         history.clear();
         for (int h : in.getIntArray("history").orElse(new int[0])) history.add(h);
         outs.clear();

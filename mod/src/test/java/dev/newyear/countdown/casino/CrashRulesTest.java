@@ -10,33 +10,97 @@ import java.util.Random;
 import org.junit.jupiter.api.Test;
 
 class CrashRulesTest {
-    /** 언제 내리기로 하든 오래 하면 97% 아래로 돌려받는다 (고르게 나눈 백만 판을 모두 센다). */
+    private interface Out {
+        boolean at(double mult, int dives, int sinceDive, double peak);
+    }
+
+    /** 한 틱 뒤의 배수의 평균은 지금보다 크지 않다: 어떤 꾀로 내려도 97% 를 넘을 수 없다. */
     @Test
-    void everyCashOutPointReturnsTheSame() {
-        int n = 1_000_000;
-        for (int target : new int[]{101, 110, 150, 200, 300, 1000, 5000, 20000}) {
-            int t = 0;
-            while (CrashRules.cents(t) < target) t++;
-            long back = 0;
-            for (int i = 0; i < n; i++) if (CrashRules.flying(CrashRules.burstAt((i + 0.5) / n), t)) back += CrashRules.returned(1000, CrashRules.cents(t));
-            double rtp = back / (1000.0 * n);
-            assertTrue(rtp > 0.955 && rtp <= 0.9701, target + " " + rtp);
+    void nextTickIsNeverWorthMore() {
+        double dive = (CrashFlight.DIVE_MIN + CrashFlight.DIVE_MAX) / 2000.0, surge = (CrashFlight.SURGE_MIN + CrashFlight.SURGE_MAX) / 2000.0;
+        double next = (1 - CrashFlight.BURST) * CrashFlight.curve(200) / CrashFlight.curve(199) * (1 + CrashFlight.DIVE * (dive - 1) + CrashFlight.SURGE * (surge - 1));
+        assertEquals(1, next, 1e-9);
+        assertEquals(0.97, CrashFlight.curve(CrashFlight.RISE), 1e-9);
+        assertEquals(0.5, CrashFlight.curve(0), 1e-9);
+        assertTrue(CrashFlight.BURST > 0.002 && CrashFlight.BURST < 0.005, "" + CrashFlight.BURST);
+    }
+
+    /** 실제로 만든 비행 20만 번에 여러 꾀를 써 본다. */
+    @Test
+    void noStrategyBeatsTheHouse() {
+        Out[] ways = {(m, d, s, p) -> m >= 1.1, (m, d, s, p) -> m >= 2, (m, d, s, p) -> m >= 10, (m, d, s, p) -> d > 0, (m, d, s, p) -> d > 0 && s > 40, (m, d, s, p) -> d > 0 && m >= 1.2,
+                (m, d, s, p) -> m >= 1.5 || m < 0.6, (m, d, s, p) -> m < p * 0.7};
+        double[] back = new double[ways.length];
+        Random r = new Random(11);
+        int n = 200_000, dives = 0, two = 0;
+        for (int g = 0; g < n; g++) {
+            CrashFlight f = CrashFlight.plan(r);
+            boolean[] done = new boolean[ways.length];
+            int left = ways.length, k = 0, dive = 0, last = 0;
+            double m = 0.97, grow = Math.exp(0.005), peak = m;
+            assertTrue(f.end() > CrashFlight.RISE);
+            for (int t = CrashFlight.RISE; t <= f.end() && left > 0; t++) {
+                if (t > CrashFlight.RISE) m *= grow;
+                if (k < f.turns().length && CrashFlight.at(f.turns()[k]) == t) {
+                    double by = CrashFlight.factor(f.turns()[k++]);
+                    m *= by;
+                    if (by < 1) {
+                        dive++;
+                        last = t;
+                    }
+                }
+                peak = Math.max(peak, m);
+                if (t == f.end() && !f.top()) break;
+                for (int i = 0; i < ways.length; i++) if (!done[i] && (t == f.end() || ways[i].at(m, dive, t - last, peak))) {
+                    done[i] = true;
+                    left--;
+                    back[i] += Math.floor(Math.min(CrashRules.MAX, m) * 100 + 1e-7) / 100;
+                }
+            }
+            for (int turn : f.turns()) if (CrashFlight.factor(turn) < 1) {
+                dives++;
+                break;
+            }
+            if (CrashFlight.peak(f.turns(), f.end()) >= 200) two++;
         }
+        for (int i = 0; i < ways.length; i++) assertTrue(back[i] / n < 0.985 && back[i] / n > 0.90, i + " " + back[i] / n);
+        assertTrue(dives > n * 0.55 && dives < n * 0.75, "" + dives);
+        assertTrue(two > n * 0.38 && two < n * 0.52, "" + two);
     }
 
     @Test
-    void curveAndTop() {
-        assertEquals(100, CrashRules.cents(0));
-        assertEquals(100, CrashRules.cents(-20));
-        assertEquals(CrashRules.MAX * 100, CrashRules.cents(CrashRules.LAST));
-        assertTrue(CrashRules.cents(CrashRules.LAST - 1) < CrashRules.MAX * 100);
-        assertTrue(CrashRules.cents(140) >= 200 && CrashRules.cents(135) < 200);
-        assertFalse(CrashRules.flying(CrashRules.burstAt(0), 0));   // 쏘자마자 터지는 판
-        assertTrue(CrashRules.flying(CrashRules.burstAt(0.9999), CrashRules.LAST));
+    void multiplierJumpsAtTheTurn() {
+        int[] turns = {100 << 12 | 500, 160 << 12 | 1500};
+        assertEquals(0.5, CrashFlight.mult(turns, 100) / CrashFlight.curve(100), 1e-9);
+        assertEquals(CrashFlight.curve(99.9), CrashFlight.mult(turns, 99.9), 1e-9);
+        assertEquals(0.75, CrashFlight.mult(turns, 300) / CrashFlight.curve(300), 1e-9);
+        assertEquals(1, CrashFlight.known(turns, 159.9));
+        assertEquals(2, CrashFlight.known(turns, 160));
+        assertEquals((int) (CrashFlight.curve(100) * 100), CrashFlight.peak(turns, 120));
+        assertEquals(50, CrashFlight.cents(turns, -20));
+        assertEquals(CrashRules.MAX * 100, CrashFlight.cents(new int[0], 1500));
         assertEquals(247, CrashRules.returned(100, 247));
-        assertEquals("2.47", CrashRules.format(247));
+        assertEquals("0.62", CrashRules.format(62));
         assertEquals("200.00", CrashRules.format(20000));
         assertEquals("1.05", CrashRules.format(105));
+    }
+
+    /** 불꽃은 순간이동하지 않고, 돔 밖으로도 마을 아래로도 나가지 않는다. */
+    @Test
+    void rocketFliesSmoothlyInsideTheDome() {
+        Random r = new Random(4);
+        for (int g = 0; g < 400; g++) {
+            CrashFlight f = CrashFlight.plan(r);
+            int seed = r.nextInt(1 << 20);
+            double[] was = CrashFlight.rocket(f.turns(), seed, 0);
+            assertEquals(CrashTable.LAUNCH_Y, was[1], 1e-9);
+            for (double t = 0.5; t <= f.end(); t += 0.5) {
+                double[] p = CrashFlight.rocket(f.turns(), seed, t);
+                assertTrue(Math.abs(p[0] - was[0]) + Math.abs(p[1] - was[1]) + Math.abs(p[2] - was[2]) < 0.09, "t " + t);
+                assertTrue(Math.hypot(p[0], p[2]) < 0.36 && p[1] >= CrashTable.LAUNCH_Y - 1e-9 && p[1] < 2.36, p[1] + "");
+                was = p;
+            }
+        }
     }
 
     @Test

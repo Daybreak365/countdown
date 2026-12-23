@@ -27,22 +27,24 @@ import org.joml.Vector3f;
 import org.joml.Vector3fc;
 
 /**
- * 산타 모자. 흰 털 테와 방울은 털을 뿌리부터 끝까지 썬 그림을 여러 겹 겹쳐 한 올씩 보이게 하고(한 번 만들어 두고 다시 쓴다),
- * 붉은 천은 {@link SantaTail} 이 정한 꼬리를 따라 프레임마다 다시 만든다. 머리에 쓴 것과 아이템이 같은 모양이다.
+ * 산타 모자. 구름처럼 몽글몽글한 흰 테와 큼직한 방울(한 번 만들어 두고 다시 쓴다), 짧고 통통한 붉은 고깔.
+ * 사람 스킨과 어울리게 굵은 점의 그림을 쓴다. 붉은 천은 {@link SantaTail} 이 정한 꼬리를 따라 프레임마다 다시 만든다. 머리에 쓴 것과 아이템이 같은 모양이다.
  * 그림은 tools/modelgen/santa_hat.py.
  */
 public final class SantaHatModel implements ArmorRenderer {
-    private static final Identifier FUR = ModReg.id("textures/entity/santa_hat/fur.png"), FUZZ = ModReg.id("textures/entity/santa_hat/fuzz.png"), CLOTH = ModReg.id("textures/entity/santa_hat/cloth.png");
-    private static final int SHELLS = 14, FUZZES = 3;
-    /** 털의 길이 (머리 픽셀). */
-    private static final float BRIM_FUR = 1.25f, POM_FUR = 1.45f, POM_CORE = 1.25f;
-    /** 털 테: 가운데 줄의 반지름과 모서리의 둥근 정도, 높이, 앞이 들린 기울기, 단면의 반지름. */
-    private static final float RING = 4.95f, CORNER = 5, BRIM_Y = 6.7f, TILT = 0.10f, THICK = 0.95f, TALL = 1.45f;
+    private static final Identifier FLUFF = ModReg.id("textures/entity/santa_hat/fluff.png"), CLOTH = ModReg.id("textures/entity/santa_hat/cloth.png");
+    /** 그림 fluff.png 한 장이 덮는 크기 (머리 픽셀). */
+    private static final float TILE = 16;
+    /** 흰 테: 가운데 줄의 반지름과 모서리의 둥근 정도, 높이, 앞이 들린 기울기, 단면의 반지름, 몽글몽글한 덩이의 수와 깊이. */
+    private static final float RING = 4.75f, CORNER = 4.2f, BRIM_Y = 7.0f, TILT = 0.09f, THICK = 1.5f, TALL = 1.65f, PUFF = 0.34f;
+    private static final int PUFFS = 12;
+    /** 방울의 반지름. */
+    private static final float POM = 2.1f;
     /** 머리에 붙은 천의 단: {높이, 반지름, 모서리, x, z}. 이어서 꼬리의 마디가 온다. */
-    private static final float[][] CROWN = {{7.2f, 4.65f, 5.5f, 0, 0}, {8.05f, 5.10f, 5.2f, 0, 0}, {8.9f, 5.25f, 4.6f, 0.02f, -0.02f}, {9.8f, 4.75f, 3.6f, 0.08f, -0.08f}, {10.6f, 3.95f, 2.7f, 0.2f, -0.18f}};
+    private static final float[][] CROWN = {{7.2f, 4.5f, 4.2f, 0, 0}, {8.4f, 4.75f, 4.0f, 0, 0}, {9.4f, 4.5f, 3.4f, 0.05f, -0.03f}, {10.5f, 3.95f, 2.8f, 0.2f, -0.1f}};
 
-    /** 가까이·중간·멀리: 털의 겹을 줄인다. */
-    private static final GeoBuffers.Part[] BRIM = {brim(40, 13, 1), brim(28, 9, 2), brim(16, 3, SHELLS)}, POMPOM = {pompom(5, 1), pompom(4, 2), pompom(2, SHELLS)};
+    /** 가까이·중간·멀리. */
+    private static final GeoBuffers.Part[] BRIM = {brim(84, 12), brim(56, 8), brim(28, 5)}, POMPOM = {pompom(8), pompom(5), pompom(3)};
 
     /** 사람마다의 꼬리. */
     private static final Map<Integer, SantaTail> TAILS = new HashMap<>();
@@ -111,7 +113,7 @@ public final class SantaHatModel implements ArmorRenderer {
     }
 
     private static void cloth(GeoBuffers b, PoseStack m, int light, Vector3f[] tail, int level) {
-        int around = level == 0 ? 28 : level == 1 ? 18 : 10, parts = level == 0 ? 3 : level == 1 ? 2 : 1;
+        int around = level == 0 ? 24 : level == 1 ? 16 : 10, parts = level == 0 ? 4 : level == 1 ? 2 : 1;
         int crown = CROWN.length, tube = SantaTail.N - 1, rings = crown + tube * parts + 1;
         // 꼬리 곡선이 머리 위에서 매끄럽게 이어지도록 마지막 단도 곡선에 넣는다
         Vector3f[] line = new Vector3f[SantaTail.N + 1];
@@ -147,13 +149,10 @@ public final class SantaHatModel implements ArmorRenderer {
             was = dir;
             if (i > 0) along += mid[i].distance(mid[i - 1]);
             v[i] = along;
-            float soft = Math.clamp((along - 2) / 4, 0, 1);
             for (int j = 0; j < around; j++) {
                 double a = j * Math.PI * 2 / around;
                 float c = (float) Math.cos(a), s = (float) Math.sin(a);
-                // 천의 주름: 둘레를 도는 큰 물결과, 접히는 곳의 잔주름
-                float fold = 1 + soft * (0.055f * (float) Math.sin(3 * a + along * 0.55) + 0.045f * (float) Math.sin(along * 2.3 + 1.6 * Math.sin(a + 0.8)));
-                float r = radius[i] * round(c, s, corner[i]) * fold;
+                float r = radius[i] * round(c, s, corner[i]);
                 pos[i * around + j] = new Vector3f(mid[i]).fma(c * r, x).fma(s * r, z);
             }
         }
@@ -164,64 +163,56 @@ public final class SantaHatModel implements ArmorRenderer {
             nrm[i * around + j] = n.lengthSquared() < 1e-9f ? new Vector3f(0, 1, 0) : n.normalize();
         }
         PoseStack.Pose e = m.last();
-        for (int layer = 0; layer <= (level == 0 ? FUZZES : 0); layer++) {
-            VertexConsumer vc = b.getBuffer(RenderTypes.entityCutout(layer == 0 ? CLOTH : FUZZ));
-            float off = layer * 0.11f, v0 = layer == 0 ? 0 : (layer - 1f) / FUZZES, vk = (layer == 0 ? 1 : 1f / FUZZES) / along * 0.999f;
-            for (int i = 0; i + 1 < rings; i++) for (int j = 0; j < around; j++) {
-                put(vc, e, pos, nrm, i, j, around, off, j / (float) around, v0 + v[i] * vk, light);
-                put(vc, e, pos, nrm, i + 1, j, around, off, j / (float) around, v0 + v[i + 1] * vk, light);
-                put(vc, e, pos, nrm, i + 1, j + 1, around, off, (j + 1) / (float) around, v0 + v[i + 1] * vk, light);
-                put(vc, e, pos, nrm, i, j + 1, around, off, (j + 1) / (float) around, v0 + v[i] * vk, light);
-            }
+        VertexConsumer vc = b.getBuffer(RenderTypes.entityCutout(CLOTH));
+        float vk = 0.999f / along;
+        for (int i = 0; i + 1 < rings; i++) for (int j = 0; j < around; j++) {
+            put(vc, e, pos, nrm, i, j, around, j / (float) around, v[i] * vk, light);
+            put(vc, e, pos, nrm, i + 1, j, around, j / (float) around, v[i + 1] * vk, light);
+            put(vc, e, pos, nrm, i + 1, j + 1, around, (j + 1) / (float) around, v[i + 1] * vk, light);
+            put(vc, e, pos, nrm, i, j + 1, around, (j + 1) / (float) around, v[i] * vk, light);
         }
     }
 
-    private static void put(VertexConsumer vc, PoseStack.Pose e, Vector3f[] pos, Vector3f[] nrm, int i, int j, int around, float off, float u, float v, int light) {
+    private static void put(VertexConsumer vc, PoseStack.Pose e, Vector3f[] pos, Vector3f[] nrm, int i, int j, int around, float u, float v, int light) {
         Vector3f p = pos[i * around + j % around], n = nrm[i * around + j % around];
-        vertex(vc, e, p.x + n.x * off, p.y + n.y * off, p.z + n.z * off, n, u, v, light);
+        vertex(vc, e, p.x, p.y, p.z, n, u, v, light);
     }
 
     private static void vertex(VertexConsumer vc, PoseStack.Pose e, float x, float y, float z, Vector3f n, float u, float v, int light) {
         vc.addVertex(e, x, y, z).setColor(-1).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(e, n.x, n.y, n.z);
     }
 
-    // ------------------------------------------------------------------ 털
+    // ------------------------------------------------------------------ 폭신한 흰 부분
 
-    /** 털의 겹 (0 = 뿌리 바로 위): 그림에서의 세로 자리와 높이(0..1). 맨 속은 구멍 없는 천. */
     private interface Surface {
-        /** 면의 자리 (i j) 에서 높이 h(0..1) 인 점을 at 에, 법선을 n 에 담는다. */
-        void at(int i, int j, float h, Vector3f at, Vector3f n);
+        void at(int i, int j, Vector3f at);
     }
 
-    private static void fur(BellModel.Painter p, int w, int h, int every, Surface s, float u0, float du, float v0, float dv, int wrap) {
-        Vector3f[] at = {new Vector3f(), new Vector3f(), new Vector3f(), new Vector3f()}, n = {new Vector3f(), new Vector3f(), new Vector3f(), new Vector3f()};
-        for (int k = -1; k < SHELLS; k += k < 0 ? 1 : every) {
-            boolean core = k < 0;
-            if (!core && every >= SHELLS) break;
-            // 맨 속은 털 사이로 보이는 그늘진 바탕. 멀리서는 이것만 털 길이의 반쯤 부풀려 그린다
-            int g = core ? every >= SHELLS ? 0xFFF4F1EA : 0xFFD6D2CC : -1;
-            p.use(core ? JjanTableRenderer.WHITE : FUR, g);
-            VertexConsumer vc = p.buffer();
-            float high = core ? every >= SHELLS ? 0.55f : 0 : (k + 1f) / SHELLS;
-            for (int i = 0; i < w; i++) for (int j = 0; j < h; j++) {
-                for (int c = 0; c < 4; c++) s.at(i + (c == 1 || c == 2 ? 1 : 0), j + (c >= 2 ? 1 : 0), high, at[c], n[c]);
-                // 털은 빛이 스며 아래쪽도 덜 어둡다: 법선을 조금 위로 돌린다
-                Vector3f flat = new Vector3f(n[0]).add(n[1]).add(n[2]).add(n[3]).normalize().add(0, 0.85f, 0).normalize();
-                // 면이 법선 쪽을 보게 도는 차례를 맞춘다 (뒤집히면 속이 비치고 거꾸로 어두워진다)
-                boolean turn = new Vector3f(at[1]).sub(at[0]).cross(new Vector3f(at[2]).sub(at[0])).dot(n[0]) < 0;
-                for (int e = 0; e < 4; e++) {
-                    int c = turn ? 3 - e : e;
-                    float u = u0 + (i % wrap + (c == 1 || c == 2 ? 1 : 0)) * du, v = v0 + (j + (c >= 2 ? 1 : 0)) * dv;
-                    vc.addVertex(p.m.last(), at[c].x, at[c].y, at[c].z).setColor(g).setUv(core ? 0.5f : u, core ? 0.5f : (k + Math.clamp(v, 0.002f, 0.998f)) / SHELLS)
-                            .setOverlay(OverlayTexture.NO_OVERLAY).setLight(p.light).setNormal(p.m.last(), flat.x, flat.y, flat.z);
-                }
-            }
+    /**
+     * w × h 칸의 면. 법선은 이웃 점에서 셈해 매끄럽게 밝아진다 (loop = 가로가 한 바퀴 도는 면).
+     * uw·vh = 면 전체에 그림이 몇 칸 들어가는지.
+     */
+    private static void fluff(BellModel.Painter p, int w, int h, boolean loop, Surface s, float uw, float vh) {
+        Vector3f[][] at = new Vector3f[w + 1][h + 1], n = new Vector3f[w + 1][h + 1];
+        for (int i = 0; i <= w; i++) for (int j = 0; j <= h; j++) s.at(i, j, at[i][j] = new Vector3f());
+        for (int i = 0; i <= w; i++) for (int j = 0; j <= h; j++) {
+            Vector3f a = at[i > 0 ? i - 1 : loop ? w - 1 : 0][j], b = at[i < w ? i + 1 : loop ? 1 : w][j];
+            n[i][j] = new Vector3f(b).sub(a).cross(new Vector3f(at[i][Math.min(h, j + 1)]).sub(at[i][Math.max(0, j - 1)])).normalize();
+        }
+        p.use(FLUFF, -1);
+        VertexConsumer vc = p.buffer();
+        for (int i = 0; i < w; i++) for (int j = 0; j < h; j++) for (int c = 0; c < 4; c++) {
+            int x = i + (c == 1 || c == 2 ? 1 : 0), y = j + (c >= 2 ? 1 : 0);
+            // 그림 한 칸을 넘는 곳에서는 면 단위로 되돌아온다
+            float u = x * uw / w - (float) Math.floor(i * uw / w + 1e-4f), v = y * vh / h - (float) Math.floor(j * vh / h + 1e-4f);
+            Vector3f q = at[x][y], lit = new Vector3f(n[x][y]).add(0, 0.45f, 0).normalize();   // 아래쪽도 너무 어둡지 않게
+            vc.addVertex(p.m.last(), q.x, q.y, q.z).setColor(-1).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(p.light).setNormal(p.m.last(), lit.x, lit.y, lit.z);
         }
     }
 
-    private static GeoBuffers.Part brim(int around, int tall, int every) {
-        // 둘레를 같은 길이로 나눈다: 모서리에서 털이 몰리지 않게
-        int fine = 2000;
+    private static GeoBuffers.Part brim(int around, int tall) {
+        // 둘레를 같은 길이로 나눈다: 덩이의 크기가 모서리에서도 고르게
+        int fine = 2016;
         float[] sum = new float[fine + 1], px = new float[fine + 1], pz = new float[fine + 1];
         for (int i = 0; i <= fine; i++) {
             double a = i * Math.PI * 2 / fine;
@@ -235,37 +226,34 @@ public final class SantaHatModel implements ArmorRenderer {
             while (f < fine && sum[f] < sum[fine] * i / around) f++;
             step[i] = f;
         }
-        return new GeoBuffers.Part(p -> fur(p, around, tall, every, (i, j, h, at, n) -> {
+        return new GeoBuffers.Part(p -> fluff(p, around, tall, true, (i, j, at) -> {
             int f = step[i % around], a = (f + fine - 8) % fine, b = (f + 8) % fine;
             float tx = px[b] - px[a], tz = pz[b] - pz[a], len = (float) Math.hypot(tx, tz), ox = tz / len, oz = -tx / len;
-            double q = Math.toRadians(-118 + 236.0 * j / tall), turn = f * Math.PI * 2 / fine;
+            double q = Math.toRadians(125 - 250.0 * j / tall);
             float out = (float) Math.cos(q), up = (float) Math.sin(q);
-            n.set(ox * out / THICK, up / TALL, oz * out / THICK).normalize();
-            // 손으로 누빈 듯 고르지 않은 두께와 털 길이
-            float puff = 1 + 0.07f * (float) Math.sin(turn * 5 + 1) + 0.05f * (float) Math.sin(turn * 9 + 4), fur = BRIM_FUR * (0.88f + 0.14f * (float) Math.sin(turn * 7 + j)) * h;
-            at.set(px[f] + ox * out * THICK * puff, BRIM_Y + up * TALL * puff, pz[f] + oz * out * THICK * puff).fma(fur, n);
-            at.y += at.z * TILT - 0.35f * h * h;
-        }, 0, 4f / around, 0.1f, 0.62f / tall, around / 4));
+            // 구름 같은 덩이: 덩이마다 볼록하고 사이가 살짝 들어간다
+            float bump = 1 - PUFF + PUFF * 1.35f * (float) Math.sqrt(Math.abs(Math.sin(Math.PI * PUFFS * (i % around) / around)));
+            at.set(px[f] + ox * out * THICK * bump, BRIM_Y + up * TALL * (0.45f + 0.55f * bump), pz[f] + oz * out * THICK * bump);
+            at.y += at.z * TILT;
+        }, 2 * Math.round(sum[fine] / TILE), 0.5f));
     }
 
-    private static GeoBuffers.Part pompom(int cut, int every) {
+    private static GeoBuffers.Part pompom(int cut) {
         return new GeoBuffers.Part(p -> {
             for (int face = 0; face < 6; face++) {
                 int side = face;
-                fur(p, cut, cut, every, (i, j, h, at, n) -> {
+                fluff(p, cut, cut, false, (i, j, at) -> {
                     float a = (float) Math.tan((i / (float) cut - 0.5) * Math.PI / 2), b = (float) Math.tan((j / (float) cut - 0.5) * Math.PI / 2);
                     switch (side) {
-                        case 0 -> n.set(1, b, -a);
-                        case 1 -> n.set(-1, b, a);
-                        case 2 -> n.set(a, 1, -b);
-                        case 3 -> n.set(a, -1, b);
-                        case 4 -> n.set(a, b, 1);
-                        default -> n.set(-a, b, -1);
+                        case 0 -> at.set(1, b, -a);
+                        case 1 -> at.set(-1, b, a);
+                        case 2 -> at.set(a, 1, -b);
+                        case 3 -> at.set(a, -1, b);
+                        case 4 -> at.set(a, b, 1);
+                        default -> at.set(-a, b, -1);
                     }
-                    n.normalize();
-                    float tuft = 0.86f + 0.14f * (float) Math.sin(n.x * 5 + 1) * (float) Math.cos(n.y * 6 + n.z * 4);
-                    at.set(n).mul(POM_CORE + POM_FUR * tuft * h);
-                }, 0.03f + (side % 2) * 0.5f, 0.42f / cut, 0.02f + side / 2 * 0.32f, 0.31f / cut, cut);
+                    at.normalize().mul(POM);
+                }, 0.5f, 0.5f);
             }
         });
     }
@@ -289,7 +277,7 @@ public final class SantaHatModel implements ArmorRenderer {
     /** 아이템: 모델 칸(0..1)에 모자 전체가 들어가게 줄여 놓는다. */
     private static final class Item implements NoDataSpecialModelRenderer {
         private static final Vector3f[] STILL = SantaTail.still(DOWN);
-        private static final float SIZE = 1 / 17.5f, CX = 2.6f, CY = 9.9f;
+        private static final float SIZE = 1 / 16.5f, CX = 1.5f, CY = 10.1f;
 
         @Override
         public void submit(PoseStack m, SubmitNodeCollector collector, int light, int overlay, boolean foil, int outline) {

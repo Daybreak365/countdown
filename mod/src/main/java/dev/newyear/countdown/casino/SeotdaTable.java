@@ -4,15 +4,15 @@ import java.util.List;
 
 /**
  * 섯다 테이블의 모양 (서버·클라이언트·에셋 생성기 공용). 파클·친치로와 같은 둥근 테이블에 국방색 담요를 깔았다.
- * 가운데는 판에 모인 칩, 눈사람 앞에 패를 쌓아 두고, 자리마다 패 두 장과 그 안쪽에 이번에 낸 칩, 바깥에 버튼이 있다.
+ * 가운데는 판에 모인 칩, 눈사람 앞에 패를 쌓아 두고, 자리마다 패 세 장과 그 안쪽에 이번에 낸 칩, 바깥에 버튼이 있다.
  */
 public final class SeotdaTable {
     private SeotdaTable() {}
 
     public static final int SEATS = ChinchiroTable.SEATS, SNOW = ChinchiroTable.SNOW, ALL = ChinchiroTable.ALL;
     public static final double TOP = FarkleTable.TOP;
-    /** 화투 한 장, 두 장의 간격, 자리 중심에서 안쪽으로. */
-    public static final double CARD_W = 0.118, CARD_H = 0.182, CARD_STEP = 0.132, CARD_OUT = 0.0;
+    /** 화투 한 장, 장 사이 간격, 자리 중심에서 바깥으로, 공개한 장을 안쪽으로 내미는 거리. */
+    public static final double CARD_W = 0.118, CARD_H = 0.182, CARD_STEP = 0.128, CARD_OUT = 0.01, SHOWN_IN = 0.055;
     /** 이번에 낸 칩의 자리, 패를 쌓아 둔 곳. */
     public static final double BET_OUT = -0.235, DECK_X = 0.22, DECK_Z = -0.80;
     /** 버튼: 크기, 간격, 자리 중심에서 바깥으로. */
@@ -29,9 +29,9 @@ public final class SeotdaTable {
                 && Math.max(Math.abs(p.x0()), Math.abs(p.x1())) < out && Math.max(Math.abs(p.z0()), Math.abs(p.z1())) < out;
     }
 
-    /** 자리 s 의 k 번째 패의 가운데 {x, z}. */
-    public static double[] card(int s, int k) {
-        return ChinchiroTable.seatPoint(s, (k - 0.5) * CARD_STEP, s == SNOW ? CARD_OUT - 0.20 : CARD_OUT);
+    /** 자리 s 의 k 번째 패의 가운데 {x, z}, in = 안쪽으로 내민 거리. */
+    public static double[] card(int s, int k, double in) {
+        return ChinchiroTable.seatPoint(s, (k - 1) * CARD_STEP, (s == SNOW ? CARD_OUT - 0.20 : CARD_OUT) - in);
     }
 
     public static double[] bet(int s) {

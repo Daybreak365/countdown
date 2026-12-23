@@ -7,6 +7,7 @@ import com.mojang.math.Axis;
 import dev.newyear.countdown.casino.CasinoChips;
 import dev.newyear.countdown.casino.CasinoStyle;
 import dev.newyear.countdown.casino.CrashBlockEntity;
+import dev.newyear.countdown.casino.CrashFlight;
 import dev.newyear.countdown.casino.CrashRules;
 import dev.newyear.countdown.casino.CrashTable;
 import dev.newyear.countdown.casino.ZoneTableEntity;
@@ -28,7 +29,7 @@ public class CrashRenderer extends CasinoTableRenderer<CrashBlockEntity> {
     }));
     private static final GeoBuffers.Part VILLAGE = new GeoBuffers.Part(p -> parts(p, CrashTable.VILLAGE)), LIGHTS = new GeoBuffers.Part(p -> parts(p, CrashTable.LIGHTS));
     private static final GeoBuffers.Part ROCKET = new GeoBuffers.Part(CrashRenderer::rocket);
-    private static final int COLD = 0xFF9FB4CC, GREEN = 0xFF7FE3A0, GOLD = 0xFFFFD54F, PINK = 0xFFFF8FC8, RED = 0xFFFF6B5E;
+    private static final int COLD = 0xFF9FB4CC, GREEN = 0xFF7FE3A0, GOLD = 0xFFFFD54F, PINK = 0xFFFF8FC8, RED = 0xFFFF6B5E, LOSS = 0xFFFF9E6B;
 
     public CrashRenderer(BlockEntityRendererProvider.Context ctx) {
         super(ctx);
@@ -40,8 +41,9 @@ public class CrashRenderer extends CasinoTableRenderer<CrashBlockEntity> {
         ribs(p);
     }
 
-    /** 배수의 색: 낮음 하늘빛, 2배부터 초록, 10배부터 금, 50배부터 분홍. */
+    /** 배수의 색: 1배 아래 주황, 낮음 하늘빛, 2배부터 초록, 10배부터 금, 50배부터 분홍. */
     static int color(int cents) {
+        if (cents < 100) return LOSS;
         return switch (CrashRules.tier(cents)) {
             case 0 -> COLD;
             case 1 -> GREEN;
@@ -160,12 +162,13 @@ public class CrashRenderer extends CasinoTableRenderer<CrashBlockEntity> {
 
     private static void drawRocket(CrashBlockEntity be, Frame f) {
         if (be.phase == CrashBlockEntity.BURST) return;
-        double t = be.phase == CrashBlockEntity.FLY ? be.flown(f.time()) : 0, sway = Math.min(1, Math.max(0, t) / 60) * 0.018;
+        double t = be.phase == CrashBlockEntity.FLY ? be.flown(f.time()) : 0;
+        double[] at = CrashFlight.rocket(be.turns, be.seed, t), was = CrashFlight.rocket(be.turns, be.seed, t - 1.5);
         PoseStack m = f.m();
         m.pushPose();
-        // 월드 축의 흔들림을 테이블 방향으로 돌린다 (CrashFx.rocket 과 같은 자리)
-        double wx = Math.sin(f.time() * 0.21) * sway, wz = Math.cos(f.time() * 0.17) * sway;
-        m.translate(wx, CrashTable.rocketY(t) - 0.045, wz);
+        m.translate(at[0], at[1] - 0.045, at[2]);
+        // 나는 쪽으로 머리를 돌린다 (거의 멈춰 있으면 위)
+        if (t > 0) m.rotate(new org.joml.Quaternionf().rotationTo(new org.joml.Vector3f(0, 1, 0), new org.joml.Vector3f((float) (at[0] - was[0]), (float) (at[1] - was[1] + 0.02), (float) (at[2] - was[2])).normalize()));
         m.rotate(Axis.YP.rotation((float) (t * 0.06)));
         ROCKET.draw(f.buffers(), m, FULL_BRIGHT);
         m.popPose();
@@ -176,16 +179,20 @@ public class CrashRenderer extends CasinoTableRenderer<CrashBlockEntity> {
         Component big;
         int color;
         if (be.phase == CrashBlockEntity.FLY) {
-            int cents = CrashRules.cents(be.flown(f.time()));
+            int cents = be.cents(be.flown(f.time())), turn = CrashClient.fresh(be, f.time());
             big = times(cents);
             color = color(cents);
+            if (turn != 0) {
+                big = Component.literal(turn < 0 ? "▼ " : "▲ ").append(big);
+                color = (int) f.time() / 3 % 2 == 0 ? 0xFFFFFFFF : turn < 0 ? RED : GOLD;
+            }
             if (f.time() < be.flyAt) {
                 big = Component.translatable("casino.newyearcountdown.crash.sign.go");
                 color = GOLD;
             }
         } else if (be.phase == CrashBlockEntity.BURST) {
             big = times(be.lastCents);
-            color = be.lastCents >= CrashRules.MAX * 100 ? GOLD : RED;
+            color = be.top ? GOLD : RED;
             if (f.time() - be.burstAt < 24 && (int) (f.time() - be.burstAt) / 4 % 2 == 1) color = 0xFFFFFFFF;
         } else if (be.deadline >= 0) {
             big = Component.translatable("casino.newyearcountdown.crash.sign.wait", FarkleClient.secs(be.deadline - (long) f.time()));
@@ -256,13 +263,13 @@ public class CrashRenderer extends CasinoTableRenderer<CrashBlockEntity> {
 
     /** 칩 위의 글: 건 금액 → 날아가는 동안에는 지금 받을 칩 → 받았으면 내린 배수와 받은 칩. */
     private void drawLabels(CrashBlockEntity be, Frame f) {
-        int cents = be.phase == CrashBlockEntity.FLY ? CrashRules.cents(be.flown(f.time())) : 100;
+        int cents = be.phase == CrashBlockEntity.FLY ? be.cents(be.flown(f.time())) : 50;
         for (ZoneTableEntity.Bet b : be.bets) {
             double y = CrashTable.TOP + 0.09 + Math.min(14, RouletteRenderer.stackOrder(b.chips, 14).length) * RouletteRenderer.CT * 0.78;
             Integer out = be.outs.get(b.player);
             int owner = 0xFF000000 | RouletteRenderer.ownerColor(b.player);
             if (out != null) {
-                label(f, times(CrashRules.cents(out)), b.x, y + 0.13, b.z, 0.009f, color(CrashRules.cents(out)));
+                label(f, times(be.cents(out)), b.x, y + 0.13, b.z, 0.009f, color(be.cents(out)));
                 label(f, Component.literal("+" + CasinoChips.format(b.back)), b.x, y + 0.04, b.z, 0.007f, GOLD);
             } else if (b.back < 0) label(f, Component.literal(CasinoChips.format(CrashRules.returned(b.value(), cents))), b.x, y, b.z, 0.006f, owner);
         }

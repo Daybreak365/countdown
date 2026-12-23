@@ -7,20 +7,19 @@ import org.joml.Vector3f;
 
 /**
  * 산타 모자의 늘어진 꼬리 (순수 계산). 자리는 모자 좌표: 머리 회전축이 원점, 한 칸이 머리의 1/8 (픽셀), +y 위, +z 얼굴 쪽.
- * 꼬리는 마디 여덟의 사슬이다. 앞의 둘은 머리에 붙어 있고, 나머지는 타고난 모양으로 돌아가려 하면서 무게와 움직임에 늦게 따라온다.
+ * 꼬리는 마디 다섯의 짧은 사슬이다. 앞의 둘은 머리에 붙어 있고, 나머지는 타고난 모양으로 돌아가려 하면서 무게와 움직임에 늦게 따라온다.
  */
 final class SantaTail {
     /** 가만히 서 있을 때의 마디 {x, y, z, 굵기}. 마지막은 방울의 가운데. */
     static final float[][] REST = {
-            {0.4f, 11.5f, -0.3f, 3.00f}, {1.5f, 13.0f, -0.6f, 2.65f}, {3.2f, 13.9f, -0.9f, 2.32f}, {5.2f, 13.7f, -1.2f, 2.00f},
-            {7.0f, 12.5f, -1.4f, 1.70f}, {8.3f, 10.8f, -1.5f, 1.40f}, {9.1f, 8.9f, -1.5f, 1.12f}, {9.4f, 7.0f, -1.45f, 0.85f}};
+            {0.5f, 11.6f, -0.2f, 3.35f}, {1.9f, 13.0f, -0.4f, 2.85f}, {4.0f, 13.4f, -0.6f, 2.35f}, {5.9f, 12.4f, -0.7f, 1.85f}, {7.2f, 10.5f, -0.8f, 1.35f}};
     static final int N = REST.length, FIXED = 2;
     /** 방울이 머리와 테에 닿지 않게 두는 거리. */
-    static final float POM = 2.1f;
+    static final float POM = 2.3f;
     /** 마디마다 돌아가려는 힘(1/초²)과 움직임이 잦아드는 빠르기(1/초). 끝으로 갈수록 헐겁다. */
-    private static final float[] STIFF = {0, 0, 900, 520, 320, 210, 150, 115}, DAMP = {0, 0, 16, 12, 9, 7, 5.5f, 4.5f};
+    private static final float[] STIFF = {0, 0, 520, 250, 135}, DAMP = {0, 0, 11, 7, 5};
     /** 무게 (픽셀/초²), 몸과 머리의 움직임을 그대로 따라가는 비율. */
-    private static final float WEIGHT = 420, CARRY = 0.72f, TURN = 0.55f;
+    private static final float WEIGHT = 240, CARRY = 0.72f, TURN = 0.55f;
     private static final float STEP = 1 / 90f;
 
     /** 마디의 자리와 빠르기: 월드 방향의 축, 머리 회전축이 원점. */
@@ -69,10 +68,9 @@ final class SantaTail {
             for (int i = FIXED; i < N; i++) {
                 part.transform(p[i]);
                 part.transform(v[i]);
-                p[i].sub(mx * (1 - CARRY), my * (1 - CARRY), mz * (1 - CARRY));
             }
             int n = Math.max(1, (int) Math.ceil(dt / STEP));
-            float h = (float) (dt / n);
+            float h = (float) (dt / n), lag = (1 - CARRY) / n;
             Vector3f[] goal = new Vector3f[N], old = new Vector3f[N];
             // 타고난 모양은 똑바로 선 채 무게를 이미 받은 것이므로, 기울어진 만큼의 차이만 더한다
             Vector3f lean = r.transform(new Vector3f(0, 1, 0)).add(0, -1, 0).mul(WEIGHT);
@@ -85,6 +83,7 @@ final class SantaTail {
                         old[i] = p[i];
                         continue;
                     }
+                    p[i].sub(mx * lag, my * lag, mz * lag);   // 걸음마다 나누어 뒤처져야 화면 빠르기와 상관없이 같다
                     old[i] = new Vector3f(p[i]);
                     v[i].add(new Vector3f(goal[i]).sub(p[i]).mul(STIFF[i]).add(lean).add(breeze, 0, breeze * 0.6f).mul(h)).mul((float) Math.exp(-DAMP[i] * h));
                     p[i].fma(h, v[i]);

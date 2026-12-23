@@ -55,20 +55,53 @@ class SeotdaRulesTest {
         assertEquals(List.of(0, 2), SeotdaRules.winners(new int[][]{h(2, true, 3, false), null, h(6, true, 9, false)}, true));
     }
 
-    /** 눈사람의 한 장을 보고 늘 가장 좋은 쪽을 고르는 사람도 97% 를 넘지 못한다 (모든 경우를 센다). */
+    @Test
+    void bestTwoOfThree() {
+        assertEquals(0, SeotdaRules.best(new int[]{c(3, true), c(8, true), c(8, false)}));   // 삼팔광땡 > 팔땡
+        assertEquals(1, SeotdaRules.best(new int[]{c(5, true), c(4, true), c(5, false)}));
+        assertEquals(2, SeotdaRules.best(new int[]{c(6, true), c(1, false), c(2, false)}));
+        for (int a = 0; a < 20; a++) for (int b = 0; b < 20; b++) for (int d = 0; d < 20; d++) {
+            if (a == b || b == d || a == d) continue;
+            int[] h = {a, b, d}, w = SeotdaRules.pair(h, SeotdaRules.best(h));
+            assertEquals(Math.max(SeotdaRules.score(a, b), Math.max(SeotdaRules.score(a, d), SeotdaRules.score(b, d))), s(w));
+        }
+    }
+
+    @Test
+    void handPacketKeepsEverything() {
+        for (int a = -1; a < 20; a++) for (int shown = -1; shown < 2; shown++) for (int pick = -1; pick < 3; pick++) {
+            int[] cards = {a, 19 - Math.max(0, a), a < 0 ? -1 : 7};
+            assertArrayEquals(new int[]{cards[0], cards[1], cards[2], shown, pick}, new SeotdaPackets.HandS2C(null, 1, 2, SeotdaPackets.HandS2C.pack(cards, shown, pick)).unpack());
+        }
+    }
+
+    /** 늘 가장 좋은 쪽(다이·콜, 쓸 두 장)을 고르는 사람도 97% 를 넘지 못한다 (모든 경우를 센다). */
     @Test
     void soloPerfectPlayStillLoses() {
         double back = 0, stake = 0;
         for (int a = 0; a < 20; a++) for (int b = a + 1; b < 20; b++) for (int up = 0; up < 20; up++) {
             if (up == a || up == b) continue;
             double call = 0;
-            for (int d = 0; d < 20; d++) if (d != a && d != b && d != up) call += SeotdaRules.solo(new int[]{a, b}, new int[]{up, d}, 100, true);
+            for (int d = 0; d < 20; d++) {
+                if (d == a || d == b || d == up) continue;
+                long[] sum = new long[3];
+                int[] me = {a, b, d};
+                int n = 0;
+                for (int e = 0; e < 20; e++) for (int g = e + 1; g < 20; g++) {
+                    if (e == a || e == b || e == d || e == up || g == a || g == b || g == d || g == up) continue;
+                    int[] snow = {up, e, g}, sh = SeotdaRules.pair(snow, SeotdaRules.best(snow));
+                    n++;
+                    for (int k = 0; k < 3; k++) sum[k] += SeotdaRules.solo(SeotdaRules.pair(me, k), sh, 100, true);
+                }
+                call += Math.max(sum[0], Math.max(sum[1], sum[2])) / (double) n;
+            }
             call /= 17;
             boolean go = call - 200 > -100;
             back += go ? call : 0;
             stake += go ? 200 : 100;
         }
         double rtp = back / stake;
+        System.out.println("섯다 (혼자, 가장 잘 고를 때) " + rtp);
         assertTrue(rtp > 0.94 && rtp < 0.97, "" + rtp);
     }
 

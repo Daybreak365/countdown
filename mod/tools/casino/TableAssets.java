@@ -14,6 +14,7 @@ import dev.newyear.countdown.casino.PusherSim;
 import dev.newyear.countdown.casino.PusherTable;
 import dev.newyear.countdown.casino.RouletteTable;
 import dev.newyear.countdown.casino.SicboRules;
+import dev.newyear.countdown.casino.SeotdaRules;
 import dev.newyear.countdown.casino.SeotdaTable;
 import dev.newyear.countdown.casino.SicboTable;
 import java.awt.image.BufferedImage;
@@ -574,8 +575,8 @@ public class TableAssets {
                 double a = k * Math.PI * 2 / 5 + 0.3, fx = x - Math.sin(a) * 0.40, fz = z - Math.cos(a) * 0.40, d = Math.hypot(fx, fz);
                 if (d < 0.045 && d < 0.030 + 0.013 * Math.cos(5 * Math.atan2(fx, fz))) c = d < 0.010 ? GOLD : 0x9C3440;
             }
-            for (int s = 0; s < SeotdaTable.ALL; s++) for (int k = 0; k < 2; k++) {
-                double[] p = SeotdaTable.card(s, k), q = ChinchiroTable.toSeat(s, x, z), o = ChinchiroTable.toSeat(s, p[0], p[1]);
+            for (int s = 0; s < SeotdaTable.ALL; s++) for (int k = 0; k < SeotdaRules.HAND; k++) {
+                double[] p = SeotdaTable.card(s, k, 0), q = ChinchiroTable.toSeat(s, x, z), o = ChinchiroTable.toSeat(s, p[0], p[1]);
                 double dx = Math.abs(q[0] - o[0]), dz = Math.abs(q[1] - o[1]), hw = SeotdaTable.CARD_W / 2, hh = SeotdaTable.CARD_H / 2;
                 if (dx < hw && dz < hh) c = shade(c, 0.86);
                 else if (dx < hw + 1.1 * px && dz < hh + 1.1 * px) c = GOLD_DIM;

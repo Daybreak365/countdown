@@ -12,11 +12,14 @@ public final class SeotdaRules {
     private SeotdaRules() {}
 
     public static final int CARDS = 20, HIDDEN = -1;
+    /** 세장섯다: 한 사람이 받는 장수와, 그 가운데 쓸 두 장을 고르는 세 가지. */
+    public static final int HAND = 3;
+    public static final int[][] PAIRS = {{0, 1}, {0, 2}, {1, 2}};
     /** 판돈으로 고를 수 있는 칩, 참가하려면 판돈의 몇 배를 가져야 하는지, 한 판에 한 사람이 낼 수 있는 가장 많은 배수. */
     public static final int[] ANTES = {5, 10, 25, 50, 100, 250, 500};
     public static final int NEED = 10, CAP = 40;
     /** 눈사람과 둘이 할 때: 눈사람이 이 끗보다 낮으면 콜로 낸 칩은 그대로 돌려받는다. 삼팔광땡이면 판돈의 몇 배를 더 받는지. */
-    public static final int SNOW_MIN = 5, BONUS_38 = 3;
+    public static final int SNOW_MIN = 8, BONUS_38 = 3;
 
     /** 족보의 이름 (lang: casino.newyearcountdown.seotda.hand.*). */
     public static final int KKEUT = 0, SERYUK = 1, JANGSA = 2, JANGPPING = 3, GUPPING = 4, DOKSA = 5, ALI = 6, TTAENG = 7, GWANG = 8, GWANG38 = 9;
@@ -51,6 +54,19 @@ public final class SeotdaRules {
         return (month(a) + month(b)) % 10;
     }
 
+    /** 세 장 가운데 고르기 pick (PAIRS 의 번호) 의 두 장. */
+    public static int[] pair(int[] cards, int pick) {
+        int[] p = PAIRS[pick];
+        return new int[]{cards[p[0]], cards[p[1]]};
+    }
+
+    /** 점수가 가장 높은 고르기. 암행어사·땡잡이·구사는 상대에 따라 달라지므로 여기서는 끗으로만 친다. */
+    public static int best(int[] cards) {
+        int b = 0;
+        for (int i = 1; i < PAIRS.length; i++) if (score(cards[PAIRS[i][0]], cards[PAIRS[i][1]]) > score(cards[PAIRS[b][0]], cards[PAIRS[b][1]])) b = i;
+        return b;
+    }
+
     public static int special(int a, int b) {
         boolean both = main(a) && main(b);
         if (both && pair(a, b, 4, 7)) return AMHAENG;
@@ -68,7 +84,7 @@ public final class SeotdaRules {
         return new int[]{KKEUT, score};
     }
 
-    /** hands[i] = 살아 있는 사람 i 의 두 장 (null = 없거나 죽음). 이긴 사람들 (비기면 여럿), 구사로 다시 해야 하면 빈 목록. */
+    /** hands[i] = 살아 있는 사람 i 가 고른 두 장 (null = 없거나 죽음). 이긴 사람들 (비기면 여럿), 구사로 다시 해야 하면 빈 목록. */
     public static List<Integer> winners(int[][] hands, boolean rematch) {
         int top = -1;
         for (int[] h : hands) if (h != null) top = Math.max(top, score(h[0], h[1]));

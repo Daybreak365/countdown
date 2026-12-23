@@ -22,7 +22,7 @@ class SantaTailTest {
         double now = 0, x = 0;
         Vector3f[] still = SantaTail.still(new Vector3f(0, -1, 0)), p = null;
         for (int i = 0; i < 120; i++, now += 1 / 60.0, x += 1.6) p = t.move(now, x, 0, 0, new Matrix3f().rotateY(i * 0.1f));
-        assertTrue(far(still, p) > 0.8f, "달리며 돌면 꼬리가 뒤처진다 " + far(still, p));
+        assertTrue(far(still, p) > 0.5f, "달리며 돌면 꼬리가 뒤처진다 " + far(still, p));
         for (int i = 0; i < 300; i++, now += 1 / 60.0) p = t.move(now, x, 0, 0, new Matrix3f());
         assertTrue(far(still, p) < 0.6f, "멈추면 돌아온다 " + far(still, p));
     }

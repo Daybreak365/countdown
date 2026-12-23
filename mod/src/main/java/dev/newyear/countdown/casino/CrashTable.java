@@ -22,7 +22,7 @@ public final class CrashTable {
     public static final double SIGN = 0.56, SIGN_Y0 = 3.22, SIGN_Y1 = 3.72;
     /** 몸통 네 면의 결과판: 반폭, 아래·위, 앞면까지의 거리. */
     public static final double PANEL = 0.62, PANEL_Y0 = 0.24, PANEL_Y1 = 0.70, PANEL_Z = 1.345;
-    /** 불꽃이 쏘아 올려지는 곳과 다 올라가 머무는 높이. */
+    /** 불꽃이 쏘아 올려지는 곳과, 돔 가운데의 높이 (소리와 피날레의 빛). */
     public static final double LAUNCH_X = 0, LAUNCH_Z = 0, LAUNCH_Y = GROUND + 0.1, HOVER_Y = 2.2;
     /** 진짜 불꽃을 줄이는 배율. */
     public static final double SCALE = 1 / 40.0;
@@ -31,11 +31,6 @@ public final class CrashTable {
     public static final int[] FINALE = {0, 10, 18, 28, 40, 52, 68};
 
     public static final int NONE = 0, RAIL = 1, GLASS = 2, PANELS = 3;
-
-    /** t 틱 날아간 불꽃의 높이: 빠르게 올라 돔 위쪽에 머물고, 그 뒤로는 별이 아래로 흐른다. */
-    public static double rocketY(double t) {
-        return LAUNCH_Y + (HOVER_Y - LAUNCH_Y) * (1 - Math.exp(-Math.max(0, t) / 55));
-    }
 
     /** 누른 곳. */
     public static int zone(double x, double y, double z) {

@@ -2,6 +2,7 @@ package dev.newyear.countdown.client;
 
 import dev.newyear.countdown.casino.Casino;
 import dev.newyear.countdown.casino.CrashBlockEntity;
+import dev.newyear.countdown.casino.CrashFlight;
 import dev.newyear.countdown.casino.CrashRules;
 import dev.newyear.countdown.casino.CrashTable;
 import dev.newyear.countdown.casino.ZoneTableEntity;
@@ -83,7 +84,7 @@ final class CrashFx implements MiniShows.Scene {
             Integer t = be.outs.get(b.player);
             if (t == null || outs.containsKey(b.player)) continue;
             Vec3 o = be.world(0, 0, 0), at = be.world(b.x, 0, b.z);
-            double k = 0.52 / CrashTable.CHIP_R, y = Math.max(CrashTable.GROUND + 0.45, CrashTable.rocketY(t) - 0.12);
+            double k = 0.52 / CrashTable.CHIP_R, y = Math.max(CrashTable.GROUND + 0.45, CrashFlight.rocket(be.turns, be.seed, t)[1] - 0.12);
             Shell s = shell(ShellType.PEONY, y, -(at.x - o.x) * k, (at.z - o.z) * k, 9, "white", b.player.hashCode() ^ be.seed, t / 20.0);
             int rgb = RouletteRenderer.ownerColor(b.player);
             Cue c = s.cue;
@@ -96,19 +97,22 @@ final class CrashFx implements MiniShows.Scene {
         builtAt = be.burstAt;
         finale.clear();
         int seed = be.seed;
-        double y = CrashTable.rocketY(be.flown(be.burstAt));
+        // 터진 자리에서: 유리에 닿지 않게 비껴 난 만큼 작게
+        double[] r = CrashFlight.rocket(be.turns, be.seed, be.flown(be.burstAt));
+        Vec3 o = be.world(0, 0, 0), c = be.world(r[0], 0, r[2]);
+        double y = r[1], ox = o.x - c.x, oz = c.z - o.z, k0 = Math.min(1, (CrashTable.GLASS_R * 0.96 - Math.hypot(r[0], r[2])) / 0.8);
         String color = COLORS[(seed & 0xFFFF) % COLORS.length], other = COLORS[((seed & 0xFFFF) + 3) % COLORS.length];
         switch (CrashRules.tier(be.lastCents)) {
-            case 0 -> finale.add(shell(ShellType.CRACKLE, y, 0, 0, Math.min(11, (y - CrashTable.GROUND) / CrashTable.SCALE), "gold", seed, 0));
+            case 0 -> finale.add(shell(ShellType.CRACKLE, y, ox, oz, Math.min(11, (y - CrashTable.GROUND) / CrashTable.SCALE), "gold", seed, 0));
             case 1 -> {
                 ShellType[] t = {ShellType.PEONY, ShellType.CHRYSANTHEMUM, ShellType.DAHLIA, ShellType.SATURN};
-                finale.add(shell(t[(seed >> 4 & 0xFFF) % t.length], y, 0, 0, 27, color, seed, 0));
-                finale.add(shell(ShellType.PEONY, y, 0, 0, 11, other, seed + 1, 0));
+                finale.add(shell(t[(seed >> 4 & 0xFFF) % t.length], y, ox, oz, 27 * k0, color, seed, 0));
+                finale.add(shell(ShellType.PEONY, y, ox, oz, 11, other, seed + 1, 0));
             }
             case 2 -> {
-                finale.add(shell(ShellType.WILLOW, y, 0, 0, 31, "gold", seed, 0));
-                finale.add(shell(ShellType.PEONY, y, 0, 0, 13, color, seed + 1, 0));
-                finale.add(shell(ShellType.KAMURO, y - 0.08, 0, 0, 25, "gold", seed + 2, 0.7));
+                finale.add(shell(ShellType.WILLOW, y, ox, oz, 31 * k0, "gold", seed, 0));
+                finale.add(shell(ShellType.PEONY, y, ox, oz, 13, color, seed + 1, 0));
+                finale.add(shell(ShellType.KAMURO, y - 0.08, ox, oz, 25 * k0, "gold", seed + 2, 0.7));
             }
             default -> {
                 ShellType[] t = {ShellType.KAMURO, ShellType.PEONY, ShellType.PEONY, ShellType.DAHLIA, ShellType.PALM, ShellType.CHRYSANTHEMUM, ShellType.WILLOW};
@@ -155,8 +159,8 @@ final class CrashFx implements MiniShows.Scene {
     }
 
     private Vec3 rocket(double ticks) {
-        double t = be.flown(ticks), sway = Math.min(1, Math.max(0, t) / 60) * 0.018;
-        return be.world(Math.sin(ticks * 0.21) * sway, CrashTable.rocketY(t) - 0.05, Math.cos(ticks * 0.17) * sway);
+        double[] r = CrashFlight.rocket(be.turns, be.seed, be.flown(ticks));
+        return be.world(r[0], r[1] - 0.05, r[2]);
     }
 
     @Override
@@ -170,6 +174,7 @@ final class CrashFx implements MiniShows.Scene {
             if (ticks < be.flyAt) fuse(s, ticks);
             else {
                 stars(s, t, 1, lod);
+                kinks(s, t);
                 tail(s, ticks, lod);
             }
             return;
@@ -192,11 +197,37 @@ final class CrashFx implements MiniShows.Scene {
         }
     }
 
+    /** 꺾인 자리에 튀는 불티: 떨어지면 붉게, 솟구치면 금빛으로. */
+    private void kinks(FwSink s, double t) {
+        for (int turn : be.turns) {
+            double age = (t - CrashFlight.at(turn)) / 20;
+            if (age < 0 || age > 0.8) continue;
+            boolean dive = CrashFlight.factor(turn) < 1;
+            double[] r = CrashFlight.rocket(be.turns, be.seed, CrashFlight.at(turn));
+            Vec3 o = be.world(r[0], r[1], r[2]);
+            float in = (float) (1.6 * (1 - age / 0.8)), g = dive ? 0.28f : 0.82f, b = dive ? 0.16f : 0.4f;
+            s.glow(o.x, o.y, o.z, 1f, g, b, in * 0.5f, (float) (0.10 + 0.16 * age));
+            for (int i = 0; i < 34; i++) {
+                int id = turn * 37 + i * 3;
+                double a = hash(id) * Math.PI * 2, up = hash(id + 1) * 2 - 1, f = Math.sqrt(1 - up * up), v = (0.16 + 0.20 * hash(id + 2)) * (1 - Math.exp(-age * 4)), w = v * 0.8;
+                double dx = Math.cos(a) * f, dz = Math.sin(a) * f, fall = 0.12 * age * age;
+                s.streak(o.x + dx * w, o.y + up * w - fall, o.z + dz * w, o.x + dx * v, o.y + up * v - fall, o.z + dz * v, 1f, g, b, 0f, in, 0.006f);
+            }
+        }
+    }
+
+    /** 떨어질 때는 별이 위로, 솟구칠 때는 더 빨리 아래로 흐른다. */
+    private double rush(double t) {
+        double k = 0;
+        for (int turn : be.turns) k += (CrashFlight.factor(turn) < 1 ? -0.7 : 0.6) * Math.max(0, Math.min(1, (t - CrashFlight.at(turn)) / 14));
+        return k;
+    }
+
     /** 불꽃이 다 올라간 뒤에는 별이 아래로 흘러 계속 오르는 것처럼 보인다. */
     private void stars(FwSink s, double t, double k, FwLod lod) {
         double show = Math.min(1, Math.max(0, (t - 40) / 60)) * k;
         if (show <= 0) return;
-        double y0 = CrashTable.GROUND + 0.35, h = 1.62, speed = 0.010 + 0.022 * Math.min(1, t / 700), scroll = 0.010 * t + 0.011 * t * Math.min(1, t / 700);
+        double y0 = CrashTable.GROUND + 0.35, h = 1.62, speed = 0.010 + 0.022 * Math.min(1, t / 700), scroll = 0.010 * t + 0.011 * t * Math.min(1, t / 700) + rush(t);
         Vec3 o = be.world(0, 0, 0);
         for (int i = 0; i < STARS * Math.max(0.4f, lod.detail); i++) {
             double depth = 0.45 + 0.55 * hash(i * 7 + 1), y = hash(i * 7 + 2) * h - scroll * depth;
@@ -263,7 +294,8 @@ final class CrashFx implements MiniShows.Scene {
             }
             double t = be.flown(mc.level.getGameTime());
             volume += ((t < 0 ? 0.12f : 0.42f) - volume) * 0.2f;
-            pitch = (float) Math.min(2, 0.6 + 0.19 * Math.log(CrashRules.mult(t)) / Math.log(2));
+            // 떨어지면 소리도 미끄러지듯 낮아진다
+            pitch += ((float) Math.max(0.35, Math.min(2, 0.7 + 0.19 * Math.log(CrashFlight.mult(be.turns, t)) / Math.log(2))) - pitch) * 0.35f;
         }
     }
 }
