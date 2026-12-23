@@ -42,6 +42,8 @@ public class PoolRenderer extends CasinoTableRenderer<PoolBlockEntity> {
     private static final GeoBuffers.Mesh[] BALL = new GeoBuffers.Mesh[PoolSim.BALLS];
     /** 불빛 아래의 공과 천 (방이 어두워도 공은 또렷해야 한다). */
     private static final int LIT = 0xE000E0;
+    /** 조준선의 길이 (블록). */
+    private static final double GUIDE = 0.55;
     private static final int GOLD = 0xFFE8C46A;
     private static final String K = "casino.newyearcountdown.pool.", M = "casino.newyearcountdown.match.";
 
@@ -247,21 +249,18 @@ public class PoolRenderer extends CasinoTableRenderer<PoolBlockEntity> {
         }
     }
 
-    /** 큐볼이 갈 길, 닿을 자리의 고리, 맞은 공이 갈 짧은 줄. 칠 수 없는 공이면 붉게. */
+    /** 큐볼이 갈 길의 앞부분만 (뒤로 갈수록 흐려진다). 어디를 맞혀 어디로 보낼지는 직접 읽어야 한다. 코앞의 공이 칠 수 없는 공이면 붉게. */
     private void guide(PoolBlockEntity be, Frame f) {
         for (int b = 1; b < PoolSim.BALLS; b++) if (be.on[b] && !be.breaking && PoolRules.legal(be.on, be.activeGroup(), b)) ring(f, be.x[b], be.z[b], PoolSim.R * 1.28, 0.0022, 0.0012, 0xA0FFE9A8);
-        double x = be.x[0], z = be.z[0];
+        double x = be.x[0], z = be.z[0], from = PoolSim.R * 1.25;
         PoolSim.Aim a = PoolSim.aim(be.x, be.z, be.on, be.aimX, be.aimZ);
-        boolean bad = a.ball() > 0 && !be.breaking && !PoolRules.legal(be.on, be.activeGroup(), a.ball());
-        int color = bad ? 0xFF6B5E : 0xFFFFFF;
-        double sx = x + be.aimX * PoolSim.R * 1.25, sz = z + be.aimZ * PoolSim.R * 1.25;
-        if ((a.x() - sx) * be.aimX + (a.z() - sz) * be.aimZ > 0) line(f, sx, sz, a.x(), a.z(), 0.0024, 0.0022, 0xB0000000 | color);
-        ring(f, a.x(), a.z(), PoolSim.R * 0.95, 0.0022, 0.0024, 0xD0000000 | color);
-        if (a.ball() <= 0) return;
-        double bx = be.x[a.ball()], bz = be.z[a.ball()], len = 0.10 + 0.34 * a.full();
-        line(f, bx + a.ox() * PoolSim.R, bz + a.oz() * PoolSim.R, bx + a.ox() * (PoolSim.R + len), bz + a.oz() * (PoolSim.R + len), 0.0026, 0.0026, bad ? 0xC0FF6B5E : 0xE0FFD54F);
-        double off = 0.16 * (1 - a.full());
-        if (off > 0.01) line(f, a.x(), a.z(), a.x() + a.cx() * off, a.z() + a.cz() * off, 0.0020, 0.0024, 0x80000000 | color);
+        double far = (a.x() - x) * be.aimX + (a.z() - z) * be.aimZ, to = Math.min(far, GUIDE);
+        int color = far <= GUIDE && a.ball() > 0 && !be.breaking && !PoolRules.legal(be.on, be.activeGroup(), a.ball()) ? 0xFF6B5E : 0xFFFFFF, n = 8;
+        for (int i = 0; i < n; i++) {
+            double p = from + (GUIDE - from) * i / n, q = Math.min(to, from + (GUIDE - from) * (i + 1) / n);
+            if (q <= p) break;
+            line(f, x + be.aimX * p, z + be.aimZ * p, x + be.aimX * q, z + be.aimZ * q, 0.0024, 0.0022, 0xC0 * (n - i) / n << 24 | color);
+        }
     }
 
     /** 큐볼을 놓을 자리. */

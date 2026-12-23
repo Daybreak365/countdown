@@ -25,15 +25,17 @@ public class BowlBlockEntity extends MatchTableEntity {
     public static final int AIM_TICKS = 900, PAUSE = 8, CLEAR_TICKS = 62;
     private static final SecureRandom RNG = new SecureRandom();
 
-    /** 던진 공 하나: 그때 서 있던 핀과 자리, 공의 자리·기울기·회전·빠르기, 놓은 때의 어긋남(틱). */
-    public record Throw(int pins, double[] px, double[] pz, double x, double slope, double spin, double speed, float off) {
+    /** 던진 공 하나: 그때 서 있던 핀과 자리, 공의 자리·기울기·회전·빠르기, 놓은 때의 어긋남(틱), 레인 기름. */
+    public record Throw(int pins, double[] px, double[] pz, double x, double slope, double spin, double speed, float off, int oil) {
         public BowlSim sim() {
-            return new BowlSim(pins, px, pz, x, slope, spin, speed);
+            return new BowlSim(pins, px, pz, x, slope, spin, speed, oil);
         }
     }
 
     /** 고른 판의 길이 (BowlRules.FRAMES 의 번호). */
     public int mode;
+    /** 이번 판의 레인 기름 (BowlSim.OIL 의 번호): 모두 같은 레인에서 던진다. */
+    public int oil = 1;
     /** 자리마다 던진 공의 기록. */
     public final int[][] rolls = new int[4][BowlRules.MAX_ROLLS];
     public final int[] count = new int[4];
@@ -173,6 +175,7 @@ public class BowlBlockEntity extends MatchTableEntity {
         for (int[] r : rolls) java.util.Arrays.fill(r, 0);
         last = null;
         turn = 0;
+        oil = RNG.nextInt(BowlSim.OIL.length);
         rack();
         next(now);
     }
@@ -222,7 +225,7 @@ public class BowlBlockEntity extends MatchTableEntity {
         aimSpin = clamp(r.spin(), 1);
         double off = Math.max(BowlRules.SHORT - BowlRules.RELEASE, Math.min(BowlRules.LAST - BowlRules.RELEASE, r.off()));
         double slope = aimSlope + BowlRules.drift(off) + (RNG.nextDouble() + RNG.nextDouble() - 1) * BowlRules.JITTER;
-        launch(new Throw(pins, px.clone(), pz.clone(), aimX, slope, aimSpin, BowlSim.SPEED * (1 + (RNG.nextDouble() * 2 - 1) * BowlRules.SPEED_JITTER), (float) off), now);
+        launch(new Throw(pins, px.clone(), pz.clone(), aimX, slope, aimSpin, BowlSim.SPEED * (1 + (RNG.nextDouble() * 2 - 1) * BowlRules.SPEED_JITTER), (float) off, oil), now);
     }
 
     private void launch(Throw t, long now) {
@@ -382,6 +385,7 @@ public class BowlBlockEntity extends MatchTableEntity {
         super.saveAdditional(out);
         out.putInt("mode", mode);
         for (int i = 0; i < 4; i++) out.putIntArray("rolls_" + i, java.util.Arrays.copyOf(rolls[i], count[i]));
+        out.putInt("oil", oil);
         out.putInt("pins", pins);
         put(out, "px", px);
         put(out, "pz", pz);
@@ -408,6 +412,7 @@ public class BowlBlockEntity extends MatchTableEntity {
         t.putDouble("spin", last.spin);
         t.putDouble("speed", last.speed);
         t.putFloat("off", last.off);
+        t.putInt("oil", last.oil);
     }
 
     @Override
@@ -420,6 +425,7 @@ public class BowlBlockEntity extends MatchTableEntity {
             for (int k = 0; k < BowlRules.MAX_ROLLS; k++) rolls[i][k] = k < count[i] ? Math.max(0, Math.min(BowlRules.PINS, r[k])) : 0;
         }
         turn = Math.max(0, Math.min(3, turn));
+        oil = Math.floorMod(in.getIntOr("oil", 1), BowlSim.OIL.length);
         pins = in.getIntOr("pins", BowlRules.ALL) & BowlRules.ALL;
         System.arraycopy(get(in, "px"), 0, px, 0, px.length);
         System.arraycopy(get(in, "pz"), 0, pz, 0, pz.length);
@@ -437,6 +443,6 @@ public class BowlBlockEntity extends MatchTableEntity {
         bestName[0] = in.getStringOr("best_0", "");
         bestName[1] = in.getStringOr("best_1", "");
         last = in.child("last").map(t -> new Throw(t.getIntOr("pins", 0), get(t, "px"), get(t, "pz"), t.getDoubleOr("x", 0), t.getDoubleOr("slope", 0),
-                t.getDoubleOr("spin", 0), t.getDoubleOr("speed", BowlSim.SPEED), t.getFloatOr("off", 0))).orElse(null);
+                t.getDoubleOr("spin", 0), t.getDoubleOr("speed", BowlSim.SPEED), t.getFloatOr("off", 0), Math.floorMod(t.getIntOr("oil", 1), BowlSim.OIL.length))).orElse(null);
     }
 }

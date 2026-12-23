@@ -38,18 +38,23 @@ class DartsRulesTest {
 
     @Test
     void aimTightensThenTrembles() {
-        for (int t = 1; t <= DartsRules.SETTLE; t++) assertTrue(DartsRules.spread(t) < DartsRules.spread(t - 1));
-        assertEquals(DartsRules.BEST, DartsRules.spread(DartsRules.HOLD), 1e-9);
-        assertTrue(DartsRules.spread(DartsRules.HOLD + 30) > DartsRules.BEST);
+        double half = DartsRules.BREATH / 2.0;
+        for (int k = 0; k * DartsRules.BREATH + half < DartsRules.HOLD; k++) {
+            double t = k * DartsRules.BREATH + half;
+            assertEquals(DartsRules.BEST, DartsRules.spread(t), 1e-9);
+            assertEquals(DartsRules.LOOSE, DartsRules.spread(t + half), 1e-9);
+            assertTrue(DartsRules.spread(t - 1) > DartsRules.BEST * 2 && DartsRules.spread(t + 1) > DartsRules.BEST * 2);
+        }
+        assertTrue(DartsRules.spread(DartsRules.HOLD + 30 + half) > DartsRules.BEST * 2);
         for (int t = 0; t < 2000; t++) assertTrue(DartsRules.spread(t) <= DartsRules.LOOSE);
     }
 
-    /** 숨을 고르고 던지면 서둘러 던진 것보다 확실히 낫고, 그래도 늘 최고점은 아니다. */
+    /** 고리가 작을 때 놓으면 거의 겨눈 곳에, 클 때 놓으면 아무 데나 꽂힌다. */
     @Test
     void patienceIsRewarded() {
-        double calm = mean(DartsRules.spread(DartsRules.SETTLE)), hasty = mean(DartsRules.spread(2));
-        assertTrue(calm > hasty * 1.15, calm + " / " + hasty);
-        assertTrue(calm < 50, "" + calm);
+        double best = mean(DartsRules.spread(DartsRules.BREATH / 2.0)), worst = mean(DartsRules.spread(DartsRules.BREATH));
+        assertTrue(best > 55, "" + best);
+        assertTrue(worst < 20, "" + worst);
     }
 
     private static double mean(double spread) {

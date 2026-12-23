@@ -204,7 +204,7 @@ public final class SeotdaClient {
             case SeotdaBlockEntity.SEAT, SeotdaBlockEntity.BUTTON -> {
                 SeotdaBlockEntity.Seat s = be.seats[h.a()];
                 if (h.a() != me) return s.taken() ? Component.translatable("casino.newyearcountdown.farkle.hud.seat_of", s.name) : me < 0 ? Component.translatable(K + "hint.sit") : null;
-                if (h.zone() == SeotdaBlockEntity.SEAT) return be.inGame() && s.playing ? null : Component.translatable(be.inGame() ? K + "hint.wait" : K + "hint.leave");
+                if (h.zone() == SeotdaBlockEntity.SEAT) return Component.translatable(K + (!be.inGame() ? "hint.leave" : !s.playing ? "hint.wait" : s.leaving ? "hint.stay" : "hint.leave_after"));
                 if (h.b() >= SeotdaBlockEntity.PICK_PAIR) {
                     int[] c = cards(be, me), p = SeotdaRules.PAIRS[h.b() - SeotdaBlockEntity.PICK_PAIR];
                     return c[p[0]] < 0 || c[p[1]] < 0 ? null : Component.translatable(K + "hint.pick", SeotdaRules.month(c[p[0]]), SeotdaRules.month(c[p[1]]), choice(be, me, h.b()));

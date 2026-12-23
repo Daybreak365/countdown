@@ -36,15 +36,16 @@ public final class DartsRules {
 
     // ------------------------------------------------------------------ 손 떨림
 
-    /** 숨을 고르는 데 걸리는 틱, 그대로 버틸 수 있는 틱. */
-    public static final int SETTLE = 16, HOLD = 60;
-    public static final double BEST = 0.036, LOOSE = 0.12;
+    /** 숨을 고르는 데 걸리는 틱, 그대로 버틸 수 있는 틱, 고리가 한 번 줄었다 커지는 틱. */
+    public static final int SETTLE = 16, HOLD = 50, BREATH = 10;
+    /** 고리가 가장 작을 때와 클 때의 반지름, 이보다 작으면 잘 놓은 것. */
+    public static final double BEST = 0.012, LOOSE = 0.24, SHARP = 0.050;
 
-    /** 겨눈 지 t 틱일 때 다트가 흩어지는 반지름. 숨을 고르면 좁아지고, 너무 오래 겨누면 팔이 떨린다. */
+    /** 겨눈 지 t 틱일 때 다트가 흩어지는 반지름. 숨을 쉬듯 줄었다 커지므로 가장 작을 때 놓아야 하고, 너무 오래 겨누면 팔이 떨려 덜 줄어든다. */
     public static double spread(double t) {
         if (t < 0) return LOOSE;
-        double u = Math.min(1, t / SETTLE), s = LOOSE + (BEST - LOOSE) * (u * (2 - u));
-        return t <= HOLD ? s : Math.min(0.10, s + (t - HOLD) * 0.0011);
+        double u = t / BREATH, best = Math.min(LOOSE / 2, BEST + Math.max(0, t - HOLD) * 0.0011);
+        return best + (LOOSE - best) * Math.abs((u - Math.floor(u)) * 2 - 1);
     }
 
     /** 겨눈 지 t 틱일 때 조준점이 흔들려 벗어난 만큼 {x, y}. */

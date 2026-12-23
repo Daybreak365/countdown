@@ -28,7 +28,7 @@ public final class PoolSession {
     enum Mode { AIM, TOP, PLACE, WATCH }
 
     static final int FOV = 62;
-    private static final double SWITCH = 0.42, STEP = 0.23;
+    private static final double SWITCH = 0.42, STEP = 0.23, STRAY = 0.10;
 
     private static boolean active;
     private static BlockPos pos;
@@ -38,6 +38,8 @@ public final class PoolSession {
     /** 위에서 볼 때의 손끝 (경기면 좌표)과 화면 위쪽 방향. */
     private static double curX, curZ, topYaw;
     private static double pull, side, top;
+    /** 당기는 동안 마우스가 옆으로 새어 큐가 돌아간 각도 (도, 오른쪽 +). */
+    private static double slip;
     private static boolean pulling, cancelled, sent;
     private static long turnKey = MatchTableEntity.NEVER, sentAt, dodged;
     private static int ticks, overTicks;
@@ -85,6 +87,10 @@ public final class PoolSession {
 
     static double pull() {
         return pull;
+    }
+
+    static double slip() {
+        return slip;
     }
 
     static double side() {
@@ -182,9 +188,12 @@ public final class PoolSession {
         }
         if (be.phase != PoolBlockEntity.AIM || sent) return;
         if (pulling) {
-            // 당기는 동안 조준은 고정: 떨려서 빗나가지 않게
+            // 곧게 당겨야 곧게 나간다: 옆으로 샌 만큼 큐가 돌아가고, 조준선과 화면으로 보인다
             pull = Mth.clamp(pull + dy * 0.016, 0, 1);
             be.pull = (float) pull;
+            slip += dx * STRAY;
+            heading += dx * STRAY;
+            point(be);
             return;
         }
         if (mode == Mode.AIM) {
@@ -329,7 +338,7 @@ public final class PoolSession {
             }
             if (left && !pulling && !cancelled) {
                 pulling = true;
-                pull = 0;
+                pull = slip = 0;
             }
             if (!o.keyAttack.isDown()) {
                 cancelled = false;
@@ -366,6 +375,14 @@ public final class PoolSession {
         cancelled = true;
         pull = 0;
         be.pull = 0;
+        straighten(be);
+    }
+
+    /** 치지 않았으면 당기기 전의 조준으로 돌아간다. */
+    private static void straighten(PoolBlockEntity be) {
+        heading -= slip;
+        slip = 0;
+        point(be);
     }
 
     private static void release(PoolBlockEntity be) {
@@ -373,6 +390,7 @@ public final class PoolSession {
         if (pull < 0.04) {
             pull = 0;
             be.pull = 0;
+            straighten(be);
             return;
         }
         sent = true;

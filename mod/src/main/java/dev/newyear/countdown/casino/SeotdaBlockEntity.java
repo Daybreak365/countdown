@@ -32,11 +32,14 @@ import net.minecraft.world.phys.Vec3;
  * 한 사람: 눈사람과 둘이 한다. 두 장씩 돌리고 눈사람의 한 장은 펼쳐 놓는다. 다이(판돈을 잃는다)나 콜(판돈만큼 더 낸다)을 고르고,
  * 콜이면 한 장씩 더 받아 쓸 두 장을 고른다. 눈사람은 늘 끗이 가장 높은 두 장을 쓴다.
  *
+ * 한 번 참가하면 일어날 때까지 다음 판도 저절로 함께한다. 판과 판 사이 NEXT_TICKS 동안 판돈을 바꾸거나 쉴 수 있고, 판 도중에 일어나겠다고 하면 그 판이 끝난 뒤 일어난다.
+ * 칩이 참가할 만큼 없으면 저절로 일어나고, 시간이 다 되도록 고르지 않은 사람은 다음 판을 쉰다.
+ *
  * 칩은 낼 때마다 가방에서 바로 나간다. 펼치지 않은 패와 무엇을 골랐는지는 그 주인에게만 보낸다.
  */
 public class SeotdaBlockEntity extends CasinoTableEntity {
     public static final int OPEN = 0, DEAL = 1, BET = 2, REVEAL = 3, RESULT = 4, SHOW = 5, PICK = 6;
-    public static final int GAP = 4, FLY = 7, TURN_TICKS = 400, SHOW_TICKS = 240, PICK_TICKS = 400, READY_TICKS = 200, START_TICKS = 12, REVEAL_TICKS = 34, RESULT_TICKS = 130, IDLE_TICKS = 1200, REMATCHES = 2;
+    public static final int GAP = 4, FLY = 7, TURN_TICKS = 400, SHOW_TICKS = 240, PICK_TICKS = 400, READY_TICKS = 200, START_TICKS = 12, NEXT_TICKS = 80, REVEAL_TICKS = 34, RESULT_TICKS = 130, IDLE_TICKS = 1200, REMATCHES = 2;
     /** 버튼: 0 ~ 6 은 SeotdaBets 의 동작, 그 뒤는 열려 있을 때의 것. */
     public static final int MINUS = 10, JOIN = 11, PLUS = 12;
     /** 공개할 장 (+ 0·1), 쓸 두 장 (+ PAIRS 의 번호). */
@@ -60,6 +63,10 @@ public class SeotdaBlockEntity extends CasinoTableEntity {
         public int shown = -1, pick = -1;
         /** 이번에 고를 것을 골랐는지 (무엇인지는 몰라도 남에게도 보인다). */
         public boolean chosen;
+        /** 이번 판이 끝나면 일어난다. */
+        public boolean leaving;
+        /** 마지막으로 고를 것을 시간이 다 되도록 고르지 않았다: 자리를 비운 사이 칩이 계속 나가지 않게 다음 판은 쉰다. */
+        boolean late;
         /** 마지막으로 한 동작 (-1 = 없음), 그때 낸 칩과 시각. */
         public int last = -1;
         public long lastCost, lastAt = NEVER;
@@ -79,7 +86,7 @@ public class SeotdaBlockEntity extends CasinoTableEntity {
         }
 
         void reset() {
-            ready = playing = won = false;
+            ready = playing = won = leaving = late = false;
             fresh();
             last = -1;
             lastCost = net = 0;
@@ -114,6 +121,8 @@ public class SeotdaBlockEntity extends CasinoTableEntity {
     /** 패를 펼쳤는지, 구사로 다시 하게 된 판인지. */
     public boolean open, gusa;
     private int sounds;
+    /** 이번 판을 시작한 시각 (그 뒤에 앉은 사람을 가려낸다). */
+    private long startedAt;
     private int[] deck = SeotdaRules.shuffled(RNG);
     private int top;
     /** 두 장섯다 때 저장된 판: 이어 갈 수 없으므로 첫 틱에 칩을 돌려주고 연다. */
@@ -233,12 +242,14 @@ public class SeotdaBlockEntity extends CasinoTableEntity {
         Seat seat = seats[s];
         if (p.isSecondaryUseActive()) {
             if (at != s) return;
-            if (inGame() && seat.playing) tell(p, "in_game");
-            else {
+            if (inGame() && seat.playing) {
+                seat.leaving = !seat.leaving;
+                tell(p, seat.leaving ? "leaving" : "staying");
+            } else {
                 seat.clear();
-                checkReady(now);
-                sync();
+                checkReady(now, NEXT_TICKS);
             }
+            sync();
         } else if (seat.taken()) {
             if (at != s) tell(p, "seat_taken", seat.name);
         } else if (at >= 0) tell(p, "already");
@@ -248,7 +259,7 @@ public class SeotdaBlockEntity extends CasinoTableEntity {
             seat.name = p.getGameProfile().name();
             seat.idleSince = now;
             playAt(world(0, 0.9, 0), SoundEvents.WOOL_PLACE, 0.5f, 1.1f);
-            checkReady(now);
+            checkReady(now, NEXT_TICKS);
             sync();
         }
     }
@@ -260,6 +271,7 @@ public class SeotdaBlockEntity extends CasinoTableEntity {
             return;
         }
         seat.idleSince = now;
+        seat.late = false;
         if (phase == BET) {
             if (s == deciding()) act(s, action, now);
             return;
@@ -277,13 +289,20 @@ public class SeotdaBlockEntity extends CasinoTableEntity {
                 return;
             }
             seat.ready = !seat.ready;
+            checkReady(now, START_TICKS * (count(false) == 1 ? 1 : 2));
         } else {
             int next = Math.max(0, Math.min(SeotdaRules.ANTES.length - 1, anteLevel + (action == PLUS ? 1 : -1)));
             if (next == anteLevel) return;
             anteLevel = next;
-            for (Seat q : seats) q.ready = false;   // 판돈이 바뀌면 다시 참가를 누른다
+            // 판돈을 바꾼 사람은 그대로 참가하고, 다른 사람은 바뀐 판돈으로 다시 참가를 누른다
+            for (Seat q : seats) {
+                boolean was = q.ready;
+                q.ready &= q == seat && CasinoBank.chipValue(p) >= need();
+                ServerPlayer o = was && !q.ready ? player(q.player) : null;
+                if (o != null) tell(o, "changed", CasinoChips.format(ante()));
+            }
+            checkReady(now, NEXT_TICKS);
         }
-        checkReady(now);
         sync();
     }
 
@@ -292,11 +311,12 @@ public class SeotdaBlockEntity extends CasinoTableEntity {
         return (long) ante() * SeotdaRules.NEED;
     }
 
-    private void checkReady(long now) {
+    /** 시작할 시각을 정한다: 모두 참가했으면 wait 틱 뒤, 아직인 사람이 있으면 READY_TICKS 뒤. */
+    private void checkReady(long now, int wait) {
         int n = count(false), r = count(true);
         if (phase != OPEN || r == 0) deadline = -1;
-        else if (r == n) deadline = now + (n == 1 ? START_TICKS : START_TICKS * 2);
-        else if (deadline <= now + START_TICKS * 2) deadline = now + READY_TICKS;
+        else if (r == n) deadline = now + wait;
+        else if (deadline <= now + NEXT_TICKS) deadline = now + READY_TICKS;
     }
 
     // ------------------------------------------------------------------ 진행
@@ -329,13 +349,19 @@ public class SeotdaBlockEntity extends CasinoTableEntity {
             case BET -> {
                 int t = deciding();
                 if (t < 0) advance(now);
-                else if (now >= turnEnd || now >= turnEnd - TURN_TICKS + 20 && !present(seats[t].player)) act(t, solo || bets.toCall(t) > 0 ? SeotdaBets.DIE : SeotdaBets.CHECK, now);
+                else if (now >= turnEnd || now >= turnEnd - TURN_TICKS + 20 && !present(seats[t].player)) {
+                    seats[t].late = true;
+                    act(t, solo || bets.toCall(t) > 0 ? SeotdaBets.DIE : SeotdaBets.CHECK, now);
+                }
             }
             case SHOW, PICK -> {
                 int limit = phase == SHOW ? SHOW_TICKS : PICK_TICKS;
                 for (int i = 0; i < SeotdaTable.SEATS && (phase == SHOW || phase == PICK); i++) {
                     if (!live(i) || seats[i].chosen) continue;
-                    if (now >= phaseEnd || now >= phaseEnd - limit + 20 && !present(seats[i].player)) choose(i, phase == SHOW ? SHOW_CARD : PICK_PAIR + SeotdaRules.best(seats[i].cards), now);
+                    if (now >= phaseEnd || now >= phaseEnd - limit + 20 && !present(seats[i].player)) {
+                        seats[i].late = true;
+                        choose(i, phase == SHOW ? SHOW_CARD : PICK_PAIR + SeotdaRules.best(seats[i].cards), now);
+                    }
                 }
             }
             case REVEAL -> {
@@ -357,12 +383,13 @@ public class SeotdaBlockEntity extends CasinoTableEntity {
             changed = true;
         }
         if (!changed) return;
-        checkReady(now);
+        checkReady(now, NEXT_TICKS);
         sync();
     }
 
     private void start(long now) {
         deadline = -1;
+        startedAt = now;
         long ante = ante(), cap = ante * SeotdaRules.CAP;
         boolean[] in = new boolean[SeotdaTable.SEATS];
         int n = 0;
@@ -371,7 +398,10 @@ public class SeotdaBlockEntity extends CasinoTableEntity {
             ServerPlayer p = s.ready && present(s.player) ? player(s.player) : null;
             long has = p == null ? 0 : CasinoBank.chipValue(p);
             boolean ok = has >= need() && CasinoBank.pay(p, ante);
-            if (s.ready && p != null && !ok) tell(p, "need", CasinoChips.format(need()));
+            if (s.ready && !ok) {
+                broke(s);
+                continue;
+            }
             s.reset();
             if (!ok) continue;
             in[i] = s.playing = true;
@@ -589,10 +619,24 @@ public class SeotdaBlockEntity extends CasinoTableEntity {
         sync();
     }
 
+    /** 참가할 칩이 모자라 자리에서 일어난다. */
+    private void broke(Seat s) {
+        ServerPlayer p = player(s.player);
+        if (p != null) tell(p, "broke", CasinoChips.format(need()));
+        s.clear();
+    }
+
+    /** 다음 판을 연다: 함께한 사람은 일어나기로 했거나 칩이 모자라지 않으면 그대로 참가한다. */
     private void reopen(long now) {
         for (Seat s : seats) {
+            boolean played = s.playing, leaving = s.leaving, late = s.late;
             s.reset();
-            s.idleSince = now;
+            if (played || s.idleSince >= startedAt) s.idleSince = now;   // 쉬는 사람은 이어서 센다
+            if (!s.taken() || !played) continue;
+            if (leaving || !present(s.player)) s.clear();
+            else if (CasinoBank.chipValue(player(s.player)) < need()) broke(s);
+            else if (late) tell(player(s.player), "rest");
+            else s.ready = true;
         }
         Arrays.fill(bets.paid, 0);
         Arrays.fill(bets.street, 0);
@@ -601,7 +645,7 @@ public class SeotdaBlockEntity extends CasinoTableEntity {
         phase = OPEN;
         solo = open = gusa = false;
         dealt = dealtFrom = 0;
-        checkReady(now);
+        checkReady(now, NEXT_TICKS);
         sync();
     }
 
@@ -700,7 +744,7 @@ public class SeotdaBlockEntity extends CasinoTableEntity {
             c.putInt("i", i);
             if (s.player != null) c.store("p", UUIDUtil.CODEC, s.player);
             c.putString("n", s.name);
-            c.putInt("f", (s.ready ? 1 : 0) | (s.playing ? 2 : 0) | (s.won ? 4 : 0) | (s.chosen ? 8 : 0));
+            c.putInt("f", (s.ready ? 1 : 0) | (s.playing ? 2 : 0) | (s.won ? 4 : 0) | (s.chosen ? 8 : 0) | (s.leaving ? 16 : 0) | (s.late ? 32 : 0));
             c.putIntArray("cards", s.cards.clone());
             c.putInt("shown", s.shown);
             c.putInt("pick", s.pick);
@@ -763,6 +807,8 @@ public class SeotdaBlockEntity extends CasinoTableEntity {
             s.playing = (g & 2) != 0;
             s.won = (g & 4) != 0;
             s.chosen = (g & 8) != 0;
+            s.leaving = (g & 16) != 0;
+            s.late = (g & 32) != 0;
             s.shown = Math.max(-1, Math.min(1, q.getIntOr("shown", -1)));
             s.pick = Math.max(-1, Math.min(SeotdaRules.PAIRS.length - 1, q.getIntOr("pick", -1)));
             int[] cards = q.getIntArray("cards").orElse(new int[0]);

@@ -13,7 +13,7 @@ public final class PoolAi {
     private PoolAi() {}
 
     /** 손 떨림 (라디안, 표준편차). */
-    static final double SHAKE = 0.013;
+    static final double SHAKE = 0.009;
 
     /** 큐볼을 놓을 자리와 칠 것. */
     public record Plan(double x, double z, PoolSim.Shot shot) {}
@@ -43,7 +43,7 @@ public final class PoolAi {
         }
         if (best == null) best = anything(x, z, on, group, rng);
         double a = rng.nextGaussian() * SHAKE, l = Math.sqrt(1 + a * a), dx = (best.dx - best.dz * a) / l, dz = (best.dz + best.dx * a) / l;
-        return new Plan(x[0], z[0], new PoolSim.Shot(dx, dz, Math.max(0.12, Math.min(1, best.power * (1 + rng.nextGaussian() * 0.06))), 0, 0));
+        return new Plan(x[0], z[0], new PoolSim.Shot(dx, dz, Math.max(0.12, Math.min(1, best.power * (1 + rng.nextGaussian() * 0.04))), 0, 0));
     }
 
     /** 공마다 구멍마다: 큐볼에서 맞힐 자리까지, 공에서 구멍까지 길이 비었으면 후보. */

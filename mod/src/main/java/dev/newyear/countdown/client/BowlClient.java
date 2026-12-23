@@ -186,6 +186,10 @@ public final class BowlClient {
         gauge(ctx, cx, h - 46, BowlSession.running() ? BowlSession.elapsed() : -1);
         deck(ctx, be, cx - 128, h - 42);
         spin(ctx, font, be, cx + 128, h - 42);
+        Component oil = Component.translatable(K + "oil." + be.oil);
+        int ow = font.width(oil) / 2 + 5, ox = Math.min(cx + 128, ctx.guiWidth() - ow - 4);
+        ctx.fill(ox - ow, h - 74, ox + ow, h - 61, 0xB0101418);
+        ctx.centeredText(font, oil, ox, h - 71, 0xFF9FE4FF);
         if (BowlSession.running()) MatchHud.hint(ctx, font, h - 24, Component.translatable(K + (BowlSession.elapsed() < BowlRules.SHORT ? "keys.hold" : "keys.release")), Component.translatable(K + "keys.cancel"));
         else MatchHud.hint(ctx, font, h - 24, Component.translatable(K + "keys.aim"), Component.translatable(K + "keys.move"), Component.translatable(K + "keys.spin"), Component.translatable(K + "keys.roll"), Component.translatable(K + "keys.stand"));
     }

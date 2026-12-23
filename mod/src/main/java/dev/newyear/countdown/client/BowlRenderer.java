@@ -145,6 +145,7 @@ public class BowlRenderer extends CasinoTableRenderer<BowlBlockEntity> {
             if (be.phase == BowlBlockEntity.ROLL) BowlClient.sounds(be, sim, t, BowlPose.landing(v));
         }
         neon(be, f);
+        if (be.playing() && f.dist() < 32) oil(be, f);
         if (f.dist() < 48) pins(be, f, sim);
         balls(be, f, v, sim, t);
         if (f.dist() > 40) return;
@@ -275,11 +276,23 @@ public class BowlRenderer extends CasinoTableRenderer<BowlBlockEntity> {
 
     // ------------------------------------------------------------------ 조준선
 
-    /** 공이 갈 길: 휘는 모습까지 앞쪽만 보여 준다. 뒤로 갈수록 흐려진다. */
+    /** 레인에 칠한 기름: 파울선부터 반들거리고, 끝에서 서서히 마른다. 여기를 지나야 공이 휜다. */
+    private void oil(BowlBlockEntity be, Frame f) {
+        double[] o = BowlSim.OIL[be.oil];
+        VertexConsumer vc = f.glow();
+        float y = (float) BowlTable.LANE_Y + 0.0016f, w = (float) BowlSim.HALF - 0.03f;
+        int n = 8;
+        for (int i = 0; i <= n; i++) {
+            float z0 = (float) (BowlTable.FOUL + (i == 0 ? -0.05 : o[0] + (o[1] - o[0]) * (i - 1) / n)), z1 = (float) (BowlTable.FOUL + o[0] + (o[1] - o[0]) * i / n);
+            quad(vc, f.m().last(), -w, y, z1, -w, y, z0, w, y, z0, w, y, z1, 0x78 * (n + 1 - i) / (n + 1) << 24 | 0x5FC4FF);
+        }
+    }
+
+    /** 공이 갈 길: 레인의 화살표까지만 보여 준다. 그 뒤에 얼마나 휠지는 기름을 보고 읽어야 한다. */
     private void guide(BowlBlockEntity be, Frame f) {
-        int n = 26;
-        double to = -6.4;
-        double[] x = BowlSim.path(be.aimX, be.aimSlope, be.aimSpin, to, n);
+        int n = 11;
+        double to = -2.7;
+        double[] x = BowlSim.path(be.aimX, be.aimSlope, be.aimSpin, be.oil, to, n);
         VertexConsumer vc = f.glow();
         float y = (float) BowlTable.LANE_Y + 0.004f;
         for (int i = 0; i < n; i++) {

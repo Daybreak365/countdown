@@ -36,7 +36,12 @@ public final class DartsClient {
     private static final double ZOOM = 0.52;
 
     private static BlockPos aiming;
-    private static double aimFrom;
+    /** 겨누기 시작한 때. 고리가 빨리 바뀌므로 틱보다 잘게 잰다. */
+    private static long aimNanos;
+    /** 방금 놓은 자리 {x, y, 고리 반지름}: 왜 빗나갔는지 보이게 잠깐 남는다. */
+    private static double[] left;
+    private static BlockPos leftAt;
+    private static long leftNanos = System.nanoTime() - 10_000_000_000L;
     private static long seed;
     private static boolean held;
     private static double zoom = 1;
@@ -92,7 +97,13 @@ public final class DartsClient {
     }
 
     static double heldFor() {
-        return MatchTables.time() - aimFrom;
+        return (System.nanoTime() - aimNanos) / 5e7;
+    }
+
+    /** 방금 놓은 자리 {x, y, 고리 반지름, 지난 틱} (사라졌으면 null). */
+    static double[] thrown(DartsBlockEntity be) {
+        double age = (System.nanoTime() - leftNanos) / 5e7;
+        return left == null || age > 22 || !be.getBlockPos().equals(leftAt) ? null : new double[]{left[0], left[1], left[2], age};
     }
 
     /** 지금 조준점 (손 떨림을 더한 것). */
@@ -106,27 +117,45 @@ public final class DartsClient {
             aiming = null;
             return;
         }
-        boolean down = (mc.options.keyUse.isDown() || mc.options.keyAttack.isDown()) && mc.gui.screen() == null;
+        boolean down = down(mc);
         DartsBlockEntity be = mine();
         if (aiming != null) {
             if (be == null || !be.getBlockPos().equals(aiming) || looking(be) == null || mc.options.keyShift.isDown() || mc.gui.screen() != null) {
                 cancel(mc);
-            } else if (!down) {
-                double[] at = point(be);
-                double t = heldFor();
-                if (t < SHORT || at == null) cancel(mc);
-                else {
-                    ClientPlayNetworking.send(new PoolPackets.DartThrowC2S(aiming, (float) at[0], (float) at[1], (float) t));
-                    aiming = null;
-                }
-            }
+            } else if (!down) release(mc, be);
         } else if (down && !held && be != null && looking(be) != null && !onButton(be) && mc.level.getGameTime() >= be.throwAt + DartsBlockEntity.NEXT) {
             aiming = be.getBlockPos().immutable();
-            aimFrom = MatchTables.time();
+            aimNanos = System.nanoTime();
             seed = mc.level.getRandom().nextLong();
             ClientPlayNetworking.send(new PoolPackets.DartAimC2S(aiming, true));
         } else if (down && !held && be != null && looking(be) != null) return;   // 다음 다트를 쥐는 중: 누르고 있으면 쥐는 대로 겨눈다
         held = down;
+    }
+
+    private static boolean down(Minecraft mc) {
+        return (mc.options.keyUse.isDown() || mc.options.keyAttack.isDown()) && mc.gui.screen() == null;
+    }
+
+    /** 매 프레임: 버튼을 놓은 순간의 고리로 던진다. */
+    private static void frame() {
+        Minecraft mc = Minecraft.getInstance();
+        if (aiming == null || mc.player == null || mc.level == null || mc.gui.screen() != null || down(mc)) return;
+        DartsBlockEntity be = mine();
+        if (be != null && be.getBlockPos().equals(aiming)) release(mc, be);
+    }
+
+    private static void release(Minecraft mc, DartsBlockEntity be) {
+        double[] at = point(be);
+        double t = heldFor();
+        if (t < SHORT || at == null) {
+            cancel(mc);
+            return;
+        }
+        ClientPlayNetworking.send(new PoolPackets.DartThrowC2S(aiming, (float) at[0], (float) at[1], (float) t));
+        left = new double[]{at[0], at[1], DartsRules.spread(t)};
+        leftAt = aiming;
+        leftNanos = System.nanoTime();
+        aiming = null;
     }
 
     private static void cancel(Minecraft mc) {
@@ -139,10 +168,12 @@ public final class DartsClient {
 
     /** 시야각에 곱하는 배수: 겨누는 동안 다트판으로 다가간다. */
     public static float zoom() {
+        frame();
         long now = System.nanoTime();
         double dt = Math.min(0.1, (now - zoomNanos) / 1e9);
         zoomNanos = now;
-        zoom += ((aiming != null ? ZOOM : 1) - zoom) * (1 - Math.exp(-dt * 11));
+        // 다트가 꽂힐 때까지는 물러나지 않는다
+        zoom += ((aiming != null || now - leftNanos < 700_000_000L ? ZOOM : 1) - zoom) * (1 - Math.exp(-dt * 11));
         if (aiming == null && zoom > 0.999) zoom = 1;
         return (float) zoom;
     }
@@ -265,7 +296,7 @@ public final class DartsClient {
         if (hint == null && !mine) hint = Component.translatable(M + "turn_of", a.name);
         if (hint == null && be.phase == DartsBlockEntity.THROW) {
             double t = heldFor();
-            hint = aiming != null ? Component.translatable(K + (t < DartsRules.SETTLE ? "hint.breathe" : t < DartsRules.HOLD ? "hint.release" : "hint.tired"))
+            hint = aiming != null ? Component.translatable(K + (t < DartsRules.HOLD ? "hint.release" : "hint.tired"))
                     : mine() == null ? Component.translatable(K + "line") : Component.translatable(K + "hint.throw");
         }
         if (hint == null) return;
@@ -277,6 +308,6 @@ public final class DartsClient {
         int w = font.width(c) / 2 + 5, y = ctx.guiHeight() - 82;
         ctx.fill(cx - w, y - 4, cx + w, y + 12, 0xA0101418);
         double t = heldFor();
-        ctx.centeredText(font, c, cx, y, t < DartsRules.SETTLE ? 0xFFE6ECF2 : t < DartsRules.HOLD ? 0xFF9BE7B4 : 0xFFFF8A65);
+        ctx.centeredText(font, c, cx, y, t < DartsRules.HOLD ? 0xFFE6ECF2 : 0xFFFF8A65);
     }
 }

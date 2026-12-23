@@ -17,8 +17,10 @@ public final class BowlSim {
     public static final int PINS = 10, SUB = 24;
     public static final double DT = 1.0 / (20 * SUB);
     public static final double R = 0.108, PIN_H = 0.381, COM = 0.147;
-    /** 공의 빠르기, 기름이 끝나는 자리, 회전이 가장 셀 때 마른 레인에서 옆으로 붙는 빠르기. */
-    public static final double SPEED = 6.4, OIL_END = -2.6, DRY = -4.2, HOOK = 1.35;
+    /** 공의 빠르기, 회전이 가장 셀 때 마른 레인에서 옆으로 붙는 빠르기. */
+    public static final double SPEED = 6.4, HOOK = 1.35;
+    /** 판마다 다른 레인 기름 {기름이 끝나기 시작하는 자리, 다 마른 자리}: 짧으면 일찍 많이 휘고, 길면 늦게 조금 휜다. */
+    public static final double[][] OIL = {{-1.4, -3.0}, {-2.6, -4.2}, {-3.9, -5.5}};
     /** 가장 오래 푸는 틱. */
     public static final int MAX_TICKS = 110;
 
@@ -55,6 +57,7 @@ public final class BowlSim {
     private final boolean[] awake = new boolean[11];
     private final double[] still = new double[11], ax = new double[11], ay = new double[11], az = new double[11];
     private final double spin;
+    private final double[] oil;
     public boolean gutter;
     private boolean pit;
     /** 공이 피트에 빠진 뒤의 걸음. */
@@ -71,9 +74,11 @@ public final class BowlSim {
      * @param bx       파울선에서 공의 x
      * @param dx       앞으로 1 갈 때 옆으로 가는 만큼
      * @param spin     -1(왼쪽으로 휨) ~ 1
+     * @param oil      레인 기름 (OIL 의 번호)
      */
-    public BowlSim(int standing, double[] px, double[] pz, double bx, double dx, double spin, double speed) {
+    public BowlSim(int standing, double[] px, double[] pz, double bx, double dx, double spin, double speed, int oil) {
         this.spin = spin;
+        this.oil = OIL[oil];
         for (int i = 0; i < 11; i++) {
             q[i][3] = 1;
             ay[i] = 1;
@@ -94,17 +99,17 @@ public final class BowlSim {
     }
 
     /** 공에 걸리는 옆 힘: 기름칠한 앞쪽에서는 거의 없고 마른 뒤쪽에서 붙는다. */
-    private static double grip(double z) {
-        return z > OIL_END ? 0.10 : z < DRY ? 1 : 0.10 + 0.90 * (OIL_END - z) / (OIL_END - DRY);
+    private static double grip(double[] oil, double z) {
+        return z > oil[0] ? 0.10 : z < oil[1] ? 1 : 0.10 + 0.90 * (oil[0] - z) / (oil[0] - oil[1]);
     }
 
     /** 핀이 없을 때 공이 지나가는 길 (조준선): 파울선에서 to 까지 n 칸의 x. */
-    public static double[] path(double bx, double dx, double spin, double to, int n) {
+    public static double[] path(double bx, double dx, double spin, int oil, double to, int n) {
         double[] out = new double[n + 1];
         double x = bx, z = 0, l = Math.sqrt(1 + dx * dx), vx = dx / l * SPEED, vz = -SPEED / l;
         out[0] = x;
         for (int k = 1; k <= n; ) {
-            vx += spin * HOOK * grip(z) * DT;
+            vx += spin * HOOK * grip(OIL[oil], z) * DT;
             x += vx * DT;
             z += vz * DT;
             while (k <= n && z <= to * k / n) out[k++] = x;
@@ -347,7 +352,7 @@ public final class BowlSim {
         if (gutter && !pit) {
             double to = (x[0] > 0 ? 1 : -1) * (HALF + WALL) / 2;
             vx[0] = (to - x[0]) * 7;
-        } else if (!pit) vx[0] += spin * HOOK * grip(z[0]) * DT;
+        } else if (!pit) vx[0] += spin * HOOK * grip(oil, z[0]) * DT;
         if (pit) {
             double k = 1 - 3.2 * DT;
             vx[0] *= k;

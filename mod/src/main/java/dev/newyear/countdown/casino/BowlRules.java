@@ -102,9 +102,9 @@ public final class BowlRules {
     /** 버튼을 누른 뒤 걸어 나가 공이 발 옆을 지나는 (놓기 가장 좋은) 틱, 저절로 놓는 틱, 이보다 먼저 떼면 던지지 않고 제자리로. */
     public static final double RELEASE = 26, LAST = 31, SHORT = 17;
     /** 이만큼 어긋나도 정확한 것으로 치는 틱, 그 밖에서 한 틱 어긋날 때 빗나가는 기울기. */
-    public static final double PERFECT = 1.3, GOOD = 2.8, DRIFT = 0.0080, MAX_DRIFT = 0.045;
+    public static final double PERFECT = 0.4, GOOD = 1.6, DRIFT = 0.032, MAX_DRIFT = 0.080;
     /** 아무리 잘 놓아도 남는 흔들림 (기울기), 공의 빠르기가 달라지는 비율. */
-    public static final double JITTER = 0.0080, SPEED_JITTER = 0.02;
+    public static final double JITTER = 0.0040, SPEED_JITTER = 0.01;
     /** 공을 놓을 수 있는 좌우 끝, 겨눌 수 있는 기울기. */
     public static final double SIDE = 0.40, SLOPE = 0.105;
 

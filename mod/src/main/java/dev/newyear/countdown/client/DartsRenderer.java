@@ -85,6 +85,8 @@ public class DartsRenderer extends CasinoTableRenderer<DartsBlockEntity> {
         if (f.dist() > 32) return;
         darts(be, f);
         if (DartsClient.aimingAt(be)) reticle(be, f);
+        double[] left = DartsClient.thrown(be);
+        if (left != null) ring(f, left, left[2], left[2] <= DartsRules.SHARP ? 0x7FF0A8 : 0xFF8A65, 0.75 * (1 - left[3] / 22));   // 놓은 순간의 고리
         line(be, f);
         screen(be, f);
         TableHover<DartsBlockEntity> h = TableHover.of(Casino.DARTS);
@@ -131,20 +133,24 @@ public class DartsRenderer extends CasinoTableRenderer<DartsBlockEntity> {
         }
     }
 
-    /** 겨누는 고리: 다트가 이 안의 어딘가에 꽂힌다. */
+    /** 겨누는 고리: 다트가 이 안의 어딘가에 꽂힌다. 작아진 순간 초록색이 된다. */
     private void reticle(DartsBlockEntity be, Frame f) {
         double[] at = DartsClient.point(be);
         if (at == null) return;
         double t = DartsClient.heldFor(), r = DartsRules.spread(t);
-        int color = t < DartsRules.SETTLE ? 0xFFFFFF : t < DartsRules.HOLD ? 0x7FF0A8 : 0xFF8A65;
+        ring(f, at, r, r <= DartsRules.SHARP ? 0x7FF0A8 : t < DartsRules.HOLD ? 0xFFFFFF : 0xFF8A65, 1);
+    }
+
+    private void ring(Frame f, double[] at, double r, int color, double show) {
+        int a = (int) (255 * show) << 24;
         PoseStack m = f.m();
         m.pushPose();
         m.translate(at[0], DartsTable.BOARD_Y + at[1], DartsTable.BOARD_Z + 0.012);
         VertexConsumer vc = f.buffers().getBuffer(RenderTypes.entityTranslucentEmissive(WHITE));
-        circle(vc, m, r + 0.0045, r - 0.0045, 0xC0101418);
+        circle(vc, m, r + 0.0045, r - 0.0045, (int) (0xC0 * show) << 24 | 0x101418);
         m.translate(0, 0, 0.002);
-        circle(vc, m, r + 0.0025, r - 0.0025, 0xFF000000 | color);
-        circle(vc, m, 0.0045, 0, 0xFF000000 | color);
+        circle(vc, m, r + 0.0025, r - 0.0025, a | color);
+        circle(vc, m, 0.0045, 0, a | color);
         m.popPose();
     }
 

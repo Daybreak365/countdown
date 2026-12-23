@@ -84,18 +84,18 @@ class BowlTest {
 
     // ------------------------------------------------------------------ 공과 핀
 
-    private static BowlSim rack(Random rng, double x, double slope, double spin) {
+    private static BowlSim rack(Random rng, double x, double slope, double spin, int oil) {
         double[] px = new double[10], pz = new double[10];
         for (int i = 0; i < 10; i++) {
             px[i] = BowlSim.SPOT[i][0] + (rng.nextDouble() - 0.5) * 0.004;
             pz[i] = BowlSim.SPOT[i][1] + (rng.nextDouble() - 0.5) * 0.004;
         }
-        return new BowlSim(BowlRules.ALL, px, pz, x, slope, spin, BowlSim.SPEED);
+        return new BowlSim(BowlRules.ALL, px, pz, x, slope, spin, BowlSim.SPEED, oil);
     }
 
     @Test
     void sameThrowGivesTheSameResultHoweverItIsStepped() {
-        BowlSim a = rack(new Random(9), 0.1, -0.006, -0.5), b = rack(new Random(9), 0.1, -0.006, -0.5);
+        BowlSim a = rack(new Random(9), 0.1, -0.006, -0.5, 0), b = rack(new Random(9), 0.1, -0.006, -0.5, 0);
         a.finish();
         for (double t = 0; b.doneAt < 0; t += 0.37) b.advance(t);
         assertEquals(a.doneAt, b.doneAt);
@@ -112,7 +112,7 @@ class BowlTest {
         int strikes = 0, n = 160, longest = 0;
         for (int k = 0; k < n; k++) {
             double j = (rng.nextDouble() + rng.nextDouble() - 1) * BowlRules.JITTER;
-            BowlSim s = rack(rng, 0.07, j, 0);
+            BowlSim s = rack(rng, 0.07, j, 0, 1);
             longest = Math.max(longest, s.finish());
             for (int i = 0; i < 11; i++) assertTrue(Double.isFinite(s.x[i]) && Double.isFinite(s.y[i]) && Math.abs(s.x[i]) < 1.0 && s.y[i] > -0.3 && s.y[i] < 3 && s.z[i] > BowlSim.BACK - 0.2, "body " + i + " " + s.x[i] + " " + s.y[i] + " " + s.z[i]);
             if (s.standing() == 0) strikes++;
@@ -124,7 +124,7 @@ class BowlTest {
 
     @Test
     void gutterBallTouchesNothing() {
-        BowlSim s = rack(new Random(2), 0.4, 0.05, 0);
+        BowlSim s = rack(new Random(2), 0.4, 0.05, 0, 1);
         s.finish();
         assertTrue(s.gutter);
         assertEquals(BowlRules.ALL, s.standing());
@@ -132,12 +132,46 @@ class BowlTest {
 
     @Test
     void spinCurvesAndTimingDrifts() {
-        assertTrue(BowlSim.path(0, 0, 1, BowlSim.HEAD, 8)[8] > 0.2);
-        assertEquals(-BowlSim.path(0, 0, 1, BowlSim.HEAD, 8)[8], BowlSim.path(0, 0, -1, BowlSim.HEAD, 8)[8], 1e-12);
-        assertEquals(0, BowlRules.drift(0.5));
+        assertTrue(BowlSim.path(0, 0, 1, 1, BowlSim.HEAD, 8)[8] > 0.2);
+        assertEquals(-BowlSim.path(0, 0, 1, 1, BowlSim.HEAD, 8)[8], BowlSim.path(0, 0, -1, 1, BowlSim.HEAD, 8)[8], 1e-12);
+        assertEquals(0, BowlRules.drift(0.3));
         assertTrue(BowlRules.drift(-4) > 0 && BowlRules.drift(4) < 0);
-        assertEquals(0, BowlRules.timing(-1));
+        assertEquals(0, BowlRules.timing(-0.3));
         assertEquals(-2, BowlRules.timing(-5));
+    }
+
+    /** 기름이 짧을수록 많이 휘고, 화살표까지는 어느 기름이나 거의 같아 보인다. */
+    @Test
+    void shortOilHooksMore() {
+        double[] end = new double[3], arrows = new double[3];
+        for (int o = 0; o < 3; o++) {
+            end[o] = -BowlSim.path(0, 0, -0.7, o, BowlSim.HEAD, 1)[1];
+            arrows[o] = -BowlSim.path(0, 0, -0.7, o, -2.7, 1)[1];
+        }
+        assertTrue(end[0] > end[1] + 0.05 && end[1] > end[2] + 0.05, end[0] + " " + end[1] + " " + end[2]);
+        assertTrue(arrows[0] - arrows[2] < 0.05);
+    }
+
+    /** 스트라이크는 솜씨를 탄다: 휘는 공을 정확히 놓으면 거의 되고, 놓는 때가 흔들리면 뚝 떨어진다. */
+    @Test
+    void strikesNeedGoodRelease() {
+        double sharp = strikes(0, 0), good = strikes(0.8, 0.0035), casual = strikes(1.5, 0.006);
+        System.out.printf("bowling: hook strikes sharp %.0f%%, good %.0f%%, casual %.0f%%%n", sharp * 100, good * 100, casual * 100);
+        assertTrue(sharp > 0.85);
+        assertTrue(good > 0.30 && good < 0.62, "" + good);
+        assertTrue(casual > 0.12 && casual < 0.42, "" + casual);
+    }
+
+    /** 놓는 때(틱)와 겨눈 기울기가 그만큼 흔들리는 사람의 스트라이크 비율. */
+    private static double strikes(double timing, double aim) {
+        Random r = new Random(3);
+        int n = 200, k = 0;
+        for (int i = 0; i < n; i++) {
+            BowlSim s = rack(r, 0.25, 0.016 + r.nextGaussian() * aim + BowlRules.drift(r.nextGaussian() * timing) + (r.nextDouble() + r.nextDouble() - 1) * BowlRules.JITTER, -0.7, 1);
+            s.finish();
+            if (s.standing() == 0) k++;
+        }
+        return k / (double) n;
     }
 
     /** 남은 핀 하나만 다시 세워도 공이 지나가면 넘어지고, 비켜 가면 그대로 서 있다. */
@@ -147,11 +181,11 @@ class BowlTest {
             double[] px = new double[10], pz = new double[10];
             px[pin] = BowlSim.SPOT[pin][0];
             pz[pin] = BowlSim.SPOT[pin][1];
-            BowlSim hit = new BowlSim(1 << pin, px, pz, px[pin] * 0.4, px[pin] * 0.6 / -pz[pin], 0, BowlSim.SPEED);
+            BowlSim hit = new BowlSim(1 << pin, px, pz, px[pin] * 0.4, px[pin] * 0.6 / -pz[pin], 0, BowlSim.SPEED, 1);
             hit.finish();
             assertEquals(0, hit.standing(), "pin " + pin);
             double miss = px[pin] > 0 ? -0.3 : 0.3;
-            BowlSim by = new BowlSim(1 << pin, px, pz, miss, 0, 0, BowlSim.SPEED);
+            BowlSim by = new BowlSim(1 << pin, px, pz, miss, 0, 0, BowlSim.SPEED, 1);
             by.finish();
             assertEquals(1 << pin, by.standing(), "pin " + pin);
         }

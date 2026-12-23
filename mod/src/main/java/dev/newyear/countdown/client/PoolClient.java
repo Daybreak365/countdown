@@ -189,8 +189,11 @@ public final class PoolClient {
         ctx.fill(x0, y, x0 + w, y + 8, 0xFF243040);
         for (int i = 0; i < 40; i++) if (i < p * 40) ctx.fill(x0 + i * 5, y, x0 + i * 5 + 4, y + 8, BlackjackRenderer.mix(0xFF4FC96B, i < 20 ? 0xFFFFD54F : 0xFFFF5A3C, i < 20 ? i / 20.0 : 0.3 + (i - 20) / 28.0));
         for (int i = 1; i < 4; i++) ctx.fill(x0 + w * i / 4 - 1, y - 2, x0 + w * i / 4, y, 0xFF9FB0C2);
-        Component t = Component.translatable(K + "power", Math.round(p * 100));
-        if (PoolSession.pulling()) ctx.centeredText(font, t, cx, y - 14, 0xFFFFFFFF);
+        MutableComponent t = Component.translatable(K + "power", Math.round(p * 100));
+        if (!PoolSession.pulling()) return;
+        double s = PoolSession.slip(), a = Math.abs(s);
+        t.append("§7  ·  ").append(Component.translatable(K + (a < 0.05 ? "slip.none" : s < 0 ? "slip.left" : "slip.right"), String.format(java.util.Locale.ROOT, "%.1f", a)).withStyle(st -> st.withColor(a < 0.1 ? 0x9BE7B4 : a < 0.3 ? 0xFFD54F : 0xFF8A65)));
+        ctx.centeredText(font, t, cx, y - 14, 0xFFFFFFFF);
     }
 
     /** 당점: 큐볼을 뒤에서 본 모습과 칠 자리. */

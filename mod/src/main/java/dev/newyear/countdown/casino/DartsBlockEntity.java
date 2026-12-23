@@ -149,7 +149,7 @@ public class DartsBlockEntity extends MatchTableEntity {
         if (!DartsTable.behindLine(local(p.position()))) return;
         active().late = 0;
         // 서버가 본 시간보다 오래 겨눴다고 할 수 없다
-        double t = Math.min(held, aimAt == NEVER ? 0 : now - aimAt + 6), r = DartsRules.spread(t) * RNG.nextDouble(), a = RNG.nextDouble() * Math.PI * 2;
+        double t = Math.min(held, aimAt == NEVER ? 0 : now - aimAt + 10), r = DartsRules.spread(t) * Math.sqrt(RNG.nextDouble()), a = RNG.nextDouble() * Math.PI * 2;
         flyX = Math.max(-1.1, Math.min(1.1, x)) + Math.cos(a) * r;
         flyY = Math.max(-1.1, Math.min(0.9, y)) + Math.sin(a) * r;
         aimAt = NEVER;
