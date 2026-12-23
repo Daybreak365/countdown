@@ -54,6 +54,7 @@ public final class ScriptRecord {
     public static final class NamedTimer {
         public String name;
         public long fireTick;
+        @com.google.gson.annotations.JsonAdapter(dev.newyear.countdown.ai.NullableJson.class)
         public JsonObject data;
     }
 
@@ -94,8 +95,10 @@ public final class ScriptRecord {
     public long expiresTick;
     public List<String> subscriptions = new ArrayList<>();
     public List<String> apiCalls = new ArrayList<>();
+    @com.google.gson.annotations.JsonAdapter(dev.newyear.countdown.ai.NullableJson.class)
     public JsonObject stateJson = new JsonObject();
     /** Engine-managed capabilities, checkpoints and declarative client state. Not script-writable. */
+    @com.google.gson.annotations.JsonAdapter(dev.newyear.countdown.ai.NullableJson.class)
     public JsonObject runtime = new JsonObject();
     public List<String> permissions = new ArrayList<>();
     public int errors;
@@ -128,6 +131,7 @@ public final class ScriptRecord {
      * 재시작 때 이어 돌릴 것: 대기 중인 after()/every() 와 실행 중에 등록한 on() 을 클로저째 저장한 것,
      * 그리고 최상위 코드가 만든 타이머의 남은 시간. {@link Continuations} 가 쓰고 읽는다.
      */
+    @com.google.gson.annotations.JsonAdapter(dev.newyear.countdown.ai.NullableJson.class)
     public JsonObject continuations;
     /** 마지막으로 잰 스크립트 힙 크기 (바이트, 추정). */
     public long heapBytes;

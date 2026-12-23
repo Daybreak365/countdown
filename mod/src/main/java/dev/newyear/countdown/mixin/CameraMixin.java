@@ -63,6 +63,13 @@ public abstract class CameraMixin {
             setPosition(film[0], film[1], film[2]);
             return;
         }
+        double[] pool = entity == null ? null : dev.newyear.countdown.client.PoolSession.camera(self.position(), self.yRot(), self.xRot());
+        if (pool != null) {   // 당구: 큐볼 뒤, 위, 비스듬히 지켜보는 자리
+            JjanClient.frame();
+            setRotation((float) pool[3], (float) pool[4]);
+            setPosition(pool[0], pool[1], pool[2]);
+            return;
+        }
         if (!BellCamera.isActive()) {
             if (!detached && entity != null) {
                 double[] jj = JjanCamera.compute(self.position(), self.yRot(), self.xRot());
@@ -134,6 +141,11 @@ public abstract class CameraMixin {
             cir.setReturnValue(dev.newyear.countdown.client.PhotoBoothSession.fov(cir.getReturnValue()));
         } else if (JjanCamera.active()) {
             cir.setReturnValue(JjanCamera.fov(cir.getReturnValue()));
+        } else if (dev.newyear.countdown.client.PoolSession.viewing()) {
+            cir.setReturnValue(dev.newyear.countdown.client.PoolSession.fov(cir.getReturnValue()));
+        } else {
+            float zoom = dev.newyear.countdown.client.DartsClient.zoom();   // 다트를 겨누면 다가가 보인다
+            if (zoom < 1f) cir.setReturnValue(cir.getReturnValue() * zoom);
         }
     }
 }

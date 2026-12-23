@@ -22,6 +22,10 @@ public abstract class MinecraftMixin {
     @Inject(method = "startUseItem", at = @At("HEAD"), cancellable = true)
     private void newyearcountdown$fish(CallbackInfo ci) {
         Minecraft mc = (Minecraft) (Object) this;
+        if (dev.newyear.countdown.client.MatchPoses.captures()) {   // 큐를 잡았거나 다트를 겨눌 수 있다
+            ci.cancel();
+            return;
+        }
         if (mc.player != null && dev.newyear.countdown.client.fishing.FishingClient.onUse(mc.player)) ci.cancel();
     }
 
@@ -35,11 +39,11 @@ public abstract class MinecraftMixin {
 
     @Inject(method = "startAttack", at = @At("HEAD"), cancellable = true)
     private void newyearcountdown$sip(CallbackInfoReturnable<Boolean> cir) {
-        if (JjanClient.onAttack()) cir.setReturnValue(false);
+        if (dev.newyear.countdown.client.MatchPoses.captures() || JjanClient.onAttack()) cir.setReturnValue(false);
     }
 
     @Inject(method = "continueAttack", at = @At("HEAD"), cancellable = true)
     private void newyearcountdown$noBreak(boolean down, CallbackInfo ci) {
-        if (JjanClient.seated()) ci.cancel();
+        if (JjanClient.seated() || dev.newyear.countdown.client.MatchPoses.captures()) ci.cancel();
     }
 }

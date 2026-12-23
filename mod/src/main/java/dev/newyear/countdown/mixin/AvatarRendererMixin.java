@@ -37,6 +37,7 @@ public abstract class AvatarRendererMixin {
             state.scoreText = null;
             return;
         }
+        if (entity instanceof net.minecraft.world.entity.player.Player player) dev.newyear.countdown.client.MatchPoses.extract(player, state);
         if (state.nameTag != null) {   // 짠: 취기 단계에 따라 이름표 색이 달라진다
             int tint = dev.newyear.countdown.client.JjanClient.nameTint(entity.getUUID());
             if (tint >= 0) state.nameTag = state.nameTag.copy().withStyle(s -> s.withColor(tint));
@@ -51,6 +52,6 @@ public abstract class AvatarRendererMixin {
     /** 반투명한 내 몸에는 갑옷·망토·든 물건을 얹지 않는다 (그것들은 불투명해서 잔을 그대로 가린다). */
     @Inject(method = "shouldRenderLayers(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;)Z", at = @At("HEAD"), cancellable = true)
     private void newyearcountdown$noLayersOnGhost(AvatarRenderState state, CallbackInfoReturnable<Boolean> cir) {
-        if (dev.newyear.countdown.client.JjanSelf.isGhost(state)) cir.setReturnValue(false);
+        if (dev.newyear.countdown.client.JjanSelf.isGhost(state) || dev.newyear.countdown.client.MatchPoses.armOnly(state.id)) cir.setReturnValue(false);
     }
 }

@@ -1017,5 +1017,77 @@
         "attenuation_distance": 16
       }
     ]
+  },
+  "pool_cue": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:pool_cue",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "pool_ball": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:pool_ball",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "pool_rail": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:pool_rail",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "pool_pocket": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:pool_pocket",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "dart_throw": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:dart_throw",
+        "attenuation_distance": 10
+      }
+    ]
+  },
+  "dart_hit": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:dart_hit",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "dart_miss": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:dart_miss",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "dart_triple": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:dart_triple",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "dart_bull": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:dart_bull",
+        "attenuation_distance": 20
+      }
+    ]
   }
 }

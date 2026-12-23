@@ -99,10 +99,6 @@ public final class Casino {
     public static final TableKind<CrashBlockEntity> CRASH = new TableKind<>("crash_dome", CrashTable.SHAPE, CrashBlockEntity.class, CrashBlockEntity::new,
             () -> tableSettings().mapColor(MapColor.COLOR_RED));
 
-    /** 칩 밀어내기 (1칸 폭·깊이 2·높이 3): 넣은 칩이 더미를 밀어 앞으로 떨어진 칩을 갖는다. 앞사람이 쌓은 더미가 그대로 남는다. */
-    public static final TableKind<PusherBlockEntity> PUSHER = new TableKind<>("chip_pusher", PusherTable.SHAPE, PusherBlockEntity.class, PusherBlockEntity::new,
-            () -> tableSettings().mapColor(MapColor.COLOR_LIGHT_BLUE));
-
     /** 섯다 (둥근 테이블, 자리 여섯과 눈사람): 화투 두 장으로 겨루고, 혼자면 눈사람이 상대한다. */
     public static final TableKind<SeotdaBlockEntity> SEOTDA = new TableKind<>("seotda_table", SeotdaTable.SHAPE, SeotdaBlockEntity.class, SeotdaBlockEntity::new,
             () -> tableSettings().mapColor(MapColor.COLOR_GREEN));
@@ -110,6 +106,14 @@ public final class Casino {
     /** 핀볼 (1칸 폭·깊이 2·높이 3): 당긴 세기로 공을 쏘고, 맞힌 것마다 배수가 쌓인다. 플리퍼는 기계가 친다. */
     public static final TableKind<PinballBlockEntity> PINBALL = new TableKind<>("pinball_machine", PinballTable.SHAPE, PinballBlockEntity.class, PinballBlockEntity::new,
             () -> tableSettings().mapColor(MapColor.COLOR_BLUE));
+
+    /** 포켓볼 (3×2 칸): 8볼. 둘이면 판돈을 걸고 겨루고, 혼자면 눈사람이 칩 없이 상대한다. */
+    public static final TableKind<PoolBlockEntity> POOL = new TableKind<>("pool_table", PoolTable.SHAPE, PoolBlockEntity.class, PoolBlockEntity::new,
+            () -> tableSettings().mapColor(MapColor.COLOR_LIGHT_BLUE));
+
+    /** 다트 (1칸, 높이 3): 네 명까지 카운트업이나 301. 혼자면 칩 없이 기록에 도전한다. */
+    public static final TableKind<DartsBlockEntity> DARTS = new TableKind<>("dart_machine", DartsTable.SHAPE, DartsBlockEntity.class, DartsBlockEntity::new,
+            () -> tableSettings().mapColor(MapColor.COLOR_RED));
 
     /** 슬롯머신 (1칸 폭·높이 3): 릴 셋·당첨 줄 다섯, 서버 전체가 함께 쌓는 잭팟. 한 번에 한 사람이 돌린다. */
     public static final Block SLOT = ModReg.block("slot_machine", SlotBlock::new, tableSettings().mapColor(MapColor.COLOR_RED));
@@ -182,6 +186,10 @@ public final class Casino {
     public static final SoundEvent CRASH_RISE = sound("crash_rise");
     public static final SoundEvent PINBALL_LAUNCH = sound("pinball_launch"), PINBALL_BUMPER = sound("pinball_bumper"), PINBALL_FLIP = sound("pinball_flip"),
             PINBALL_LANE = sound("pinball_lane"), PINBALL_BONUS = sound("pinball_bonus"), PINBALL_DRAIN = sound("pinball_drain");
+    /** 포켓볼: 큐로 치는 소리, 공끼리, 쿠션, 구멍에 떨어지는 소리 (클라이언트가 부딪친 세기로 튼다). */
+    public static final SoundEvent POOL_CUE = sound("pool_cue"), POOL_BALL = sound("pool_ball"), POOL_RAIL = sound("pool_rail"), POOL_POCKET = sound("pool_pocket");
+    /** 다트: 던지는 바람, 판에 꽂힘, 벽에 맞음, 트리플, 불. */
+    public static final SoundEvent DART_THROW = sound("dart_throw"), DART_HIT = sound("dart_hit"), DART_MISS = sound("dart_miss"), DART_TRIPLE = sound("dart_triple"), DART_BULL = sound("dart_bull");
     /** 슬롯머신: 릴 셋이 도는 소리 (멈출 때마다 한 릴씩 끊긴다), 릴 하나가 멈추는 철컥. */
     public static final SoundEvent SLOT_SPIN = sound("slot_spin");
     public static final SoundEvent SLOT_STOP = sound("slot_stop");
@@ -227,6 +235,7 @@ public final class Casino {
         PokerPackets.register();
         PinballPackets.register();
         SeotdaPackets.register();
+        PoolPackets.register();
         Lottery.init();
     }
 }

@@ -159,7 +159,7 @@ public final class JjanClient {
 
     private static HudElement hideInJjanView(HudElement original) {
         return (ctx, tick) -> {
-            if (!JjanCamera.hidesHud()) original.extractRenderState(ctx, tick);
+            if (!JjanCamera.hidesHud() && !PoolSession.isActive()) original.extractRenderState(ctx, tick);
         };
     }
 

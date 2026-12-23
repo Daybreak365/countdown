@@ -10,7 +10,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-/** 조준점이 가리키는 기계와 그 로컬 자리 (칩 밀어내기 · 핀볼 · 섯다가 함께 쓴다). */
+/** 조준점이 가리키는 기계와 그 로컬 자리 (핀볼 · 섯다 · 포켓볼 · 다트가 함께 쓴다). */
 record TableHover<T extends CasinoTableEntity>(T be, Vec3 at) {
     static <T extends CasinoTableEntity> TableHover<T> of(TableKind<T> kind) {
         Minecraft mc = Minecraft.getInstance();
@@ -20,7 +20,7 @@ record TableHover<T extends CasinoTableEntity>(T be, Vec3 at) {
     }
 
     static BlockPos pos() {
-        for (TableKind<?> k : List.of(Casino.PUSHER, Casino.PINBALL, Casino.SEOTDA)) {
+        for (TableKind<?> k : List.of(Casino.PINBALL, Casino.SEOTDA, Casino.POOL, Casino.DARTS)) {
             TableHover<?> h = of(k);
             if (h != null) return h.be.getBlockPos();
         }

@@ -63,7 +63,7 @@ public final class BellPreview {
 
     public static void render(LevelRenderContext ctx) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.level == null || BellSession.isActive() || PhotoBoothSession.isViewing()) return;
+        if (mc.player == null || mc.level == null || BellSession.isActive() || PhotoBoothSession.isViewing() || PoolSession.viewing()) return;
         int kind = holding(mc);
         if (kind == 0) return;
         if (!(mc.hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK) return;
@@ -114,8 +114,9 @@ public final class BellPreview {
         else if (kind == TABLE && held == dev.newyear.countdown.casino.Casino.SICBO) SicboRenderer.drawGhost(providers, m, argb);
         else if (kind == TABLE && held == dev.newyear.countdown.casino.Casino.CRAPS) CrapsRenderer.drawGhost(providers, m, argb);
         else if (kind == TABLE && held == dev.newyear.countdown.casino.Casino.CRASH) CrashRenderer.drawGhost(providers, m, argb);
-        else if (kind == TABLE && held == dev.newyear.countdown.casino.Casino.PUSHER) PusherRenderer.drawGhost(providers, m, argb);
         else if (kind == TABLE && held == dev.newyear.countdown.casino.Casino.PINBALL) PinballRenderer.drawGhost(providers, m, argb);
+        else if (kind == TABLE && held == dev.newyear.countdown.casino.Casino.POOL) PoolRenderer.drawGhost(providers, m, argb);
+        else if (kind == TABLE && held == dev.newyear.countdown.casino.Casino.DARTS) DartsRenderer.drawGhost(providers, m, argb);
         else if (kind == TABLE && held == dev.newyear.countdown.casino.Casino.SEOTDA) SeotdaRenderer.drawGhost(providers, m, argb);
         else if (kind == TABLE) ChinchiroRenderer.drawGhost(providers, m, argb);
         else if (kind == SLOT) SlotRenderer.drawGhost(providers, m, argb);

@@ -17,6 +17,6 @@ public abstract class MouseHandlerMixin {
         if (window != mc.getWindow().handle() || mc.gui.overlay() != null || mc.gui.screen() != null) return;
         // 일부 환경은 Shift+휠을 가로 스크롤로 보낸다.
         double amount = yOffset != 0 ? yOffset : xOffset;
-        if (amount != 0 && BuildHologram.scroll(amount)) ci.cancel();
+        if (amount != 0 && (BuildHologram.scroll(amount) || dev.newyear.countdown.client.PoolSession.scroll(amount))) ci.cancel();
     }
 }

@@ -108,6 +108,13 @@ public final class PinballClient {
                     : Component.translatable(K + "hint.pull", CasinoChips.format(be.bet()))
                     : !mine ? Component.translatable(K + "busy", be.userName) : be.phase == PinballBlockEntity.CHARGE ? Component.translatable(K + "hint.release") : null;
         };
-        if (hint != null) PusherClient.lowHint(ctx, mc.font, hint);
+        if (hint != null) lowHint(ctx, mc.font, hint);
+    }
+
+    /** 핫바 위의 안내 한 줄. 금색 칩이나 조명 위에 겹쳐도 읽히게 어두운 바탕을 깐다. */
+    static void lowHint(GuiGraphicsExtractor ctx, net.minecraft.client.gui.Font font, Component hint) {
+        int w = font.width(hint) / 2 + 5, x = ctx.guiWidth() / 2, y = ctx.guiHeight() - 82;
+        ctx.fill(x - w, y - 4, x + w, y + 12, 0xA0101418);
+        ctx.centeredText(font, hint, x, y, ZoneTableClient.HINT);
     }
 }

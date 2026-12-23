@@ -7,11 +7,12 @@ import dev.newyear.countdown.casino.CrapsRules;
 import dev.newyear.countdown.casino.CrapsTable;
 import dev.newyear.countdown.casino.CrashTable;
 import dev.newyear.countdown.casino.FarkleTable;
+import dev.newyear.countdown.casino.DartsRules;
+import dev.newyear.countdown.casino.DartsTable;
 import dev.newyear.countdown.casino.PinballSim;
 import dev.newyear.countdown.casino.PinballTable;
 import dev.newyear.countdown.casino.PokerTable;
-import dev.newyear.countdown.casino.PusherSim;
-import dev.newyear.countdown.casino.PusherTable;
+import dev.newyear.countdown.casino.PoolTable;
 import dev.newyear.countdown.casino.RouletteTable;
 import dev.newyear.countdown.casino.SicboRules;
 import dev.newyear.countdown.casino.SeotdaRules;
@@ -36,6 +37,7 @@ import javax.imageio.ImageIO;
  *   textures/entity/casino/chinchiro_felt.png    둥근 다다미: 반 장짜리 돗자리를 엇갈려 깔고, 사발 밑에 붉은 방석, 자리마다 칩·주사위 자리
  *   textures/entity/casino/sicbo_felt.png, craps_felt.png   칸이 가득한 펠트 (1px = 1/128 블록): 숫자·배수·주사위 눈까지 그린다 (말은 렌더러가 쓴다)
  *   textures/entity/casino/pinball_field.png     핀볼 놀이판의 그림: 밤하늘과 불꽃, 눈 덮인 산과 항구, 길의 화살표
+ *   포켓볼·다트는 아이템 모델만 (공과 다트판 그림은 pool_darts.py)
  *   textures/item/<id>(_top, _board).png, models/item, items, models/block, blockstates(+ _part)
  * 주사위 그림은 FarkleAssets, 카드 그림은 cards.py 가 만든다.
  */
@@ -65,7 +67,6 @@ public class TableAssets {
         model("sicbo_table", sicboBoxes(), "top", "board");
         model("craps_table", crapsBoxes(), "top", "board", "dice");
         model("crash_dome", crashBoxes());
-        model("chip_pusher", pusherBoxes());
         write(pinballField(), "textures/entity/casino/pinball_field.png");
         write(scale(pinballField(), 64, 128), "textures/item/pinball_machine_field.png");
         model("pinball_machine", pinballBoxes(), "field");
@@ -73,6 +74,9 @@ public class TableAssets {
         write(seotda, "textures/entity/casino/seotda_felt.png");
         write(scale(seotda, 64, 64), "textures/item/seotda_table_top.png");
         model("seotda_table", seotdaBoxes(), "top", "cards");   // 화투 그림은 hwatu.py 가 만든다
+        model("pool_table", poolBoxes());
+        write(scale(ImageIO.read(ASSETS.resolve("textures/entity/casino/dart_board.png").toFile()), 128, 128), "textures/item/dart_machine_dartboard.png");   // 다트판 그림은 pool_darts.py 가 만든다
+        model("dart_machine", dartsBoxes(), "dartboard");
         System.out.println("felt " + baccarat.getWidth() + "x" + baccarat.getHeight() + " / " + chinchiro.getWidth() + "x" + chinchiro.getHeight()
                 + ", parts " + BaccaratTable.PARTS.size() + " / " + ChinchiroTable.PARTS.size()
                 + ", cells " + BaccaratTable.SHAPE.partCells().size() + " / " + ChinchiroTable.SHAPE.partCells().size());
@@ -538,21 +542,6 @@ public class TableAssets {
         return l;
     }
 
-    /** 칩 밀어내기: 캐비닛과 유리 속의 판, 넉넉히 쌓인 칩. */
-    static List<Box> pusherBoxes() {
-        List<Box> l = new ArrayList<>();
-        for (RouletteTable.Part p : PusherTable.PARTS) if (volume(p) > 0.00006) l.add(box(p));
-        for (RouletteTable.Part p : PusherTable.INSIDE) if (volume(p) > 0.00006) l.add(box(p));
-        for (RouletteTable.Part p : PusherTable.PLATE) l.add(new Box(new double[]{p.x0(), p.y0(), p.z0() + PusherSim.MID, p.x1(), p.y1(), p.z1() + PusherSim.MID}, p.color(), null));
-        Random r = new Random(5);
-        int[] body = {0xE0B13C, 0xE0B13C, 0xE0B13C, 0xF0CB62, 0x52D8CF};
-        for (int i = 0; i < 46; i++) {
-            double x = -0.31 + r.nextInt(7) * 0.103, z = -0.36 + (i % 6) * 0.103, y = PusherTable.FLOOR_Y + (i / 23) * 0.032 + r.nextDouble() * 0.006;
-            l.add(new Box(new double[]{x - 0.046, y, z - 0.046, x + 0.046, y + 0.03, z + 0.046}, body[r.nextInt(body.length)], null));
-        }
-        return l;
-    }
-
     // ------------------------------------------------------------------ 섯다
 
     /** 둥근 테이블을 덮은 국방색 담요: 성근 짜임, 가장자리의 흰 줄 둘, 가운데 칩 자리, 자리마다 패 두 장의 자리. */
@@ -687,6 +676,48 @@ public class TableAssets {
         return l;
     }
 
+    /** 포켓볼: 당구대 위에 세모로 모은 공과 큐볼, 비스듬히 놓은 큐. 공은 작아도 보이게 크게. */
+    static List<Box> poolBoxes() {
+        List<Box> l = new ArrayList<>();
+        for (RouletteTable.Part p : PoolTable.PARTS) if (volume(p) > 0.00025) l.add(box(p));
+        int[] c = {0xF2B820, 0x1E54B2, 0xD2262E, 0x62308C, 0x16181C, 0xEE761E, 0x167A48, 0x861C28, 0xF2B820, 0x1E54B2};
+        double y = PoolTable.TOP, r = 0.058;
+        for (int i = 0, n = 0; i < 4; i++) for (int j = 0; j <= i; j++, n++) knob(l, 0.38 + i * 0.105, y, PoolTable.CZ + (j - i / 2.0) * 0.12, r, c[n]);
+        knob(l, -0.62, y, PoolTable.CZ, r, 0xF4F1E8);
+        l.add(new Box(new double[]{-1.42, y + 0.05, PoolTable.CZ - 0.015, -0.74, y + 0.08, PoolTable.CZ + 0.015}, 0xE9CE9C, null));
+        l.add(new Box(new double[]{-2.0, y + 0.045, PoolTable.CZ - 0.022, -1.42, y + 0.089, PoolTable.CZ + 0.022}, 0x6E1F2A, null));
+        return l;
+    }
+
+    static void knob(List<Box> l, double x, double y, double z, double r, int color) {
+        double h = r * 0.62;
+        l.add(new Box(new double[]{x - r, y + r - h, z - h, x + r, y + r + h, z + h}, color, null));
+        l.add(new Box(new double[]{x - h, y, z - h, x + h, y + 2 * r, z + h}, color, null));
+        l.add(new Box(new double[]{x - h, y + r - h, z - r, x + h, y + r + h, z + r}, color, null));
+    }
+
+    /** 다트: 캐비닛, 다트판 그림, 꽂힌 다트 셋. */
+    static List<Box> dartsBoxes() {
+        List<Box> l = new ArrayList<>();
+        for (RouletteTable.Part p : DartsTable.PARTS) if (volume(p) > 0.00004) l.add(box(p));
+        double f = DartsRules.FACE;
+        l.add(new Box(new double[]{-f, DartsTable.BOARD_Y - f, DartsTable.BOARD_Z - 0.02, f, DartsTable.BOARD_Y + f, DartsTable.BOARD_Z}, 0x12141C, "dartboard"));
+        int[] color = {0xD7263A, 0x2F7FD0, 0xF2B820};
+        double[][] at = {{0.02, 0.24}, {-0.16, -0.06}, {0.13, -0.17}};
+        for (int i = 0; i < 3; i++) {
+            double x = at[i][0], y = DartsTable.BOARD_Y + at[i][1], z = DartsTable.BOARD_Z;
+            l.add(new Box(new double[]{x - 0.018, y - 0.018, z, x + 0.018, y + 0.018, z + 0.16}, 0xE8C46A, null));
+            l.add(new Box(new double[]{x - 0.055, y - 0.012, z + 0.16, x + 0.055, y + 0.012, z + 0.26}, color[i], null));
+            l.add(new Box(new double[]{x - 0.012, y - 0.055, z + 0.16, x + 0.012, y + 0.055, z + 0.26}, color[i], null));
+        }
+        for (int b = 1; b < DartsTable.BUTTON.length; b++) {
+            double[] q = DartsTable.BUTTON[b], r = DartsTable.ROW[(int) q[0]];
+            int c = switch (b) { case DartsTable.MODE -> 0x7A4FB0; case DartsTable.JOIN -> 0x2F7FB0; case DartsTable.START -> 0x3B9A57; case DartsTable.TRAY, DartsTable.RULES -> 0x46586C; default -> 0xE8C46A; };
+            l.add(new Box(new double[]{q[1], r[0], DartsTable.PANEL_Z - 0.01, q[2], r[1], DartsTable.PANEL_Z + 0.02}, c, null));
+        }
+        return l;
+    }
+
     static void disc(List<Box> l, double r, double y0, double y1, double step, int color) {
         for (double[] q : PokerTable.eRows(r, r, 0, 0, step)) l.add(new Box(new double[]{q[0], y0, q[1], q[2], y1, q[3]}, color, null));
     }
@@ -715,7 +746,7 @@ public class TableAssets {
                 if (b.tex != null && b.tex.startsWith("dice")) {
                     int face = new int[]{5, 3, 2, 4, 1, 6}[a];
                     el.append("\"texture\":\"#dice\",\"uv\":").append(String.format(Locale.ROOT, "[%.3f,%d,%.3f,%d]}", (face - 1) * 16 / 6.0, b.tex.equals("dice_ice") ? 8 : 0, face * 16 / 6.0, b.tex.equals("dice_ice") ? 16 : 8));
-                } else if ("top".equals(b.tex) && a == 4 || "board".equals(b.tex) && a == 2) el.append("\"texture\":\"#").append(b.tex).append("\",\"uv\":[0,0,16,16]}");
+                } else if ("top".equals(b.tex) && a == 4 || ("board".equals(b.tex) || "dartboard".equals(b.tex)) && a == 2) el.append("\"texture\":\"#").append(b.tex).append("\",\"uv\":[0,0,16,16]}");
                 else if ("cards".equals(b.tex) && a == 4 || "field".equals(b.tex) && a == 2) el.append("\"texture\":\"#").append(b.tex).append("\",\"uv\":[0,0,16,").append(a == 4 ? 12 : 7).append("]}");
                 else el.append("\"texture\":\"#t\",\"uv\":").append(uv).append("}");
             }

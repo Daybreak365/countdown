@@ -11,7 +11,7 @@ import java.util.List;
  *   <li>장식 선·테두리·발판: 금 (그늘진 곳은 짙은 금, 축·나사 머리는 놋쇠)</li>
  *   <li>안내판·전광판 화면: 검푸른 판</li>
  *   <li>겨울 표시: 위에 쌓인 눈, 호랑가시 잎과 빨간 열매, 금 상감 눈송이</li>
- *   <li>펠트: 게임마다 다르되 같은 깊이의 차가운 색 (룰렛 겨울밤 파랑, 블랙잭 상록, 포커 청록, 파클 남보라, 바카라 눈구름 회청, 다이사이 자두, 크랩스 남색). 친치로만 다다미</li>
+ *   <li>펠트: 게임마다 다르되 같은 깊이의 차가운 색 (룰렛 겨울밤 파랑, 블랙잭 상록, 포커 청록, 파클 남보라, 바카라 눈구름 회청, 다이사이 자두, 크랩스 남색, 포켓볼 얼음 파랑). 친치로만 다다미</li>
  * </ul>
  */
 public final class CasinoStyle {
@@ -25,7 +25,7 @@ public final class CasinoStyle {
     public static final int SCREEN = 0xFF141A22;
     public static final int FELT_ROULETTE = 0xFF1D4F73, FELT_BLACKJACK = 0xFF1E5A3F, FELT_POKER = 0xFF17505A, FELT_FARKLE = 0xFF372E63,
             FELT_BACCARAT = 0xFF2B3A50, FELT_CHINCHIRO = 0xFF56603A,
-            FELT_SICBO = 0xFF4A2340, FELT_CRAPS = 0xFF22356B;
+            FELT_SICBO = 0xFF4A2340, FELT_CRAPS = 0xFF22356B, FELT_POOL = 0xFF2A6A94;
 
     public static void p(List<RouletteTable.Part> l, double xa, double ya, double za, double xb, double yb, double zb, String tex, int color) {
         l.add(new RouletteTable.Part((float) Math.min(xa, xb), (float) Math.min(ya, yb), (float) Math.min(za, zb),

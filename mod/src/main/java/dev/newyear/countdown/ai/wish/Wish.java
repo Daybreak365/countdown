@@ -77,7 +77,9 @@ public final class Wish {
     public Contract contract;
     public dev.newyear.countdown.ai.script.BuildPlan buildPlan;
     /** Last successful preview delivery and latest attempt, including fixed world bounds. */
+    @com.google.gson.annotations.JsonAdapter(dev.newyear.countdown.ai.NullableJson.class)
     public com.google.gson.JsonObject lastBuildPreview;
+    @com.google.gson.annotations.JsonAdapter(dev.newyear.countdown.ai.NullableJson.class)
     public com.google.gson.JsonObject lastBuildPreviewAttempt;
     public List<Transition> history = new ArrayList<>();
     public int turns;

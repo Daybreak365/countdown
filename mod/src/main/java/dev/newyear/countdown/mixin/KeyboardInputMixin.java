@@ -10,12 +10,12 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** 블랙아웃으로 쓰러져 있는 동안은 걷거나 뛸 수 없다. */
+/** 블랙아웃으로 쓰러져 있는 동안, 큐를 잡거나 다트를 겨누는 동안은 걷거나 뛸 수 없다. */
 @Mixin(KeyboardInput.class)
 public abstract class KeyboardInputMixin extends ClientInput {
     @Inject(method = "tick", at = @At("TAIL"))
     private void newyearcountdown$blackout(CallbackInfo ci) {
-        if (!BlackoutPose.mine()) return;
+        if (!BlackoutPose.mine() && !dev.newyear.countdown.client.PoolSession.isActive() && !dev.newyear.countdown.client.DartsClient.isAiming()) return;
         keyPresses = Input.EMPTY;
         moveVector = Vec2.ZERO;
     }

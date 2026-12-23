@@ -123,11 +123,11 @@ public class CrashRenderer extends CasinoTableRenderer<CrashBlockEntity> {
             int alpha = (int) ((7 + 58 * rim + streak) * day), argb = alpha << 24 | 0xD6ECFF;
             float s0 = (float) Math.sin(a0), c0 = (float) Math.cos(a0), s1 = (float) Math.sin(a1), c1 = (float) Math.cos(a1);
             float y0 = (float) CrashTable.TOP + 0.03f, y1 = (float) CrashTable.WALL_Y, rr = (float) r;
-            PusherRenderer.quad(vc, e, s0 * rr, y0, c0 * rr, s1 * rr, y0, c1 * rr, s1 * rr, y1, c1 * rr, s0 * rr, y1, c0 * rr, argb);
+            quad(vc, e, s0 * rr, y0, c0 * rr, s1 * rr, y0, c1 * rr, s1 * rr, y1, c1 * rr, s0 * rr, y1, c0 * rr, argb);
             for (int k = 0; k < caps; k++) {
                 double b0 = capAngle(k / (double) caps), b1 = capAngle((k + 1) / (double) caps);
                 float r0 = (float) (r * Math.cos(b0)), r1 = (float) (r * Math.cos(b1)), h0 = y1 + (float) (CrashTable.CAP_H * Math.sin(b0)), h1 = y1 + (float) (CrashTable.CAP_H * Math.sin(b1));
-                PusherRenderer.quad(vc, e, s0 * r0, h0, c0 * r0, s1 * r0, h0, c1 * r0, s1 * r1, h1, c1 * r1, s0 * r1, h1, c0 * r1, argb);
+                quad(vc, e, s0 * r0, h0, c0 * r0, s1 * r0, h0, c1 * r0, s1 * r1, h1, c1 * r1, s0 * r1, h1, c0 * r1, argb);
             }
         }
     }

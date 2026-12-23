@@ -147,9 +147,10 @@ public class NewYearCountdownClient implements ClientModInitializer {
         SicboClient.init();      // 카지노 다이사이: 렌더러(테이블·주사위 통·전광판·눈사람), 화면 표시
         CrapsClient.init();      // 카지노 크랩스: 렌더러(테이블·던진 주사위·포인트 표시·전광판·눈사람), 화면 표시
         CrashClient.init();      // 카지노 불꽃 크래시: 렌더러(유리 돔·마을·전광판), 돔 속 작은 불꽃, 화면 표시
-        PusherClient.init();     // 카지노 칩 밀어내기: 렌더러(칩 더미·오가는 판), 화면 표시
         PinballClient.init();    // 카지노 핀볼: 렌더러(공·플리퍼), 손잡이를 놓는 때, 소리
         SantaHatModel.init();    // 산타 모자: 머리에 쓴 모습과 아이템
+        PoolClient.init();       // 카지노 포켓볼: 렌더러, 큐를 잡은 동안의 조작과 카메라, 몸짓
+        DartsClient.init();      // 카지노 다트: 렌더러, 겨누고 던지기, 1인칭 손
         SeotdaClient.init();     // 카지노 섯다: 렌더러(화투), 내 패 받기, 화면 표시
         ChinchiroClient.init();  // 카지노 친치로: 렌더러(둥근 테이블·사발·주사위·눈사람), 화면 표시
         dev.newyear.countdown.client.fishing.FishingClient.init();   // 겨울 낚시: 낚싯대·찌·물고기 모양, 조작과 줄다리기, 어판장

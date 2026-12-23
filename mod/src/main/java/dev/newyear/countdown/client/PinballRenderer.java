@@ -306,10 +306,10 @@ public class PinballRenderer extends CasinoTableRenderer<PinballBlockEntity> {
         VertexConsumer vc = f.buffers().getBuffer(RenderTypes.entityTranslucentEmissive(WHITE));
         PoseStack.Pose e = f.m().last();
         float h = (float) PinballTable.GLASS_H, z1 = 0.03f, z0 = -PinballSim.TOP;
-        PusherRenderer.quad(vc, e, -0.397f, h, z1, 0.397f, h, z1, 0.397f, h, z0, -0.397f, h, z0, 0x08D6ECFF);
+        quad(vc, e, -0.397f, h, z1, 0.397f, h, z1, 0.397f, h, z0, -0.397f, h, z0, 0x08D6ECFF);
         for (int k = 0; k < 2; k++) {
             float x = -0.36f + k * 0.12f, t = k == 0 ? 0.06f : 0.02f;
-            PusherRenderer.quad(vc, e, x, h + 0.001f, z1, x + t, h + 0.001f, z1, x + t + 0.34f, h + 0.001f, z0, x + 0.34f, h + 0.001f, z0, 0x0CFFFFFF);
+            quad(vc, e, x, h + 0.001f, z1, x + t, h + 0.001f, z1, x + t + 0.34f, h + 0.001f, z0, x + 0.34f, h + 0.001f, z0, 0x0CFFFFFF);
         }
     }
 }

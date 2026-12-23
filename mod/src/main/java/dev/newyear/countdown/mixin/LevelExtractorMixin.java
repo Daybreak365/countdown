@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class LevelExtractorMixin {
     @ModifyExpressionValue(method = "extractVisibleEntities", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;isDetached()Z"))
     private boolean newyearcountdown$showSeatedSelf(boolean detached) {
-        return detached || JjanSelf.shown();
+        return detached || JjanSelf.shown() || dev.newyear.countdown.client.PoolSession.isActive();
     }
 
     @org.spongepowered.asm.mixin.Shadow

@@ -16,6 +16,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -224,5 +225,11 @@ abstract class CasinoTableRenderer<T extends CasinoTableEntity> implements Block
         m.scale(scale, -scale, scale);
         f.buffers.text(m, t, -GeoBuffers.width(font, t) * (align + 1) / 2f, 0f, color, false, 0x60000000, FULL_BRIGHT);
         m.popPose();
+    }
+
+    /** 스스로 빛나는 사각형 하나 (유리와 빛 자국). */
+    static void quad(VertexConsumer vc, PoseStack.Pose e, float x0, float y0, float z0, float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3, int argb) {
+        float[] v = {x0, y0, z0, x1, y1, z1, x2, y2, z2, x3, y3, z3};
+        for (int i = 0; i < 12; i += 3) vc.addVertex(e, v[i], v[i + 1], v[i + 2]).setColor(argb).setUv(0.5f, 0.5f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(e, 0, 1, 0);
     }
 }
