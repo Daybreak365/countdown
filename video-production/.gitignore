@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.so
+assets.local.json
+preview/
+masters/
+web/
+replay/*-encode.mp4
+replay/*-sheet.jpg
+replay/*.png
+replay/*.wav
+replay/meta.json
