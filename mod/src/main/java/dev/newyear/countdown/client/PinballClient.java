@@ -69,7 +69,7 @@ public final class PinballClient {
         for (; be.heard < hits.size() && hits.get(be.heard).at() <= at; be.heard++) {
             PinballSim.Hit h = hits.get(be.heard);
             if (at - h.at() > 5 * PinballSim.SAMPLES) continue;   // 안 보이는 동안 지나간 것
-            double x = be.run().x()[h.at()], v = be.run().v()[h.at()];
+            double x = be.run().px(h.at()), v = be.run().pv(h.at());
             switch (h.kind()) {
                 case PinballSim.BUMPER -> play(mc, be, x, v, Casino.PINBALL_BUMPER, 0.55f, (float) Math.pow(2, h.id() * 4 / 12.0 - 0.15));
                 case PinballSim.SLING -> play(mc, be, x, v, Casino.PINBALL_FLIP, 0.35f, 1.5f);

@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import dev.newyear.countdown.casino.BlackjackTable;
+import dev.newyear.countdown.NewYearCountdown;
 import dev.newyear.countdown.casino.CasinoTableEntity;
 import dev.newyear.countdown.casino.RouletteTable;
 import java.util.HashMap;
@@ -88,14 +89,24 @@ abstract class CasinoTableRenderer<T extends CasinoTableEntity> implements Block
         if (!GeoBuffers.inView(camera, be.getBlockPos())) return;
         GeoBuffers buffers = new GeoBuffers();
         float yaw = be.facing().toYRot();
-        m.pushPose();
-        m.translate(0.5, 0, 0.5);
-        m.rotate(Axis.YP.rotationDegrees(-yaw));
-        draw(be, new Frame(buffers, m, camera, be.local(camera.pos), LightCoordsUtil.getLightCoords(world, be.getBlockPos().above()), yaw,
-                world.getGameTime() + state.partialTicks, dist));
-        m.popPose();
+        // 따로 쓰는 변환: 그리다 오류가 나 쌓아 둔 것이 남아도 게임의 변환은 그대로다
+        PoseStack own = new PoseStack();
+        own.last().set(m.last());
+        own.translate(0.5, 0, 0.5);
+        own.rotate(Axis.YP.rotationDegrees(-yaw));
+        try {
+            draw(be, new Frame(buffers, own, camera, be.local(camera.pos), LightCoordsUtil.getLightCoords(world, be.getBlockPos().above()), yaw,
+                    world.getGameTime() + state.partialTicks, dist));
+        } catch (RuntimeException e) {
+            // 기계 하나의 그림 오류로 보고 있던 사람이 모두 튕기면 안 된다: 이 기계만 이번 프레임을 건너뛴다
+            if (FAILED.add(e.getClass().getName() + getClass().getName())) NewYearCountdown.LOGGER.error("[카지노] {} 을(를) 그리지 못했습니다 {}", getClass().getSimpleName(), be.getBlockPos(), e);
+            return;
+        }
         buffers.flush(collector);
     }
+
+    /** 이미 기록에 남긴 오류 (프레임마다 되풀이해 적지 않는다). */
+    private static final java.util.Set<String> FAILED = new java.util.HashSet<>();
 
     // ------------------------------------------------------------------ 모양
 

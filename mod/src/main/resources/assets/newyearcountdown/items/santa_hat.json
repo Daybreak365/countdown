@@ -1,0 +1,9 @@
+{
+ "model": {
+  "type": "minecraft:special",
+  "base": "newyearcountdown:item/santa_hat",
+  "model": {
+   "type": "newyearcountdown:santa_hat"
+  }
+ }
+}

@@ -46,6 +46,10 @@ public final class Souvenirs {
     public static final Item GLASSES = add("party_glasses", Item::new, new Item.Properties().stacksTo(1).rarity(Rarity.RARE)
             .component(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.HEAD)
                     .setEquipSound(SoundEvents.ARMOR_EQUIP_GENERIC).setAsset(GLASSES_ASSET).build()), 12);
+    /** 복슬복슬한 산타 모자 (머리 칸, 방어력 없음). 모양은 client/SantaHatModel, 얼지 않는 것은 태그 freeze_immune_wearables. */
+    public static final Item SANTA_HAT = add("santa_hat", p -> new SouvenirItem(p, SouvenirItem.Kind.PLAIN), new Item.Properties().stacksTo(1).rarity(Rarity.RARE)
+            .component(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.HEAD)
+                    .setEquipSound(SoundEvents.ARMOR_EQUIP_LEATHER).setAsset(ResourceKey.create(EquipmentAssets.ROOT_ID, ModReg.id("santa_hat"))).build()), 12);
     public static final Item LUCKY_POUCH = add("lucky_pouch", p -> new SouvenirItem(p, SouvenirItem.Kind.POUCH), new Item.Properties(), 16);
 
     public static final Item RED_ENVELOPE = add("red_envelope", p -> new SouvenirItem(p, SouvenirItem.Kind.ENVELOPE), new Item.Properties(), 15);

@@ -65,4 +65,16 @@ class PinballSimTest {
         assertTrue(base > 0.75 && base < 0.90, "잭팟 빼고 " + base);
         assertTrue(jackpots > n / 500 && jackpots < n / 160, "잭팟 " + jackpots);
     }
+
+    /** 공이 빠진 뒤 서버의 끝 신호가 늦게 와도 (지연) 마지막 자리를 그린다: 넘겨 읽어 게임이 꺼진 적이 있다. */
+    @Test
+    void positionsPastTheEndStayAtTheDrain() {
+        PinballSim.Run run = PinballSim.run(5, 0.4f, 1);
+        for (int late : new int[]{0, 1, 2, 400}) {
+            assertEquals(run.x()[run.end()], run.px(run.end() + late));
+            assertEquals(run.v()[run.end()], run.pv(run.end() + late));
+        }
+        assertEquals(run.x()[0], run.px(-3));
+        assertEquals(run.x()[7], run.px(7));
+    }
 }

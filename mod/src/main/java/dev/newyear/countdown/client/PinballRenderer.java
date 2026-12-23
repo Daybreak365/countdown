@@ -218,10 +218,10 @@ public class PinballRenderer extends CasinoTableRenderer<PinballBlockEntity> {
         }
         double x = lx, v = 0.16 - pull * 0.075;
         if (flying && at > 0) {
-            int i = Math.min(run.end(), (int) at), j = Math.min(run.end(), i + 1);
-            double u = Mth.clamp(at - i, 0, 1);
-            x = Mth.lerp(u, run.x()[i], run.x()[j]);
-            v = Mth.lerp(u, run.v()[i], run.v()[j]);
+            int i = (int) at;
+            double u = at - i;
+            x = Mth.lerp(u, run.px(i), run.px(i + 1));
+            v = Mth.lerp(u, run.pv(i), run.pv(i + 1));
         }
         ball(vc, m, x, v);
         if (flying && at > 1) {
@@ -231,7 +231,7 @@ public class PinballRenderer extends CasinoTableRenderer<PinballBlockEntity> {
                 int i = (int) at - k;
                 if (i < 0) break;
                 double r = PinballSim.BALL * (1 - k * 0.08), y = 0.004 + (10 - k) * 0.0003;
-                disc(glow, m, run.x()[i], run.v()[i], r, y, y + 0.0002, r / 3, (int) (90 * (1 - k / 10.0)) << 24 | 0xBFE6FF, FULL_BRIGHT);
+                disc(glow, m, run.px(i), run.pv(i), r, y, y + 0.0002, r / 3, (int) (90 * (1 - k / 10.0)) << 24 | 0xBFE6FF, FULL_BRIGHT);
             }
         }
         // 맞힌 자리에 떠오르는 배수
@@ -245,7 +245,7 @@ public class PinballRenderer extends CasinoTableRenderer<PinballBlockEntity> {
             if (add <= 0 || age > (big ? 34 : 13)) continue;
             int a = (int) (255 * Math.min(1, ((big ? 34 : 13) - age) / 5));
             Component t = big ? Component.translatable(K + (h.kind() == PinballSim.JACKPOT ? "jackpot" : h.kind() == PinballSim.ALL_LANES ? "lanes" : "targets")).append(" +" + CrashRules.format(add)) : Component.literal("+" + CrashRules.format(add));
-            double px = big ? PinballSim.CX : Mth.clamp(run.x()[h.at()], -0.3, 0.22), pv = big ? 0.56 : run.v()[h.at()] + 0.06 + age * 0.004;
+            double px = big ? PinballSim.CX : Mth.clamp(run.px(h.at()), -0.3, 0.22), pv = big ? 0.56 : run.pv(h.at()) + 0.06 + age * 0.004;
             flat(f, t.copy().withStyle(ChatFormatting.BOLD), px, 0.075 + age * 0.0004, -pv, 0, big ? 0.0105f : 0.0050f, a << 24 | (big ? 0xFFE066 : 0xFFFFFF), 0.6);
         }
     }

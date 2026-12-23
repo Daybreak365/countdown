@@ -38,6 +38,15 @@ public final class PinballSim {
         public int ticks() {
             return (end + SAMPLES - 1) / SAMPLES;
         }
+
+        /** 기록 번호 i 의 공 자리. 공이 빠진 뒤에도 서버가 끝을 알리기까지 화면의 시각은 계속 가므로, 끝을 넘으면 마지막 자리다. */
+        public float px(int i) {
+            return x[Math.max(0, Math.min(end, i))];
+        }
+
+        public float pv(int i) {
+            return v[Math.max(0, Math.min(end, i))];
+        }
     }
 
     /** 네 길의 칸막이와 재는 높이. */
