@@ -108,7 +108,7 @@ public final class PoolSession {
 
     static void start(PoolBlockEntity be) {
         Minecraft mc = Minecraft.getInstance();
-        if (active || mc.player == null || BellSession.isActive() || JjanCamera.active() || PhotoBoothSession.isViewing()) return;
+        if (MatchSession.isActive() || mc.player == null || BellSession.isActive() || JjanCamera.active() || PhotoBoothSession.isViewing()) return;
         active = true;
         leaving = false;
         pos = be.getBlockPos().immutable();

@@ -1018,6 +1018,78 @@
       }
     ]
   },
+  "bowl_drop": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:bowl_drop",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "bowl_roll": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:bowl_roll",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "bowl_pin": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:bowl_pin",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "bowl_crash": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:bowl_crash",
+        "attenuation_distance": 28
+      }
+    ]
+  },
+  "bowl_gutter": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:bowl_gutter",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "bowl_pit": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:bowl_pit",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "bowl_machine": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:bowl_machine",
+        "attenuation_distance": 18
+      }
+    ]
+  },
+  "bowl_strike": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:bowl_strike",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "bowl_spare": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:bowl_spare",
+        "attenuation_distance": 24
+      }
+    ]
+  },
   "pool_cue": {
     "sounds": [
       {

@@ -155,56 +155,30 @@ public final class PoolClient {
         score(ctx, font, be, cx);
         if (be.phase == MatchTableEntity.OVER) {
             MatchTableEntity.Seat me = be.seat(mc.player.getUUID());
-            if (me != null) banner(ctx, font, Component.translatable(M + (me.won ? "you_won" : "you_lost")), cx, h / 3, me.won ? 0xFFFFD54F : 0xFFC9D2DA);
+            if (me != null) MatchHud.banner(ctx, font, Component.translatable(M + (me.won ? "you_won" : "you_lost")), cx, h / 3, me.won ? 0xFFFFD54F : 0xFFC9D2DA);
             return;
         }
         boolean mine = be.myTurn(mc.player.getUUID()) && be.phase == PoolBlockEntity.AIM;
         if (!mine) {
-            if (be.phase == PoolBlockEntity.AIM && be.active() != null) hint(ctx, font, h - 24, Component.translatable(K + "their_turn", be.active().snowman() ? Component.translatable(K + "snowman") : be.active().name), Component.translatable(K + "keys.stand"));
+            if (be.phase == PoolBlockEntity.AIM && be.active() != null) MatchHud.hint(ctx, font, h - 24, Component.translatable(K + "their_turn", be.active().snowman() ? Component.translatable(K + "snowman") : be.active().name), Component.translatable(K + "keys.stand"));
             return;
         }
         long left = (be.until - mc.level.getGameTime() + 19) / 20;
         if (left <= 15) ctx.centeredText(font, Component.translatable(K + "time", Math.max(0, left)), cx, 40, 0xFFFF8A65);
         if (PoolSession.mode() == PoolSession.Mode.PLACE) {
-            banner(ctx, font, Component.translatable(K + (be.breaking ? "place_break" : "place")), cx, 56, 0xFF9BE7B4);
-            hint(ctx, font, h - 24, Component.translatable(K + "keys.place"), Component.translatable(K + "keys.stand"));
+            MatchHud.banner(ctx, font, Component.translatable(K + (be.breaking ? "place_break" : "place")), cx, 56, 0xFF9BE7B4);
+            MatchHud.hint(ctx, font, h - 24, Component.translatable(K + "keys.place"), Component.translatable(K + "keys.stand"));
             return;
         }
         if (PoolSession.mode() == PoolSession.Mode.WATCH) return;
         power(ctx, font, cx, h - 46);
         tip(ctx, cx + 126, h - 42);
-        if (PoolSession.pulling()) hint(ctx, font, h - 24, Component.translatable(K + (PoolSession.pull() < 0.04 ? "keys.pull" : "keys.release")), Component.translatable(K + "keys.cancel"));
+        if (PoolSession.pulling()) MatchHud.hint(ctx, font, h - 24, Component.translatable(K + (PoolSession.pull() < 0.04 ? "keys.pull" : "keys.release")), Component.translatable(K + "keys.cancel"));
         else {
             MutableComponent[] keys = {Component.translatable(K + "keys.shoot"), Component.translatable(K + "keys.fine"), Component.translatable(K + "keys.tip"),
                     Component.translatable(K + (PoolSession.mode() == PoolSession.Mode.TOP ? "keys.back" : "keys.top")), be.inHand ? Component.translatable(K + "keys.move") : null, Component.translatable(K + "keys.stand")};
-            hint(ctx, font, h - 24, keys);
+            MatchHud.hint(ctx, font, h - 24, keys);
         }
-    }
-
-    /** 가운데 맞춘 안내 한 줄. 좁은 화면이면 두 줄로 나눈다. */
-    private static void hint(GuiGraphicsExtractor ctx, Font font, int y, Component... parts) {
-        java.util.List<MutableComponent> lines = new java.util.ArrayList<>();
-        int room = ctx.guiWidth() - 24;
-        for (Component p : parts) {
-            if (p == null) continue;
-            MutableComponent last = lines.isEmpty() ? null : lines.get(lines.size() - 1), joined = last == null ? null : last.copy().append("§8  ·  §r").append(p);
-            if (joined == null || font.width(joined) > room) lines.add(p.copy());
-            else lines.set(lines.size() - 1, joined);
-        }
-        y -= (lines.size() - 1) * 6;
-        for (Component l : lines) {
-            int hw = font.width(l) / 2 + 6, x = ctx.guiWidth() / 2;
-            ctx.fill(x - hw, y - 3, x + hw, y + 11, 0xA0101418);
-            ctx.centeredText(font, l, x, y, 0xFFE6ECF2);
-            y += 14;
-        }
-    }
-
-    private static void banner(GuiGraphicsExtractor ctx, Font font, Component t, int x, int y, int color) {
-        int hw = font.width(t) / 2 + 10;
-        ctx.fill(x - hw, y - 6, x + hw, y + 14, 0xB0101418);
-        ctx.fill(x - hw, y + 13, x + hw, y + 14, color);
-        ctx.centeredText(font, t, x, y, color);
     }
 
     /** 힘: 당긴 만큼 차오르는 막대. */

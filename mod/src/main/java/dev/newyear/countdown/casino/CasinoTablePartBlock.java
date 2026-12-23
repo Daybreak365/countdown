@@ -39,7 +39,12 @@ public class CasinoTablePartBlock extends Block {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(OX, OY, OZ, FACING);
+        builder.add(OX, OY, oz(), FACING);
+    }
+
+    /** 앞뒤 칸을 담는 상태 (생성자보다 먼저 불린다: 필드를 쓰지 않는다). */
+    protected IntegerProperty oz() {
+        return OZ;
     }
 
     @Override
@@ -49,7 +54,7 @@ public class CasinoTablePartBlock extends Block {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
-        return kind.shape.shape(state.getValue(OX) + TableShape.MIN_X, state.getValue(OY), state.getValue(OZ) + TableShape.MIN_Z, state.getValue(FACING));
+        return kind.shape.shape(state.getValue(OX) + TableShape.MIN_X, state.getValue(OY), state.getValue(oz()) + kind.shape.minZ, state.getValue(FACING));
     }
 
     @Override
@@ -69,13 +74,13 @@ public class CasinoTablePartBlock extends Block {
 
     @Override
     public BlockState playerWillDestroy(Level world, BlockPos pos, BlockState state, Player player) {
-        kind.collapseByPlayer(world, TableKind.masterOf(pos, state), state.getValue(FACING), player);
+        kind.collapseByPlayer(world, kind.masterOf(pos, state), state.getValue(FACING), player);
         return super.playerWillDestroy(world, pos, state, player);
     }
 
     @Override
     protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel world, BlockPos pos, boolean moved) {
-        kind.collapse(world, TableKind.masterOf(pos, state), state.getValue(FACING), true);
+        kind.collapse(world, kind.masterOf(pos, state), state.getValue(FACING), true);
         super.affectNeighborsAfterRemoval(state, world, pos, moved);
     }
 }

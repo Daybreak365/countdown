@@ -16,6 +16,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
 
 /**
  * 여러 칸짜리 카지노 테이블 한 종류: 기준 블록·부속 블록·블록 엔티티·설치 아이템의 등록과 배치·철거 (바카라·다이사이·크랩스·친치로).
@@ -38,7 +39,7 @@ public final class TableKind<E extends CasinoTableEntity> {
         this.shape = shape;
         this.entityClass = entityClass;
         block = ModReg.block(id, p -> new CasinoTableBlock(this, p), settings.get());
-        part = ModReg.block(id + "_part", p -> new CasinoTablePartBlock(this, p), settings.get());
+        part = ModReg.block(id + "_part", p -> shape.minZ == TableShape.MIN_Z ? new CasinoTablePartBlock(this, p) : new LongTablePartBlock(this, p), settings.get());
         type = ModReg.blockEntity(id, entity, block);
         item = ModReg.blockItem(id, p -> new CasinoTableItem(this, p), new Item.Properties().stacksTo(1));
     }
@@ -47,9 +48,13 @@ public final class TableKind<E extends CasinoTableEntity> {
         return BellLayout.cell(master, facing, x, y, z);
     }
 
-    static BlockPos masterOf(BlockPos partPos, BlockState part) {
+    private IntegerProperty oz() {
+        return ((CasinoTablePartBlock) part).oz();
+    }
+
+    BlockPos masterOf(BlockPos partPos, BlockState part) {
         return partPos.subtract(BellLayout.cell(BlockPos.ZERO, part.getValue(CasinoTablePartBlock.FACING), part.getValue(CasinoTablePartBlock.OX) + TableShape.MIN_X,
-                part.getValue(CasinoTablePartBlock.OY), part.getValue(CasinoTablePartBlock.OZ) + TableShape.MIN_Z));
+                part.getValue(CasinoTablePartBlock.OY), part.getValue(oz()) + shape.minZ));
     }
 
     /** 이 칸이 이 테이블의 일부면 그 테이블의 블록 엔티티. */
@@ -82,7 +87,7 @@ public final class TableKind<E extends CasinoTableEntity> {
     private BlockState partState(int[] c, Direction facing) {
         return part.defaultBlockState()
                 .setValue(CasinoTablePartBlock.OX, c[0] - TableShape.MIN_X).setValue(CasinoTablePartBlock.OY, c[1])
-                .setValue(CasinoTablePartBlock.OZ, c[2] - TableShape.MIN_Z).setValue(CasinoTablePartBlock.FACING, facing);
+                .setValue(oz(), c[2] - shape.minZ).setValue(CasinoTablePartBlock.FACING, facing);
     }
 
     /** 구조물 전체를 한 번에 치운다. 건 칩은 먼저 돌려준다. 마스터가 남아 있었다면 아이템은 한 번만 떨어진다. */

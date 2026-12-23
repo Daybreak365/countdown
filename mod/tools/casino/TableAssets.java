@@ -37,7 +37,7 @@ import javax.imageio.ImageIO;
  *   textures/entity/casino/chinchiro_felt.png    둥근 다다미: 반 장짜리 돗자리를 엇갈려 깔고, 사발 밑에 붉은 방석, 자리마다 칩·주사위 자리
  *   textures/entity/casino/sicbo_felt.png, craps_felt.png   칸이 가득한 펠트 (1px = 1/128 블록): 숫자·배수·주사위 눈까지 그린다 (말은 렌더러가 쓴다)
  *   textures/entity/casino/pinball_field.png     핀볼 놀이판의 그림: 밤하늘과 불꽃, 눈 덮인 산과 항구, 길의 화살표
- *   포켓볼·다트는 아이템 모델만 (공과 다트판 그림은 pool_darts.py)
+ *   포켓볼·다트·볼링은 아이템 모델만 (공과 다트판 그림은 pool_darts.py)
  *   textures/item/<id>(_top, _board).png, models/item, items, models/block, blockstates(+ _part)
  * 주사위 그림은 FarkleAssets, 카드 그림은 cards.py 가 만든다.
  */
@@ -77,6 +77,7 @@ public class TableAssets {
         model("pool_table", poolBoxes());
         write(scale(ImageIO.read(ASSETS.resolve("textures/entity/casino/dart_board.png").toFile()), 128, 128), "textures/item/dart_machine_dartboard.png");   // 다트판 그림은 pool_darts.py 가 만든다
         model("dart_machine", dartsBoxes(), "dartboard");
+        model("bowling_lane", bowlBoxes());
         System.out.println("felt " + baccarat.getWidth() + "x" + baccarat.getHeight() + " / " + chinchiro.getWidth() + "x" + chinchiro.getHeight()
                 + ", parts " + BaccaratTable.PARTS.size() + " / " + ChinchiroTable.PARTS.size()
                 + ", cells " + BaccaratTable.SHAPE.partCells().size() + " / " + ChinchiroTable.SHAPE.partCells().size());
@@ -716,6 +717,53 @@ public class TableAssets {
             l.add(new Box(new double[]{q[1], r[0], DartsTable.PANEL_Z - 0.01, q[2], r[1], DartsTable.PANEL_Z + 0.02}, c, null));
         }
         return l;
+    }
+
+    /** 볼링: 13칸 레인을 그대로 줄이면 실처럼 가늘어서, 짧게 줄인 레인에 큰 핀 여섯과 공을 세운다. */
+    static List<Box> bowlBoxes() {
+        List<Box> l = new ArrayList<>();
+        double y = 0.24;
+        l.add(new Box(new double[]{-1.0, 0, -1.3, 1.0, y - 0.05, 1.3}, CasinoStyle.WALNUT_DARK, null));
+        l.add(new Box(new double[]{-1.02, y - 0.09, 1.28, 1.02, y - 0.02, 1.33}, CasinoStyle.GOLD, null));
+        int[] pine = {0xE6C084, 0xDDB26F, 0xEAC98F, 0xE0B878};
+        for (int i = 0; i < 8; i++) l.add(new Box(new double[]{-0.64 + i * 0.16, y - 0.05, -1.25, -0.48 + i * 0.16, y, 1.3}, pine[i * 3 % 4], null));
+        for (int s = -1; s <= 1; s += 2) {
+            l.add(new Box(new double[]{Math.min(s * 0.64, s * 0.82), y - 0.05, -1.25, Math.max(s * 0.64, s * 0.82), y - 0.03, 1.3}, 0x343C47, null));
+            l.add(new Box(new double[]{Math.min(s * 0.82, s), y - 0.05, -1.3, Math.max(s * 0.82, s), y + 0.05, 1.3}, CasinoStyle.WALNUT, null));
+            l.add(new Box(new double[]{Math.min(s * 0.84, s * 0.89), y + 0.05, -1.0, Math.max(s * 0.84, s * 0.89), y + 0.075, 1.3}, 0x7FD6FF, null));
+            l.add(new Box(new double[]{Math.min(s * 0.82, s), y, -1.3, Math.max(s * 0.82, s), 1.15, -0.95}, CasinoStyle.WALNUT_DARK, null));
+        }
+        // 핀을 가리는 기계와 화면
+        l.add(new Box(new double[]{-1.0, 1.15, -1.3, 1.0, 2.0, -0.95}, CasinoStyle.WALNUT, null));
+        l.add(new Box(new double[]{-1.02, 1.12, -1.3, 1.02, 1.17, -0.93}, CasinoStyle.GOLD, null));
+        l.add(new Box(new double[]{-0.86, 1.27, -0.95, 0.86, 1.88, -0.93}, CasinoStyle.SCREEN, null));
+        l.add(new Box(new double[]{-1.04, 2.0, -1.3, 1.04, 2.05, -0.90}, CasinoStyle.GOLD, null));
+        l.add(new Box(new double[]{-0.98, 2.05, -1.28, 0.98, 2.12, -0.92}, 0xF4F8FC, null));
+        // 화면의 X 셋
+        for (int k = -1; k <= 1; k++) for (int d = -2; d <= 2; d++) for (int s = -1; s <= 1; s += 2) {
+            double cx = k * 0.52 + d * 0.075, cy = 1.575 + s * d * 0.085;
+            l.add(new Box(new double[]{cx - 0.042, cy - 0.048, -0.93, cx + 0.042, cy + 0.048, -0.92}, CasinoStyle.GOLD, null));
+        }
+        for (int r = 0; r < 3; r++) for (int k = 0; k <= r; k++) {
+            double x = (k - r / 2.0) * 0.46, z = 0.10 - r * 0.40;
+            knobs(l, x, z, y, 0.10, 0.02, 0xF9F6EE);
+            knobs(l, x, z, y + 0.06, 0.155, 0.28, 0xF9F6EE);
+            knobs(l, x, z, y + 0.34, 0.105, 0.12, 0xF9F6EE);
+            knobs(l, x, z, y + 0.46, 0.070, 0.05, 0xD32F3C);
+            knobs(l, x, z, y + 0.51, 0.062, 0.06, 0xF9F6EE);
+            knobs(l, x, z, y + 0.57, 0.090, 0.13, 0xF9F6EE);
+        }
+        knob(l, 0.30, y, 0.86, 0.27, 0x2566C4);
+        l.add(new Box(new double[]{0.24, y + 0.535, 0.84, 0.28, y + 0.545, 0.88}, 0x12141A, null));
+        l.add(new Box(new double[]{0.33, y + 0.535, 0.84, 0.37, y + 0.545, 0.88}, 0x12141A, null));
+        return l;
+    }
+
+    /** 여덟모 기둥처럼 보이는 상자 둘. */
+    static void knobs(List<Box> l, double x, double z, double y, double r, double h, int color) {
+        double q = r * 0.6;
+        l.add(new Box(new double[]{x - r, y, z - q, x + r, y + h, z + q}, color, null));
+        l.add(new Box(new double[]{x - q, y, z - r, x + q, y + h, z + r}, color, null));
     }
 
     static void disc(List<Box> l, double r, double y0, double y1, double step, int color) {

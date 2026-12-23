@@ -22,17 +22,25 @@ public final class TableShape {
     private final double[][] legs;
     private final List<int[]> cells = new ArrayList<>();
     private final Map<Long, VoxelShape> shapes = new HashMap<>();
+    /** 가장 뒤쪽 칸 (긴 레인은 MIN_Z 보다 멀리 뻗는다). */
+    public final int minZ;
 
     public TableShape(List<double[]> solid, double[][] legs) {
+        this(solid, legs, MIN_Z);
+    }
+
+    /** minZ = MIN_Z 가 아니면 부속 블록이 LongTablePartBlock 이 된다. */
+    public TableShape(List<double[]> solid, double[][] legs, int minZ) {
+        this.minZ = minZ;
         this.solid = List.copyOf(solid);
         this.legs = legs;
         for (double[] b : solid) {
-            if (b[0] < MIN_X - 0.5 || b[3] > MAX_X + 0.5 || b[2] < MIN_Z - 0.5 || b[5] > MAX_Z + 0.5 || b[1] < 0 || b[4] > MAX_Y + 1)
+            if (b[0] < MIN_X - 0.5 || b[3] > MAX_X + 0.5 || b[2] < minZ - 0.5 || b[5] > MAX_Z + 0.5 || b[1] < 0 || b[4] > MAX_Y + 1)
                 throw new IllegalArgumentException("테이블이 부속 블록이 담는 칸 범위를 벗어난다");
         }
         for (int x = MIN_X; x <= MAX_X; x++)
             for (int y = 0; y <= MAX_Y; y++)
-                for (int z = MIN_Z; z <= MAX_Z; z++)
+                for (int z = minZ; z <= MAX_Z; z++)
                     if (!(x == 0 && y == 0 && z == 0) && occupies(x, y, z)) cells.add(new int[]{x, y, z});
     }
 
@@ -55,7 +63,7 @@ public final class TableShape {
 
     /** 이 칸의 충돌·선택 모양 (블록 좌표 0..1, facing 으로 회전). */
     public synchronized VoxelShape shape(int lx, int ly, int lz, Direction facing) {
-        long key = (((long) (lx + 8) * 8 + ly) * 16 + (lz + 8)) * 4 + facing.get2DDataValue();
+        long key = (((long) (lx + 8) * 8 + ly) * 32 + (lz + 24)) * 4 + facing.get2DDataValue();
         return shapes.computeIfAbsent(key, k -> build(lx, ly, lz, facing));
     }
 

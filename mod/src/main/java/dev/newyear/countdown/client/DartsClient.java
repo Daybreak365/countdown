@@ -213,7 +213,7 @@ public final class DartsClient {
 
     private static void renderHud(GuiGraphicsExtractor ctx, DeltaTracker tick) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.level == null || mc.gui.hud.isHidden() || mc.gui.screen() != null || PoolSession.isActive()) return;
+        if (mc.player == null || mc.level == null || mc.gui.hud.isHidden() || mc.gui.screen() != null || MatchSession.isActive()) return;
         DartsBlockEntity my = MatchTables.of(mc.player.getUUID(), DartsBlockEntity.class);
         if (my != null && my.playing() && my.local(mc.player.position()).length() < 9) {
             CasinoHud.corner(ctx, "darts", CasinoBank.chipValue(mc.player));

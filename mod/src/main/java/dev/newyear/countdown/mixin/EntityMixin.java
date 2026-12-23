@@ -22,8 +22,8 @@ public abstract class EntityMixin {
             return;
         }
         if ((Object) this == Minecraft.getInstance().player) {
-            if (dev.newyear.countdown.client.PoolSession.isActive()) {   // 당구: 마우스가 조준과 큐를 움직인다
-                dev.newyear.countdown.client.PoolSession.look(cursorDeltaX * 0.15, cursorDeltaY * 0.15);
+            if (dev.newyear.countdown.client.MatchSession.isActive()) {   // 당구: 마우스가 조준과 큐를 움직인다
+                dev.newyear.countdown.client.MatchSession.look(cursorDeltaX * 0.15, cursorDeltaY * 0.15);
                 ci.cancel();
                 return;
             }

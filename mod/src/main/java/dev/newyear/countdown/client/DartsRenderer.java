@@ -6,7 +6,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import dev.newyear.countdown.ModReg;
 import dev.newyear.countdown.casino.Casino;
-import dev.newyear.countdown.casino.CasinoChips;
 import dev.newyear.countdown.casino.DartsBlockEntity;
 import dev.newyear.countdown.casino.DartsRules;
 import dev.newyear.countdown.casino.DartsTable;
@@ -88,7 +87,8 @@ public class DartsRenderer extends CasinoTableRenderer<DartsBlockEntity> {
         if (DartsClient.aimingAt(be)) reticle(be, f);
         line(be, f);
         screen(be, f);
-        buttons(be, f);
+        TableHover<DartsBlockEntity> h = TableHover.of(Casino.DARTS);
+        panel(be, f, DartsTable.BUTTON, DartsTable.ROW, 0, DartsTable.PANEL_Z - 0.008, h != null && h.be() == be ? DartsTable.zone(h.at().x, h.at().y, h.at().z) : 0, Component.translatable(K + "mode." + be.mode));
     }
 
     // ------------------------------------------------------------------ 다트
@@ -217,47 +217,5 @@ public class DartsRenderer extends CasinoTableRenderer<DartsBlockEntity> {
             BlackjackRenderer.box(f.solid(), f.m(), x - 0.12, y - 0.085, z - 0.001, x + 0.12, y + 0.018, z - 0.0004, 0xFF1D2733, FULL_BRIGHT);
             if (i < be.darts.size()) upright(f, DartsClient.name(be.darts.get(i).base(), be.darts.get(i).mult()).copy().withStyle(ChatFormatting.BOLD), x, y, z, 0.0085f, 0xFFFFFFFF, 0, 0.22);
         }
-    }
-
-    private void buttons(DartsBlockEntity be, Frame f) {
-        if (f.dist() > 16) return;
-        Minecraft mc = Minecraft.getInstance();
-        boolean playing = be.playing(), in = mc.player != null && be.seat(mc.player.getUUID()) != null;
-        TableHover<DartsBlockEntity> h = TableHover.of(Casino.DARTS);
-        int hot = h != null && h.be() == be ? DartsTable.zone(h.at().x, h.at().y, h.at().z) : 0;
-        double z = DartsTable.PANEL_Z - 0.008;
-        for (int b = 1; b < DartsTable.BUTTON.length; b++) {
-            double[] q = DartsTable.BUTTON[b], r = DartsTable.ROW[(int) q[0]];
-            boolean money = b == DartsTable.MINUS || b == DartsTable.PLUS;
-            boolean off = playing && b != DartsTable.TRAY && b != DartsTable.RULES && !(b == DartsTable.JOIN && in) || b == DartsTable.MINUS && be.stakeLevel == 0 || b == DartsTable.PLUS && be.stakeLevel == MatchTableEntity.STAKES.length - 1;
-            Component t = switch (b) {
-                case DartsTable.MINUS -> Component.literal("−");
-                case DartsTable.PLUS -> Component.literal("+");
-                case DartsTable.MODE -> Component.translatable(K + "mode." + be.mode);
-                case DartsTable.JOIN -> Component.translatable(M + (playing && in ? "quit" : in ? "leave" : "join"));
-                case DartsTable.START -> Component.translatable(M + "start");
-                case DartsTable.TRAY -> Component.translatable(M + "chips");
-                default -> Component.translatable(M + "rules");
-            };
-            int color = off ? 0xFF3A444F : switch (b) {
-                case DartsTable.MODE -> 0xFF7A4FB0;
-                case DartsTable.JOIN -> playing ? 0xFF8C3A3A : in ? 0xFF5F7488 : 0xFF2F7FB0;
-                case DartsTable.START -> 0xFF3B9A57;
-                case DartsTable.TRAY, DartsTable.RULES -> 0xFF46586C;
-                default -> GOLD;
-            };
-            if (hot == b && !off) color = BlackjackRenderer.mix(color, 0xFFFFFFFF, 0.28);
-            double up = hot == b ? 0.010 : 0.014;
-            BlackjackRenderer.box(f.solid(), f.m(), q[1], r[0], z, q[2], r[1], z + up, color, off ? f.light() : LIT);
-            if (!playing && b == (in ? DartsTable.START : DartsTable.JOIN)) {
-                int a = (int) (95 + 35 * Math.sin(f.time() / 4.0));
-                BlackjackRenderer.box(f.glow(), f.m(), q[1] - 0.007, r[0] - 0.007, z, q[2] + 0.007, r[1] + 0.007, z + 0.002, a << 24 | 0xFFE9A8, FULL_BRIGHT);
-            }
-            float s = money ? 0.0100f : 0.0085f;
-            upright(f, t.copy().withStyle(ChatFormatting.BOLD), (q[1] + q[2]) / 2, (r[0] + r[1]) / 2 + 4 * s, z + up + 0.001, s, off ? 0xFF7F8C99 : money ? 0xFF2A1A10 : 0xFFFFFFFF, 0, q[2] - q[1] - 0.03);
-        }
-        Component stake = playing && be.pot() > 0 ? Component.translatable(M + "pot", CasinoChips.format(be.pot())) : be.stake() == 0 || playing ? Component.translatable(M + "free") : Component.translatable(M + "stake", CasinoChips.format(be.stake()));
-        double y = (DartsTable.ROW[0][0] + DartsTable.ROW[0][1]) / 2;
-        upright(f, stake.copy().withStyle(ChatFormatting.BOLD), -0.21, y + 0.026, z + 0.0055, 0.0065f, 0xFFFFE9A8, 0, 0.25);
     }
 }

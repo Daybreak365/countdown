@@ -59,6 +59,7 @@ public final class ModItemGroup {
             out.accept(Casino.SEOTDA.item);
             out.accept(Casino.POOL.item);
             out.accept(Casino.DARTS.item);
+            out.accept(Casino.BOWL.item);
             out.accept(Casino.LOTTERY_ITEM);
             out.accept(Casino.ROULETTE_ITEM);
             for (Item wheel : Casino.WHEEL_ITEMS) out.accept(wheel);

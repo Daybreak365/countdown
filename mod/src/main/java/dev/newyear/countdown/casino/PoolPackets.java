@@ -99,7 +99,7 @@ public final class PoolPackets {
         });
     }
 
-    private static <T> T near(ServerPlayer p, BlockPos pos, Class<T> type) {
+    static <T> T near(ServerPlayer p, BlockPos pos, Class<T> type) {
         if (p.distanceToSqr(Vec3.atCenterOf(pos)) > 16 * 16 || !p.level().hasChunkAt(pos)) return null;
         Object be = p.level().getBlockEntity(pos);
         return type.isInstance(be) ? type.cast(be) : null;

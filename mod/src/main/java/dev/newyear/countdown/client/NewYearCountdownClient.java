@@ -151,6 +151,7 @@ public class NewYearCountdownClient implements ClientModInitializer {
         SantaHatModel.init();    // 산타 모자: 머리에 쓴 모습과 아이템
         PoolClient.init();       // 카지노 포켓볼: 렌더러, 큐를 잡은 동안의 조작과 카메라, 몸짓
         DartsClient.init();      // 카지노 다트: 렌더러, 겨누고 던지기, 1인칭 손
+        BowlClient.init();       // 카지노 볼링: 렌더러, 걸어 나가 던지기, 공을 따라가는 카메라, 몸짓
         SeotdaClient.init();     // 카지노 섯다: 렌더러(화투), 내 패 받기, 화면 표시
         ChinchiroClient.init();  // 카지노 친치로: 렌더러(둥근 테이블·사발·주사위·눈사람), 화면 표시
         dev.newyear.countdown.client.fishing.FishingClient.init();   // 겨울 낚시: 낚싯대·찌·물고기 모양, 조작과 줄다리기, 어판장

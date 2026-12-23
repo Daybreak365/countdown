@@ -115,6 +115,10 @@ public final class Casino {
     public static final TableKind<DartsBlockEntity> DARTS = new TableKind<>("dart_machine", DartsTable.SHAPE, DartsBlockEntity.class, DartsBlockEntity::new,
             () -> tableSettings().mapColor(MapColor.COLOR_RED));
 
+    /** 볼링 (3×13 칸, 높이 3): 핀 열 개를 강체로 푸는 레인. 네 명까지 5프레임이나 10프레임. 혼자면 칩 없이 기록에 도전한다. */
+    public static final TableKind<BowlBlockEntity> BOWL = new TableKind<>("bowling_lane", BowlTable.SHAPE, BowlBlockEntity.class, BowlBlockEntity::new,
+            () -> tableSettings().mapColor(MapColor.COLOR_ORANGE));
+
     /** 슬롯머신 (1칸 폭·높이 3): 릴 셋·당첨 줄 다섯, 서버 전체가 함께 쌓는 잭팟. 한 번에 한 사람이 돌린다. */
     public static final Block SLOT = ModReg.block("slot_machine", SlotBlock::new, tableSettings().mapColor(MapColor.COLOR_RED));
     public static final Block SLOT_PART = ModReg.block("slot_machine_part", SlotPartBlock::new, tableSettings().mapColor(MapColor.COLOR_RED));
@@ -190,6 +194,9 @@ public final class Casino {
     public static final SoundEvent POOL_CUE = sound("pool_cue"), POOL_BALL = sound("pool_ball"), POOL_RAIL = sound("pool_rail"), POOL_POCKET = sound("pool_pocket");
     /** 다트: 던지는 바람, 판에 꽂힘, 벽에 맞음, 트리플, 불. */
     public static final SoundEvent DART_THROW = sound("dart_throw"), DART_HIT = sound("dart_hit"), DART_MISS = sound("dart_miss"), DART_TRIPLE = sound("dart_triple"), DART_BULL = sound("dart_bull");
+    /** 볼링: 공이 레인에 닿음, 구르는 소리, 핀(클라이언트가 부딪친 세기로 튼다), 거터, 피트, 핀 세우는 기계, 스트라이크, 스페어. */
+    public static final SoundEvent BOWL_DROP = sound("bowl_drop"), BOWL_ROLL = sound("bowl_roll"), BOWL_PIN = sound("bowl_pin"), BOWL_CRASH = sound("bowl_crash"), BOWL_GUTTER = sound("bowl_gutter"),
+            BOWL_PIT = sound("bowl_pit"), BOWL_MACHINE = sound("bowl_machine"), BOWL_STRIKE = sound("bowl_strike"), BOWL_SPARE = sound("bowl_spare");
     /** 슬롯머신: 릴 셋이 도는 소리 (멈출 때마다 한 릴씩 끊긴다), 릴 하나가 멈추는 철컥. */
     public static final SoundEvent SLOT_SPIN = sound("slot_spin");
     public static final SoundEvent SLOT_STOP = sound("slot_stop");
@@ -236,6 +243,7 @@ public final class Casino {
         PinballPackets.register();
         SeotdaPackets.register();
         PoolPackets.register();
+        BowlPackets.register();
         Lottery.init();
     }
 }

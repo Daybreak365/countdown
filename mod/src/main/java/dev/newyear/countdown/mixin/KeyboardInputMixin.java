@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class KeyboardInputMixin extends ClientInput {
     @Inject(method = "tick", at = @At("TAIL"))
     private void newyearcountdown$blackout(CallbackInfo ci) {
-        if (!BlackoutPose.mine() && !dev.newyear.countdown.client.PoolSession.isActive() && !dev.newyear.countdown.client.DartsClient.isAiming()) return;
+        if (!BlackoutPose.mine() && !dev.newyear.countdown.client.MatchSession.isActive() && !dev.newyear.countdown.client.DartsClient.isAiming()) return;
         keyPresses = Input.EMPTY;
         moveVector = Vec2.ZERO;
     }

@@ -5,11 +5,15 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import dev.newyear.countdown.casino.BlackjackTable;
 import dev.newyear.countdown.NewYearCountdown;
+import dev.newyear.countdown.casino.CasinoChips;
 import dev.newyear.countdown.casino.CasinoTableEntity;
+import dev.newyear.countdown.casino.MatchTableEntity;
 import dev.newyear.countdown.casino.RouletteTable;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
@@ -57,6 +61,11 @@ abstract class CasinoTableRenderer<T extends CasinoTableEntity> implements Block
     /** 테이블 로컬 좌표에서 그린다 (cam = 카메라의 로컬 좌표). */
     abstract void draw(T be, Frame f);
 
+    /** 화면에 들어오는지 (긴 레인은 더 넓게 본다). */
+    boolean inView(T be, CameraRenderState camera) {
+        return GeoBuffers.inView(camera, be.getBlockPos());
+    }
+
     @Override
     public boolean shouldRenderOffScreen() {
         return true;
@@ -87,7 +96,7 @@ abstract class CasinoTableRenderer<T extends CasinoTableEntity> implements Block
         double dist = camera.pos.distanceTo(Vec3.atCenterOf(be.getBlockPos()));
         CasinoHud.seen(be.getBlockPos(), dist);
         dist = GeoBuffers.lod(dist);
-        if (!GeoBuffers.inView(camera, be.getBlockPos())) return;
+        if (!inView(be, camera)) return;
         GeoBuffers buffers = new GeoBuffers();
         float yaw = be.facing().toYRot();
         // 따로 쓰는 변환: 그리다 오류가 나 쌓아 둔 것이 남아도 게임의 변환은 그대로다
@@ -171,6 +180,47 @@ abstract class CasinoTableRenderer<T extends CasinoTableEntity> implements Block
         }
         m.popPose();
         flat(f, t, x, y + 0.0036 + up, z, yaw, 0.0052f, off ? 0xFFB0B8C0 : ink, w - 0.024);
+    }
+
+    /** 겨루기 기계(다트·볼링)의 단추 판: 1 − , 2 +, 3 놀이 고르기, 4 참가, 5 시작, 6 칩, 7 규칙. 단추는 {줄, x0, x1} (cx 에서), 줄은 {아래, 위}. */
+    void panel(MatchTableEntity be, Frame f, double[][] button, double[][] row, double cx, double z, int hot, Component mode) {
+        if (f.dist() > 16) return;
+        Minecraft mc = Minecraft.getInstance();
+        String key = "casino.newyearcountdown.match.";
+        boolean playing = be.playing(), in = mc.player != null && be.seat(mc.player.getUUID()) != null;
+        for (int b = 1; b < button.length; b++) {
+            double[] q = button[b], r = row[(int) q[0]];
+            boolean money = b <= 2;
+            boolean off = playing && b != 6 && b != 7 && !(b == 4 && in) || b == 1 && be.stakeLevel == 0 || b == 2 && be.stakeLevel == MatchTableEntity.STAKES.length - 1;
+            Component t = switch (b) {
+                case 1 -> Component.literal("−");
+                case 2 -> Component.literal("+");
+                case 3 -> mode;
+                case 4 -> Component.translatable(key + (playing && in ? "quit" : in ? "leave" : "join"));
+                case 5 -> Component.translatable(key + "start");
+                case 6 -> Component.translatable(key + "chips");
+                default -> Component.translatable(key + "rules");
+            };
+            int color = off ? 0xFF3A444F : switch (b) {
+                case 3 -> 0xFF7A4FB0;
+                case 4 -> playing ? 0xFF8C3A3A : in ? 0xFF5F7488 : 0xFF2F7FB0;
+                case 5 -> 0xFF3B9A57;
+                case 6, 7 -> 0xFF46586C;
+                default -> 0xFFE8C46A;
+            };
+            if (hot == b && !off) color = BlackjackRenderer.mix(color, 0xFFFFFFFF, 0.28);
+            double up = hot == b ? 0.010 : 0.014, x0 = cx + q[1], x1 = cx + q[2];
+            BlackjackRenderer.box(f.solid(), f.m(), x0, r[0], z, x1, r[1], z + up, color, off ? f.light() : 0xE000E0);
+            if (!playing && b == (in ? 5 : 4)) {
+                int a = (int) (95 + 35 * Math.sin(f.time() / 4.0));
+                BlackjackRenderer.box(f.glow(), f.m(), x0 - 0.007, r[0] - 0.007, z, x1 + 0.007, r[1] + 0.007, z + 0.002, a << 24 | 0xFFE9A8, FULL_BRIGHT);
+            }
+            float s = money ? 0.0100f : 0.0085f;
+            upright(f, t.copy().withStyle(ChatFormatting.BOLD), (x0 + x1) / 2, (r[0] + r[1]) / 2 + 4 * s, z + up + 0.001, s, off ? 0xFF7F8C99 : money ? 0xFF2A1A10 : 0xFFFFFFFF, 0, x1 - x0 - 0.03);
+        }
+        Component stake = playing && be.pot() > 0 ? Component.translatable(key + "pot", CasinoChips.format(be.pot())) : be.stake() == 0 || playing ? Component.translatable(key + "free") : Component.translatable(key + "stake", CasinoChips.format(be.stake()));
+        double y = (row[0][0] + row[0][1]) / 2, l = button[1][2], g = button[2][1];
+        upright(f, stake.copy().withStyle(ChatFormatting.BOLD), cx + (l + g) / 2, y + 0.026, z + 0.0055, 0.0065f, 0xFFFFE9A8, 0, g - l - 0.03);
     }
 
     // ------------------------------------------------------------------ 글
