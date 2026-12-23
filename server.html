@@ -11,13 +11,15 @@
 <link rel="preload" href="assets/noto.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="server.css?build=11">
-<script defer src="server.js?build=11"></script>
+<script defer src="server.js?build=12"></script>
 <link rel="stylesheet" href="assets/rules/roulette.css?v=3">
 <script defer src="assets/rules/roulette.js?v=3"></script>
 <link rel="stylesheet" href="assets/drinks/prices.css?v=7">
 <link rel="stylesheet" href="assets/rules/tables.css?v=8">
 <link rel="stylesheet" href="assets/rules/practice.css?v=8">
 <script defer src="assets/rules/practice.js?v=8"></script>
+<link rel="stylesheet" href="assets/rules/lessons.css?v=1">
+<script defer src="assets/rules/lessons.js?v=1"></script>
 </head>
 <body class="server">
 <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -686,6 +688,115 @@
 <div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></span>재료가 남거나 칩이 안 보일 때</dt><dd>원목을 5개 넣고 교환하면 4개로 나무 칩 2개를 만들고 원목 1개가 남아요. 창을 닫으면 남은 재료가 돌아와요. 가방이 가득 차면 받은 칩이 발밑에 떨어질 수 있으니 먼저 빈칸을 만들어 주세요.</dd></div>
 <div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M4 20v-8h4v8zM10 20V4h4v16zM16 20V9h4v11Z"/></svg></span>얼마나 따거나 잃었는지 확인하기</dt><dd>테이블을 조준하면 화면 오른쪽 위에서 게임 이름과 가방에 남은 칩을 볼 수 있어요. <code>/casino</code>를 입력하면 가진 칩, 판 수, 총 베팅, 손익과 최고 당첨 기록이 나와요. <strong>손익</strong>은 받은 금액에서 쓴 금액을 뺀 값이에요. 10칩을 내고 16칩을 받았다면 6칩을 딴 거예요. <code>/casino top</code>은 손익 순위 10위까지 보여 줘요.</dd></div>
 </dl>
+    </div></template>
+  </article>
+<article data-key="casino-crash" data-tags="겨울 카지노 불꽃 크래시 Crash 폭죽 유리 돔 난간 발사 급상승 급강하 급락 내리기 캐시아웃 배수 배당 정산">
+    <a class="card" href="#casino-crash" aria-haspopup="dialog">
+      <div class="art tone4 casino-crash" aria-hidden="true"><img class="model" src="assets/casino/crash.webp?v=1" alt="" loading="lazy"></div>
+      <h2>불꽃 크래시</h2>
+      <p>셋이 같은 불꽃에 100칩씩 걸었어요. 왜 한 명은 150칩, 한 명은 90칩, 한 명은 빈손일까요?</p>
+      <span class="clipTime"><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1q0-1 1-.5l11 6.7q1 .8 0 1.6l-11 6.7q-1 .5-1-.5z"/></svg>규칙 영상 1:18</span>
+    </a>
+    <template><div class="detail casinoLesson">
+      <div class="artHead"><div class="art tone4 casino-crash" aria-hidden="true"><img class="model" src="assets/casino/crash.webp?v=1" alt="" loading="lazy"></div><div class="featureName"><span>겨울 카지노</span><h2 id="featureTitle">불꽃 크래시</h2><p>불꽃이 터지기 전에 돔을 우클릭하면 그 순간의 배수로 칩을 받아요. 같은 불꽃을 보면서도 내릴 때는 각자 정해요.</p></div></div>
+      <div class="rulesClip">
+        <video width="1280" height="720" playsinline preload="none" poster="assets/rules/crash.webp?v=1" data-file="assets/rules/crash.mp4?v=1" aria-label="불꽃 크래시 한 판 설명 영상 · 한국어 AI 음성 및 자막"></video>
+        <button class="clipCover" type="button" aria-label="불꽃 크래시 규칙 영상 재생, 78초"><span><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1q0-1 1-.5l11 6.7q1 .8 0 1.6l-11 6.7q-1 .5-1-.5z"/></svg>규칙 영상 보기 <small>1:18</small></span></button>
+        <p class="clipError" hidden>영상이 재생되지 않으면 <a href="assets/rules/crash.mp4?v=1" target="_blank" rel="noopener">새 창에서 영상 보기</a>를 눌러 주세요.</p>
+      </div>
+      <div class="ruleChapters" role="group" aria-label="불꽃 크래시 영상에서 장면 선택"><button type="button" data-seek="13.84" aria-label="칩 놓기 장면 재생, 0분 13초부터"><small>0:13</small>칩 놓기</button><button type="button" data-seek="30.77" aria-label="발사 장면 재생, 0분 30초부터"><small>0:30</small>발사</button><button type="button" data-seek="45.25" aria-label="내리기 장면 재생, 0분 45초부터"><small>0:45</small>내리기</button><button type="button" data-seek="53.34" aria-label="급락과 폭발 장면 재생, 0분 53초부터"><small>0:53</small>급락과 폭발</button></div>
+      <div class="firstRound tableRules" data-game="crash">
+        <h3>같은 불꽃, 세 사람의 선택</h3>
+        <ol>
+        <li><div><strong>난간에 100칩씩 놓기</strong><p>A, B, C가 각각 다이아몬드 칩을 들고 유리 돔 둘레의 <strong>난간</strong>을 한 번씩 우클릭해요.</p></div></li>
+        <li><div><strong>발사 준비하기</strong><p>세 사람 모두 <strong>유리 돔</strong>을 우클릭해요. 도화선이 다 타면 불꽃이 0.50배에서 출발해요.</p></div></li>
+        <li><div><strong>A는 1.50배에 내리기</strong><p>화면 아래에 ‘지금 내리기’와 150칩이 보여요. A가 돔을 우클릭해 <strong>150칩</strong>을 받아요. 불꽃은 계속 날아가요.</p></div></li>
+        <li><div><strong>B는 0.90배에 내리고 C는 기다리기</strong><p>1.60배에서 0.80배로 급락해요. B는 0.90배까지 회복했을 때 난간을 우클릭해 <strong>90칩</strong>을 받아요. C가 다시 오르길 기다리는 사이 불꽃이 터져요.</p></div></li>
+        </ol>
+        <div class="roundResult"><strong><img class="miniChip" alt="" src="assets/items/chip_gold.png" loading="lazy">예시 결과</strong><p>A는 50칩을 땄고, B는 10칩을 잃었어요. 끝까지 내리지 못한 C는 100칩을 전부 잃어요. 이미 받은 칩은 불꽃이 터져도 그대로예요.</p></div>
+      </div>
+      <div class="ruleStart"><h3>상세 규칙</h3></div>
+      <dl class="illustrated casino-crash tableRules">
+        <div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/casino/crash.webp?v=1" loading="lazy" alt=""></span>난간과 유리 돔은 언제 누르나요?</dt><dd>처음에는 칩을 들고 <strong>난간</strong>을 우클릭해요. 한 번에 손에 든 칩 한 개씩, 한 사람이 한 판에 총 <strong>5,000칩</strong>까지 걸 수 있어요. 마감 전에는 <kbd>Shift</kbd>를 누른 채 난간을 우클릭해 이번 판에 건 내 칩을 모두 되찾을 수 있어요.<span class="tgTip">첫 칩을 놓고 <strong>15초</strong>가 지나거나 칩을 건 사람이 전부 <strong>유리 돔</strong>을 우클릭하면 마감돼요. 준비한 뒤에 칩을 더 걸었다면 돔을 다시 눌러 주세요.</span><details class="tgExtra"><summary>지난 판과 같은 금액을 걸려면</summary>새 판에 아직 칩을 놓지 않았다면 빈손으로 돔을 조준해 보세요. ‘지난 판과 같이’라는 안내가 뜨면 금액을 확인하고 우클릭해요. 지난번에 건 만큼 가방에서 한 번에 가져가요.</details></dd></div>
+        <div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M3 3v18h18M6 15l5-6 4 4 6-8m-5 0h5v5"/></svg></span>어디까지 오르고 언제 터질까요?</dt><dd>발사 후 처음 <strong>2.5초</strong> 동안은 0.50배에서 0.97배까지 오르고 터지지 않아요. 이 구간에 내리면 건 칩보다 적게 받아요. 그 뒤에는 조금씩 오르다가 갑자기 치솟거나 떨어질 수 있고, 한 번도 1배에 닿지 못하고 터질 수도 있어요.<span class="tgTip">화면 아래 큰 숫자는 <strong>지금 받을 수 있는 총액</strong>이에요. 빨간색은 본전보다 적다는 뜻이에요. 불꽃의 높이는 배수가 바뀐 뒤에 따라 움직이니 숫자를 확인하세요.</span></dd></div>
+        <div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7v6a7 7 0 0 0 14 0V9a7 7 0 0 0-7-7ZM12 2v8m-7 0h14M15 6h.5"/></svg></span>지금 내리면 얼마나 받나요?</dt><dd>비행 중 <strong>돔이나 난간을 한 번 우클릭</strong>하면 서버가 입력을 받은 순간의 배수로 정산해요. 한 판에 한 번만 내릴 수 있고 건 금액 전체에 적용돼요. 아래는 각자 100칩씩 걸었을 때예요.<table class="tgTable" aria-label="100칩을 건 세 사람의 정산 결과"><thead><tr><th scope="col">참가자</th><th scope="col">내린 때</th><th scope="col">총수령액</th></tr></thead><tbody><tr><th scope="row">A</th><td>1.50배</td><td>150칩</td></tr><tr><th scope="row">B</th><td>0.90배</td><td>90칩</td></tr><tr><th scope="row">C</th><td>내리기 전 폭발</td><td>0칩</td></tr></tbody></table>건 칩에 배수를 곱하고 소수점 아래는 버려요. 5칩을 걸고 1.50배에 내리면 7칩을 받아요.</dd></div>
+        <div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1 0 18 9 9 0 1 1 0-18m0 4v5l4 2"/></svg></span>모두 내리면 불꽃도 멈추나요?</dt><dd>모두 내리면 남은 비행을 4배속으로 보여 줘요. 이때 나온 최고 배수나 마지막 배수는 이미 받은 금액에 영향을 주지 않아요.<span class="tgTip">아직 사람이 남아 있고 불꽃이 터지지 않은 채 <strong>200배</strong>에 닿거나 발사 후 <strong>75초</strong>를 버티면 남아 있는 사람 모두 그때의 배수로 자동 정산돼요.</span></dd></div>
+      </dl>
+      <winter-exercise game="crash"></winter-exercise>
+    </div></template>
+  </article>
+<article data-key="casino-pinball" data-tags="겨울 카지노 핀볼 Pinball 손잡이 발사 세기 2027 범퍼 플리퍼 과녁 잭팟 배수 보너스">
+    <a class="card" href="#casino-pinball" aria-haspopup="dialog">
+      <div class="art tone1 casino-pinball" aria-hidden="true"><img class="model" src="assets/casino/pinball.webp?v=1" alt="" loading="lazy"></div>
+      <h2>핀볼</h2>
+      <p>위쪽 네 길 중 한 곳이 깜빡여요. 손잡이를 얼마나 당겨야 그쪽으로 공을 보낼 수 있을까요?</p>
+      <span class="clipTime"><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1q0-1 1-.5l11 6.7q1 .8 0 1.6l-11 6.7q-1 .5-1-.5z"/></svg>규칙 영상 1:27</span>
+    </a>
+    <template><div class="detail casinoLesson">
+      <div class="artHead"><div class="art tone1 casino-pinball" aria-hidden="true"><img class="model" src="assets/casino/pinball.webp?v=1" alt="" loading="lazy"></div><div class="featureName"><span>겨울 카지노</span><h2 id="featureTitle">핀볼</h2><p>마우스 오른쪽 버튼을 꾹 눌렀다가 놓아 공을 쏴요. 공이 범퍼와 과녁에 맞을 때마다 배수가 쌓이고, 공이 빠지면 그 배수로 칩을 받아요.</p></div></div>
+      <div class="rulesClip">
+        <video width="1280" height="720" playsinline preload="none" poster="assets/rules/pinball.webp?v=1" data-file="assets/rules/pinball.mp4?v=1" aria-label="핀볼 한 판 설명 영상 · 한국어 AI 음성 및 자막"></video>
+        <button class="clipCover" type="button" aria-label="핀볼 규칙 영상 재생, 87초"><span><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1q0-1 1-.5l11 6.7q1 .8 0 1.6l-11 6.7q-1 .5-1-.5z"/></svg>규칙 영상 보기 <small>1:27</small></span></button>
+        <p class="clipError" hidden>영상이 재생되지 않으면 <a href="assets/rules/pinball.mp4?v=1" target="_blank" rel="noopener">새 창에서 영상 보기</a>를 눌러 주세요.</p>
+      </div>
+      <div class="ruleChapters" role="group" aria-label="핀볼 영상에서 장면 선택"><button type="button" data-seek="7.28" aria-label="판돈 설정 장면 재생, 0분 7초부터"><small>0:07</small>판돈 설정</button><button type="button" data-seek="20.02" aria-label="발사 세기 장면 재생, 0분 20초부터"><small>0:20</small>발사 세기</button><button type="button" data-seek="46.08" aria-label="플리퍼 장면 재생, 0분 46초부터"><small>0:46</small>플리퍼</button><button type="button" data-seek="73.25" aria-label="정산 장면 재생, 1분 13초부터"><small>1:13</small>정산</button></div>
+      <div class="firstRound tableRules" data-game="pinball">
+        <h3>100칩으로 공 한 개 쏘기</h3>
+        <ol>
+        <li><div><strong>판돈을 100으로 맞추기</strong><p>비어 있는 기계 앞면의 <strong>−</strong>와 <strong>+</strong>를 우클릭해 100칩을 골라요. 가방에 칩을 넣어 두면 돼요.</p></div></li>
+        <li><div><strong>놀이판을 꾹 누르기</strong><p>비스듬한 놀이판을 조준하고 <strong>마우스 오른쪽 버튼</strong>을 누르고 있어요. 100칩이 빠져나가고 위쪽 <strong>2·0·2·7</strong> 중 한 곳이 깜빡여요.</p></div></li>
+        <li><div><strong>두 번째 길 ‘0’이 깜빡인다면</strong><p>영상에서는 오른쪽 게이지가 절반을 조금 넘었을 때 버튼을 놓아요. 공이 처음에 불 켜진 ‘0’ 길로 내려와서 <strong>0.16배</strong>로 시작해요.</p></div></li>
+        <li><div><strong>공이 튈 때마다 배수 확인하기</strong><p>둥근 범퍼를 한 번 맞히면 0.01배, 옆 과녁 하나를 맞히면 0.07배가 더해져요. 여기까지 0.24배예요. 아래쪽 두 막대가 자동으로 공을 쳐 올려요.</p></div></li>
+        </ol>
+        <div class="roundResult"><strong><img class="miniChip" alt="" src="assets/items/chip_gold.png" loading="lazy">예시 결과</strong><p>공이 더 튀다가 1.50배에서 아래로 빠졌다면 100 × 1.50 = 150칩을 받아요. 처음에 낸 100칩을 빼면 50칩 이익이에요.</p></div>
+      </div>
+      <div class="ruleStart"><h3>상세 규칙</h3></div>
+      <dl class="illustrated casino-pinball tableRules">
+        <div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/casino/pinball.webp?v=1" loading="lazy" alt=""></span>판돈은 언제 빠져나가나요?</dt><dd>기계 한 대에 한 명씩 플레이해요. 판돈은 <strong>10·25·50·100·250·500·1,000칩</strong> 중에서 골라요. 앞면의 −와 +로 바꿀 때는 칩이 들지 않아요. 놀이판을 눌러 손잡이를 당기기 시작하면 그때 가방에서 판돈을 내요.</dd></div>
+        <div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7v6a7 7 0 0 0 14 0V9a7 7 0 0 0-7-7ZM12 2v8m-7 0h14M15 6h.5"/></svg></span>오래 누를수록 더 세게 나가나요?</dt><dd>손잡이는 약 1.2초 동안 끝까지 당겨졌다가 다시 돌아와요. 계속 누르면 이 동작을 반복해요. <strong>버튼을 놓는 순간</strong> 손잡이가 얼마나 당겨져 있는지가 발사 세기예요.<div class="tgMatch"><span class="tgHand tgBlue"><strong>조금 당기기</strong><span>약하게 발사<br><b>오른쪽 길로</b></span></span><span class="tgHand tgGreen"><strong>많이 당기기</strong><span>세게 발사<br><b>왼쪽 길로</b></span></span></div>약 10초 동안 놓지 않거나 자리를 뜨면 기계가 중간 세기로 발사해요.</dd></div>
+        <div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/items/chip_gold.png" class="pix" loading="lazy" alt=""></span>공이 어디에 맞으면 배수가 오르나요?</dt><dd>배수는 맞힌 만큼 <strong>더해져요.</strong> 불 켜진 길의 0.16배는 맨 처음 그 길로 내려갈 때만 적용돼요.<table class="tgTable" aria-label="핀볼에서 공이 지나거나 부딪힐 때마다 더해지는 배수"><thead><tr><th scope="col">장소</th><th scope="col">조건</th><th scope="col">추가 배수</th></tr></thead><tbody><tr><th scope="row">불 켜진 길</th><td>첫 통과 성공</td><td>+0.16배</td></tr><tr><th scope="row">일반 길</th><td>그 밖의 통과</td><td>+0.08배</td></tr><tr><th scope="row">둥근 범퍼</th><td>공을 살릴수록 증가</td><td>+0.01~0.12배</td></tr><tr><th scope="row">고무 벽</th><td>세게 튕길 때</td><td>+0.02배</td></tr><tr><th scope="row">옆 과녁</th><td>새 과녁 한 개</td><td>+0.07배</td></tr></tbody></table>아래쪽에서 공을 쳐 올리는 막대가 <strong>플리퍼</strong>예요. 따로 누를 키는 없어요. 공을 한 번 살릴 때마다 다음 범퍼 값이 0.01배씩 올라가지만, 다음에 공을 놓칠 확률도 커져요.</dd></div>
+        <div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/></svg></span>네 길, 여섯 과녁, 금빛 잭팟</dt><dd>‘2·0·2·7’의 <strong>네 길을 모두</strong> 통과하면 2배, 양옆의 <strong>여섯 과녁을 모두</strong> 맞히면 3배가 더해져요. 두 개의 ‘2’는 서로 다른 길이에요. 같은 과녁은 여섯 개를 다 맞힐 때까지 한 번만 계산해요. 한 묶음을 완성하면 다시 모을 수 있어요.<span class="tgTip">가운데 <strong>금빛 구멍</strong>에 빠지면 잭팟이에요. 쌓인 배수에 <strong>20배</strong>를 더하고 바로 판이 끝나요. 총배수는 최대 100배예요.</span></dd></div>
+        <div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/items/chip_diamond.png" class="pix" loading="lazy" alt=""></span>공이 아래로 빠지면 다 잃나요?</dt><dd>공이 빠져도 쌓은 배수만큼 받아요. 판돈에 최종 배수를 곱하고 소수점 아래는 버려요.<table class="tgTable" aria-label="핀볼 판돈 100칩일 때의 정산"><thead><tr><th scope="col">최종 배수</th><th scope="col">받는 칩</th><th scope="col">손익</th></tr></thead><tbody><tr><th scope="row">0.24배</th><td>24칩</td><td><span class="tgPink">−76칩</span></td></tr><tr><th scope="row">1.00배</th><td>100칩</td><td>0칩</td></tr><tr><th scope="row">1.50배</th><td>150칩</td><td>+50칩</td></tr></tbody></table>판돈이 25칩이라면 1.50배에서 37.5칩 중 37칩을 받아요.</dd></div>
+      </dl>
+      <winter-exercise game="pinball"></winter-exercise>
+    </div></template>
+  </article>
+<article data-key="casino-seotda" data-tags="겨울 카지노 섯다 섰다 세장섯다 세 장 섯다 Seotda 화투 패 족보 광땡 땡잡이 눈사람전 판돈 배팅 다이 체크 콜 삥 따당 하프 올인">
+    <a class="card" href="#casino-seotda" aria-haspopup="dialog">
+      <div class="art tone3 casino-seotda" aria-hidden="true"><img class="model" src="assets/casino/seotda.webp?v=1" alt="" loading="lazy"></div>
+      <h2>섯다</h2>
+      <p>1월을 공개했는데 2월 두 장으로 이길 수 있을까요? 세 장 중 마지막에 쓸 두 장을 골라 보세요.</p>
+      <span class="clipTime"><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1q0-1 1-.5l11 6.7q1 .8 0 1.6l-11 6.7q-1 .5-1-.5z"/></svg>규칙 영상 1:33</span>
+    </a>
+    <template><div class="detail casinoLesson">
+      <div class="artHead"><div class="art tone3 casino-seotda" aria-hidden="true"><img class="model" src="assets/casino/seotda.webp?v=1" alt="" loading="lazy"></div><div class="featureName"><span>겨울 카지노</span><h2 id="featureTitle">섯다</h2><p>화투 세 장 중 두 장을 고르고, ‘족보’에 따라 누가 더 강한 패를 만들었는지 겨뤄요. 최대 여섯 명까지 함께하고, 혼자 참가하면 눈사람이 상대가 돼요.</p></div></div>
+      <div class="rulesClip">
+        <video width="1280" height="720" playsinline preload="none" poster="assets/rules/seotda.webp?v=1" data-file="assets/rules/seotda.mp4?v=1" aria-label="섯다 한 판 설명 영상 · 한국어 AI 음성 및 자막"></video>
+        <button class="clipCover" type="button" aria-label="섯다 규칙 영상 재생, 93초"><span><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1q0-1 1-.5l11 6.7q1 .8 0 1.6l-11 6.7q-1 .5-1-.5z"/></svg>규칙 영상 보기 <small>1:33</small></span></button>
+        <p class="clipError" hidden>영상이 재생되지 않으면 <a href="assets/rules/seotda.mp4?v=1" target="_blank" rel="noopener">새 창에서 영상 보기</a>를 눌러 주세요.</p>
+      </div>
+      <div class="ruleChapters" role="group" aria-label="섯다 영상에서 장면 선택"><button type="button" data-seek="19.67" aria-label="패 공개 장면 재생, 0분 19초부터"><small>0:19</small>패 공개</button><button type="button" data-seek="31.40" aria-label="베팅 장면 재생, 0분 31초부터"><small>0:31</small>베팅</button><button type="button" data-seek="52.67" aria-label="두 장 선택 장면 재생, 0분 52초부터"><small>0:52</small>두 장 선택</button><button type="button" data-seek="81.89" aria-label="눈사람전 장면 재생, 1분 21초부터"><small>1:21</small>눈사람전</button></div>
+      <div class="firstRound tableRules" data-game="seotda">
+        <h3>친구와 한 판, 알리에서 이땡으로</h3>
+        <ol>
+        <li><div><strong>함께 앉은 뒤 참가하기</strong><p>빈자리를 각자 우클릭해요. <strong>−</strong>와 <strong>+</strong>로 판돈을 10칩에 맞추고 둘 다 <strong>참가 10</strong>을 눌러요. 각자 100칩 이상 있어야 하고, 지금은 10칩씩만 내요.</p></div></li>
+        <li><div><strong>내 첫 두 장 중 한 장 공개하기</strong><p>1월과 2월을 받았어요. 이 조합은 <strong>알리</strong>예요. 12초 안에 <strong>1월 공개</strong>를 우클릭하면 친구에게 1월만 보여요. 친구도 한 장을 공개해요.</p></div></li>
+        <li><div><strong>첫 번째 베팅, 두 번째 베팅</strong><p>친구가 <strong>삥 10</strong>으로 10칩을 더 걸어요. 나도 <strong>콜 10</strong>으로 맞춰요. 세 번째로 2월이 한 장 더 왔어요. 이번에는 둘 다 <strong>체크</strong>를 눌러 칩을 더 내지 않아요.</p></div></li>
+        <li><div><strong>같은 달 두 장 고르기</strong><p>세 조합 중 <strong>이땡</strong> 버튼을 조준하면 2월 두 장이 강조돼요. 20초 안에 우클릭해 확정해요. 맨 처음 공개했던 1월은 빼도 돼요.</p></div></li>
+        </ol>
+        <div class="roundResult"><strong><img class="miniChip" alt="" src="assets/items/chip_gold.png" loading="lazy">예시 결과</strong><p>친구가 1월과 4월로 독사를 냈어요. 이땡이 독사보다 강하니 내가 모인 40칩을 전부 받아요. 내가 낸 20칩을 빼면 20칩 이익이에요.</p></div>
+      </div>
+      <div class="ruleStart"><h3>상세 규칙</h3></div>
+      <dl class="illustrated casino-seotda tableRules">
+        <div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/casino/seotda.webp?v=1" loading="lazy" alt=""></span>친구와 같이 시작하려면</dt><dd>먼저 친구와 모두 앉은 뒤 <strong>참가</strong>를 눌러요. 혼자 앉아 참가하면 눈사람과 바로 시작해요. 판돈은 <strong>5·10·25·50·100·250·500칩</strong> 중 고르고, 가방에 판돈의 10배 이상이 있어야 해요. 판돈이 바뀌면 모두 다시 참가를 눌러야 해요.<span class="tgTip">앉은 사람 중 일부만 참가하면 약 10초 후 참가한 사람끼리 시작해요. 족보 판이나 눈사람을 우클릭하면 규칙을 볼 수 있어요. 판이 끝나면 <kbd>Shift</kbd>를 누른 채 내 자리를 우클릭해 일어나요.</span></dd></div>
+        <div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M10 5h11v16H10zM8 3 2 5l4 14 2-.5M13 13l2.5-3 2.5 3-2.5 3z"/></svg></span>공개한 한 장을 꼭 써야 하나요?</dt><dd>공개한 패는 상대에게 보여 준 한 장이에요. 마지막에 쓸 두 장은 자유롭게 고를 수 있어요. 화면 아래 아이템 칸 오른쪽에서 <strong>금색 테두리</strong>가 공개한 패, <strong>어두운 패</strong>가 이번 조합에서 뺀 패예요.<div class="tgMatch"><span class="tgHand tgBlue"><strong>1월 + 2월</strong><span>공개한 패 포함<br><b>알리</b></span></span><span class="tgHand tgGreen"><strong>2월 + 2월</strong><span>공개한 패 제외<br><b>이땡</b></span></span></div>내 앞에 뜬 족보 버튼을 하나씩 조준해 보세요. 어떤 두 장으로 겨룰지 확인한 뒤 원하는 버튼을 우클릭해요.</dd></div>
+        <div class="entry"><dt><span class="pic" aria-hidden="true"><img src="assets/items/chip_gold.png" class="pix" loading="lazy" alt=""></span>베팅할 때 어떤 버튼을 누르나요?</dt><dd>한 장을 공개하고 한 번, 세 번째 장을 받은 후 한 번 더 베팅해요. 내 차례에는 가능한 버튼만 보여요. 버튼 옆 숫자는 <strong>지금 더 내는 칩</strong>이에요.<table class="tgTable" aria-label="기본 베팅 동작"><thead><tr><th scope="col">버튼</th><th scope="col">선택한 뒤</th></tr></thead><tbody><tr><th scope="row">체크</th><td>더 낼 칩이 없을 때 그대로 넘겨요.</td></tr><tr><th scope="row">콜</th><td>모자란 만큼 내서 가장 많이 낸 사람과 맞춰요.</td></tr><tr><th scope="row">다이</th><td>낸 칩을 포기하고 이번 판에서 빠져요.</td></tr></tbody></table>다른 사람이 모두 다이하면 마지막에 남은 사람이 이겨요. 끝까지 여러 명이 남으면 고른 패를 펼쳐요. 가장 강한 사람이 모인 칩을 수수료 없이 가져가고, 공동 1등이면 나눠 가져요.<details class="tgExtra"><summary>삥·따당·하프·올인과 한도</summary><ul><li><strong>삥</strong>은 아무도 올리지 않았을 때 판돈만큼 걸어요.</li><li><strong>따당</strong>은 지금 콜에 필요한 칩의 두 배를 내요. 콜이 10칩이면 20칩이에요.</li><li><strong>하프</strong>는 콜을 한 뒤 모일 칩의 절반을 콜 금액에 더해요. 30칩이 모였고 콜이 10칩이면 10 + 20 = 30칩을 내요.</li><li><strong>올인</strong>은 이번 판의 1인당 한도까지 내요. 한도는 판돈의 40배와 시작할 때 칩이 가장 적은 사람의 보유액 중 작은 쪽이에요.</li></ul><span class="tgTip">첫 번째와 두 번째 베팅에서 각각 최대 네 번까지 올릴 수 있어요. 모두 한도까지 냈다면 남은 베팅을 건너뛰어요.</span></details></dd></div>
+        <div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/></svg></span>세장섯다 족보, 위쪽이 더 강해요</dt><dd>1월부터 10월까지 두 장씩 총 20장을 써요. <strong>광</strong>과 <strong>열끗</strong>은 패 오른쪽 아래의 빨간 원과 파란 ‘열’ 표시로 구분해요. 월 숫자만 맞으면 되는 조합도 있어요.<table class="tgTable" aria-label="섯다의 기본 족보를 강한 순서로 나열한 표"><thead><tr><th scope="col">족보</th><th scope="col">두 장의 조합</th></tr></thead><tbody><tr><th scope="row">삼팔광땡</th><td>3광 + 8광</td></tr><tr><th scope="row">광땡</th><td>1광 + 3광 또는 1광 + 8광</td></tr><tr><th scope="row">장땡~일땡</th><td>같은 달 두 장, 10월이 가장 강해요.</td></tr><tr><th scope="row">알리</th><td>1월 + 2월</td></tr><tr><th scope="row">독사</th><td>1월 + 4월</td></tr><tr><th scope="row">구삥</th><td>1월 + 9월</td></tr><tr><th scope="row">장삥</th><td>1월 + 10월</td></tr><tr><th scope="row">장사</th><td>4월 + 10월</td></tr><tr><th scope="row">세륙</th><td>4월 + 6월</td></tr><tr><th scope="row">갑오~망통</th><td>두 달을 더한 끝자리 9~0</td></tr></tbody></table>세륙보다 낮은 패는 합의 끝자리를 <strong>끗</strong>이라고 해요. 9월과 8월은 합이 17이라 일곱 끗이에요. 아홉 끗은 갑오, 0끗은 망통이에요.</dd></div>
+        <div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M3 7h18l-4-4M21 17H3l4 4"/></svg></span>특수패로 이기거나 다시 겨루는 경우</dt><dd>특수패는 <strong>끝까지 남은 사람들의 최고 족보</strong>에 따라 효력이 달라져요. 조건에 맞지 않으면 보통 끗으로 계산해요.<details class="tgExtra"><summary>암행어사와 땡잡이</summary><ul><li><strong>암행어사</strong>는 4월 열끗과 7월 열끗이에요. 최고패가 1·3광땡이나 1·8광땡이면 이겨요. 삼팔광땡은 잡지 못해요.</li><li><strong>땡잡이</strong>는 3광과 7월 열끗이에요. 최고패가 일땡부터 구땡 사이면 이겨요. 장땡은 잡지 못해요.</li></ul></details><details class="tgExtra"><summary>구사와 멍텅구리 구사</summary>4월과 9월은 <strong>구사</strong>예요. 최고패가 알리 이하면 다시 겨뤄요. 두 장 모두 열끗이면 <strong>멍텅구리 구사</strong>라서 구땡 이하까지 다시 겨룰 수 있어요.<span class="tgTip">모인 칩을 그대로 두고 다이하지 않은 사람끼리 새 패를 받아요. 재경기는 최대 두 번이에요. 눈사람과 할 때 구사가 발동하면 낸 칩을 돌려받고 끝나요.</span></details></dd></div>
+        <div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1 0 18 9 9 0 1 1 0-18m0 4v5l4 2"/></svg></span>시간 안에 고르지 못하면</dt><dd>처음 12초 안에 공개할 패를 고르지 않으면 첫 장이 공개돼요. 베팅은 차례마다 20초예요. 시간이 다 되면 체크할 수 있을 때는 체크, 추가로 칩을 내야 할 때는 다이해요.<span class="tgTip">마지막 20초가 지나면 <strong>기본 족보</strong>가 가장 높은 두 장이 자동으로 골라져요. 암행어사·땡잡이·구사의 특수 효과까지 따져 주지는 않으니 이 패를 쓰려면 직접 골라 주세요.</span></dd></div>
+        <div class="entry"><dt><span class="pic" aria-hidden="true"><svg class="stroke" viewBox="0 0 24 24"><path d="M12 2a4 4 0 1 1 0 8 4 4 0 1 1 0-8M8 9a7 7 0 1 0 8 0M12 14h.01M12 17h.01M6 13 2 9m16 4 4-4"/></svg></span>혼자라면 눈사람과 한 번만 베팅해요</dt><dd>내 두 장과 눈사람의 공개된 한 장을 보고 <strong>다이</strong>나 <strong>콜</strong>을 골라요. 다이하면 처음 낸 판돈을 잃어요. 콜하면 판돈만큼 더 내고 한 장씩 더 받아서 바로 두 장을 골라요. 눈사람은 기본 족보가 가장 높은 조합을 써요.<details class="tgExtra"><summary>판돈 10칩으로 눈사람과 겨룬 결과</summary>콜까지 내서 총 20칩을 걸었어요. 아래 금액은 처음에 낸 칩까지 포함한 총액이에요.<table class="tgTable" aria-label="눈사람과 판돈 10칩 및 콜 10칩을 걸었을 때 총수령액"><thead><tr><th scope="col">승부</th><th scope="col">눈사람의 패</th><th scope="col">받는 칩</th></tr></thead><tbody><tr><th scope="row">승리</th><td>8끗 이상 또는 암행어사·땡잡이</td><td>40칩</td></tr><tr><th scope="row">승리</th><td>그 밖의 8끗 미만</td><td>30칩</td></tr><tr><th scope="row">무승부</th><td>동점 또는 구사 발동</td><td>20칩</td></tr><tr><th scope="row">패배</th><td>눈사람이 이긴 경우</td><td>0칩</td></tr></tbody></table>내가 <strong>삼팔광땡</strong>으로 이기면 여기에 판돈의 세 배인 30칩을 더 받아요.</details></dd></div>
+      </dl>
+      <winter-exercise game="seotda"></winter-exercise>
     </div></template>
   </article>
 <article data-key="casino-sicbo" data-tags="겨울 카지노 다이사이 Sic Bo 식보 주사위 통 흔들기 트리플 소 대 합계 숫자 배당 전광판">

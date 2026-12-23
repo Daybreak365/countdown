@@ -1,0 +1,40 @@
+winter-exercise{display:block;margin:1.3rem var(--gutter,2.25rem) 1rem;scroll-margin-top:5rem;line-height:1.55;font-size:.96rem;font-variant-numeric:tabular-nums}
+winter-exercise:focus-visible{outline:2px solid var(--mint);outline-offset:4px}
+winter-exercise h3{color:var(--gold);margin-bottom:.32rem}
+winter-exercise .weOptions{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.55rem;margin-top:.75rem}
+winter-exercise .weOptions button{display:grid;justify-items:center;align-content:center;gap:.15rem;min-height:3.7rem;position:relative;padding:.48rem .16rem;border:1px solid #45618a;background:#172947;color:#c5daf6;border-radius:8px;line-height:1.4}
+winter-exercise button:focus-visible{outline-offset:1px}
+winter-exercise .weOptions b{color:var(--fg);font-weight:680}
+winter-exercise .weOptions span{font-size:.88em}
+winter-exercise .weOptions [aria-pressed=true]{color:var(--mint);background:#113e41;border-color:var(--mint);box-shadow:inset 0 -3px var(--mint)}
+winter-exercise [aria-pressed=true] b{color:inherit}
+winter-exercise .weResult{margin-top:.7rem;min-height:5.4rem;display:grid;align-content:start;gap:.14rem;color:#d4dff2}
+winter-exercise .weResult strong{font-size:1.04rem;color:var(--gold)}
+winter-exercise [data-state=win] strong{color:var(--mint)}
+winter-exercise [data-state=loss] strong{color:#ffacb1}
+winter-exercise .weGauge{display:flex;align-items:center;gap:.7rem;margin-top:.15rem}
+winter-exercise .weGauge+.weResult{margin-top:0}
+winter-exercise .weReset{flex:none;font-size:.92em;min-height:44px;min-width:4rem;color:var(--mint);text-decoration:underline;text-underline-offset:.2em}
+winter-exercise progress{display:block;width:100%;height:.45rem;margin:0;border:0;border-radius:5px;background:#293e5e;accent-color:var(--mint);overflow:hidden}
+winter-exercise progress::-webkit-progress-bar{background:#293e5e}
+winter-exercise progress::-webkit-progress-value{background:var(--mint)}
+winter-exercise progress::-moz-progress-bar{background:var(--mint)}
+/* Seven faces per row. The three examples are indices 0, 2 and 3. */
+winter-exercise[game=seotda] button::before{content:"";width:min(80%,4.2rem);aspect-ratio:2/3;margin:.16rem auto .22rem;background:url(../casino/hwatu.png) 0 0/700% 300% no-repeat;image-rendering:pixelated;border-radius:3px}
+winter-exercise[game=seotda] button:nth-child(2)::before{background-position:33.33333% 0}
+winter-exercise[game=seotda] button:nth-child(3)::before{background-position:50% 0}
+winter-exercise[game=seotda] [aria-pressed=true]::after{content:"✓";position:absolute;inset:.3rem .3rem auto auto;background:var(--mint);color:#06372c;border:2px solid #113e41;border-radius:50%;width:1.5rem;line-height:1.5rem;font-weight:800}
+@media(hover:hover){winter-exercise .weOptions button:hover{border-color:var(--mint);background-color:#1c3e52}}
+@media(max-width:580px){
+ winter-exercise{margin-block:.95rem;font-size:.91rem}
+ winter-exercise h3{font-size:1.05rem}
+ winter-exercise .weOptions{gap:.36rem;margin-top:.6rem}
+ winter-exercise .weOptions button{font-size:.9rem}
+ winter-exercise .weResult{min-height:6.2rem}
+ winter-exercise[game=pinball] .weResult{min-height:6.5rem}
+}
+@media(max-width:365px){
+ winter-exercise .weOptions button{font-size:.81rem}
+ winter-exercise .weOptions span{font-size:.91em}
+}
+@media(forced-colors:active){winter-exercise [aria-pressed=true]{outline:2px solid Highlight;outline-offset:-4px}}

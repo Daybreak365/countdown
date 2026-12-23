@@ -152,10 +152,10 @@ function prepareCasinoGuide() {
   const rules=pane.querySelector('.ruleStart');
   const topics=[...pane.querySelectorAll('.illustrated > .entry, .illustrated details')];
   const clip=pane.querySelector('.rulesClip');
-  const practice=pane.querySelector('.chPractice, roulette-guide') || pane.querySelector('.farkleTrial')?.closest('.entry');
+  const practice=pane.querySelector('.chPractice, roulette-guide, winter-exercise') || pane.querySelector('.farkleTrial')?.closest('.entry');
   if (clip) {
     const help=document.querySelector('#chipHelp').content.cloneNode(true);
-    if (['poker','holdem','slots','lottery'].includes(first.dataset.game)) {
+    if (['poker','holdem','slots','lottery','pinball','seotda'].includes(first.dataset.game)) {
       help.querySelectorAll('.changeHelp').forEach(line=>line.remove());
       const command=help.querySelector('code');
       help.querySelector('p').replaceChildren('가방에 칩이 있으면 필요한 만큼 자동으로 가져가요. 처음에는 채팅창에 ',command,'을 입력해 무료 2,000칩을 한 번 받을 수 있어요.');
