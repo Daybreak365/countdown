@@ -59,6 +59,7 @@ public class SeotdaRenderer extends CasinoTableRenderer<SeotdaBlockEntity> {
             drawSign(f);
             drawNames(be, f);
         }
+        if (f.dist() < FLOAT_VIEW) drawFloating(be, f);
         if (f.dist() < 16) drawLabels(be, f);
     }
 
@@ -128,7 +129,7 @@ public class SeotdaRenderer extends CasinoTableRenderer<SeotdaBlockEntity> {
             double yaw = ChinchiroTable.yaw(s) + (snow ? Math.PI : 0);
             // 돌리기 전에 이미 다이한 자리에는 새 장이 가지 않는다
             int n = dead && be.seats[s].lastAt < be.dealAt ? be.dealtFrom : be.dealt;
-            double told = f.time() - be.shownAt - Math.floorMod(s - be.first, SeotdaTable.ALL) * 2;
+            double told = told(be, f, s);
             for (int k = 0; k < n; k++) {
                 double u = (f.time() - be.cardAt(s, k)) / SeotdaBlockEntity.FLY;
                 if (u <= 0) continue;
@@ -137,9 +138,8 @@ public class SeotdaRenderer extends CasinoTableRenderer<SeotdaBlockEntity> {
                 double[] p = SeotdaTable.card(s, snow ? 2 - k : k, face ? BlackjackRenderer.ease(Mth.clamp(told / 6, 0, 1)) * SeotdaTable.SHOWN_IN : 0);
                 double x = Mth.lerp(u, dx, p[0]), z = Mth.lerp(u, dz, p[1]), y = top + 0.10 * Math.sin(Math.PI * u) + (1 - u) * 0.03;
                 // 엎은 채 날아와, 볼 수 있는 패는 놓인 뒤에 뒤집힌다. 남의 패는 펼칠 때 뒤집힌다
-                boolean up = c[k] >= 0, mine = s == me || snow && k == 0;
-                double since = mine ? f.time() - be.cardAt(s, k) - SeotdaBlockEntity.FLY : face ? told : f.time() - be.resultAt - 4 - Math.floorMod(s - be.first, SeotdaTable.ALL) * 3;
-                double flip = up ? Math.PI * (1 - BlackjackRenderer.ease(Mth.clamp(since / 6, 0, 1))) : Math.PI;
+                boolean up = c[k] >= 0;
+                double flip = flip(be, f, s, k, up, s == me, face);
                 double lift = up && flip > 0 && flip < Math.PI ? Math.sin(flip) * (SeotdaTable.CARD_W / 2 + 0.02) : 0;
                 double turn = yaw + (1 - u) * 2.6 + (dead ? (k - 1) * 0.4 : 0);
                 card(f, x, y + lift, z, turn, flip, c[k], dead || c[k] >= 0 && SeotdaClient.spare(be, s, pick, k) ? 0xFF7C7C84 : 0xFFFFFFFF);
@@ -151,6 +151,105 @@ public class SeotdaRenderer extends CasinoTableRenderer<SeotdaBlockEntity> {
                 frame(f, p[0], p[1], yaw, a << 24 | 0xFFD54F);
             }
         }
+    }
+
+    /** 공개할 장을 펼치기 시작한 뒤 지난 시간 (먼저 하는 자리부터 차례로). */
+    private static double told(SeotdaBlockEntity be, Frame f, int s) {
+        return f.time() - be.shownAt - Math.floorMod(s - be.first, SeotdaTable.ALL) * 2;
+    }
+
+    /** 엎은 정도 (π = 엎음, 0 = 펼침). up = 무엇인지 아는 장, mine = 내 패, face = 공개한 장. */
+    private static double flip(SeotdaBlockEntity be, Frame f, int s, int k, boolean up, boolean mine, boolean face) {
+        if (!up) return Math.PI;
+        double since = mine || s == SeotdaTable.SNOW && k == 0 ? f.time() - be.cardAt(s, k) - SeotdaBlockEntity.FLY : face ? told(be, f, s)
+                : f.time() - be.resultAt - 4 - Math.floorMod(s - be.first, SeotdaTable.ALL) * 3;
+        return Math.PI * (1 - BlackjackRenderer.ease(Mth.clamp(since / 6, 0, 1)));
+    }
+
+    // ------------------------------------------------------------------ 공중에 띄운 패
+
+    /** 띄운 패가 보이는 거리, 테이블 위 높이(가장 가까운 자리의 패 아랫변), 건너편으로 갈수록 더 높아지는 만큼, 자리 중심에서 바깥으로, 놓인 패의 몇 배로 그리는지. */
+    private static final double FLOAT_VIEW = 24, FLOAT_Y = 0.07, FLOAT_RISE = 1.15, FLOAT_OUT = 0.21, FLOAT_SCALE = 1.45;
+
+    /** 자리 s 의 패를 띄우는 곳 {x, y, z, 크기}. 보는 사람에게서 먼 자리일수록 높아 앞자리의 패에 가리지 않는다. */
+    private static double[] floating(Frame f, int s) {
+        boolean snow = s == SeotdaTable.SNOW;
+        double[] p = ChinchiroTable.seatPoint(s, 0, snow ? -0.2 : FLOAT_OUT);
+        double r = ChinchiroTable.SEAT_R + FLOAT_OUT, d = Math.hypot(f.cam().x - p[0], f.cam().z - p[1]);
+        double far = Mth.clamp((d - Math.abs(Math.hypot(f.cam().x, f.cam().z) - r)) / (2 * r), 0, 1);
+        double y = SeotdaTable.TOP + (snow ? 0.34 : FLOAT_Y + FLOAT_RISE * far);
+        return new double[]{p[0], y, p[1], FLOAT_SCALE * Mth.clamp(Math.hypot(d, f.cam().y - y) / 2.6, 1, 1.55)};
+    }
+
+    /** 띄운 패의 좌표계로: 원점이 패 아랫변의 가운데, +x 오른쪽, +y 위, 카메라를 본다. */
+    private static void toFloating(Frame f, double[] at) {
+        PoseStack m = f.m();
+        m.translate(at[0], at[1], at[2]);
+        m.rotate(Axis.YP.rotationDegrees(f.yaw()));
+        m.rotate(f.camera().orientation);
+        m.scale((float) at[3], (float) at[3], (float) at[3]);
+    }
+
+    /** 띄운 패 아래의 글 (y = 글 윗변, 패 아랫변에서). */
+    private void under(Frame f, int s, Component t, double y, float scale, int color) {
+        PoseStack m = f.m();
+        m.pushPose();
+        toFloating(f, floating(f, s));
+        m.translate(0, y, 0.004);
+        m.scale(scale, -scale, scale);
+        f.buffers().text(m, t, -GeoBuffers.width(font, t) / 2f, 0, color, false, 0x60000000, FULL_BRIGHT);
+        m.popPose();
+    }
+
+    /** 남의 패를 자리 위에 세워 띄운다: 자리에 선 채로 누가 무엇을 공개했는지 보인다. 테이블에 엎어 둔 장은 여기서도 뒷면이다. */
+    private void drawFloating(SeotdaBlockEntity be, Frame f) {
+        if (!be.inGame()) return;
+        int me = SeotdaClient.mySeat(be);
+        for (int s = 0; s < SeotdaTable.ALL; s++) {
+            boolean snow = s == SeotdaTable.SNOW;
+            if (s == me || (snow ? !be.solo : !be.seats[s].playing)) continue;
+            int[] c = SeotdaClient.cards(be, s);
+            int pick = SeotdaClient.pick(be, s), out = SeotdaClient.shown(be, s);
+            boolean dead = !be.live(s), won = be.phase == SeotdaBlockEntity.RESULT && be.seats[s].won && f.time() - be.resultAt > 4;
+            int n = dead && be.seats[s].lastAt < be.dealAt ? be.dealtFrom : be.dealt;
+            PoseStack m = f.m();
+            m.pushPose();
+            toFloating(f, floating(f, s));
+            for (int k = 0; k < n; k++) {
+                double in = BlackjackRenderer.ease(Mth.clamp((f.time() - be.cardAt(s, k) - SeotdaBlockEntity.FLY) / 4, 0, 1));
+                if (in <= 0) continue;
+                boolean face = k == out && be.phase != SeotdaBlockEntity.SHOW;
+                double flip = flip(be, f, s, k, c[k] >= 0, false, face);
+                boolean front = flip < Math.PI / 2, spare = SeotdaClient.spare(be, s, pick, k);
+                m.pushPose();
+                m.translate((k - (n - 1) / 2.0) * SeotdaTable.CARD_STEP, SeotdaTable.CARD_H / 2 + (1 - in) * 0.05, 0);
+                m.scale((float) Math.max(0.02, Math.abs(Math.cos(flip)) * in), (float) in, 1);
+                standing(f, front ? c[k] : -1, dead || spare ? 0xFF7C7C84 : 0xFFFFFFFF, won && !spare ? 0xFFFFD54F : front && !dead ? 0xFFE8C46A : 0xFF1A1418);
+                if (front) {
+                    // 그림만으로 몇 월인지 모르는 사람도 있다
+                    Component t = Component.translatable(SeotdaClient.K + "month", SeotdaRules.month(c[k]));
+                    float z = 0.0052f;
+                    m.translate(0, SeotdaTable.CARD_H / 2 + 0.054, 0);
+                    m.scale(z, -z, z);
+                    f.buffers().text(m, t, -GeoBuffers.width(font, t) / 2f, 0, dead || spare ? 0xFFA8ACB4 : 0xFFFFFFFF, false, 0x60000000, FULL_BRIGHT);
+                }
+                m.popPose();
+            }
+            m.popPose();
+        }
+    }
+
+    /** 세워 둔 화투 한 장 (가운데가 원점, +z 를 본다): 테와 그림. */
+    private static void standing(Frame f, int card, int tint, int edge) {
+        float hw = (float) SeotdaTable.CARD_W / 2, hh = (float) SeotdaTable.CARD_H / 2, t = 0.004f, z = 0.0012f;
+        BlackjackRenderer.box(f.solid(), f.m(), -hw - t, -hh - t, -0.002, hw + t, hh + t, 0, edge, FULL_BRIGHT);
+        VertexConsumer vc = f.buffers().getBuffer(RenderTypes.entityCutout(CARDS));
+        PoseStack.Pose e = f.m().last();
+        float[] a = uv(card);
+        corner(vc, e, -hw, -hh, z, a[0], a[3], tint, FULL_BRIGHT, 1);
+        corner(vc, e, hw, -hh, z, a[2], a[3], tint, FULL_BRIGHT, 1);
+        corner(vc, e, hw, hh, z, a[2], a[1], tint, FULL_BRIGHT, 1);
+        corner(vc, e, -hw, hh, z, a[0], a[1], tint, FULL_BRIGHT, 1);
     }
 
     /** k 번째 장이 고르기 pick 에 드는지 (모르거나 아직 두 장뿐이면 모두 든다). */
@@ -310,17 +409,33 @@ public class SeotdaRenderer extends CasinoTableRenderer<SeotdaBlockEntity> {
             boolean snow = s == SeotdaTable.SNOW;
             SeotdaBlockEntity.Seat seat = be.seats[s];
             if (snow ? !be.solo : !seat.playing) continue;
-            double[] p = ChinchiroTable.seatPoint(s, 0, snow ? -0.2 : 0.0);
-            double y = SeotdaTable.TOP + 0.2;
             int[] c = SeotdaClient.hand(be, s);
             boolean known = c != null && f.time() > be.cardAt(s, 1) + SeotdaBlockEntity.FLY + 4;
             boolean shown = known && (s == me || f.time() > be.resultAt + 10 + Math.floorMod(s - be.first, SeotdaTable.ALL) * 3);
-            if (shown && (be.live(s) || s == me)) label(f, SeotdaBlockEntity.handName(c[0], c[1]), p[0], y, p[1], 0.0092f, be.live(s) ? handColor(c) : 0xFFC6CCD6);
-            else if (snow && seat.cards[0] >= 0 && f.time() > be.cardAt(s, 0) + SeotdaBlockEntity.FLY + 4) label(f, Component.translatable(SeotdaClient.K + "month", SeotdaRules.month(seat.cards[0])), p[0], y, p[1], 0.0092f, 0xFFFFE9A8);
-            else if (!snow && be.live(s) && (be.phase == SeotdaBlockEntity.SHOW || be.phase == SeotdaBlockEntity.PICK)) label(f, Component.translatable(SeotdaClient.K + (seat.chosen ? "chosen" : "choosing")), p[0], y, p[1], 0.0092f, seat.chosen ? 0xFF9FE0B0 : 0xFFFFFFFF);
-            else if (seat.last >= 0 && !result) label(f, SeotdaClient.action(seat.last, seat.lastCost), p[0], y, p[1], 0.0092f, seat.last == SeotdaBets.DIE ? 0xFFB0B6C0 : 0xFFFFFFFF);
-            if (result && !snow) label(f, Component.literal((seat.net > 0 ? "+" : seat.net < 0 ? "−" : "±") + CasinoChips.format(Math.abs(seat.net))), p[0], y + 0.12, p[1],
-                    s == me ? 0.0145f : 0.0115f, seat.net > 0 ? 0xFFFFD54F : seat.net < 0 ? 0xFFFF8A80 : 0xFFFFFFFF);
+            Component t = null;
+            int color = 0xFFFFFFFF;
+            if (shown && (be.live(s) || s == me)) {
+                t = SeotdaBlockEntity.handName(c[0], c[1]);
+                color = be.live(s) ? handColor(c) : 0xFFC6CCD6;
+            } else if (!snow && be.live(s) && (be.phase == SeotdaBlockEntity.SHOW || be.phase == SeotdaBlockEntity.PICK)) {
+                t = Component.translatable(SeotdaClient.K + (seat.chosen ? "chosen" : "choosing"));
+                if (seat.chosen) color = 0xFF9FE0B0;
+            } else if (seat.last >= 0 && !result) {
+                t = SeotdaClient.action(seat.last, seat.lastCost);
+                if (seat.last == SeotdaBets.DIE) color = 0xFFB0B6C0;
+            }
+            Component net = result && !snow ? Component.literal((seat.net > 0 ? "+" : seat.net < 0 ? "−" : "±") + CasinoChips.format(Math.abs(seat.net))) : null;
+            int paid = seat.net > 0 ? 0xFFFFD54F : seat.net < 0 ? 0xFFFF8A80 : 0xFFFFFFFF;
+            if (s == me) {
+                double[] p = ChinchiroTable.seatPoint(s, 0, 0);
+                double y = SeotdaTable.TOP + 0.2;
+                if (t != null) label(f, t, p[0], y, p[1], 0.0092f, color);
+                if (net != null) label(f, net, p[0], y + 0.12, p[1], 0.0145f, paid);
+            } else {
+                // 남의 것은 띄운 패 바로 아래에
+                if (net != null) t = t == null ? net.copy().withColor(paid) : t.copy().withColor(color).append(Component.literal("  ")).append(net.copy().withColor(paid));
+                if (t != null) under(f, s, t, -0.012, 0.0062f, color);
+            }
         }
         label(f, SeotdaClient.status(be, (long) f.time()), ChinchiroTable.SNOW_X, BlackjackTable.HAT_TOP + 0.22, ChinchiroTable.SNOW_Z, result ? 0.018f : 0.015f,
                 result ? 0xFFFFD54F : be.phase == SeotdaBlockEntity.OPEN || be.deciding() >= 0 ? 0xFFFFE9A8 : 0xFFFFFFFF);
