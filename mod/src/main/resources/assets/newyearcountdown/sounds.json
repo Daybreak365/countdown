@@ -915,6 +915,62 @@
       }
     ]
   },
+  "pinball_launch": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:pinball_launch",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "pinball_bumper": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:pinball_bumper",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "pinball_flip": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:pinball_flip",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "pinball_lane": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:pinball_lane",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "pinball_bonus": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:pinball_bonus",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "pinball_drain": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:pinball_drain",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "crash_rise": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:crash_rise",
+        "attenuation_distance": 12
+      }
+    ]
+  },
   "chinchiro_shake": {
     "sounds": [
       {

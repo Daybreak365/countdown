@@ -59,6 +59,8 @@ public final class BuildPlacement {
                     if(!level.isLoaded(pos) || level.isOutsideBuildHeight(pos) || !level.getWorldBorder().isWithinBounds(pos))
                         throw new IllegalArgumentException("로드된 월드 경계 안에 배치하세요.");
                     if(!level.mayInteract(player,pos))throw new IllegalArgumentException("보호된 위치입니다.");
+                    var zone=dev.newyear.countdown.protect.Zones.lockedBy(level,pos);
+                    if(zone!=null)throw new IllegalArgumentException("보호 구역 '"+zone.name()+"' 안에는 지을 수 없습니다. 구역 밖으로 옮겨 주세요.");
                     var target=McUtil.parseBlockString(c.after);if(target==null)throw new IllegalArgumentException("알 수 없는 블록입니다.");
                     c.before=McUtil.blockString(level.getBlockState(pos));
                     Policy.checkRange(dry.in,dry,new double[]{c.x+.5,c.y+.5,c.z+.5});

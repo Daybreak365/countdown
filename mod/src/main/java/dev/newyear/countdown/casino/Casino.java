@@ -95,6 +95,22 @@ public final class Casino {
     public static final TableKind<ChinchiroBlockEntity> CHINCHIRO = new TableKind<>("chinchiro_table", ChinchiroTable.SHAPE, ChinchiroBlockEntity.class, ChinchiroBlockEntity::new,
             () -> tableSettings().mapColor(MapColor.TERRACOTTA_GREEN));
 
+    /** 불꽃 크래시 (3×3, 높이 4): 유리 돔 속에서 오르는 작은 불꽃이 터지기 전에 내리는 내기. 자리 없이 둘러서서 함께 건다. */
+    public static final TableKind<CrashBlockEntity> CRASH = new TableKind<>("crash_dome", CrashTable.SHAPE, CrashBlockEntity.class, CrashBlockEntity::new,
+            () -> tableSettings().mapColor(MapColor.COLOR_RED));
+
+    /** 칩 밀어내기 (1칸 폭·깊이 2·높이 3): 넣은 칩이 더미를 밀어 앞으로 떨어진 칩을 갖는다. 앞사람이 쌓은 더미가 그대로 남는다. */
+    public static final TableKind<PusherBlockEntity> PUSHER = new TableKind<>("chip_pusher", PusherTable.SHAPE, PusherBlockEntity.class, PusherBlockEntity::new,
+            () -> tableSettings().mapColor(MapColor.COLOR_LIGHT_BLUE));
+
+    /** 섯다 (둥근 테이블, 자리 여섯과 눈사람): 화투 두 장으로 겨루고, 혼자면 눈사람이 상대한다. */
+    public static final TableKind<SeotdaBlockEntity> SEOTDA = new TableKind<>("seotda_table", SeotdaTable.SHAPE, SeotdaBlockEntity.class, SeotdaBlockEntity::new,
+            () -> tableSettings().mapColor(MapColor.COLOR_GREEN));
+
+    /** 핀볼 (1칸 폭·깊이 2·높이 3): 당긴 세기로 공을 쏘고, 맞힌 것마다 배수가 쌓인다. 플리퍼는 기계가 친다. */
+    public static final TableKind<PinballBlockEntity> PINBALL = new TableKind<>("pinball_machine", PinballTable.SHAPE, PinballBlockEntity.class, PinballBlockEntity::new,
+            () -> tableSettings().mapColor(MapColor.COLOR_BLUE));
+
     /** 슬롯머신 (1칸 폭·높이 3): 릴 셋·당첨 줄 다섯, 서버 전체가 함께 쌓는 잭팟. 한 번에 한 사람이 돌린다. */
     public static final Block SLOT = ModReg.block("slot_machine", SlotBlock::new, tableSettings().mapColor(MapColor.COLOR_RED));
     public static final Block SLOT_PART = ModReg.block("slot_machine_part", SlotPartBlock::new, tableSettings().mapColor(MapColor.COLOR_RED));
@@ -162,6 +178,10 @@ public final class Casino {
     public static final SoundEvent CHINCHIRO_SHAKE = sound("chinchiro_shake");
     public static final SoundEvent CHINCHIRO_ROLL = sound("chinchiro_roll");
     public static final SoundEvent CHINCHIRO_OUT = sound("chinchiro_out");
+    /** 불꽃 크래시: 불꽃이 오르는 동안 이어지는 소리 (클라이언트가 틀고 배수만큼 높인다). */
+    public static final SoundEvent CRASH_RISE = sound("crash_rise");
+    public static final SoundEvent PINBALL_LAUNCH = sound("pinball_launch"), PINBALL_BUMPER = sound("pinball_bumper"), PINBALL_FLIP = sound("pinball_flip"),
+            PINBALL_LANE = sound("pinball_lane"), PINBALL_BONUS = sound("pinball_bonus"), PINBALL_DRAIN = sound("pinball_drain");
     /** 슬롯머신: 릴 셋이 도는 소리 (멈출 때마다 한 릴씩 끊긴다), 릴 하나가 멈추는 철컥. */
     public static final SoundEvent SLOT_SPIN = sound("slot_spin");
     public static final SoundEvent SLOT_STOP = sound("slot_stop");
@@ -202,8 +222,11 @@ public final class Casino {
             CasinoRescue.joined(server, handler.player.getUUID());
         });
         CasinoRescue.init();
+        ChipGuide.init();
         CasinoCommands.register();
         PokerPackets.register();
+        PinballPackets.register();
+        SeotdaPackets.register();
         Lottery.init();
     }
 }

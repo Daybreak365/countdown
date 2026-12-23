@@ -15,7 +15,11 @@
     "BlockAttachedZoneMixin",
     "ItemFrameZoneMixin",
     "GameModeZoneMixin",
-    "CommandsZoneMixin"
+    "CommandsZoneMixin",
+    "EntityTypeZoneMixin",
+    "MobZoneMixin",
+    "SpawnPlacementsZoneMixin",
+    "AddMobZoneMixin"
   ],
   "client": [
     "CameraMixin",

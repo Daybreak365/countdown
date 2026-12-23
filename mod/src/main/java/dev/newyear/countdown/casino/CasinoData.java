@@ -28,6 +28,8 @@ public class CasinoData extends SavedData {
         public long wishSpent;
         /** 파산했을 때 첫눈이 한 번 주는 칩 (CasinoRescue.NONE·TALKING·DONE). */
         public int rescue;
+        /** 칩 쪼개기 안내(ChipGuide)를 이미 보았는지. */
+        public boolean chipGuide;
 
         public long net() {
             return returned - wagered;
@@ -85,6 +87,7 @@ public class CasinoData extends SavedData {
             c.putLong("WishHold", a.wishHold);
             c.putLong("WishSpent", a.wishSpent);
             c.putInt("Rescue", a.rescue);
+            c.putBoolean("ChipGuide", a.chipGuide);
             list.add(c);
         }
         nbt.put("Accounts", list);
@@ -114,6 +117,7 @@ public class CasinoData extends SavedData {
             a.pending += Math.max(0, c.getLongOr("WishHold", 0));
             a.wishSpent = Math.max(0, c.getLongOr("WishSpent", 0));
             a.rescue = c.getIntOr("Rescue", CasinoRescue.NONE);
+            a.chipGuide = c.getBooleanOr("ChipGuide", false);
             data.accounts.put(id, a);
         }
         data.slotJackpotCents = Math.max(SlotRules.JACKPOT_SEED * 100, nbt.getLongOr("SlotJackpot", SlotRules.JACKPOT_SEED * 100));

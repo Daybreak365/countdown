@@ -88,6 +88,10 @@ public final class ScriptManager {
 
     /** 검증을 통과한 기록을 실제로 실행한다. restored=true 면 서버 재시작 후 복구. */
     public Activation activate(ScriptRecord rec, boolean restored) {
+        return dev.newyear.countdown.protect.Zones.locked(() -> start(rec, restored));
+    }
+
+    private Activation start(ScriptRecord rec, boolean restored) {
         ScriptInstance previous = live.get(rec.id);
         boolean replacingCode = previous != null && !previous.source.equals(rec.code);
         if (live.containsKey(rec.id)) stop(rec.id, ScriptRecord.State.STOPPED, "replaced by new version", false);
@@ -132,7 +136,9 @@ public final class ScriptManager {
         inst.in.budget = b;
         b.reset();
         try {
+            inst.handling = restored;
             inst.in.run(inst.program);
+            inst.handling = true;
             if (restored && AiConfig.get().scriptPersistClosures && rec.continuations != null) {
                 var res = Continuations.restore(inst, rec.continuations, eng.tick(), codecHost);
                 inst.lostContinuations = res.lost().size();
@@ -527,7 +533,7 @@ public final class ScriptManager {
         inst.in.budget = b;
         b.reset();
         try {
-            Object result = inst.in.invoke(fn, args);
+            Object result = dev.newyear.countdown.protect.Zones.locked(() -> inst.in.invoke(fn, args));
             eng.quests().publishPrepared(inst);
             return result;
         } catch (ScriptError e) {
@@ -918,7 +924,7 @@ public final class ScriptManager {
         long t = eng.server().overworld().getOverworldClockTime();
         long day = Math.floorDiv(t, 24000L);
         long tod = Math.floorMod(t, 24000L);
-        if (lastDayTime >= 0) {
+        if (lastDayTime >= 0 && t >= lastDayTime) {   // 하늘이 현실 시간으로 되돌아갈 때는 새벽·밤을 다시 알리지 않는다
             long prev = Math.floorMod(lastDayTime, 24000L);
             boolean wrapped = Math.floorDiv(t, 24000L) != Math.floorDiv(lastDayTime, 24000L);
             check("dawn", 0, prev, tod, wrapped, day);

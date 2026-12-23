@@ -38,7 +38,7 @@ class ZoneTest {
 
     @Test
     void spawnDefaultsLockTheBlocks() {
-        for (ZoneFlag f : new ZoneFlag[]{ZoneFlag.BREAK, ZoneFlag.PLACE, ZoneFlag.CHANGE, ZoneFlag.LIGHTS, ZoneFlag.ENTITIES}) assertFalse(f.def, f.key());
+        for (ZoneFlag f : new ZoneFlag[]{ZoneFlag.BREAK, ZoneFlag.PLACE, ZoneFlag.CHANGE, ZoneFlag.MOBS, ZoneFlag.LIGHTS, ZoneFlag.ENTITIES}) assertFalse(f.def, f.key());
         for (ZoneFlag f : new ZoneFlag[]{ZoneFlag.DOORS, ZoneFlag.SEATS, ZoneFlag.GAMES}) assertTrue(f.def, f.key());
     }
 

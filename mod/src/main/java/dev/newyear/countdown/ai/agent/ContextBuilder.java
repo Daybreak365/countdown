@@ -57,7 +57,14 @@ public final class ContextBuilder {
         o.addProperty("game_day", t / 24000L);
         long tod = Math.floorMod(t, 24000L);
         o.addProperty("time_of_day", tod + " (" + (tod < 1000 ? "dawn" : tod < 6000 ? "morning" : tod < 12000 ? "afternoon" : tod < 13000 ? "sunset" : tod < 23000 ? "night" : "pre-dawn") + ")");
+        if (dev.newyear.countdown.sky.RealTimeSky.on()) o.addProperty("sky_clock", "The sun follows the real sunrise and sunset in Seoul, at real speed. world.setTime lasts 10 minutes, then the sky returns. dawn/noon/dusk/night events come once per real day.");
         o.addProperty("weather", ow.isThundering() ? "thunder" : ow.isRaining() ? "rain" : "clear");
+        JsonArray zones = new JsonArray();
+        for (var z : dev.newyear.countdown.protect.Zones.get(eng.server()).all()) {
+            if (z.allows(dev.newyear.countdown.protect.ZoneFlag.CHANGE)) continue;
+            zones.add(z.name() + ": " + z.dim() + " x " + z.min().getX() + ".." + z.max().getX() + ", y " + z.min().getY() + ".." + z.max().getY() + ", z " + z.min().getZ() + ".." + z.max().getZ());
+        }
+        if (!zones.isEmpty()) o.add("protected_zones", zones);
         JsonArray players = new JsonArray();
         for (ServerPlayer p : eng.server().getPlayerList().getPlayers()) {
             JsonObject j = new JsonObject();
@@ -77,6 +84,8 @@ public final class ContextBuilder {
         o.addProperty("uuid", uuid);
         o.addProperty("dimension", McUtil.dimId(p.level()));
         o.addProperty("pos", (int) Math.floor(p.getX()) + "," + (int) Math.floor(p.getY()) + "," + (int) Math.floor(p.getZ()));
+        var zone = dev.newyear.countdown.protect.Zones.lockedBy(p.level(), p.blockPosition());
+        if (zone != null) o.addProperty("inside_protected_zone", zone.name());
         o.addProperty("biome", p.level().getBiome(p.blockPosition()).unwrapKey().map(k -> k.identifier().getPath()).orElse("?"));
         o.addProperty("health", Math.round(p.getHealth()) + "/" + Math.round(p.getMaxHealth()));
         o.addProperty("food", p.getFoodData().getFoodLevel());

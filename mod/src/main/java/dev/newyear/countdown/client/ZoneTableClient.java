@@ -51,11 +51,12 @@ final class ZoneTableClient {
         return new Hover(be.getBlockPos(), z[0], z[1]);
     }
 
-    /** 세 테이블 가운데 조준점이 가리키는 것. */
+    /** 네 테이블 가운데 조준점이 가리키는 것. */
     static Hover hover() {
         Hover h = hover(Casino.BACCARAT);
         if (h == null) h = hover(Casino.SICBO);
-        return h != null ? h : hover(Casino.CRAPS);
+        if (h == null) h = hover(Casino.CRAPS);
+        return h != null ? h : hover(Casino.CRASH);
     }
 
     /** 이 테이블을 가리키는 때만 (아니면 null). */

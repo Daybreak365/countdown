@@ -97,6 +97,7 @@ public class NewYearCountdownClient implements ClientModInitializer {
         // AI 소원 엔진 (첫눈): 선언형 UI 연산 수신 + HUD
         HudElementRegistry.addLast(ModReg.id("wish_ai"), dev.newyear.countdown.client.ai.AiHud::render);
         HudElementRegistry.addLast(ModReg.id("replay_progress"), dev.newyear.countdown.client.replay.ReplayExport::renderHud);
+        ChipGuideHud.init();
         HudElementRegistry.addLast(ModReg.id("blackout"), BlackoutPose::renderHud);   // 눈꺼풀은 다른 모든 것 위에
         ClientPlayNetworking.registerGlobalReceiver(dev.newyear.countdown.jjan.JjanBlackout.StateS2C.ID, (payload, context) -> BlackoutPose.receive(payload));
         ClientPlayNetworking.registerGlobalReceiver(dev.newyear.countdown.ai.net.AiPackets.UiS2C.ID,
@@ -145,6 +146,10 @@ public class NewYearCountdownClient implements ClientModInitializer {
         BaccaratClient.init();   // 카지노 바카라: 렌더러(테이블·카드·전적판·눈사람 딜러), 화면 표시
         SicboClient.init();      // 카지노 다이사이: 렌더러(테이블·주사위 통·전광판·눈사람), 화면 표시
         CrapsClient.init();      // 카지노 크랩스: 렌더러(테이블·던진 주사위·포인트 표시·전광판·눈사람), 화면 표시
+        CrashClient.init();      // 카지노 불꽃 크래시: 렌더러(유리 돔·마을·전광판), 돔 속 작은 불꽃, 화면 표시
+        PusherClient.init();     // 카지노 칩 밀어내기: 렌더러(칩 더미·오가는 판), 화면 표시
+        PinballClient.init();    // 카지노 핀볼: 렌더러(공·플리퍼), 손잡이를 놓는 때, 소리
+        SeotdaClient.init();     // 카지노 섯다: 렌더러(화투), 내 패 받기, 화면 표시
         ChinchiroClient.init();  // 카지노 친치로: 렌더러(둥근 테이블·사발·주사위·눈사람), 화면 표시
         dev.newyear.countdown.client.fishing.FishingClient.init();   // 겨울 낚시: 낚싯대·찌·물고기 모양, 조작과 줄다리기, 어판장
         LotteryClient.init(); // 카지노 복권: 판매대 렌더러(눈사람 점원·진열장·전광판·간판), 긁는 화면, 화면 표시

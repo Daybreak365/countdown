@@ -40,6 +40,7 @@ public final class WorldEdits {
      */
     public static boolean place(ScriptInstance inst, Interpreter in, ServerLevel l, BlockPos p, BlockState st, boolean temporary, double seconds, boolean gradual) {
         RuntimeConstruction.guard(inst,McUtil.dimId(l),p,McUtil.blockString(st));
+        if (skipsZone(inst, l, p)) return false;
         Policy.checkBlock(in, inst, l, p, st, gradual);
         if (inst.dry) {
             inst.effect("setBlock " + McUtil.blockId(st) + " at " + p.toShortString());
@@ -92,6 +93,18 @@ public final class WorldEdits {
         if (ok) WishBlocks.placed(l, p, before, st);
         if (seconds > 0) WishEngine.get().scripts().scheduleRevert(inst.rec.id, existing, (long) (Math.min(3600, seconds) * 20));
         return ok;
+    }
+
+    /** 보호 구역의 칸을 조용히 건너뛸지. 처음 실행과 확정된 건축은 건너뛰지 않고 {@link Policy#checkZone} 이 까닭을 말하며 거절한다. */
+    private static boolean skipsZone(ScriptInstance inst, ServerLevel l, BlockPos p) {
+        if (dev.newyear.countdown.protect.Zones.lockedBy(l, p) == null) return false;
+        if (inst.blueprintPreview) {
+            inst.zoneSkips++;
+            return false;
+        }
+        if (!inst.handling || !inst.dry && RuntimeConstruction.plan(inst.rec) != null) return false;
+        inst.zoneSkips++;
+        return true;
     }
 
     public static void restoreBlockEntity(ServerLevel level,BlockPos pos,String saved) {
@@ -164,8 +177,7 @@ public final class WorldEdits {
                         inst.plan(job.dimension,p.getX(),p.getY(),p.getZ(),block,block,job.temporary);
                         continue;
                     }
-                    place(inst, in, l, p, target, job.temporary, 0, true);
-                    ok++;
+                    if (place(inst, in, l, p, target, job.temporary, 0, true)) ok++;
                 } catch (ScriptError e) {
                     if (e.kind != ScriptError.Kind.PERMISSION) throw e;
                     inst.blockedBuildCells++;
@@ -307,6 +319,7 @@ public final class WorldEdits {
             case "oak" -> TreeGrower.OAK;
             default -> throw in.error("Unknown tree '" + kind + "'. Trees: oak, birch, spruce, jungle, acacia, cherry, dark_oak, pale_oak, mangrove, azalea, poplar");
         };
+        if (skipsZone(inst, l, pos)) return 0;
         Policy.checkBlock(in, inst, l, pos, Blocks.OAK_SAPLING.defaultBlockState(), true);
         if (inst.dry) {
             inst.approximateBuild=true;

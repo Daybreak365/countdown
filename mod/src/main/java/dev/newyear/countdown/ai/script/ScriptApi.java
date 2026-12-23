@@ -332,7 +332,7 @@ public final class ScriptApi {
             ServerLevel l = server().overworld();
             return l.isThundering() ? "thunder" : l.isRaining() ? "rain" : "clear";
         });
-        w.fn("setTime", "('day'|'noon'|'night'|'midnight') change the time for EVERYONE — the sky can change only once every few minutes server-wide; all players are told whose wish it was", (in, s, a) -> {
+        w.fn("setTime", "('day'|'noon'|'night'|'midnight') change the time for EVERYONE — the sky can change only once every few minutes server-wide; all players are told whose wish it was. If world info has sky_clock, the sky returns to real Korean time after 10 minutes", (in, s, a) -> {
             String t = Args.str(in, a, 0, "time");
             if (!List.of("day", "noon", "night", "midnight").contains(t)) throw in.error("setTime accepts day, noon, night, midnight");
             if (inst.dry) { inst.effect("set time " + t); return true; }

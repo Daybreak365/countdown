@@ -57,6 +57,7 @@ public class ChipItem extends Item {
             stack.shrink(need);
             CasinoBank.give(sp, Casino.chip(tier + 1), 1);
             sp.sendOverlayMessage(Component.translatable("casino.newyearcountdown.chip.merged", need, Casino.chipName(tier), Casino.chipName(tier + 1)));
+            ChipGuide.send(sp, ChipGuide.MERGED, tier);
         } else {
             if (tier == 0) {
                 sp.sendOverlayMessage(Component.translatable("casino.newyearcountdown.chip.bottom"));
@@ -66,6 +67,7 @@ public class ChipItem extends Item {
             stack.shrink(1);
             CasinoBank.give(sp, Casino.chip(tier - 1), into);
             sp.sendOverlayMessage(Component.translatable("casino.newyearcountdown.chip.split", Casino.chipName(tier), into, Casino.chipName(tier - 1)));
+            ChipGuide.send(sp, ChipGuide.SPLIT, tier);
         }
         world.playSound(null, player.getX(), player.getY(), player.getZ(), Casino.CHIP, SoundSource.PLAYERS, 0.6f, 1.15f + world.getRandom().nextFloat() * 0.2f);
         return InteractionResult.SUCCESS;

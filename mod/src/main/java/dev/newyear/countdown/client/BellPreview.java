@@ -113,6 +113,10 @@ public final class BellPreview {
         else if (kind == TABLE && held == dev.newyear.countdown.casino.Casino.BACCARAT) BaccaratRenderer.drawGhost(providers, m, argb);
         else if (kind == TABLE && held == dev.newyear.countdown.casino.Casino.SICBO) SicboRenderer.drawGhost(providers, m, argb);
         else if (kind == TABLE && held == dev.newyear.countdown.casino.Casino.CRAPS) CrapsRenderer.drawGhost(providers, m, argb);
+        else if (kind == TABLE && held == dev.newyear.countdown.casino.Casino.CRASH) CrashRenderer.drawGhost(providers, m, argb);
+        else if (kind == TABLE && held == dev.newyear.countdown.casino.Casino.PUSHER) PusherRenderer.drawGhost(providers, m, argb);
+        else if (kind == TABLE && held == dev.newyear.countdown.casino.Casino.PINBALL) PinballRenderer.drawGhost(providers, m, argb);
+        else if (kind == TABLE && held == dev.newyear.countdown.casino.Casino.SEOTDA) SeotdaRenderer.drawGhost(providers, m, argb);
         else if (kind == TABLE) ChinchiroRenderer.drawGhost(providers, m, argb);
         else if (kind == SLOT) SlotRenderer.drawGhost(providers, m, argb);
         else if (kind == LOTTERY) LotteryRenderer.drawGhost(providers, m, argb);

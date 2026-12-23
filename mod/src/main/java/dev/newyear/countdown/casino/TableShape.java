@@ -14,7 +14,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  */
 public final class TableShape {
     /** 칸 범위 (부속 블록의 상태 값이 이 범위를 담는다). */
-    public static final int MIN_X = -2, MAX_X = 2, MIN_Z = -2, MAX_Z = 1, MAX_Y = 1;
+    public static final int MIN_X = -2, MAX_X = 2, MIN_Z = -2, MAX_Z = 1, MAX_Y = 3;
 
     /** 단단한 부분 {x0, y0, z0, x1, y1, z1}. */
     private final List<double[]> solid;

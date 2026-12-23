@@ -108,6 +108,14 @@ public abstract class CasinoTableEntity extends BlockEntity implements ChipHolde
         if (level != null) level.playSound(null, at.x, at.y, at.z, sound, SoundSource.BLOCKS, volume, pitch);
     }
 
+    /** 규칙 설명 n 줄을 채팅으로 (casino.newyearcountdown.<key>.rules.*). */
+    protected static void rules(ServerPlayer p, String key, int n, Object... args) {
+        String k = "casino.newyearcountdown." + key + ".rules.";
+        p.sendSystemMessage(Component.translatable(k + "title").withStyle(ChatFormatting.GOLD));
+        for (int i = 1; i <= n; i++) p.sendSystemMessage(Component.literal(" · ").withStyle(ChatFormatting.DARK_GRAY)
+                .append(Component.translatable(k + i, args).withStyle(ChatFormatting.WHITE)));
+    }
+
     /** 그 사람에게만 들리는 소리. */
     protected static void notify(ServerPlayer p, SoundEvent sound, float volume, float pitch) {
         p.connection.send(new ClientboundSoundPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound), SoundSource.MASTER,

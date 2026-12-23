@@ -56,6 +56,10 @@ public final class ScriptInstance {
     /** 모의 실행에서 플레이어에게 거둔 것의 칩 값 (WishEarnings). */
     double dryCredit;
     public final List<String> effects = new ArrayList<>();
+    /** 처음 실행이 끝나고 이벤트·타이머로 도는 중인지. 그때 보호 구역에 닿으면 실패가 아니라 그 칸만 건너뛴다 (걸을 때마다 꽃 피우기 같은 능력이 스폰을 지나도 망가지지 않게). */
+    public boolean handling;
+    /** 보호 구역이라 건너뛴 칸 수. */
+    public int zoneSkips;
     public int blockedBuildCells;
     public final List<String> blockedBuildReasons = new ArrayList<>();
     /** Shared within one validation, never shared with a live quest or another validation. */

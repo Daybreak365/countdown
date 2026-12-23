@@ -165,6 +165,7 @@ public final class ScriptValidator {
         b.reset();
         try {
             inst.in.run(program);
+            inst.handling = true;
             RuntimeControls.validateReceiver(inst);
         } catch (ScriptError e) {
             r.errors.add("while running top-level code: " + e.describe());
@@ -227,6 +228,9 @@ public final class ScriptValidator {
         r.approximateBuild=inst.approximateBuild;
         if (inst.blockedBuildCells > 0) r.errors.add("Construction has " + inst.blockedBuildCells
                 + " blocked cells; these were not silently accepted: " + String.join("; ", inst.blockedBuildReasons));
+        if (inst.zoneSkips > 0) r.warnings.add(blueprint
+                ? inst.zoneSkips + " cells of this design are inside a protected zone, where nothing can be built. The player must move the hologram outside the zone before it can be confirmed; tell them."
+                : inst.zoneSkips + " block changes in event/timer handlers fall inside a protected zone and will be silently skipped there. If they are the point of the wish, do NOT claim they work here: tell the player and use a place outside the zone.");
         var heap = dev.newyear.countdown.ai.script.lang.HeapMeter.measure(inst.heapRoots(), cfg.scriptHeapMaxBytes, inst.in.globals);
         if (heap.overCap()) r.errors.add("Script retained memory exceeds " + dev.newyear.countdown.ai.script.lang.HeapMeter.human(cfg.scriptHeapMaxBytes));
 

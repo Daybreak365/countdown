@@ -10,6 +10,8 @@ public enum ZoneFlag {
     PLACE(false),
     /** 사람이 하지 않은 변화: 폭발, 불, 물, 눈, 성장, 피스톤, 떨어지는 블록, 몹, 소원. */
     CHANGE(false),
+    /** 몹이 저절로 생기는 것: 자연 스폰, 스포너, 습격·순찰. 알·명령·번식·소원으로 부른 몹은 막지 않는다. */
+    MOBS(false),
     DOORS(true),
     BUTTONS(true),
     CONTAINERS(false),

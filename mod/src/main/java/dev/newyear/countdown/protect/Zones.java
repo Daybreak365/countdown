@@ -6,6 +6,7 @@ import dev.newyear.countdown.decor.DecorBlock;
 import dev.newyear.countdown.decor.DecorLinkItem;
 import dev.newyear.countdown.decor.DecorTool;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -37,6 +38,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.decoration.BlockAttachedEntity;
 import net.minecraft.world.entity.player.Player;
@@ -221,6 +223,22 @@ public final class Zones extends SavedData {
         }
     }
 
+    /**
+     * 소원 코드가 도는 동안: 허락된 사람이 블록을 놓거나 부수는 중({@link #enter})에 깨어났더라도 구역은 잠겨 있다.
+     * 끝나면 그 사람의 허락을 되돌려 놓는다.
+     */
+    public static <T> T locked(java.util.function.Supplier<T> run) {
+        int before = trusted;
+        trusted = 0;
+        distrusted++;
+        try {
+            return run.get();
+        } finally {
+            distrusted--;
+            trusted = before;
+        }
+    }
+
     /** 명령어를 부른 이가 구역을 고쳐도 되는지: 서버 콘솔·명령 블록·함수는 되고, 사람은 편집 모드여야 한다. */
     public static boolean trusts(CommandSourceStack s) {
         if (distrusted > 0) return false;
@@ -234,9 +252,33 @@ public final class Zones extends SavedData {
         return !allows(l, p, ZoneFlag.CHANGE) && !(to != null && l.getBlockState(p).is(to.getBlock()));
     }
 
+    /** 이 자리의 블록 변화를 막는 구역 (없으면 null). 소원은 바꾸기 전에 물어보고 거절한다. */
+    public static Zone lockedBy(Level l, BlockPos p) {
+        for (Zone z : zones(l)) if (z.contains(p.getX(), p.getY(), p.getZ()) && !z.allows(ZoneFlag.CHANGE)) return z;
+        return null;
+    }
+
     /** 자연 변화(무작위 틱·폭발·물·피스톤)가 막힌 자리인지. */
     public static boolean frozen(Level l, BlockPos p) {
         return !l.isClientSide() && !server.isEmpty() && !allows(l, p, ZoneFlag.CHANGE);
+    }
+
+    // ------------------------------------------------------------------ 몹 스폰
+
+    /** 왜 태어났는지 아는 몹 (MobZoneMixin). */
+    public interface Born {
+        EntitySpawnReason newyear$reason();
+
+        void newyear$born(EntitySpawnReason reason);
+    }
+
+    /** 누가 일부러 부르거나 옮긴 것은 저절로 생긴 것이 아니다. */
+    private static final Set<EntitySpawnReason> ON_PURPOSE = EnumSet.of(EntitySpawnReason.BREEDING, EntitySpawnReason.CONVERSION, EntitySpawnReason.BUCKET, EntitySpawnReason.SPAWN_ITEM_USE,
+            EntitySpawnReason.COMMAND, EntitySpawnReason.DISPENSER, EntitySpawnReason.LOAD, EntitySpawnReason.DIMENSION_TRAVEL);
+
+    /** 이 자리에 이 까닭으로 몹이 생기는 것을 막아야 하는지. 까닭을 모르면 막지 않는다. */
+    public static boolean blocksSpawn(Level l, BlockPos p, EntitySpawnReason why) {
+        return why != null && !server.isEmpty() && !l.isClientSide() && !ON_PURPOSE.contains(why) && !allows(l, p, ZoneFlag.MOBS);
     }
 
     // ------------------------------------------------------------------ 우클릭 갈래

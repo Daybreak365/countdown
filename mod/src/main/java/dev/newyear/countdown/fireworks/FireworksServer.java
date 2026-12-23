@@ -75,6 +75,13 @@ public final class FireworksServer {
     /** 이때까지 날씨를 맑게 둔다 (쇼가 끝날 때까지). */
     private static long clearUntilMs;
     private static boolean nightStarted;
+    /** 쇼 때문에 하늘을 밤으로 돌렸다. 쇼가 끝날 때(clearUntilMs)까지 현실 시간 하늘이 물러나 있는다. */
+    private static boolean nightMade;
+
+    public static boolean holdsSky(long now) {
+        if (now >= clearUntilMs) nightMade = false;
+        return nightMade;
+    }
 
     public static void init() {
         FireworksPackets.register();
@@ -91,6 +98,8 @@ public final class FireworksServer {
             server = null;
             ACTIVE.clear();
             nightBeginMs = -1;
+            nightMade = false;
+            clearUntilMs = 0;
         });
         ServerPlayConnectionEvents.JOIN.register((handler, sender, s) -> {
             long now = System.currentTimeMillis();
@@ -322,6 +331,7 @@ public final class FireworksServer {
             nightBeginMs = -1;
             return;
         }
+        nightMade = true;
         double f = Math.min(1.0, (now - nightBeginMs) / (double) Math.max(1, nightEndMs - nightBeginMs));
         double eased = f * f * (3 - 2 * f);
         long want = nightFrom + Math.round(nightDist * eased);

@@ -357,6 +357,11 @@ public final class FireworksRenderer implements FwSink {
         }
     }
 
+    /** 지금 세밀도 (작은 불꽃 쇼가 같은 기준으로 그리도록). */
+    FwLod lod() {
+        return lod;
+    }
+
     boolean smokeOn() {
         return smokeLod.smoke > 0;
     }

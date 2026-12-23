@@ -4,25 +4,23 @@ import dev.newyear.countdown.protect.Zone;
 import dev.newyear.countdown.protect.ZonePackets;
 import dev.newyear.countdown.protect.ZoneTool;
 import dev.newyear.countdown.protect.Zones;
+import dev.newyear.countdown.ModReg;
 import dev.newyear.countdown.NewYearCountdown;
 import java.util.Optional;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.event.client.player.ClientPreAttackCallback;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.gizmos.GizmoStyle;
-import net.minecraft.gizmos.Gizmos;
-import net.minecraft.gizmos.TextGizmo;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
-import net.minecraft.world.phys.Vec3;
 
-/** 보호 구역의 클라이언트 쪽: 좌클릭 거르기, 도구를 들었을 때 테두리 보여 주기. */
+/** 보호 구역의 클라이언트 쪽: 좌클릭 거르기, 도구를 들었거나 편집 모드일 때 경계 보여 주기 (그리기는 ZoneView). */
 public final class ZoneClient {
     private ZoneClient() {}
 
@@ -50,6 +48,7 @@ public final class ZoneClient {
             return !ours && Zones.blocksPunch(player, mc.level, h.getBlockPos());
         });
         ClientTickEvents.END_CLIENT_TICK.register(ZoneClient::outline);
+        HudElementRegistry.addLast(ModReg.id("zone_tool"), ZoneView::hud);
     }
 
     /** 도구에 적힌 두 모서리. */
@@ -63,25 +62,23 @@ public final class ZoneClient {
         return Optional.empty();
     }
 
-    private static void outline(Minecraft mc) {
-        if (mc.player == null || mc.level == null || !manage) return;
-        boolean tool = mc.player.getMainHandItem().getItem() instanceof ZoneTool || mc.player.getOffhandItem().getItem() instanceof ZoneTool;
-        if (!tool) return;
-        Vec3 eye = mc.player.getEyePosition();
-        for (Zone z : Zones.clientZones(Zones.dim(mc.level))) {
-            AABB box = box(z);
-            if (box.distanceToSqr(eye) > 256 * 256) continue;
-            Gizmos.cuboid(box, GizmoStyle.strokeAndFill(0xFF4FD08A, 2.5f, box.contains(eye) ? 0 : 0x144FD08A)).setAlwaysOnTop();
-            Vec3 at = box.contains(eye) ? eye.add(mc.player.getLookAngle().scale(4)).add(0, 1.2, 0) : new Vec3(Math.clamp(eye.x, box.minX, box.maxX), Math.clamp(eye.y + 1, box.minY, box.maxY), Math.clamp(eye.z, box.minZ, box.maxZ));
-            Gizmos.billboardText(z.name(), at, TextGizmo.Style.forColorAndCentered(0xFF9AF0BE).withScale(0.6f)).setAlwaysOnTop();
-        }
-        selection(mc).ifPresent(z -> {
-            AABB box = box(z);
-            Gizmos.cuboid(box, GizmoStyle.strokeAndFill(0xFFF4CB3C, 3, box.contains(eye) ? 0 : 0x20F4CB3C)).setAlwaysOnTop();
-        });
+    static Component t(String key, Object... args) {
+        return Component.translatable("zone.newyearcountdown." + key, args);
     }
 
-    private static AABB box(Zone z) {
-        return new AABB(z.min().getX(), z.min().getY(), z.min().getZ(), z.max().getX() + 1, z.max().getY() + 1, z.max().getZ() + 1).inflate(0.01);
+    static boolean holdsTool(Minecraft mc) {
+        return mc.player != null && (mc.player.getMainHandItem().getItem() instanceof ZoneTool || mc.player.getOffhandItem().getItem() instanceof ZoneTool);
+    }
+
+    /** 들고 있는 도구에 적힌 모서리 하나. */
+    static BlockPos corner(Minecraft mc, String key) {
+        ItemStack s = mc.player.getMainHandItem().getItem() instanceof ZoneTool ? mc.player.getMainHandItem() : mc.player.getOffhandItem();
+        return s.getItem() instanceof ZoneTool ? ZoneTool.corner(s, key) : null;
+    }
+
+    private static void outline(Minecraft mc) {
+        if (mc.player == null || mc.level == null || !manage) return;
+        boolean tool = holdsTool(mc);
+        if (tool || Zones.editing(mc.player)) ZoneView.draw(mc, tool);
     }
 }

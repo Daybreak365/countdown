@@ -2,6 +2,7 @@ package dev.newyear.countdown;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import net.fabricmc.api.EnvType;
 import net.fabricmc.loader.api.FabricLoader;
 
 import java.io.IOException;
@@ -31,6 +32,9 @@ public final class CountdownConfig {
     /** 종료 시 전체 채팅 메시지. 빈 문자열이면 생략. */
     public String chatMessage = "§6[카운트다운] §f2027년 새해가 밝았습니다!";
 
+    /** 하늘을 한국의 실제 해 뜨고 지는 시각에 맞춘다 (sky/RealTimeSky). 처음 값은 서버만 켬: 친구들 혼자 하는 월드는 그대로 둔다. */
+    public boolean realTimeSky = FabricLoader.getInstance().getEnvironmentType() == EnvType.SERVER;
+
     public static CountdownConfig get() {
         return instance;
     }
@@ -51,8 +55,12 @@ public final class CountdownConfig {
         }
     }
 
+    private static Path path() {
+        return FabricLoader.getInstance().getConfigDir().resolve("newyearcountdown.json");
+    }
+
     public static void load() {
-        Path path = FabricLoader.getInstance().getConfigDir().resolve("newyearcountdown.json");
+        Path path = path();
         if (Files.exists(path)) {
             try (Reader r = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
                 CountdownConfig loaded = GSON.fromJson(r, CountdownConfig.class);
@@ -62,7 +70,11 @@ public final class CountdownConfig {
             }
         }
         // 누락된 필드를 채워 다시 저장
-        try (Writer w = Files.newBufferedWriter(path, StandardCharsets.UTF_8)) {
+        save();
+    }
+
+    public static void save() {
+        try (Writer w = Files.newBufferedWriter(path(), StandardCharsets.UTF_8)) {
             GSON.toJson(instance, w);
         } catch (IOException e) {
             NewYearCountdown.LOGGER.error("Failed to write config", e);

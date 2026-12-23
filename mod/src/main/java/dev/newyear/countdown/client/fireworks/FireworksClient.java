@@ -218,7 +218,8 @@ public final class FireworksClient {
         boolean replay = FwClock.replaying() && replayShows != null;
         List<Show> shows = replay ? replayShows : SHOWS;
         boolean sparks = Sparklers.update(mc, cam, RENDERER.detail());
-        if (mc.level == null || shows.isEmpty() && !sparks) {
+        List<MiniShows.Scene> minis = replay || mc.level == null ? List.of() : MiniShows.live();
+        if (mc.level == null || shows.isEmpty() && !sparks && minis.isEmpty()) {
             FireworksLight.set(0, 0, 0);
             RENDERER.idle();
             return;
@@ -262,11 +263,14 @@ public final class FireworksClient {
         double now = FwClock.nowSec();
         for (int i = 0; i < live.size(); i++) RENDERER.lights(live.get(i), times.get(i));
         if (sparks) RENDERER.collectLights(() -> Sparklers.lights(RENDERER));
+        double ticks = minis.isEmpty() ? 0 : MiniShows.ticks(mc);
+        if (!minis.isEmpty()) RENDERER.collectLights(() -> minis.forEach(s -> s.light(RENDERER, ticks)));
         for (int i = 0; i < live.size(); i++) {
             Shell sh = live.get(i);
             if (RENDERER.visible(sh, times.get(i))) RENDERER.draw(sh, times.get(i));
         }
         if (sparks) Sparklers.draw(RENDERER, now);
+        for (MiniShows.Scene s : minis) s.draw(RENDERER, RENDERER.lod(), ticks);
         for (int i = 0; i < live.size(); i++) RENDERER.drawSmoke(live.get(i), times.get(i));
         if (sparks && RENDERER.smokeOn()) Sparklers.smoke(RENDERER, now);
         RENDERER.updateWorldLight(ClientConfig.get().fireworksLight);

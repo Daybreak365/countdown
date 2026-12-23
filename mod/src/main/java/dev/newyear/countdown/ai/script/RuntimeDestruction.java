@@ -54,7 +54,7 @@ public final class RuntimeDestruction {
             if(!level.isLoaded(pos)||level.isOutsideBuildHeight(pos)||!level.getWorldBorder().isWithinBounds(pos))
                 throw in.error("The entire explosion area must be loaded and inside world bounds");
             BlockState state=level.getBlockState(pos);
-            if(Policy.protectedBlock(McUtil.blockId(state)))continue;
+            if(Policy.protectedBlock(McUtil.blockId(state)) || dev.newyear.countdown.protect.Zones.lockedBy(level,pos)!=null)continue;
             RuntimeConstruction.guard(inst,McUtil.dimId(level),pos,"minecraft:air");
             allowed.add(pos.asLong());
             if(!state.isAir() || fire){before.put(pos.immutable(),state);potential++;}
@@ -76,7 +76,9 @@ public final class RuntimeDestruction {
     }
     public static Object explode(ScriptInstance inst,Interpreter in,double[] at,double power,Values.JsObject opts) {
         inst.explosionCalls++;
-        var area=inspect(inst,in,at,power,opts);var level=area.level;var allowed=area.allowed;var before=area.before;
+        var area=inspect(inst,in,at,power,opts);var level=area.level;
+        if(!inst.handling)Policy.checkZone(level,McUtil.blockPos(at));
+        var allowed=area.allowed;var before=area.before;
         long left=remaining(inst);
         if(inst.dry){
             if(area.potentialBlocks>left)throw in.error(ExplosionBudget.exhausted(area.potentialBlocks,left));

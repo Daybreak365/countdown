@@ -48,7 +48,7 @@ final class CasinoHud {
             ZoneTableClient.Hover c = r == null && w == null && b == null && p == null && s == null && t == null && f == null ? ZoneTableClient.hover() : null;
             ChinchiroClient.Hover d = r == null && w == null && b == null && p == null && s == null && t == null && f == null && c == null ? ChinchiroClient.hover() : null;
             lastHover = r != null ? r.pos() : w != null ? w.pos() : b != null ? b.pos() : p != null ? p.pos() : s != null ? s.pos()
-                    : t != null ? t.pos() : f != null ? f.pos() : c != null ? c.pos() : d != null ? d.pos() : null;
+                    : t != null ? t.pos() : f != null ? f.pos() : c != null ? c.pos() : d != null ? d.pos() : TableHover.pos();
         }
         return lastHover;
     }

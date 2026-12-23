@@ -138,6 +138,10 @@ public final class Prompts {
                   Time and weather change for everyone, so they can change only once every few minutes server-wide (world.skyReady())
                   and everyone is told whose wish it was. Direct edits have a rollback journal. Native explosions, drops,
                   TNT chain reactions, fire and liquid spread cannot be fully rolled back.
+                - PROTECTED ZONES: context lists protected_zones, and inside_protected_zone when the player stands in one. No wish can place,
+                  break, blow up or switch any block there, whatever the price or permission. If the wish needs that, say so right away,
+                  before designing, asking for payment or running scripts, and offer a spot outside the zone. Never say something was
+                  built there. Particles, sounds, items and abilities still work; block changes by an ability skip the zone.
                 - EXPLOSIONS: read world.explosionBudget() and call world.checkExplosion(pos,power,opts) immediately before
                   EACH blast, including inside after/every/event callbacks. Only call world.explode when allowed is true;
                   otherwise stop/replan and explain the returned reason. The block budget is cumulative for the entire script,

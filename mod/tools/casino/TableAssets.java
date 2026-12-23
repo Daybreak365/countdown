@@ -5,10 +5,16 @@ import dev.newyear.countdown.casino.CasinoStyle;
 import dev.newyear.countdown.casino.ChinchiroTable;
 import dev.newyear.countdown.casino.CrapsRules;
 import dev.newyear.countdown.casino.CrapsTable;
+import dev.newyear.countdown.casino.CrashTable;
 import dev.newyear.countdown.casino.FarkleTable;
+import dev.newyear.countdown.casino.PinballSim;
+import dev.newyear.countdown.casino.PinballTable;
 import dev.newyear.countdown.casino.PokerTable;
+import dev.newyear.countdown.casino.PusherSim;
+import dev.newyear.countdown.casino.PusherTable;
 import dev.newyear.countdown.casino.RouletteTable;
 import dev.newyear.countdown.casino.SicboRules;
+import dev.newyear.countdown.casino.SeotdaTable;
 import dev.newyear.countdown.casino.SicboTable;
 import java.awt.image.BufferedImage;
 import java.nio.charset.StandardCharsets;
@@ -28,6 +34,7 @@ import javax.imageio.ImageIO;
  *   textures/entity/casino/baccarat_road.png     전적판의 표시 셋: 동그라미 · 빗금 · 점 (흰색, 렌더러가 물들인다)
  *   textures/entity/casino/chinchiro_felt.png    둥근 다다미: 반 장짜리 돗자리를 엇갈려 깔고, 사발 밑에 붉은 방석, 자리마다 칩·주사위 자리
  *   textures/entity/casino/sicbo_felt.png, craps_felt.png   칸이 가득한 펠트 (1px = 1/128 블록): 숫자·배수·주사위 눈까지 그린다 (말은 렌더러가 쓴다)
+ *   textures/entity/casino/pinball_field.png     핀볼 놀이판의 그림: 밤하늘과 불꽃, 눈 덮인 산과 항구, 길의 화살표
  *   textures/item/<id>(_top, _board).png, models/item, items, models/block, blockstates(+ _part)
  * 주사위 그림은 FarkleAssets, 카드 그림은 cards.py 가 만든다.
  */
@@ -56,6 +63,15 @@ public class TableAssets {
         write(ImageIO.read(ASSETS.resolve("textures/entity/casino/dice.png").toFile()), "textures/item/craps_table_dice.png");
         model("sicbo_table", sicboBoxes(), "top", "board");
         model("craps_table", crapsBoxes(), "top", "board", "dice");
+        model("crash_dome", crashBoxes());
+        model("chip_pusher", pusherBoxes());
+        write(pinballField(), "textures/entity/casino/pinball_field.png");
+        write(scale(pinballField(), 64, 128), "textures/item/pinball_machine_field.png");
+        model("pinball_machine", pinballBoxes(), "field");
+        BufferedImage seotda = seotdaFelt();
+        write(seotda, "textures/entity/casino/seotda_felt.png");
+        write(scale(seotda, 64, 64), "textures/item/seotda_table_top.png");
+        model("seotda_table", seotdaBoxes(), "top", "cards");   // 화투 그림은 hwatu.py 가 만든다
         System.out.println("felt " + baccarat.getWidth() + "x" + baccarat.getHeight() + " / " + chinchiro.getWidth() + "x" + chinchiro.getHeight()
                 + ", parts " + BaccaratTable.PARTS.size() + " / " + ChinchiroTable.PARTS.size()
                 + ", cells " + BaccaratTable.SHAPE.partCells().size() + " / " + ChinchiroTable.SHAPE.partCells().size());
@@ -441,14 +457,20 @@ public class TableAssets {
         return l;
     }
 
-    static List<Box> chinchiroBoxes() {
-        List<Box> l = new ArrayList<>();
+    /** 둥근 테이블의 받침, 가죽 난간, 상판(펠트 그림). */
+    static void round(List<Box> l, int felt) {
         double s = 1.0 / 8, top = ChinchiroTable.TOP;
         for (double[] r : PokerTable.eRows(ChinchiroTable.R_OUT - 0.07, ChinchiroTable.R_OUT - 0.07, 0, 0, s))
             l.add(new Box(new double[]{r[0], ChinchiroTable.APRON_Y, r[1], r[2], top - 0.06, r[3]}, FarkleTable.WALNUT_DARK, null));
         for (double[] r : PokerTable.eRows(ChinchiroTable.R_OUT, ChinchiroTable.R_OUT, ChinchiroTable.R_IN, ChinchiroTable.R_IN, s))
             l.add(new Box(new double[]{r[0], top - 0.06, r[1], r[2], ChinchiroTable.RAIL_TOP, r[3]}, FarkleTable.LEATHER, null));
-        l.add(new Box(new double[]{ChinchiroTable.F0, top - 0.06, ChinchiroTable.F0, ChinchiroTable.F1, top, ChinchiroTable.F1}, ChinchiroTable.FELT, "top"));
+        l.add(new Box(new double[]{ChinchiroTable.F0, top - 0.06, ChinchiroTable.F0, ChinchiroTable.F1, top, ChinchiroTable.F1}, felt, "top"));
+    }
+
+    static List<Box> chinchiroBoxes() {
+        List<Box> l = new ArrayList<>();
+        double top = ChinchiroTable.TOP;
+        round(l, ChinchiroTable.FELT);
         for (int k = 0; k < 4; k++) {
             double[] g = FarkleTable.LEGS[k];
             double d = FarkleTable.LEG;
@@ -466,6 +488,206 @@ public class TableAssets {
         for (double[] d : new double[][]{{-0.17, 0.12}, {0.18, 0.1}, {0.0, -0.2}})
             l.add(new Box(new double[]{d[0] - 0.13, top + h / 4, d[1] - 0.13, d[0] + 0.13, top + h / 4 + 0.26, d[1] + 0.13}, 0xFFF4ECD8, "dice"));
         return l;
+    }
+
+    /** 불꽃 크래시: 유리는 빼고 금 살만 세우고, 속에 크게 터진 불꽃 하나. */
+    static List<Box> crashBoxes() {
+        List<Box> l = new ArrayList<>();
+        double s = 1.0 / 6, top = CrashTable.TOP;
+        disc(l, CrashTable.R_BODY + 0.05, 0, 0.12, s, CasinoStyle.WALNUT_DARK);
+        disc(l, CrashTable.R_BODY, 0.12, 0.79, s, CasinoStyle.WALNUT);
+        disc(l, CrashTable.R_BODY + 0.06, 0.79, 0.84, s, CasinoStyle.GOLD);
+        disc(l, CrashTable.R_OUT, 0.84, top, s, CasinoStyle.LEATHER);
+        disc(l, CrashTable.GLASS_R + 0.05, top, top + 0.04, s, CasinoStyle.GOLD);
+        disc(l, CrashTable.GLASS_R - 0.05, top + 0.04, top + 0.07, s, CasinoStyle.SNOW);
+        l.add(new Box(new double[]{-CrashTable.PANEL, CrashTable.PANEL_Y0, 1.2, CrashTable.PANEL, CrashTable.PANEL_Y1, CrashTable.PANEL_Z + 0.03}, CasinoStyle.SCREEN, null));
+        double[][] house = {{-0.55, -0.1, 0xE9DCC3, 0x8C3B34}, {-0.2, -0.5, 0xB9C7CF, 0x3F5570}, {0.45, -0.25, 0xC7A98A, 0x8C3B34}, {-0.35, 0.4, 0xE9DCC3, 0x3F5570}, {0.4, 0.45, 0xB9C7CF, 0x8C3B34}};
+        for (double[] h : house) {
+            l.add(new Box(new double[]{h[0] - 0.14, top + 0.07, h[1] - 0.12, h[0] + 0.14, top + 0.25, h[1] + 0.12}, (int) h[2], null));
+            l.add(new Box(new double[]{h[0] - 0.17, top + 0.25, h[1] - 0.15, h[0] + 0.17, top + 0.32, h[1] + 0.15}, (int) h[3], null));
+        }
+        double r = CrashTable.GLASS_R, w = 0.022;
+        for (int k = 0; k < 8; k++) {
+            double sx = Math.sin(k * Math.PI / 4), cz = Math.cos(k * Math.PI / 4), y = CrashTable.WALL_Y;
+            l.add(new Box(new double[]{sx * r - w, top, cz * r - w, sx * r + w, y, cz * r + w}, CasinoStyle.GOLD, null));
+            int n = 7;
+            for (int i = 0; i < n; i++) {
+                double a = i * Math.PI / 2 / n, b = (i + 1) * Math.PI / 2 / n, r0 = r * Math.cos(a), r1 = Math.max(0.2, r * Math.cos(b)), y0 = y + CrashTable.CAP_H * Math.sin(a), y1 = y + CrashTable.CAP_H * Math.sin(b);
+                l.add(new Box(new double[]{Math.min(sx * r0, sx * r1) - w, y0, Math.min(cz * r0, cz * r1) - w, Math.max(sx * r0, sx * r1) + w, y1, Math.max(cz * r0, cz * r1) + w}, CasinoStyle.GOLD, null));
+            }
+        }
+        // 터진 불꽃: 고른 방향으로 뻗은 빛살 (가운데 희고, 금빛, 끝이 붉다)
+        double cy = 2.12;
+        l.add(new Box(new double[]{-0.1, cy - 0.1, -0.1, 0.1, cy + 0.1, 0.1}, 0xFFF6D8, null));
+        int rays = 30;
+        for (int i = 0; i < rays; i++) {
+            double y = 1 - (i + 0.5) * 2 / rays, q = Math.sqrt(1 - y * y), a = i * 2.399963;
+            for (int k = 0; k < 3; k++) {
+                double d = 0.32 + k * 0.17, h = 0.05 - k * 0.006;
+                double px = Math.cos(a) * q * d, py = cy + y * d, pz = Math.sin(a) * q * d;
+                l.add(new Box(new double[]{px - h, py - h, pz - h, px + h, py + h, pz + h}, new int[]{0xFFD98A, 0xFF9A3C, 0xF0453A}[k], null));
+            }
+        }
+        disc(l, 0.3, CrashTable.RING_Y, CrashTable.SIGN_Y0, 1.0 / 10, CasinoStyle.GOLD);
+        double g = CrashTable.SIGN;
+        l.add(new Box(new double[]{-g, CrashTable.SIGN_Y0, -g, g, CrashTable.SIGN_Y1, g}, CasinoStyle.GOLD, null));
+        l.add(new Box(new double[]{-g + 0.05, CrashTable.SIGN_Y0 + 0.06, -g - 0.01, g - 0.05, CrashTable.SIGN_Y1 - 0.06, g + 0.01}, CasinoStyle.SCREEN, null));
+        l.add(new Box(new double[]{-g - 0.01, CrashTable.SIGN_Y0 + 0.06, -g + 0.05, g + 0.01, CrashTable.SIGN_Y1 - 0.06, g - 0.05}, CasinoStyle.SCREEN, null));
+        l.add(new Box(new double[]{-g + 0.05, CrashTable.SIGN_Y1, -g + 0.05, g - 0.05, CrashTable.SIGN_Y1 + 0.08, g - 0.05}, CasinoStyle.SNOW, null));
+        return l;
+    }
+
+    /** 칩 밀어내기: 캐비닛과 유리 속의 판, 넉넉히 쌓인 칩. */
+    static List<Box> pusherBoxes() {
+        List<Box> l = new ArrayList<>();
+        for (RouletteTable.Part p : PusherTable.PARTS) if (volume(p) > 0.00006) l.add(box(p));
+        for (RouletteTable.Part p : PusherTable.INSIDE) if (volume(p) > 0.00006) l.add(box(p));
+        for (RouletteTable.Part p : PusherTable.PLATE) l.add(new Box(new double[]{p.x0(), p.y0(), p.z0() + PusherSim.MID, p.x1(), p.y1(), p.z1() + PusherSim.MID}, p.color(), null));
+        Random r = new Random(5);
+        int[] body = {0xE0B13C, 0xE0B13C, 0xE0B13C, 0xF0CB62, 0x52D8CF};
+        for (int i = 0; i < 46; i++) {
+            double x = -0.31 + r.nextInt(7) * 0.103, z = -0.36 + (i % 6) * 0.103, y = PusherTable.FLOOR_Y + (i / 23) * 0.032 + r.nextDouble() * 0.006;
+            l.add(new Box(new double[]{x - 0.046, y, z - 0.046, x + 0.046, y + 0.03, z + 0.046}, body[r.nextInt(body.length)], null));
+        }
+        return l;
+    }
+
+    // ------------------------------------------------------------------ 섯다
+
+    /** 둥근 테이블을 덮은 국방색 담요: 성근 짜임, 가장자리의 흰 줄 둘, 가운데 칩 자리, 자리마다 패 두 장의 자리. */
+    static BufferedImage seotdaFelt() {
+        int w = ChinchiroTable.FELT_PX, ppb = ChinchiroTable.FELT_PPB;
+        BufferedImage img = new BufferedImage(w, w, BufferedImage.TYPE_INT_ARGB);
+        Random rng = new Random(2034);
+        double px = 1.0 / ppb;
+        int wool = 0x44573A;
+        for (int j = 0; j < w; j++) for (int i = 0; i < w; i++) {
+            double x = ChinchiroTable.F0 + (i + 0.5) / ppb, z = ChinchiroTable.F0 + (j + 0.5) / ppb, r = Math.hypot(x, z);
+            if (r > ChinchiroTable.R_IN + 2 * px) continue;
+            int c = shade(wool, 1 + ((i + j) % 4 < 2 ? 0.05 : -0.05) + (rng.nextDouble() - 0.5) * 0.12);
+            if (Math.abs(r - ChinchiroTable.R_IN + 0.075) < 1.6 * px) c = shade(0xC9C6B4, 1 + (rng.nextDouble() - 0.5) * 0.12);
+            if (Math.abs(r - ChinchiroTable.R_IN + 0.115) < 0.8 * px) c = shade(0xC9C6B4, 0.9);
+            if (Math.abs(r - 0.30) < 0.9 * px) c = GOLD;
+            else if (r < 0.30) c = shade(c, 0.84);
+            // 가운데 둘레의 매화 다섯 송이
+            for (int k = 0; k < 5; k++) {
+                double a = k * Math.PI * 2 / 5 + 0.3, fx = x - Math.sin(a) * 0.40, fz = z - Math.cos(a) * 0.40, d = Math.hypot(fx, fz);
+                if (d < 0.045 && d < 0.030 + 0.013 * Math.cos(5 * Math.atan2(fx, fz))) c = d < 0.010 ? GOLD : 0x9C3440;
+            }
+            for (int s = 0; s < SeotdaTable.ALL; s++) for (int k = 0; k < 2; k++) {
+                double[] p = SeotdaTable.card(s, k), q = ChinchiroTable.toSeat(s, x, z), o = ChinchiroTable.toSeat(s, p[0], p[1]);
+                double dx = Math.abs(q[0] - o[0]), dz = Math.abs(q[1] - o[1]), hw = SeotdaTable.CARD_W / 2, hh = SeotdaTable.CARD_H / 2;
+                if (dx < hw && dz < hh) c = shade(c, 0.86);
+                else if (dx < hw + 1.1 * px && dz < hh + 1.1 * px) c = GOLD_DIM;
+            }
+            img.setRGB(i, j, 0xFF000000 | c);
+        }
+        return img;
+    }
+
+    /** 섯다 테이블: 친치로와 같은 바탕에, 크게 키운 삼광과 팔광. */
+    static List<Box> seotdaBoxes() {
+        List<Box> l = new ArrayList<>();
+        double top = FarkleTable.TOP;
+        for (int k = 0; k < 4; k++) {
+            double[] g = FarkleTable.LEGS[k];
+            double d = FarkleTable.LEG;
+            l.add(new Box(new double[]{g[0] - d, 0, g[1] - d, g[0] + d, FarkleTable.APRON_Y, g[1] + d}, FarkleTable.WALNUT, null));
+        }
+        round(l, 0xFF44573A);
+        for (RouletteTable.Part p : SeotdaTable.PARTS) if (p.z1() < -ChinchiroTable.R_OUT + 0.05 && volume(p) > 0.0002) l.add(box(p));
+        for (RouletteTable.Part p : SeotdaTable.HEAD) if (volume(p) > 0.00005) l.add(box(p));
+        l.add(new Box(new double[]{-0.62, top + 0.004, -0.36, 0.62, top + 0.05, 0.57}, 0xFFFFFF, "cards"));
+        return l;
+    }
+
+    // ------------------------------------------------------------------ 핀볼
+
+    /** 놀이판 (x -0.40 .. 0.40, v -0.02 .. 1.50): 위는 불꽃이 터지는 밤하늘, 가운데는 산, 아래는 등불 켜진 항구와 바다. */
+    static BufferedImage pinballField() {
+        int w = 128, h = 256;
+        BufferedImage img = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+        Random r = new Random(2027);
+        double[] star = new double[w * h];
+        for (int i = 0; i < 90; i++) star[r.nextInt((int) (h * 0.62)) * w + r.nextInt(w)] = 0.35 + 0.65 * r.nextDouble();
+        for (int j = 0; j < h; j++) for (int i = 0; i < w; i++) {
+            double x = -0.40 + (i + 0.5) * 0.80 / w, v = 1.50 - (j + 0.5) * 1.52 / h;
+            int c = blend(0x1C3564, 0x0B1530, Math.min(1, Math.max(0, (v - 0.45) / 0.8)));
+            c = blend(c, 0xF2F6FF, star[j * w + i]);
+            double far = 0.60 + 0.07 * Math.sin(x * 9 + 1) + 0.045 * Math.sin(x * 21 + 2), near = 0.50 + 0.05 * Math.sin(x * 12 + 4) + 0.025 * Math.sin(x * 31);
+            if (v < far) c = v > far - 0.035 - 0.012 * Math.sin(x * 70) ? 0xDDE7F1 : 0x31507C;
+            if (v < near) c = v > near - 0.022 ? 0xF4F8FC : 0x213B60;
+            if (v < 0.36) {
+                // 바다: 등불이 비친 물결
+                c = blend(0x12304F, 0x0C2038, Math.max(0, Math.min(1, (0.36 - v) / 0.3)));
+                if (Math.sin(v * 260 + 3 * Math.sin(x * 14)) > 0.86) c = blend(c, 0x4F7FA8, 0.5);
+                double lamp = Math.abs((x + 0.40) * 12.5 % 1 - 0.5);
+                if (lamp < 0.07 && Math.sin(v * 210) > -0.2) c = blend(c, 0xFFD27A, 0.55 * Math.max(0, 1 - (0.36 - v) / 0.22));
+            } else if (v < 0.42) {
+                // 항구의 집들
+                double u = (x + 0.40) * 12.5, k = Math.floor(u), top = 0.385 + 0.030 * ((k * 0.618) % 1);
+                if (v < top && u - k > 0.08) c = (int) k % 3 == 0 ? 0x8C3B34 : (int) k % 3 == 1 ? 0xC7A98A : 0x3F5570;
+                if (v < top - 0.010 && Math.abs(u - k - 0.5) < 0.12 && v > 0.366) c = 0xFFDD8C;
+            }
+            img.setRGB(i, j, 0xFF000000 | c);
+        }
+        // 범퍼를 감싸고 터지는 불꽃
+        for (int b = 0; b < 3; b++) {
+            PinballSim.Post q = PinballSim.POSTS.get(b);
+            int color = PinballTable.BUMPER[b] & 0xFFFFFF;
+            for (int k = 0; k < 26; k++) for (int d = 0; d < 9; d++) {
+                double a = k * Math.PI * 2 / 26, rad = 0.066 + d * 0.0062 + (k % 2) * 0.004;
+                dot(img, q.x() + Math.cos(a) * rad, q.v() + Math.sin(a) * rad, blend(color, d > 6 ? 0xFFFFFF : 0x0B1530, d > 6 ? 0.55 : 0.55 - d * 0.06));
+            }
+        }
+        // 네 길에서 내려오는 화살표, 쏘는 길의 눈금
+        for (int k = 0; k < 4; k++) for (int n = 0; n < 3; n++) for (double t = -1; t <= 1; t += 0.1)
+            dot(img, PinballSim.CX + (k - 1.5) * PinballSim.LANE_W + t * 0.022, 1.065 - n * 0.022 + Math.abs(t) * 0.018, blend(0xE8C46A, 0x0B1530, n * 0.28));
+        for (double v = 0.2; v < 1.15; v += 0.05) for (double x = 0.325; x < 0.378; x += 0.004) dot(img, x, v + Math.abs(x - 0.35) * -0.6, 0x6C5A34);
+        return img;
+    }
+
+    static int blend(int a, int b, double t) {
+        int out = 0;
+        for (int s = 0; s < 24; s += 8) out |= (int) Math.round((a >> s & 255) + ((b >> s & 255) - (a >> s & 255)) * t) << s;
+        return out;
+    }
+
+    static void dot(BufferedImage img, double x, double v, int c) {
+        int i = (int) Math.floor((x + 0.40) / 0.80 * img.getWidth()), j = (int) Math.floor((1.50 - v) / 1.52 * img.getHeight());
+        if (i >= 0 && j >= 0 && i < img.getWidth() && j < img.getHeight()) img.setRGB(i, j, 0xFF000000 | c);
+    }
+
+    /** 핀볼: 몸통과 뒤 상자, 계단으로 눕힌 놀이판 위에 범퍼 셋과 공. */
+    static List<Box> pinballBoxes() {
+        List<Box> l = new ArrayList<>();
+        for (RouletteTable.Part p : PinballTable.PARTS) if (volume(p) > 0.00006) l.add(box(p));
+        int n = 8;
+        for (int i = 0; i < n; i++) {
+            double v0 = PinballSim.TOP * i / n, v1 = PinballSim.TOP * (i + 1) / n, y = PinballTable.FY + (v0 + v1) / 2 * Math.sin(PinballTable.SLOPE);
+            double z0 = PinballTable.FZ - v1, z1 = PinballTable.FZ - v0;
+            l.add(new Box(new double[]{-0.40, 0.8, z0, 0.40, y, z1}, i % 2 == 0 ? 0x1C3564 : 0x182E58, null));
+            for (int s = -1; s <= 1; s += 2) {
+                l.add(new Box(new double[]{Math.min(s * 0.40, s * 0.47), 0.8, z0, Math.max(s * 0.40, s * 0.47), y + 0.09, z1}, CasinoStyle.WALNUT, null));
+                l.add(new Box(new double[]{Math.min(s * 0.40, s * 0.475), y + 0.09, z0, Math.max(s * 0.40, s * 0.475), y + 0.11, z1}, CasinoStyle.GOLD, null));
+            }
+        }
+        l.add(new Box(new double[]{-0.47, 0.8, 0.28, 0.47, 1.0, 0.39}, CasinoStyle.WALNUT_EDGE, null));
+        for (int b = 0; b < 3; b++) {
+            PinballSim.Post q = PinballSim.POSTS.get(b);
+            double y = PinballTable.FY + q.v() * Math.sin(PinballTable.SLOPE), z = PinballTable.FZ - q.v();
+            l.add(new Box(new double[]{q.x() - 0.075, y, z - 0.075, q.x() + 0.075, y + 0.07, z + 0.075}, 0xF4F8FC, null));
+            l.add(new Box(new double[]{q.x() - 0.055, y + 0.07, z - 0.055, q.x() + 0.055, y + 0.12, z + 0.055}, PinballTable.BUMPER[b], null));
+        }
+        for (int s = -1; s <= 1; s += 2) l.add(new Box(new double[]{PinballSim.CX + s * 0.09 - 0.06, 0.94, 0.05, PinballSim.CX + s * 0.09 + 0.06, 0.99, 0.09}, 0xD7263A, null));
+        l.add(new Box(new double[]{0.0, 0.97, -0.13, 0.09, 1.06, -0.04}, 0xDCE3EA, null));
+        // 뒤 상자의 화면: 놀이판 그림의 밤하늘
+        l.add(new Box(new double[]{-0.38, PinballTable.SCREEN_Y0 + 0.02, PinballTable.BOX_Z + 0.013, 0.38, PinballTable.SCREEN_Y1 - 0.02, PinballTable.BOX_Z + 0.03}, 0xFFFFFF, "field"));
+        return l;
+    }
+
+    static void disc(List<Box> l, double r, double y0, double y1, double step, int color) {
+        for (double[] q : PokerTable.eRows(r, r, 0, 0, step)) l.add(new Box(new double[]{q[0], y0, q[1], q[2], y1, q[3]}, color, null));
     }
 
     static void model(String id, List<Box> boxes, String... textures) throws Exception {
@@ -493,6 +715,7 @@ public class TableAssets {
                     int face = new int[]{5, 3, 2, 4, 1, 6}[a];
                     el.append("\"texture\":\"#dice\",\"uv\":").append(String.format(Locale.ROOT, "[%.3f,%d,%.3f,%d]}", (face - 1) * 16 / 6.0, b.tex.equals("dice_ice") ? 8 : 0, face * 16 / 6.0, b.tex.equals("dice_ice") ? 16 : 8));
                 } else if ("top".equals(b.tex) && a == 4 || "board".equals(b.tex) && a == 2) el.append("\"texture\":\"#").append(b.tex).append("\",\"uv\":[0,0,16,16]}");
+                else if ("cards".equals(b.tex) && a == 4 || "field".equals(b.tex) && a == 2) el.append("\"texture\":\"#").append(b.tex).append("\",\"uv\":[0,0,16,").append(a == 4 ? 12 : 7).append("]}");
                 else el.append("\"texture\":\"#t\",\"uv\":").append(uv).append("}");
             }
             el.append("}}");

@@ -216,6 +216,13 @@ public final class Policy {
 
     // ---------------------------------------------------------------- 블록
 
+    /** 보호 구역 안의 블록은 소원으로 바꿀 수 없다 (문·조명의 상태도). */
+    static void checkZone(ServerLevel level, BlockPos pos) {
+        var z = dev.newyear.countdown.protect.Zones.lockedBy(level, pos);
+        if (z != null) throw deny("Position " + pos.toShortString() + " is inside the protected zone '" + z.name() + "' (x " + z.min().getX() + ".." + z.max().getX() + ", z " + z.min().getZ() + ".." + z.max().getZ()
+                + "); no wish can change blocks there. Tell the player so and offer a place outside it");
+    }
+
     public static void checkBlock(Interpreter in, ScriptInstance inst, ServerLevel level, BlockPos pos, BlockState newState) {
         checkBlock(in, inst, level, pos, newState, false);
     }
@@ -233,6 +240,8 @@ public final class Policy {
         checkRange(in, inst, p);
         if (!level.isLoaded(pos)) throw deny("That position is not loaded");
         if (!level.getWorldBorder().isWithinBounds(pos)) throw deny("Outside world border");
+        // 옮길 수 있는 설계도는 자리를 확정할 때 확인한다 (BuildPlacement)
+        if (!inst.blueprintPreview) checkZone(level, pos);
         var construction=RuntimeConstruction.plan(inst.rec);
         if(!inst.dry && construction!=null && java.util.Objects.equals(construction.runnerScriptId,inst.rec.id)){
             var owner=inst.rec.owner==null?null:WishEngine.get().player(java.util.UUID.fromString(inst.rec.owner));

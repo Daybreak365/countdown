@@ -81,7 +81,7 @@ public abstract class ZoneTableEntity extends CasinoTableEntity {
 
     // ------------------------------------------------------------------ 게임마다 다른 것
 
-    /** 언어 키에 쓰는 이름 (baccarat · sicbo · craps). */
+    /** 언어 키에 쓰는 이름 (baccarat · sicbo · craps · crash). */
     public abstract String key();
 
     public abstract int zones();
@@ -112,6 +112,11 @@ public abstract class ZoneTableEntity extends CasinoTableEntity {
 
     public boolean canTake(int zone) {
         return open();
+    }
+
+    /** 첫 칩 뒤 저절로 시작할 때까지. */
+    protected int betTicks() {
+        return BET_TICKS;
     }
 
     /** 규칙 설명의 줄 수. */
@@ -207,7 +212,7 @@ public abstract class ZoneTableEntity extends CasinoTableEntity {
     private void placed(ServerPlayer p, Bet b, Vec3 hit) {
         long now = level.getGameTime();
         b.at = now;
-        if (deadline < 0) deadline = now + BET_TICKS;
+        if (deadline < 0) deadline = now + betTicks();
         votes.remove(p.getUUID());
         onBet(p);
         playAt(hit, Casino.CHIP, 0.8f, 0.9f + level.getRandom().nextFloat() * 0.3f);

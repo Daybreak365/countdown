@@ -63,7 +63,7 @@ final class ZoneScreen extends Screen {
         int y = top + 20, rows = Math.max(1, (bottom - 92 - y) / 18), pages = Math.max(1, (all.size() + rows - 1) / rows);
         page = Math.min(page, pages - 1);
         for (Zone z : all.subList(page * rows, Math.min(all.size(), page * rows + rows))) {
-            Button b = Button.builder(Component.literal(z.name()), q -> {
+            Button b = Button.builder(Component.literal("■ ").withColor(ZoneView.color(all.indexOf(z))).append(Component.literal(z.name()).withStyle(net.minecraft.ChatFormatting.WHITE)), q -> {
                 chosen = z.name();
                 sure = false;
                 rebuildWidgets();
@@ -142,7 +142,7 @@ final class ZoneScreen extends Screen {
 
     private static Component label(Zone z, ZoneFlag f) {
         boolean on = z.allows(f);
-        return t("flag." + f.key()).copy().append("  ").append(t(on ? "on" : "off").copy().withColor(on ? 0x6FE39A : 0xFF7A6E));
+        return ZoneView.mark(on).append(t("flag." + f.key()).copy().withColor(0xFFFFFF)).append("  ").append(t(on ? "on" : "off").copy().withColor(0xFFFFFF & (on ? ZoneView.OK : ZoneView.NO)));
     }
 
     @Override
@@ -167,7 +167,8 @@ final class ZoneScreen extends Screen {
             }
             return;
         }
-        g.text(font, z.name(), x, top + 7, TEXT);
+        g.fill(x, top + 7, x + 8, top + 15, 0xFF000000 | ZoneView.color(zones().indexOf(z)));
+        g.text(font, z.name(), x + 12, top + 7, TEXT);
         List<String> at = new ArrayList<>(List.of(z.min().toShortString(), z.max().toShortString()));
         g.text(font, String.join("  ~  ", at), x, top + 19, DIM);
     }

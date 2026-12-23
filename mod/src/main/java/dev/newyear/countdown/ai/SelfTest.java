@@ -311,6 +311,70 @@ public final class SelfTest {
         }
     }
 
+    /** 블록을 놓거나 부순 순간에 깨어난 소원도 보호 구역 안은 못 바꾼다 (그 순간에는 구역의 잠금이 풀려 있다). */
+    private void protectedZone() {
+        ServerLevel l = eng.server().overworld();
+        var air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+        var stone = net.minecraft.world.level.block.Blocks.STONE.defaultBlockState();
+        var in = net.minecraft.core.BlockPos.containing(a.getX(), a.getY() + 20, a.getZ());
+        var hit = in.offset(6, 0, 0);
+        var floor = in.offset(6, 0, 3);
+        List<net.minecraft.core.BlockPos> free = List.of(in.offset(6, 4, 0), in.offset(6, 4, 2), in.offset(6, 4, 4));
+        ItemStack held = a.getMainHandItem().copy();
+        var mode = a.gameMode();
+        ScriptRecord r = null;
+        try {
+            l.setBlockAndUpdate(hit, stone);
+            l.setBlockAndUpdate(floor, stone);
+            eng.server().getCommands().performPrefixedCommand(eng.server().createCommandSourceStack().withSuppressedOutput(),
+                    "zone create %d %d %d %d %d %d selftest".formatted(in.getX() - 2, in.getY() - 2, in.getZ() - 2, in.getX() + 2, in.getY() + 4, in.getZ() + 2));
+            StringBuilder code = new StringBuilder();
+            String[] events = {"before_block_break", "block_break", "block_place"};
+            for (int i = 0; i < events.length; i++) code.append("on('%s', (e) => { world.setBlock(%s,'gold_block'); world.setBlock(%s,'gold_block'); });\n".formatted(events[i], at(in.above(i)), at(free.get(i))));
+            r = script("zone", code.toString(), a, 1200);
+            var started = activate(r);
+            check("zone test script starts", started.ok(), started.error());
+            a.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+            a.gameMode.destroyBlock(hit);
+            ItemStack dirt = new ItemStack(Items.DIRT, 4);
+            a.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, dirt);
+            a.gameMode.useItemOn(a, l, dirt, net.minecraft.world.InteractionHand.MAIN_HAND,
+                    new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(floor).add(0, 0.5, 0), net.minecraft.core.Direction.UP, floor, false));
+            for (int i = 0; i < events.length; i++) {
+                check("a wish on " + events[i] + " still works outside a zone", !l.getBlockState(free.get(i)).isAir(), McUtil.blockId(l.getBlockState(free.get(i))));
+                check("a wish on " + events[i] + " cannot build inside a zone", l.getBlockState(in.above(i)).isAir(), McUtil.blockId(l.getBlockState(in.above(i))));
+            }
+            var lamp = in.above(3);
+            dev.newyear.countdown.protect.Zones.enter();
+            l.setBlockAndUpdate(lamp, net.minecraft.world.level.block.Blocks.REDSTONE_LAMP.defaultBlockState());
+            dev.newyear.countdown.protect.Zones.exit();
+            check("skipping a zone is not an error of the wish", r.errors == 0, r.lastError);
+            for (String code2 : List.of("world.setBlock(%s,'gold_block');".formatted(at(in)), "world.setBlock(%s,'redstone_lamp[lit=true]');".formatted(at(lamp)),
+                    "world.box(%s, %s, 'gold_block');".formatted(at(in), at(hit)), "world.grow(%s,'oak');".formatted(at(in)))) {
+                var v = ScriptValidator.validate(script("zone-dry", code2, a, 1200), List.of(), 0);
+                check("the dry run refuses " + code2.substring(0, code2.indexOf('(')) + " in a zone", !v.ok && v.errors.toString().contains("protected zone 'selftest'"), v.errors.toString());
+                if (!code2.startsWith("world.box")) refused("running it is refused too", code2, "protected zone");
+            }
+            check("the lamp in the zone stayed off", !l.getBlockState(lamp).getValue(net.minecraft.world.level.block.RedstoneLampBlock.LIT), "");
+            var outside = ScriptValidator.validate(script("zone-out", "world.box(%s, %s, 'gold_block');".formatted(at(free.get(0)), at(free.get(2))), a, 1200), List.of(), 0);
+            check("building outside the zone is fine", outside.ok, outside.errors.toString());
+            var trail = ScriptValidator.validate(script("zone-trail", "after(1, () => world.setBlock(%s,'poppy'));".formatted(at(in)), a, 1200), List.of(), 20);
+            check("an ability that passes the zone is allowed with a warning", trail.ok && trail.warnings.toString().contains("protected zone"), trail.errors + " " + trail.warnings);
+            var plan = ScriptValidator.blueprint(script("zone-plan", "world.setBlock(%s,'gold_block');".formatted(at(in)), a, 1200), 0);
+            check("a movable design only warns", plan.ok && plan.planned.size() == 1 && plan.warnings.toString().contains("protected zone"), plan.errors + " " + plan.warnings);
+            check("the wish context names the zone", dev.newyear.countdown.ai.agent.ContextBuilder.world(eng).toString().contains("selftest: "), "");
+            check("the player's own block was still placed", l.getBlockState(floor.above()).is(net.minecraft.world.level.block.Blocks.DIRT), McUtil.blockId(l.getBlockState(floor.above())));
+        } finally {
+            if (r != null && eng.scripts().instance(r.id) != null) eng.scripts().stop(r.id, ScriptRecord.State.STOPPED, "test", true);
+            eng.server().getCommands().performPrefixedCommand(eng.server().createCommandSourceStack().withSuppressedOutput(), "zone remove selftest");
+            a.setGameMode(mode);
+            a.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, held);
+            List<net.minecraft.core.BlockPos> used = new ArrayList<>(free);
+            used.addAll(List.of(hit, floor, floor.above(), in, in.above(1), in.above(2), in.above(3)));
+            for (var p2 : used) l.setBlock(p2, air, 2);
+        }
+    }
+
     private static boolean push(ServerLevel l, net.minecraft.core.BlockPos p) {
         return net.minecraft.world.level.block.piston.PistonBaseBlock.isPushable(l.getBlockState(p), l, p, net.minecraft.core.Direction.EAST, false, net.minecraft.core.Direction.EAST);
     }
@@ -522,6 +586,7 @@ public final class SelfTest {
 
         // 소원으로 칩을 불릴 수 없는지
         then(1, this::economy);
+        then(1, this::protectedZone);
         // 6. 퀘스트 + 아이템 선물 감지 + 보상
         String[] questScript = new String[1];
         then(1, () -> {
