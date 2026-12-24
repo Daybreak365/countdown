@@ -19,7 +19,10 @@
     "EntityTypeZoneMixin",
     "MobZoneMixin",
     "SpawnPlacementsZoneMixin",
-    "AddMobZoneMixin"
+    "AddMobZoneMixin",
+    "DispenserZoneMixin",
+    "ServerPlayerZoneMixin",
+    "LivingEntityZoneMixin"
   ],
   "client": [
     "CameraMixin",

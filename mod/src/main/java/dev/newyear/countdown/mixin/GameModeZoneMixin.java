@@ -38,7 +38,7 @@ abstract class GameModeZoneMixin {
         boolean open = Zones.allows(p, level, at, ZoneFlag.PLACE) && Zones.allows(p, level, at.relative(hit.getDirection()), ZoneFlag.PLACE);
         if (open) Zones.enter();
         try {
-            return original.call(p, level, stack, hand, hit);
+            return Zones.usingItem(p, stack, hand, () -> original.call(p, level, stack, hand, hit));
         } finally {
             if (open) Zones.exit();
         }
@@ -49,7 +49,7 @@ abstract class GameModeZoneMixin {
         boolean open = Zones.editing(p);
         if (open) Zones.enter();
         try {
-            return original.call(p, level, stack, hand);
+            return Zones.usingItem(p, stack, hand, () -> original.call(p, level, stack, hand));
         } finally {
             if (open) Zones.exit();
         }

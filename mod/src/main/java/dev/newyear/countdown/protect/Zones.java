@@ -41,11 +41,17 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.decoration.BlockAttachedEntity;
+import net.minecraft.world.entity.decoration.Cushion;
+import net.minecraft.world.entity.decoration.HangingEntity;
+import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
+import net.minecraft.world.entity.vehicle.VehicleEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.BoatItem;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.AbstractCandleBlock;
 import net.minecraft.world.level.block.Block;
@@ -281,6 +287,89 @@ public final class Zones extends SavedData {
         return why != null && !server.isEmpty() && !l.isClientSide() && !ON_PURPOSE.contains(why) && !allows(l, p, ZoneFlag.MOBS);
     }
 
+    // ------------------------------------------------------------------ 블록이 아닌데 놓이는 것 (보트·수레·거치대·액자·방석)
+
+    /** 사람이나 발사기가 물건을 쓰는 중인 깊이. 그동안 구역에 놓이려던 것이 있었으면 refused. */
+    private static int using;
+    private static boolean refused;
+
+    private static boolean placeable(Entity e) {
+        return e instanceof VehicleEntity || e instanceof ArmorStand || e instanceof HangingEntity || e instanceof Cushion || e instanceof EndCrystal;
+    }
+
+    /** 물건을 써서 놓은 것이 세상에 들어오기 직전: 어디에 서서 어디를 눌렀든 구역 안에 생기는 것은 막는다. */
+    public static boolean refusesPlaced(Level l, Entity e) {
+        if (using == 0 || trusted > 0 || server.isEmpty() || l.isClientSide() || !placeable(e) || allows(l, e.blockPosition(), ZoneFlag.PLACE)) return false;
+        return refused = true;
+    }
+
+    /** 사람이 물건을 쓰는 동안. 놓으려던 것이 막혔으면 쓴 물건을 돌려준다. */
+    public static InteractionResult usingItem(ServerPlayer p, ItemStack stack, net.minecraft.world.InteractionHand hand, java.util.function.Supplier<InteractionResult> run) {
+        int count = stack.getCount();
+        boolean before = refused;
+        refused = false;
+        using++;
+        try {
+            InteractionResult r = run.get();
+            if (!refused) return r;
+            if (stack.getCount() != count) {
+                stack.setCount(count);
+                p.setItemInHand(hand, stack);
+            }
+            p.inventoryMenu.sendAllDataToRemote();
+            return deny(p, p.level(), ZoneFlag.PLACE);
+        } finally {
+            using--;
+            refused = before;
+        }
+    }
+
+    /** 발사기가 쏘는 동안. 막힌 것은 {@link #refusesPlaced} 를 본 쪽이 물건으로 떨어뜨린다. */
+    public static void dispensing(Runnable run) {
+        boolean before = refused;
+        using++;
+        dispensing++;
+        try {
+            run.run();
+        } finally {
+            dispensing--;
+            using--;
+            refused = before;
+        }
+    }
+
+    private static int dispensing;
+
+    public static boolean isDispensing() {
+        return dispensing > 0;
+    }
+
+    /** 구역 밖에서 타고 들어온 보트·수레의 표시. 처음부터 구역에 꾸며 둔 것과 가른다. */
+    private static final String OUTSIDER = "newyear_zone_outsider";
+
+    public static void boarded(ServerPlayer p, Entity vehicle) {
+        if (vehicle instanceof VehicleEntity && !server.isEmpty() && allows(p.level(), vehicle.blockPosition(), ZoneFlag.PLACE)) vehicle.addTag(OUTSIDER);
+    }
+
+    /** 밖에서 타고 온 보트·수레를 구역 안에 버려 두지 못하게, 마지막 사람이 내리면 물건으로 돌려준다. */
+    public static void left(ServerPlayer p, Entity vehicle) {
+        if (!(vehicle instanceof VehicleEntity) || !(vehicle.level() instanceof net.minecraft.server.level.ServerLevel l) || vehicle.isRemoved() || p.hasDisconnected() || !vehicle.entityTags().contains(OUTSIDER)) return;
+        if (allows(l, vehicle.blockPosition(), ZoneFlag.PLACE)) return;
+        if (editing(p)) {
+            vehicle.removeTag(OUTSIDER);
+            return;
+        }
+        for (Entity e : vehicle.getPassengers()) if (e instanceof Player) return;
+        ItemStack back = vehicle.getPickResult();
+        if (back == null || back.isEmpty()) return;
+        back = back.copyWithCount(1);
+        if (vehicle.getCustomName() != null) back.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, vehicle.getCustomName());
+        Component name = back.getHoverName();
+        vehicle.discard();   // 짐칸에 든 것은 그 자리에 떨어진다
+        if (!p.isAlive() || !p.getInventory().add(back)) vehicle.spawnAtLocation(l, back);
+        p.sendOverlayMessage(Component.translatableWithFallback("zone.newyearcountdown.vehicle_back", "보호 구역 안이라 돌려드렸습니다: %s", name).withStyle(ChatFormatting.YELLOW));
+    }
+
     // ------------------------------------------------------------------ 우클릭 갈래
 
     private static final Map<Class<?>, Boolean> CLICKS = new ConcurrentHashMap<>(), TOOLS = new ConcurrentHashMap<>();
@@ -341,7 +430,7 @@ public final class Zones extends SavedData {
     }
 
     private static InteractionResult deny(Player p, Level l, ZoneFlag f) {
-        if (p instanceof ServerPlayer s) s.sendOverlayMessage(Component.translatable("zone.newyearcountdown.denied").withStyle(ChatFormatting.YELLOW));
+        p.sendOverlayMessage(Component.translatable("zone.newyearcountdown.denied").withStyle(ChatFormatting.YELLOW));
         return InteractionResult.FAIL;
     }
 
@@ -360,6 +449,7 @@ public final class Zones extends SavedData {
             server = Map.of();
             EDITING.clear();
             trusted = 0;
+            using = dispensing = 0;
         });
         ServerPlayConnectionEvents.JOIN.register((h, sender, s) -> sync(h.player));
         ServerPlayConnectionEvents.DISCONNECT.register((h, s) -> EDITING.remove(h.player.getUUID()));
@@ -376,7 +466,8 @@ public final class Zones extends SavedData {
         });
         UseBlockCallback.EVENT.register(Zones::useBlock);
         UseItemCallback.EVENT.register((p, l, hand) -> {
-            if (!(p.getItemInHand(hand).getItem() instanceof BucketItem) || zones(l).isEmpty() || editing(p)) return InteractionResult.PASS;
+            Item held = p.getItemInHand(hand).getItem();   // 블록이 아니라 허공·물에 대고 써서 놓는 것들
+            if (!(held instanceof BucketItem || held instanceof BoatItem || held instanceof SpawnEggItem) || zones(l).isEmpty() || editing(p)) return InteractionResult.PASS;
             HitResult h = p.pick(p.blockInteractionRange(), 1, true);
             if (!(h instanceof BlockHitResult b) || h.getType() != HitResult.Type.BLOCK) return InteractionResult.PASS;
             return allows(l, b.getBlockPos(), ZoneFlag.PLACE) && allows(l, b.getBlockPos().relative(b.getDirection()), ZoneFlag.PLACE) ? InteractionResult.PASS : deny(p, l, ZoneFlag.PLACE);
