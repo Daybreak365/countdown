@@ -360,6 +360,28 @@ public final class FireworksRenderer implements FwSink {
         }
     }
 
+    /** 이번 프레임에 모은 불꽃 빛을 밝은 것부터 max 개까지 넘긴다 (시가 연기가 물든다). */
+    void eachLight(int max, FireworksClient.LightSink out) {
+        for (int k = 0; k < Math.min(max, nLights); k++) {
+            int best = -1;
+            float top = 0;
+            for (int i = 0; i < nLights; i++) {
+                int o = i * 8;
+                double dx = lights[o] - camX, dy = lights[o + 1] - camY, dz = lights[o + 2] - camZ;
+                double R = lights[o + 7];
+                score[i] = k > 0 && score[i] < 0 ? -1 : (float) (lights[o + 6] * R * R / (R * R + dx * dx + dy * dy + dz * dz));
+                if (score[i] > top) {
+                    top = score[i];
+                    best = i;
+                }
+            }
+            if (best < 0) return;
+            score[best] = -1;
+            int o = best * 8;
+            out.light(lights[o], lights[o + 1], lights[o + 2], lights[o + 3], lights[o + 4], lights[o + 5], lights[o + 6] * weather, lights[o + 7]);
+        }
+    }
+
     /** 지금 세밀도 (작은 불꽃 쇼가 같은 기준으로 그리도록). */
     FwLod lod() {
         return lod;

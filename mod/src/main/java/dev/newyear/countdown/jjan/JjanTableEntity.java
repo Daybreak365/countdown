@@ -298,6 +298,7 @@ public class JjanTableEntity extends BlockEntity {
             sp.sendOverlayMessage(Component.translatable("jjan.newyearcountdown.empty").withStyle(ChatFormatting.GRAY));
             return;
         }
+        dev.newyear.countdown.cigar.Cigars.drinking(sp);
         double before = ses.fill;
         JjanCatalog.Look look = ses.drink.look(ses.variant);
         // 불붙은 술(B-52)은 잔을 들면 데니까 빨대를 꽂아 단숨에 다 마신다 (원작 strawSip)

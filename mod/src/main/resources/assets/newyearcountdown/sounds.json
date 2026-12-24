@@ -1161,5 +1161,605 @@
         "attenuation_distance": 20
       }
     ]
+  },
+  "cigar.case_open": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:cigar/case_open_1",
+        "stream": false,
+        "attenuation_distance": 10
+      },
+      {
+        "name": "newyearcountdown:cigar/case_open_2",
+        "stream": false,
+        "attenuation_distance": 10
+      },
+      {
+        "name": "newyearcountdown:cigar/case_open_3",
+        "stream": false,
+        "attenuation_distance": 10
+      }
+    ],
+    "subtitle": "subtitles.newyearcountdown.cigar.case_open"
+  },
+  "cigar.case_close": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:cigar/case_close_1",
+        "stream": false,
+        "attenuation_distance": 10
+      },
+      {
+        "name": "newyearcountdown:cigar/case_close_2",
+        "stream": false,
+        "attenuation_distance": 10
+      }
+    ],
+    "subtitle": "subtitles.newyearcountdown.cigar.case_close"
+  },
+  "cigar.box_open": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:cigar/box_open_1",
+        "stream": false,
+        "attenuation_distance": 12
+      },
+      {
+        "name": "newyearcountdown:cigar/box_open_2",
+        "stream": false,
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.newyearcountdown.cigar.box_open"
+  },
+  "cigar.box_close": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:cigar/box_close_1",
+        "stream": false,
+        "attenuation_distance": 14
+      },
+      {
+        "name": "newyearcountdown:cigar/box_close_2",
+        "stream": false,
+        "attenuation_distance": 14
+      }
+    ],
+    "subtitle": "subtitles.newyearcountdown.cigar.box_close"
+  },
+  "cigar.cigar_take": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:cigar/cigar_take_1",
+        "stream": false,
+        "attenuation_distance": 8
+      },
+      {
+        "name": "newyearcountdown:cigar/cigar_take_2",
+        "stream": false,
+        "attenuation_distance": 8
+      },
+      {
+        "name": "newyearcountdown:cigar/cigar_take_3",
+        "stream": false,
+        "attenuation_distance": 8
+      }
+    ],
+    "subtitle": "subtitles.newyearcountdown.cigar.cigar_take"
+  },
+  "cigar.cigar_roll": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:cigar/cigar_roll_1",
+        "stream": false,
+        "attenuation_distance": 8
+      },
+      {
+        "name": "newyearcountdown:cigar/cigar_roll_2",
+        "stream": false,
+        "attenuation_distance": 8
+      },
+      {
+        "name": "newyearcountdown:cigar/cigar_roll_3",
+        "stream": false,
+        "attenuation_distance": 8
+      },
+      {
+        "name": "newyearcountdown:cigar/cigar_roll_4",
+        "stream": false,
+        "attenuation_distance": 8
+      }
+    ],
+    "subtitle": "subtitles.newyearcountdown.cigar.cigar_roll"
+  },
+  "cigar.cutter_open": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:cigar/cutter_open_1",
+        "stream": false,
+        "attenuation_distance": 10
+      },
+      {
+        "name": "newyearcountdown:cigar/cutter_open_2",
+        "stream": false,
+        "attenuation_distance": 10
+      }
+    ],
+    "subtitle": "subtitles.newyearcountdown.cigar.cutter_open"
+  },
+  "cigar.cut": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:cigar/cut_1",
+        "stream": false,
+        "attenuation_distance": 12
+      },
+      {
+        "name": "newyearcountdown:cigar/cut_2",
+        "stream": false,
+        "attenuation_distance": 12
+      },
+      {
+        "name": "newyearcountdown:cigar/cut_3",
+        "stream": false,
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.newyearcountdown.cigar.cut"
+  },
+  "cigar.cap_drop": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:cigar/cap_drop_1",
+        "stream": false,
+        "attenuation_distance": 8
+      },
+      {
+        "name": "newyearcountdown:cigar/cap_drop_2",
+        "stream": false,
+        "attenuation_distance": 8
+      },
+      {
+        "name": "newyearcountdown:cigar/cap_drop_3",
+        "stream": false,
+        "attenuation_distance": 8
+      }
+    ],
+    "subtitle": "subtitles.newyearcountdown.cigar.cap_drop"
+  },
+  "cigar.lighter_open": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:cigar/lighter_open_1",
+        "stream": false,
+        "attenuation_distance": 16
+      },
+      {
+        "name": "newyearcountdown:cigar/lighter_open_2",
+        "stream": false,
+        "attenuation_distance": 16
+      },
+      {
+        "name": "newyearcountdown:cigar/lighter_open_3",
+        "stream": false,
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.newyearcountdown.cigar.lighter_open"
+  },
+  "cigar.lighter_close": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:cigar/lighter_close_1",
+        "stream": false,
+        "attenuation_distance": 16
+      },
+      {
+        "name": "newyearcountdown:cigar/lighter_close_2",
+        "stream": false,
+        "attenuation_distance": 16
+      },
+      {
+        "name": "newyearcountdown:cigar/lighter_close_3",
+        "stream": false,
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.newyearcountdown.cigar.lighter_close"
+  },
+  "cigar.lighter_strike": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:cigar/lighter_strike_1",
+        "stream": false,
+        "attenuation_distance": 14
+      },
+      {
+        "name": "newyearcountdown:cigar/lighter_strike_2",
+        "stream": false,
+        "attenuation_distance": 14
+      },
+      {
+        "name": "newyearcountdown:cigar/lighter_strike_3",
+        "stream": false,
+        "attenuation_distance": 14
+      },
+      {
+        "name": "newyearcountdown:cigar/lighter_strike_4",
+        "stream": false,
+        "attenuation_distance": 14
+      }
+    ],
+    "subtitle": "subtitles.newyearcountdown.cigar.lighter_strike"
+  },
+  "cigar.lighter_ignite": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:cigar/lighter_ignite_1",
+        "stream": false,
+        "attenuation_distance": 10
+      },
+      {
+        "name": "newyearcountdown:cigar/lighter_ignite_2",
+        "stream": false,
+        "attenuation_distance": 10
+      },
+      {
+        "name": "newyearcountdown:cigar/lighter_ignite_3",
+        "stream": false,
+        "attenuation_distance": 10
+      }
+    ],
+    "subtitle": "subtitles.newyearcountdown.cigar.lighter_ignite"
+  },
+  "cigar.flame_loop": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:cigar/flame_loop_1",
+        "stream": false,
+        "attenuation_distance": 8
+      }
+    ],
+    "subtitle": "subtitles.newyearcountdown.cigar.flame_loop"
+  },
+  "cigar.torch_ignite": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:cigar/torch_ignite_1",
+        "stream": false,
+        "attenuation_distance": 14
+      },
+      {
+        "name": "newyearcountdown:cigar/torch_ignite_2",
+        "stream": false,
+        "attenuation_distance": 14
+      }
+    ],
+    "subtitle": "subtitles.newyearcountdown.cigar.torch_ignite"
+  },
+  "cigar.torch_loop": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:cigar/torch_loop_1",
+        "stream": false,
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.newyearcountdown.cigar.torch_loop"
+  },
+  "cigar.torch_off": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:cigar/torch_off_1",
+        "stream": false,
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.newyearcountdown.cigar.torch_off"
+  },
+  "cigar.burn_loop": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:cigar/burn_loop_1",
+        "stream": false,
+        "attenuation_distance": 8
+      }
+    ],
+    "subtitle": "subtitles.newyearcountdown.cigar.burn_loop"
+  },
+  "cigar.burn_idle": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:cigar/burn_idle_1",
+        "stream": false,
+        "attenuation_distance": 6
+      },
+      {
+        "name": "newyearcountdown:cigar/burn_idle_2",
+        "stream": false,
+        "attenuation_distance": 6
+      },
+      {
+        "name": "newyearcountdown:cigar/burn_idle_3",
+        "stream": false,
+        "attenuation_distance": 6
+      },
+      {
+        "name": "newyearcountdown:cigar/burn_idle_4",
+        "stream": false,
+        "attenuation_distance": 6
+      }
+    ],
+    "subtitle": "subtitles.newyearcountdown.cigar.burn_idle"
+  },
+  "cigar.inhale": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:cigar/inhale_1",
+        "stream": false,
+        "attenuation_distance": 8
+      },
+      {
+        "name": "newyearcountdown:cigar/inhale_2",
+        "stream": false,
+        "attenuation_distance": 8
+      },
+      {
+        "name": "newyearcountdown:cigar/inhale_3",
+        "stream": false,
+        "attenuation_distance": 8
+      }
+    ],
+    "subtitle": "subtitles.newyearcountdown.cigar.inhale"
+  },
+  "cigar.exhale": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:cigar/exhale_1",
+        "stream": false,
+        "attenuation_distance": 10
+      },
+      {
+        "name": "newyearcountdown:cigar/exhale_2",
+        "stream": false,
+        "attenuation_distance": 10
+      },
+      {
+        "name": "newyearcountdown:cigar/exhale_3",
+        "stream": false,
+        "attenuation_distance": 10
+      },
+      {
+        "name": "newyearcountdown:cigar/exhale_4",
+        "stream": false,
+        "attenuation_distance": 10
+      }
+    ],
+    "subtitle": "subtitles.newyearcountdown.cigar.exhale"
+  },
+  "cigar.exhale_short": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:cigar/exhale_short_1",
+        "stream": false,
+        "attenuation_distance": 10
+      },
+      {
+        "name": "newyearcountdown:cigar/exhale_short_2",
+        "stream": false,
+        "attenuation_distance": 10
+      }
+    ],
+    "subtitle": "subtitles.newyearcountdown.cigar.exhale_short"
+  },
+  "cigar.lip_part": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:cigar/lip_part_1",
+        "stream": false,
+        "attenuation_distance": 6
+      },
+      {
+        "name": "newyearcountdown:cigar/lip_part_2",
+        "stream": false,
+        "attenuation_distance": 6
+      },
+      {
+        "name": "newyearcountdown:cigar/lip_part_3",
+        "stream": false,
+        "attenuation_distance": 6
+      }
+    ],
+    "subtitle": "subtitles.newyearcountdown.cigar.lip_part"
+  },
+  "cigar.ash_tap": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:cigar/ash_tap_1",
+        "stream": false,
+        "attenuation_distance": 8
+      },
+      {
+        "name": "newyearcountdown:cigar/ash_tap_2",
+        "stream": false,
+        "attenuation_distance": 8
+      },
+      {
+        "name": "newyearcountdown:cigar/ash_tap_3",
+        "stream": false,
+        "attenuation_distance": 8
+      },
+      {
+        "name": "newyearcountdown:cigar/ash_tap_4",
+        "stream": false,
+        "attenuation_distance": 8
+      }
+    ],
+    "subtitle": "subtitles.newyearcountdown.cigar.ash_tap"
+  },
+  "cigar.ash_break": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:cigar/ash_break_1",
+        "stream": false,
+        "attenuation_distance": 8
+      },
+      {
+        "name": "newyearcountdown:cigar/ash_break_2",
+        "stream": false,
+        "attenuation_distance": 8
+      },
+      {
+        "name": "newyearcountdown:cigar/ash_break_3",
+        "stream": false,
+        "attenuation_distance": 8
+      }
+    ],
+    "subtitle": "subtitles.newyearcountdown.cigar.ash_break"
+  },
+  "cigar.ash_land": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:cigar/ash_land_1",
+        "stream": false,
+        "attenuation_distance": 8
+      },
+      {
+        "name": "newyearcountdown:cigar/ash_land_2",
+        "stream": false,
+        "attenuation_distance": 8
+      },
+      {
+        "name": "newyearcountdown:cigar/ash_land_3",
+        "stream": false,
+        "attenuation_distance": 8
+      }
+    ],
+    "subtitle": "subtitles.newyearcountdown.cigar.ash_land"
+  },
+  "cigar.ash_floor": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:cigar/ash_floor_1",
+        "stream": false,
+        "attenuation_distance": 8
+      },
+      {
+        "name": "newyearcountdown:cigar/ash_floor_2",
+        "stream": false,
+        "attenuation_distance": 8
+      }
+    ],
+    "subtitle": "subtitles.newyearcountdown.cigar.ash_floor"
+  },
+  "cigar.band_tear": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:cigar/band_tear_1",
+        "stream": false,
+        "attenuation_distance": 10
+      },
+      {
+        "name": "newyearcountdown:cigar/band_tear_2",
+        "stream": false,
+        "attenuation_distance": 10
+      }
+    ],
+    "subtitle": "subtitles.newyearcountdown.cigar.band_tear"
+  },
+  "cigar.put_down": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:cigar/put_down_1",
+        "stream": false,
+        "attenuation_distance": 10
+      },
+      {
+        "name": "newyearcountdown:cigar/put_down_2",
+        "stream": false,
+        "attenuation_distance": 10
+      },
+      {
+        "name": "newyearcountdown:cigar/put_down_3",
+        "stream": false,
+        "attenuation_distance": 10
+      }
+    ],
+    "subtitle": "subtitles.newyearcountdown.cigar.put_down"
+  },
+  "cigar.ashtray_place": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:cigar/ashtray_place_1",
+        "stream": false,
+        "attenuation_distance": 14
+      },
+      {
+        "name": "newyearcountdown:cigar/ashtray_place_2",
+        "stream": false,
+        "attenuation_distance": 14
+      }
+    ],
+    "subtitle": "subtitles.newyearcountdown.cigar.ashtray_place"
+  },
+  "cigar.stub_out": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:cigar/stub_out_1",
+        "stream": false,
+        "attenuation_distance": 10
+      },
+      {
+        "name": "newyearcountdown:cigar/stub_out_2",
+        "stream": false,
+        "attenuation_distance": 10
+      },
+      {
+        "name": "newyearcountdown:cigar/stub_out_3",
+        "stream": false,
+        "attenuation_distance": 10
+      }
+    ],
+    "subtitle": "subtitles.newyearcountdown.cigar.stub_out"
+  },
+  "cigar.extinguish_wet": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:cigar/extinguish_wet_1",
+        "stream": false,
+        "attenuation_distance": 10
+      },
+      {
+        "name": "newyearcountdown:cigar/extinguish_wet_2",
+        "stream": false,
+        "attenuation_distance": 10
+      }
+    ],
+    "subtitle": "subtitles.newyearcountdown.cigar.extinguish_wet"
+  },
+  "cigar.cloth_move": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:cigar/cloth_move_1",
+        "stream": false,
+        "attenuation_distance": 6
+      },
+      {
+        "name": "newyearcountdown:cigar/cloth_move_2",
+        "stream": false,
+        "attenuation_distance": 6
+      },
+      {
+        "name": "newyearcountdown:cigar/cloth_move_3",
+        "stream": false,
+        "attenuation_distance": 6
+      },
+      {
+        "name": "newyearcountdown:cigar/cloth_move_4",
+        "stream": false,
+        "attenuation_distance": 6
+      }
+    ],
+    "subtitle": "subtitles.newyearcountdown.cigar.cloth_move"
   }
 }

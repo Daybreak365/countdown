@@ -453,6 +453,12 @@ public final class JjanClient {
             others.add(new JjanPhysics.Other(o.seat(), p[0], p[1], p[2], vx, vz, od.radius(), p[1] + od.contactLow(), p[1] + od.height(),
                     o.action() == JjanSession.IDLE));
         }
+        // 재떨이·시가 상자는 밀리지 않고 잔이 비켜 간다
+        int prop = -100;
+        for (double[] c : dev.newyear.countdown.client.cigar.CigarClient.props(Vec3.atCenterOf(be.getBlockPos()), 5)) {
+            double[] l = JjanLayout.toLocal(be.getBlockPos(), be.facing(), new Vec3(c[0], c[1], c[2]));
+            if (Math.abs(l[1] - def.top) < 0.12) others.add(new JjanPhysics.Other(prop--, l[0], l[1], l[2], 0, 0, c[3], l[1], l[1] + c[4], false));
+        }
         List<JjanPhysics.Hit> hits = new ArrayList<>();
         PHYS.step(def, frameDt, held, targetX + w[0], targetZ + w[1], seat.homeX(), seat.homeZ(), def.top, dims(glass), others,
                 busy ? new ArrayList<>() : hits);
@@ -623,6 +629,17 @@ public final class JjanClient {
         float up = Mth.clamp(t / 0.22f, 0f, 1f), down = Mth.clamp((1f - t) / 0.18f, 0f, 1f);
         float k = Math.min(up, down);
         return k * k * (3f - 2f * k);
+    }
+
+    /** 이 사람이 지금 잔을 든 정도 (0 = 내려놓음, 0.6 = 들고 있음, 1 = 입에 댐). 시가를 쥔 손이 비켜 준다. */
+    public static float glassUp(Player player) {
+        Seated s = SEATED.isEmpty() ? null : SEATED.get(player.getUUID());
+        Minecraft mc = Minecraft.getInstance();
+        if (s == null || s.snap().glass() < 0 || mc.level == null) return 0;
+        JjanPackets.SeatSnap snap = s.snap();
+        boolean drinking = snap.action() == JjanSession.SIPPING || snap.action() == JjanSession.CHUGGING;
+        float k = drinking ? lift(progress(snap, mc.level.getGameTime() + mc.getDeltaTracker().getGameTimeDeltaPartialTick(true))) : 0;
+        return Math.max(k, (player == mc.player ? holding() : snap.pose() == JjanSession.RAISED) ? 0.6f : 0);
     }
 
     public static float progress(JjanPackets.SeatSnap s, float time) {

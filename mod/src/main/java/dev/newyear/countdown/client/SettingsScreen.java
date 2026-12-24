@@ -125,6 +125,10 @@ public class SettingsScreen extends Screen {
         toggle("fw_light", () -> cfg.fireworksLight, v -> cfg.fireworksLight = v);
         toggle("fw_smoke", () -> cfg.fireworksSmoke, v -> cfg.fireworksSmoke = v);
         toggle("fw_clouds", () -> cfg.fireworksClearClouds, v -> cfg.fireworksClearClouds = v);
+        head("cigar");
+        named("cigar_quality", 5, () -> cfg.cigarQuality, v -> cfg.cigarQuality = v);
+        toggle("cigar_smoke", () -> cfg.cigarSmoke, v -> cfg.cigarSmoke = v);
+        toggle("cigar_auto", () -> cfg.cigarAuto, v -> cfg.cigarAuto = v);
     }
 
     private void sound() {

@@ -20,6 +20,7 @@ public abstract class FirstPersonHandsMixin {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player != null && SebaePose.isBowing(mc.player.getUUID())) ci.cancel();
         else if (dev.newyear.countdown.client.JjanCamera.active() || dev.newyear.countdown.client.BlackoutPose.mine() || dev.newyear.countdown.client.MatchSession.viewing()) ci.cancel();
+        else if (dev.newyear.countdown.client.cigar.CigarClient.hidesHands(hands.mainHandItem)) ci.cancel();   // 시가를 쥔 두 손을 따로 그린다
         else if (dev.newyear.countdown.client.DartsClient.drawHand(poseStack, collector, state.avatarRenderState)) ci.cancel();   // 다트를 쥔 손
     }
 }

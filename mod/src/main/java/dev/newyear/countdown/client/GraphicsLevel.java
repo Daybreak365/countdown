@@ -25,16 +25,16 @@ import net.minecraft.server.level.ParticleStatus;
  * LAPTOP(LG 그램처럼 내장 그래픽만 있는 노트북)은 마인크래프트의 비디오 설정까지 낮추고, 다른 수준을 고르면 그 전 값으로 되돌린다.
  */
 public enum GraphicsLevel {
-    LAPTOP(60, 0, 32, 50, false, 1, 0, false, false),
-    LOW(75, 1, 48, 75, false, 1, 0, true, false),
-    MEDIUM(90, 1, 64, 100, true, 2, 1, true, true),
-    HIGH(100, 2, 96, 100, true, 2, 2, true, true),
-    BEST(100, 2, 96, 100, true, 2, 3, true, true);
+    LAPTOP(60, 0, 32, 50, false, 1, 0, false, false, 0),
+    LOW(75, 1, 48, 75, false, 1, 0, true, false, 0),
+    MEDIUM(90, 1, 64, 100, true, 2, 1, true, true, 1),
+    HIGH(100, 2, 96, 100, true, 2, 2, true, true, 2),
+    BEST(100, 2, 96, 100, true, 2, 3, true, true, 3);
 
-    private final int scale, machineDetail, machineDistance, decorDistance, effects, fireworks;
+    private final int scale, machineDetail, machineDistance, decorDistance, effects, fireworks, cigar;
     private final boolean glow, light, smoke;
 
-    GraphicsLevel(int scale, int machineDetail, int machineDistance, int decorDistance, boolean glow, int effects, int fireworks, boolean light, boolean smoke) {
+    GraphicsLevel(int scale, int machineDetail, int machineDistance, int decorDistance, boolean glow, int effects, int fireworks, boolean light, boolean smoke, int cigar) {
         this.scale = scale;
         this.machineDetail = machineDetail;
         this.machineDistance = machineDistance;
@@ -44,6 +44,7 @@ public enum GraphicsLevel {
         this.fireworks = fireworks;
         this.light = light;
         this.smoke = smoke;
+        this.cigar = cigar;
     }
 
     public String key() {
@@ -52,11 +53,23 @@ public enum GraphicsLevel {
 
     /** 지금 설정과 똑같은 수준, 없으면 null (직접). */
     static GraphicsLevel of(ClientConfig c) {
+        GraphicsLevel l = like(c);
+        return l != null && (c.cigarQuality < 0 || c.cigarQuality == l.cigar) ? l : null;
+    }
+
+    /** 시가 말고 나머지가 같은 단계. */
+    private static GraphicsLevel like(ClientConfig c) {
         for (GraphicsLevel l : values()) {
             if (c.renderScale == l.scale && c.machineDetail == l.machineDetail && c.machineDistance == l.machineDistance && c.decorDistance == l.decorDistance
                     && c.decorGlow == l.glow && c.decorEffects == l.effects && c.fireworksQuality == l.fireworks && c.fireworksLight == l.light && c.fireworksSmoke == l.smoke) return l;
         }
         return null;
+    }
+
+    /** 시가 설정이 생기기 전의 설정 파일이면 고른 단계에 맞는 연기 품질. */
+    static int cigarFor(ClientConfig c) {
+        GraphicsLevel l = like(c);
+        return l == null ? Math.clamp(c.fireworksQuality, 0, 2) : l.cigar;
     }
 
     void put(ClientConfig c) {
@@ -69,7 +82,8 @@ public enum GraphicsLevel {
         c.fireworksQuality = fireworks;
         c.fireworksLight = light;
         c.fireworksSmoke = smoke;
-        if (this == LAPTOP) c.fireworksAuto = true;
+        c.cigarQuality = cigar;
+        if (this == LAPTOP) c.fireworksAuto = c.cigarAuto = true;
     }
 
     /** 단추를 눌렀을 때: 모드 설정을 맞추고, 노트북 수준이면 마인크래프트 비디오 설정도 낮춘다. */

@@ -38,6 +38,7 @@ public abstract class AvatarRendererMixin {
             return;
         }
         if (entity instanceof net.minecraft.world.entity.player.Player player) dev.newyear.countdown.client.MatchPoses.extract(player, state);
+        if (entity instanceof net.minecraft.world.entity.player.Player smoker) dev.newyear.countdown.client.cigar.CigarPose.extract(smoker, state);
         if (state.nameTag != null) {   // 짠: 취기 단계에 따라 이름표 색이 달라진다
             int tint = dev.newyear.countdown.client.JjanClient.nameTint(entity.getUUID());
             if (tint >= 0) state.nameTag = state.nameTag.copy().withStyle(s -> s.withColor(tint));

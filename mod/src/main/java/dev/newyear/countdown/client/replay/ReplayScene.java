@@ -246,6 +246,13 @@ final class ReplayScene {
     double lastSec;
 
     /** 스파클러를 든 보이는 꼭두각시. */
+    /** 지금 보이는 사람들. */
+    List<Player> cast() {
+        List<Player> out = new ArrayList<>();
+        for (Puppet p : puppets) if (p.visible && !hidden.contains(p) && p.entity instanceof Player pl) out.add(pl);
+        return out;
+    }
+
     List<LivingEntity> holders() {
         List<LivingEntity> out = new ArrayList<>();
         for (Puppet p : puppets) {

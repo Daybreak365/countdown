@@ -100,6 +100,12 @@ public abstract class CameraMixin {
                 setPosition(e.x - Mth.sin(out[2] * Mth.DEG_TO_RAD) * out[0], e.y - out[1], e.z + Mth.cos(out[2] * Mth.DEG_TO_RAD) * out[0]);
                 return;
             }
+            double[] lean = dev.newyear.countdown.client.cigar.CigarClient.lean(self.position(), self.xRot(), rotation);
+            if (lean != null) {   // 시가를 재떨이에 두거나 집을 때 몸을 숙인다
+                Vec3 e = self.position();
+                setRotation(self.yRot(), self.xRot() + (float) lean[3]);
+                setPosition(e.x + lean[0], e.y + lean[1], e.z + lean[2]);
+            }
             float[] off = SebaePose.cameraOffset(entity.getUUID());
             if (off == null) return;
             float yaw = self.yRot();

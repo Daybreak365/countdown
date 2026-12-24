@@ -46,6 +46,7 @@ public class NewYearCountdown implements ModInitializer {
         dev.newyear.countdown.jjan.Jjan.init();
         dev.newyear.countdown.casino.Casino.init();
         dev.newyear.countdown.sparkler.Sparkler.init();
+        dev.newyear.countdown.cigar.Cigars.init();
         dev.newyear.countdown.farm.OreFarm.init();
         dev.newyear.countdown.fishing.Fishing.init();
         dev.newyear.countdown.decor.Decor.init();   // 건축·인테리어 꾸미기 블록

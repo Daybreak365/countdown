@@ -37,7 +37,7 @@ public abstract class LivingEntityRendererMixin {
     private void newyearcountdown$selfAfterGlasses(SubmitNodeCollector collector, Model model, Object state, PoseStack pose, RenderType type,
                                                   int light, int overlay, int color, UvMapping uv, int outline, Operation<Void> original) {
         if (state instanceof LivingEntityRenderState s && JjanSelf.isGhost(s)) {
-            collector.order(1).submitModel(model, state, pose, type, light, overlay, color, uv, outline);
+            collector.order(1).submitModel(model, state, pose, JjanSelf.ghostType(s, type), light, overlay, color, uv, outline);
             return;
         }
         original.call(collector, model, state, pose, type, light, overlay, color, uv, outline);

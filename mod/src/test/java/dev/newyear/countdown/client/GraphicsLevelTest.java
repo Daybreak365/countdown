@@ -59,4 +59,17 @@ class GraphicsLevelTest {
         assertEquals(0, GeoBuffers.atLeast(sizes, 5));
         assertEquals(0, GeoBuffers.atLeast(new float[0], 1));
     }
+
+    /** 시가가 생기기 전에 단계를 골라 둔 사람은 연기도 그 단계로 시작한다. */
+    @Test
+    void oldConfigsGetTheMatchingCigarQuality() {
+        for (GraphicsLevel l : GraphicsLevel.values()) {
+            ClientConfig c = new ClientConfig();
+            l.put(c);
+            int want = c.cigarQuality;
+            c.cigarQuality = -1;
+            assertEquals(want, GraphicsLevel.cigarFor(c));
+            assertEquals(l, GraphicsLevel.of(c));
+        }
+    }
 }

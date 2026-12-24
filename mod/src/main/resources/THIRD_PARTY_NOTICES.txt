@@ -8,3 +8,31 @@ Full license: https://github.com/jdecked/twemoji/blob/v16.0.1/LICENSE-GRAPHICS
 Unicode emoji graphics are fetched from the pinned Twemoji release via jsDelivr.
 The mod resizes the original PNG graphics for inline chat display. The images
 are cached in memory; no Twemoji source code or image files are bundled here.
+
+
+WebXR Input Profiles - generic hand model
+Source: https://github.com/immersive-web/webxr-input-profiles (packages/assets, generic-hand)
+The cigar hands (assets/newyearcountdown/cigar/hand.cgh) are converted and reshaped
+from this model.
+
+MIT License
+
+Copyright (c) 2019 Amazon
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is furnished
+to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice (including the next
+paragraph) shall be included in all copies or substantial portions of the
+Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS
+OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF
+OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

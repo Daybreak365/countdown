@@ -615,6 +615,7 @@ public final class ReplayExport {
 
     /** 영상 쪽 상태와 GPU 버퍼를 놓는다 (게임 스레드). */
     private static void release(Job j) {
+        dev.newyear.countdown.client.cigar.CigarReplay.end();
         FireworksClient.endReplay();
         if (j.target != null) {
             j.target.destroyBuffers();
@@ -638,6 +639,12 @@ public final class ReplayExport {
     // ------------------------------------------------------------------ 믹스인이 묻는 것
 
     /** 영상 장면을 그리는 중인지. */
+    /** 지금 그리는 영상 장면 속의 사람들. */
+    public static List<net.minecraft.world.entity.player.Player> cast() {
+        Job j = passJob;
+        return j == null ? List.of() : j.scene.cast();
+    }
+
     public static boolean inPass() {
         return inPass;
     }

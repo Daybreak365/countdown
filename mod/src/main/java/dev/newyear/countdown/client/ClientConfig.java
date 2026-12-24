@@ -51,6 +51,12 @@ public final class ClientConfig {
     public boolean fireworksSmoke = true;
     /** 불꽃 쇼 동안 구름을 걷는다 (쇼 15초 전부터 천천히, 끝나고 10초 뒤 다시 덮임). */
     public boolean fireworksClearClouds = true;
+    /** 시가 연기의 세밀함 (0 낮음 ~ 4 시네마틱). -1 = 아직 정하지 않음: 고른 그래픽 단계를 따른다. */
+    public int cigarQuality = -1;
+    /** 시가 연기를 그린다 (끄면 시가와 손만). */
+    public boolean cigarSmoke = true;
+    /** 게임이 느려지면 연기를 스스로 가볍게 한다. */
+    public boolean cigarAuto = true;
     /** 3D 화면 해상도 (%, 50~100). 글자와 메뉴는 늘 원래 해상도다. */
     public int renderScale = 100;
     /** 노트북 수준이 낮춘 마인크래프트 비디오 설정의 원래 값 (GraphicsLevel). */
@@ -95,6 +101,7 @@ public final class ClientConfig {
     }
 
     public static void load() {
+        instance.cigarQuality = GraphicsLevel.cigarFor(instance);
         if (!Files.exists(path())) return;
         try (Reader r = Files.newBufferedReader(path(), StandardCharsets.UTF_8)) {
             ClientConfig loaded = GSON.fromJson(r, ClientConfig.class);
@@ -107,6 +114,7 @@ public final class ClientConfig {
                 loaded.decorDistance = Math.clamp(loaded.decorDistance, 25, 100);
                 loaded.decorEffects = Math.clamp(loaded.decorEffects, 0, 2);
                 loaded.fireworksQuality = Math.clamp(loaded.fireworksQuality, 0, 4);
+                loaded.cigarQuality = loaded.cigarQuality < 0 ? GraphicsLevel.cigarFor(loaded) : Math.min(loaded.cigarQuality, 4);
                 loaded.fireworksSoundVolume = unit(loaded.fireworksSoundVolume);
                 loaded.fireworksMusicVolume = unit(loaded.fireworksMusicVolume);
                 instance = loaded;

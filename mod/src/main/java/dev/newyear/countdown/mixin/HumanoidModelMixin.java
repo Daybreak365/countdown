@@ -39,6 +39,7 @@ public abstract class HumanoidModelMixin {
         dev.newyear.countdown.client.JjanClient.applyPose(model, player);
         dev.newyear.countdown.client.fishing.FishingAnim.applyPose(model, player);
         dev.newyear.countdown.client.MatchPoses.apply(model, player, avatar);
+        dev.newyear.countdown.client.cigar.CigarPose.apply(model, player, avatar);
         dev.newyear.countdown.client.BlackoutPose.apply(model, player);
     }
 

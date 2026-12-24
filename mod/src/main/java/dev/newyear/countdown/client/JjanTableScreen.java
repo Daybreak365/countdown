@@ -271,6 +271,7 @@ public class JjanTableScreen extends Screen {
             lookStartY = my;
             return true;
         }
+        if (dev.newyear.countdown.client.cigar.CigarClient.click(JjanCamera.ray(mx, my))) return true;
         if (tap(mx, my)) return true;
         int bowl = bowlAt(mx, my);
         if (bowl >= 0) {
@@ -366,6 +367,7 @@ public class JjanTableScreen extends Screen {
             mc.gui.openChatScreen(ChatComponent.ChatMethod.COMMAND);
             return true;
         }
+        if (dev.newyear.countdown.client.cigar.CigarClient.screenKey(event, true)) return true;
         if (mc.options.keyShift.matches(event)) {
             JjanClient.send(JjanPackets.LEAVE, 0);
             return true;
@@ -380,6 +382,7 @@ public class JjanTableScreen extends Screen {
 
     @Override
     public boolean keyReleased(KeyEvent event) {
+        if (dev.newyear.countdown.client.cigar.CigarClient.screenKey(event, false)) return true;
         int key = event.key();
         if (key == InputConstants.KEY_RETURN || key == InputConstants.KEY_SPACE || key == InputConstants.KEY_NUMPADENTER) {
             releaseSip();

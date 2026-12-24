@@ -129,6 +129,7 @@ public class NewYearCountdownClient implements ClientModInitializer {
                 (payload, context) -> PhotoPose.set(payload.player(), payload.pose()));
         ClientTickEvents.END_CLIENT_TICK.register(PhotoBoothSession::tick);
         dev.newyear.countdown.client.fireworks.FireworksClient.init();   // 불꽃 쇼: 받기, 그리기, 빛, 소리
+        dev.newyear.countdown.client.cigar.CigarClient.init();   // 시가: 연기 유체, 그리기
         dev.newyear.countdown.client.replay.ReplayRecorder.init();       // 최근 3분 기록 (영상 만들기)
         dev.newyear.countdown.client.replay.ReplayExport.init();
         net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback.EVENT.register((d, reg) -> d.register(

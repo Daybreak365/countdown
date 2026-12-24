@@ -145,6 +145,24 @@ public final class FireworksClient {
         })));
     }
 
+    /** 불꽃 빛 하나: 세계 좌표, 색, 세기, 반경 R (밝기 = 세기 × R² / (R² + 거리²)). */
+    @FunctionalInterface
+    public interface LightSink {
+        void light(double x, double y, double z, float r, float g, float b, float intensity, float radius);
+    }
+
+    private static final float[] STILL = new float[2];
+
+    /** 지금 하고 있는 쇼의 바람 (x, z · 블록/초). 없으면 0. 시가 연기가 같은 바람을 탄다. */
+    public static float[] wind() {
+        return SHOWS.isEmpty() ? STILL : new float[]{(float) SHOWS.getLast().script.windX, (float) SHOWS.getLast().script.windZ};
+    }
+
+    /** 이번 프레임의 불꽃 빛 (밝은 것부터 많아야 6개). */
+    public static void smokeLights(LightSink out) {
+        r().eachLight(6, out);
+    }
+
     public static boolean active() {
         return !SHOWS.isEmpty();
     }

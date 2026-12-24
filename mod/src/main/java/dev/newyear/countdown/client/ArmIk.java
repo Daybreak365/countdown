@@ -4,13 +4,13 @@ package dev.newyear.countdown.client;
  * 두 마디 팔(위팔 4px, 아래팔 6px)을 손이 원하는 자리에 닿게 구부린다. 좌표는 플레이어 모델의 px (x = 몸의 왼쪽, y = 아래, z = 뒤).
  * 큐나 다트를 쥔 손처럼 자리가 정해진 자세에 쓴다.
  */
-final class ArmIk {
+public final class ArmIk {
     static final double UPPER = 4, LOWER = 6;
 
     private ArmIk() {}
 
     /** 몸을 기준으로 한 자리 (오른쪽, 위, 앞 · 블록) 를 모델 px 로. */
-    static double[] px(double right, double up, double fwd) {
+    public static double[] px(double right, double up, double fwd) {
         double s = 0.9375 / 16;
         return new double[]{-right / s, 24.016 - up / s, -fwd / s};
     }
@@ -34,7 +34,7 @@ final class ArmIk {
      * 어깨 s 에서 손 h 로. pole = 팔꿈치가 향할 쪽. side = 팔 상자의 가운데가 어깨에서 벗어난 px (오른팔 -1, 왼팔 +1).
      * @return {xRot, yRot, zRot, 팔꿈치}
      */
-    static float[] solve(double[] s, double[] h, double[] pole, double side) {
+    public static float[] solve(double[] s, double[] h, double[] pole, double side) {
         double[] target = h.clone();
         float[] out = new float[4];
         for (int pass = 0; pass < 3; pass++) {
@@ -65,6 +65,11 @@ final class ArmIk {
 
     private static double[] cross(double[] a, double[] b) {
         return new double[]{a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]};
+    }
+
+    /** 푼 자세에서 아래팔이 뻗은 쪽 (팔꿈치 → 손, 단위 벡터). */
+    public static double[] fore(float[] a) {
+        return mul(matrix(a[0], a[1], a[2]), 0, Math.cos(a[3]), Math.sin(a[3]));
     }
 
     /** 푼 자세에서 손의 가운데 (검사용). */

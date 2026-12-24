@@ -1,5 +1,11 @@
 package dev.newyear.countdown.client;
 
+import com.mojang.renderpearl.api.pipeline.BlendFunction;
+import com.mojang.renderpearl.api.pipeline.ColorTargetState;
+import com.mojang.renderpearl.api.pipeline.CompareOp;
+import com.mojang.renderpearl.api.pipeline.DepthStencilState;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import dev.newyear.countdown.ModReg;
 import dev.newyear.countdown.jjan.JjanCatalog;
 import dev.newyear.countdown.jjan.JjanLayout;
 import dev.newyear.countdown.jjan.JjanPackets;
@@ -7,9 +13,16 @@ import dev.newyear.countdown.jjan.JjanRules;
 import dev.newyear.countdown.jjan.JjanTableEntity;
 import dev.newyear.countdown.jjan.JjanTables;
 import net.minecraft.client.Minecraft;
+import java.util.function.Function;
+import net.minecraft.client.renderer.BindGroupLayouts;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.rendertype.RenderSetup;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -105,6 +118,19 @@ public final class JjanSelf {
     /** 반투명한 내 몸의 색 (흰색에 불투명도). */
     public static int ghostColor() {
         return (Mth.clamp((int) (alpha * 255), 8, 255) << 24) | 0xFFFFFF;
+    }
+
+    /** 깊이를 남기지 않는 반투명 몸: 몸 너머의 시가와 연기가 몸 모양으로 잘려 나가지 않는다. */
+    private static final RenderPipeline CLEAR = RenderPipelines.register(RenderPipeline.builder(RenderPipelines.ENTITY_SNIPPET)
+            .withLocation(ModReg.id("pipeline/jjan_self")).withShaderDefine("ALPHA_CUTOUT", 0.1F)
+            .withBindGroupLayout(BindGroupLayouts.SAMPLER1).withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
+            .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false)).build());
+    private static final Function<Identifier, RenderType> CLEAR_TYPE = Util.memoize(id -> RenderType.create("newyearcountdown_jjan_self",
+            RenderSetup.builder(CLEAR).setOitPipelines(RenderPipelines.OIT_ENTITY_CULL).withTexture("Sampler0", id).useLightmap().useOverlay().sortOnUpload().createRenderSetup()));
+
+    /** 반투명한 내 몸을 그릴 방식. 거의 또렷한 동안과 쉐이더팩이 켜진 동안은 바닐라 것 그대로. */
+    public static RenderType ghostType(LivingEntityRenderState state, RenderType vanilla) {
+        return alpha < 0.35f && !ShaderPacks.active() && state instanceof AvatarRenderState a ? CLEAR_TYPE.apply(a.skin.body().texturePath()) : vanilla;
     }
 
     private static double smooth(double t) {

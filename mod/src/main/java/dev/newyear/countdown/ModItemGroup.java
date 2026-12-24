@@ -65,6 +65,15 @@ public final class ModItemGroup {
             for (Item wheel : Casino.WHEEL_ITEMS) out.accept(wheel);
             for (int t = 0; t < CasinoChips.TIERS; t++) out.accept(Casino.chip(t));
         });
+        tab("cigar", () -> new ItemStack(dev.newyear.countdown.cigar.Cigars.CIGARS[3]), out -> {
+            for (Item c : dev.newyear.countdown.cigar.Cigars.CIGARS) out.accept(c);
+            out.accept(dev.newyear.countdown.cigar.Cigars.filled(dev.newyear.countdown.cigar.Cigars.CASE, 3, 2));
+            out.accept(dev.newyear.countdown.cigar.Cigars.CUTTER);
+            out.accept(dev.newyear.countdown.cigar.Cigars.V_CUTTER);
+            out.accept(dev.newyear.countdown.cigar.Cigars.FLIP);
+            out.accept(dev.newyear.countdown.cigar.Cigars.TORCH);
+            dev.newyear.countdown.cigar.Cigars.BLOCK_ITEMS.forEach((k, it) -> out.accept(k.slots > 0 && !k.tray ? dev.newyear.countdown.cigar.Cigars.filled(it, k.slots, k.ordinal()) : new ItemStack(it)));
+        });
         tab("gacha", () -> CapsuleItem.of(0), out -> {
             out.accept(GachaBlocks.GACHA_ITEM);
             for (int i = 0; i < CapsuleItem.RGB.length; i++) out.accept(CapsuleItem.of(i));
