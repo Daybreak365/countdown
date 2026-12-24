@@ -38,6 +38,11 @@ const clamp = (v,min,max) => Math.max(min,Math.min(max,v));
 const limit = n => clamp(n,0,slides.length-1);
 
 function openSetup(){
+  if(location.hash==='#shaders'){
+    byId('shaders').open=true;
+    byId('shaders').scrollIntoView({block:'start'});
+    return;
+  }
   if(location.hash==='#auth'){choose(1);return}
   if(!['#win','#mac'].includes(location.hash))return;
   const setup=byId('mac');
@@ -56,6 +61,7 @@ function setSystem(value){
     setup.querySelector('summary').textContent=(os==='mac'?'Mac':'Windows')+' 첫 실행 안내';
   }
   client('device').classList.toggle('mac',os==='mac');
+  updateModSystem?.();
   for(const button of systems) button.setAttribute('aria-pressed',String(button.dataset.os===os));
   byId('modifier').textContent=client('sampleMod').textContent=os==='mac'?'⌘ Command':'Ctrl';
   place();
@@ -295,7 +301,171 @@ function init(){
   setSystem(os);
   openSetup();
 }
+// The optional walkthrough shares the OS choice and original Play screen.
+// The simulated folders and drag use only fixed, local examples.
+function createModDemo(){
+  const panel=byId('modConsole'),scene=byId('modScene'),pointer=byId('modCursor');
+  const action=byId('modAction'),play=byId('modPlay'),track=panel.querySelector('.modTrack');
+  const steps=[...track.querySelectorAll('button')],instructions=[...document.querySelectorAll('.modSteps li')];
+  const launcher=byId('modLauncher').attachShadow({mode:'open'});
+  const preview=byId('client').content.cloneNode(true);
+  preview.querySelector('#game').remove();
+  preview.querySelector('#authOverlay').remove();
+  preview.querySelector('#accountName').textContent='Snowman';
+  preview.querySelector('#accountHint').textContent='로그인됨';
+  preview.querySelector('link').addEventListener('load',layout);
+  launcher.append(preview);
+  const device=launcher.getElementById('device');
+  const playButton=launcher.getElementById('playButton');
+  playButton.style.outline='4px solid #82ffdc';
+  playButton.style.outlineOffset='4px';
+  pointer.append(cursor.querySelector('svg').cloneNode(true));
+  const source=scene.querySelector('.modSource'),drop=scene.querySelector('.modDrop');
+  const times=[2350,2050,2350,4550,2950];
+  let current=0,playing=false,started=false;
+  let motion=[];
+
+  function showPlayState(){
+    const label=playing?'설치 시연 일시 정지':current===4?'설치 시연 다시 보기':'설치 시연 재생';
+    play.title=label;
+    play.setAttribute('aria-label',label);
+    play.setAttribute('aria-pressed',String(playing));
+    play.querySelector('path').setAttribute('d',playing?'M4 3h4v14H4zm8 0h4v14h-4z':'M5 2 18 10 5 18Z');
+  }
+  function pause(){
+    playing=false;
+    motion.forEach(a=>a.pause());
+    showPlayState();
+  }
+  function run(){
+    started=true;
+    playing=true;
+    motion.forEach(a=>a.play());
+    showPlayState();
+  }
+  function draw(stageNumber){
+    current=stageNumber;
+    scene.dataset.scene=String(current);
+    const data=os==='mac'?'2027 Countdown':'2027-Launcher-data';
+    const folders=[
+      [os==='mac'?'Finder  ›  Application Support':'런처를 저장한 폴더',os==='mac'?'폴더로 이동':'2027-Launcher-Portable.exe',data,''],
+      [data,'release-mod','game','runtime'],
+      [data+'  ›  game','logs','mods','resourcepacks']
+    ];
+    if(current<3){
+      const [crumb,other,folder,sibling]=folders[current];
+      byId('modCrumb').textContent=crumb;
+      byId('modOther').textContent=other;
+      byId('modFolder').textContent=folder;
+      byId('modSibling').textContent=sibling;
+    }
+    const label=current<3?folders[current][2]+' 폴더 열기':current===3?'다운로드한 .jar 파일을 mods로 옮기기':'런처에서 플레이 누르기';
+    action.setAttribute('aria-label',label+' · '+(current===4?'처음부터 보기':'다음 장면 보기'));
+    for(const [i,button] of steps.entries()){
+      button.classList.toggle('done',i<=current);
+      if(i===current)button.setAttribute('aria-current','step');
+      else button.removeAttribute('aria-current');
+    }
+    track.style.setProperty('--played',current*25+'%');
+    instructions.forEach((row,i)=>{
+      if(i===Math.max(0,current-2))row.setAttribute('aria-current','step');
+      else row.removeAttribute('aria-current');
+    });
+    layout();
+    showPlayState();
+  }
+  // Recalculate the cursor from the highlighted item, including after resize.
+  function layout(){
+    const bounds=scene.getBoundingClientRect();
+    if(!bounds.width)return;
+    const position=motion[0]?.currentTime || 0;
+    motion.forEach(a=>{a.onfinish=null; a.cancel()});
+    motion=[];
+    const duration=times[current];
+    function animate(el,frames){
+      const a=el.animate(frames,{duration,fill:'both'});
+      a.pause();
+      motion.push(a);
+    }
+    function point(x,y,offset,zoom=1){
+      return {transform:'translate('+x+'px,'+y+'px) scale('+zoom+')',offset,easing:'ease-in-out'};
+    }
+    if(current===3){
+      const from=source.getBoundingClientRect(),to=drop.getBoundingClientRect();
+      const dx=to.left-from.left,dy=to.top-from.top;
+      const x=from.left-bounds.left+from.width*.73,y=from.top-bounds.top+from.height*.71;
+      animate(pointer,[point(x+12,y+26,0),point(x,y,.19),point(x,y,.25,.84),
+        point(x+dx,y+dy,.68,.84),point(x+dx,y+dy,.74),point(x+dx+4,y+dy+16,1)]);
+      animate(source,[{transform:'translate(0,0)',offset:.25,easing:'ease-in-out'},
+        {transform:'translate('+dx+'px,'+dy+'px)',opacity:1,offset:.68},{opacity:0,offset:.7},{opacity:0}]);
+      animate(drop,[{color:'transparent',opacity:.38,offset:0},{color:'transparent',opacity:.38,offset:.66},
+        {color:'#bcffea',opacity:1,offset:.7},{color:'#bcffea',opacity:1}]);
+    }else{
+      if(current===4){
+        const scale=Math.min(bounds.width/960,scene.clientHeight/540);
+        device.style.transform='translate('+(bounds.width-960*scale)/2+'px,'+(scene.clientHeight-540*scale)/2+'px) scale('+scale+')';
+      }
+      const target=current===4?playButton:scene.querySelector('.modTarget');
+      const r=target.getBoundingClientRect();
+      const x=r.left-bounds.left+r.width*.78,y=r.top-bounds.top+r.height*.63;
+      animate(pointer,[point(x-50,y-14,0),point(x,y,.44),point(x,y,.6),point(x,y,.67,.74),point(x,y,.74),point(x,y,1)]);
+      animate(target,[{filter:'none',offset:.56},{filter:'brightness(1.42)',offset:.67},{filter:'none',offset:.82}]);
+    }
+    const clock=motion[0];
+    clock.onfinish=()=>{
+      if(clock!==motion[0]||!playing)return;
+      if(current===4){pause();return}
+      select(current+1,true);
+    };
+    for(const a of motion){
+      a.currentTime=reduced.matches?duration:Math.min(position,duration);
+      if(playing)a.play();
+    }
+  }
+  function select(n,autoplay){
+    started=true;
+    pause();
+    motion.forEach(a=>a.currentTime=0);
+    draw(n);
+    if(autoplay)run();
+  }
+  function platform(){
+    for(const item of document.querySelectorAll('[data-path]'))item.hidden=item.dataset.path!==os;
+    panel.classList.toggle('mac',os==='mac');
+    device.classList.toggle('mac',os==='mac');
+    const restart=playing;
+    pause();
+    motion.forEach(a=>a.currentTime=0);
+    draw(0);
+    if(restart)run();
+  }
+  panel.hidden=false;
+  play.addEventListener('click',()=>{
+    if(playing){pause();return}
+    if(current===4)select(0,true);
+    else run();
+  });
+  action.addEventListener('click',()=>select((current+1)%steps.length,!reduced.matches));
+  steps.forEach((button,i)=>button.addEventListener('click',()=>select(i,!reduced.matches)));
+  const observer=new IntersectionObserver(([entry])=>{
+    const visible=entry.intersectionRatio>=.5;
+    if(!entry.isIntersecting)pause();
+    else if(visible&&!started&&!document.hidden&&!reduced.matches)run();
+  },{threshold:[0,.5]});
+  observer.observe(scene);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+  reduced.addEventListener('change',()=>{pause();layout()});
+  new ResizeObserver(layout).observe(scene);
+  document.fonts.ready.then(layout);
+  return platform;
+}
+
+let updateModSystem;
 const ui=byId('client').content.cloneNode(true);
 ui.querySelector('link').addEventListener('load',place);
 shadow.append(ui);
 init();
+if('animate' in Element.prototype && 'IntersectionObserver' in window){
+  updateModSystem=createModDemo();
+  updateModSystem();
+}
