@@ -101,7 +101,7 @@ public final class MeshGpu {
         for (Batch b : QUEUE) b.count = 0;
         QUEUE.clear();
         instances = null;
-        camera = broken ? null : cam;
+        camera = broken || ShaderPacks.active() ? null : cam;
         if (camera != null) see(cam);
     }
 

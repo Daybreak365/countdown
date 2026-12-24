@@ -17,7 +17,7 @@ import net.minecraft.resources.Identifier;
 public final class GlowLayer {
     private GlowLayer() {}
 
-    private static final RenderPipeline PIPELINE = RenderPipelines.register(
+    static final RenderPipeline PIPELINE = RenderPipelines.register(
             RenderPipeline.builder(RenderPipelines.ENTITY_EMISSIVE_SNIPPET, RenderPipelines.EYES_SNIPPET)
                     .withLocation(ModReg.id("pipeline/glow"))
                     .withColorTargetState(new ColorTargetState(BlendFunction.LIGHTNING))   // SRC_ALPHA + ONE (가산)

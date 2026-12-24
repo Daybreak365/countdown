@@ -1,5 +1,6 @@
 package dev.newyear.countdown.client.fireworks;
 
+import dev.newyear.countdown.client.ShaderPacks;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -185,6 +186,8 @@ public final class FireworksRenderer implements FwSink {
         Minecraft mc = Minecraft.getInstance();
         ClientConfig cfg = ClientConfig.get();
         int q = Math.max(0, Math.min(TIERS - 1, cfg.fireworksQuality));
+        // 쉐이더 팩을 쓰면 가장 가벼운 단계는 그려지지 않는다 (바닐라 묶음에 제 파이프라인을 끼우는 방식)
+        if (ShaderPacks.active()) q = Math.max(1, q);
         tier = q;
         gpuFrame = q >= 1 && !gpu.disabled();
         lightEnabled = cfg.fireworksLight;

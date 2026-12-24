@@ -1,5 +1,6 @@
 package dev.newyear.countdown.mixin;
 
+import dev.newyear.countdown.client.ShaderPacks;
 import dev.newyear.countdown.client.fireworks.Sparklers;
 import net.minecraft.client.renderer.LevelRenderer;
 import org.spongepowered.asm.mixin.Mixin;
@@ -13,6 +14,7 @@ public abstract class LevelRendererPhaseMixin {
     @Inject(method = "render", at = @At("HEAD"))
     private void newyearcountdown$worldPhase(CallbackInfo ci) {
         Sparklers.phase = 1;
+        ShaderPacks.frame();
     }
 
     @Inject(method = "render", at = @At("RETURN"))

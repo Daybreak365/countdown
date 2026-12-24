@@ -1,5 +1,6 @@
 package dev.newyear.countdown.client.decor;
 
+import dev.newyear.countdown.client.ShaderPacks;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
@@ -483,6 +484,7 @@ public final class DecorGpu {
 
     /** 불투명 모양: 바닐라의 불투명 묶음 끝에서 (LevelRendererDecorMixin). 유리·물이 이 위에 제대로 겹친다. */
     public static void solid(RenderPass pass) {
+        if (ShaderPacks.active()) return;
         draw(pass, SOLID, DecorMesh.SOLID, 0);
         skins(pass);
     }
@@ -518,6 +520,20 @@ public final class DecorGpu {
         List<DecorEntity> out = new ArrayList<>();
         for (DecorEntity be : HOME.keySet()) if (be.def().id.equals(id)) out.add(be);
         return out;
+    }
+
+    /** 쉐이더 팩을 쓸 때: 불투명한 것까지 모두, 완성된 화면 위에 그린다. */
+    static void late() {
+        if (broken || VISIBLE.isEmpty()) return;
+        RenderTarget main = Minecraft.getInstance().gameRenderer.mainRenderTarget();
+        if (main.getColorTextureView() == null || main.getDepthTextureView() == null) return;
+        try (RenderPass p = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "newyearcountdown decor solid", main.getColorTextureView(), Optional.empty(),
+                main.getDepthTextureView(), OptionalDouble.empty())) {
+            RenderSystem.bindDefaultUniforms(p);
+            draw(p, SOLID, DecorMesh.SOLID, 0);
+            skins(p);
+        }
+        translucent();
     }
 
     /** 유리와 불빛: 장면을 다 그린 뒤. */

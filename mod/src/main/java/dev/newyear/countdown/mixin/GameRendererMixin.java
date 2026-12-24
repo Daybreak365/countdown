@@ -2,7 +2,10 @@ package dev.newyear.countdown.mixin;
 
 import dev.newyear.countdown.client.fireworks.Sparklers;
 import dev.newyear.countdown.client.replay.ReplayExport;
+import com.llamalad7.mixinextras.sugar.Local;
 import dev.newyear.countdown.client.RenderScale;
+import dev.newyear.countdown.client.ShaderPacks;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.GameRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -25,7 +28,8 @@ public abstract class GameRendererMixin {
     }
 
     @Inject(method = "render3dHud", at = @At("HEAD"), cancellable = true)
-    private void newyearcountdown$handPhase(CallbackInfo ci) {
+    private void newyearcountdown$handPhase(CallbackInfo ci, @Local(argsOnly = true) CameraRenderState camera) {
+        ShaderPacks.drawLate(camera);
         if (ReplayExport.inPass()) {
             // 영상 카메라는 몸에서 떨어져 있다: 손·화면 효과(불붙음 등)는 지금 내 것이라 그리지 않는다
             ci.cancel();

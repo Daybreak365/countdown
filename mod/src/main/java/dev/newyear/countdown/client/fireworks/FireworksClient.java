@@ -1,5 +1,6 @@
 package dev.newyear.countdown.client.fireworks;
 
+import dev.newyear.countdown.client.ShaderPacks;
 import dev.newyear.countdown.NewYearCountdown;
 import dev.newyear.countdown.client.ClientConfig;
 import dev.newyear.countdown.client.ClientCountdown;
@@ -133,7 +134,10 @@ public final class FireworksClient {
         });
         LevelRenderEvents.COLLECT_SUBMITS.register(FireworksClient::render);
         // 보통 품질부터: 바닐라 장면을 다 그린 뒤 HDR·블룸·반사·조명으로 그린다
-        LevelRenderEvents.END_MAIN.register(ctx -> r().renderGpu(ctx.levelState().cameraRenderState));
+        LevelRenderEvents.END_MAIN.register(ctx -> {
+            if (!ShaderPacks.active()) r().renderGpu(ctx.levelState().cameraRenderState);
+        });
+        ShaderPacks.late(cam -> r().renderGpu(cam));
         // 내 화면에서 불꽃을 얼마나 그리고 있는지 (저사양 확인용)
         ClientCommandRegistrationCallback.EVENT.register((d, reg) -> d.register(ClientCommands.literal("fwstats").executes(c -> {
             c.getSource().sendFeedback(Component.literal("[불꽃] 쇼 " + SHOWS.size() + "개, " + stats()));

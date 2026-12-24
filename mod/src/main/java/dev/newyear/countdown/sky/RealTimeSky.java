@@ -15,9 +15,13 @@ import net.minecraft.commands.Commands;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.players.SleepStatus;
 import net.minecraft.world.clock.ServerClockManager;
 import net.minecraft.world.clock.WorldClock;
 import net.minecraft.world.clock.WorldClocks;
+import net.minecraft.world.level.gamerules.GameRules;
 
 /**
  * 오버월드의 하늘을 한국(서울)의 실제 해에 맞춘다. 시계를 현실 속도로 느리게 돌리고(클라이언트도 그 속도로 이어 그린다) 어긋난 만큼만 고친다.
@@ -71,6 +75,7 @@ public final class RealTimeSky {
 
     private static void tick(MinecraftServer s) {
         if (!on()) return;
+        wake(s.overworld());
         ServerClockManager clocks = s.clockManager();
         Holder<WorldClock> clock = clock(s);
         ServerClockManager.ServerClockInstance c = clocks.getInstance(clock);
@@ -98,6 +103,27 @@ public final class RealTimeSky {
             }
         }
         seen = c.totalTicks();
+    }
+
+    /**
+     * 시간을 넘기지 못하게 막으면 바닐라는 깨우는 것까지 건너뛰어, 스스로 일어날 때까지 누워 있었다. 충분히 잤으면 여기서 깨운다.
+     * 낮에 잘 수 있는 것은 폭풍우 때뿐이므로, 바닐라처럼 비를 그치게 한다.
+     */
+    private static void wake(ServerLevel level) {
+        // isSleepingLongEnough 는 위에서 막아 늘 false 이므로 잔 시간을 직접 본다 (바닐라와 같은 100틱)
+        int deep = 0;
+        for (ServerPlayer p : level.players()) if (p.isSleeping() && p.getSleepTimer() >= 100) deep++;
+        if (deep == 0) return;
+        SleepStatus status = new SleepStatus();
+        status.update(level.players());
+        if (deep < status.sleepersNeeded(level.getGameRules().get(GameRules.PLAYERS_SLEEPING_PERCENTAGE))) return;
+        boolean storm = level.isRaining() && level.getGameRules().get(GameRules.ADVANCE_WEATHER);
+        if (storm) level.resetWeatherCycle();
+        for (ServerPlayer p : java.util.List.copyOf(level.players())) if (p.isSleeping()) {
+            p.stopSleepInBed(false, true);
+            p.sendOverlayMessage(Component.translatableWithFallback("sky.newyearcountdown." + (storm ? "storm_over" : "still_night"),
+                    storm ? "자고 일어나니 날이 갰습니다" : "푹 쉬었습니다. 시간은 서울을 따라가서 아침까지 넘어가지는 않습니다"));
+        }
     }
 
     /** 하루 안의 시각이 timeOfDay 이면서 cur 에 가장 가까운 전체 시각. 지난 날수가 크게 튀지 않는다. */

@@ -48,7 +48,7 @@ public final class RenderScale {
         if (ReplayExport.inPass()) return;   // 영상은 정해진 해상도로 만든다
         RenderTarget main = gr.mainRenderTarget();
         // 포토부스 사진은 줄이지 않는다
-        int percent = broken || PhotoBoothSession.isViewing() ? 100 : ClientConfig.get().renderScale;
+        int percent = broken || ShaderPacks.inUse() || PhotoBoothSession.isViewing() ? 100 : ClientConfig.get().renderScale;
         boolean scaled = percent < 100;
         int w = scaled ? Math.max(1, Math.round(main.width * percent / 100f)) : main.width;
         int h = scaled ? Math.max(1, Math.round(main.height * percent / 100f)) : main.height;

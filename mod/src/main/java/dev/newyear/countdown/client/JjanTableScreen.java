@@ -10,6 +10,8 @@ import dev.newyear.countdown.jjan.JjanTables;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BooleanSupplier;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.resources.Identifier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -453,6 +455,7 @@ public class JjanTableScreen extends Screen {
             panel(ctx, vw - 10 - w, topR + 40, w, 15, INK);
             ctx.text(font, badge, vw - 5 - w, topR + 43, GLOW, false);
         }
+        hunger(ctx, vw - 10, topR + (JjanClient.happy() ? 58 : 42));
 
         // 위 왼쪽
         smallButton(ctx, leave, mouseX, mouseY);
@@ -495,6 +498,22 @@ public class JjanTableScreen extends Screen {
         for (Button b : buttons) actButton(ctx, b, mouseX, mouseY, now);
         if (anjuOpen) tray(ctx, mouseX, mouseY, s);
         ctx.pose().popMatrix();
+    }
+
+    private static final Identifier FOOD_EMPTY = Identifier.withDefaultNamespace("hud/food_empty"), FOOD_HALF = Identifier.withDefaultNamespace("hud/food_half"),
+            FOOD_FULL = Identifier.withDefaultNamespace("hud/food_full");
+
+    /** 배고픔: 이 화면에서는 바닐라 막대를 숨기므로, 안주와 술로 차는 것이 보이게 같은 그림으로 작게 보여 준다. */
+    private void hunger(GuiGraphicsExtractor ctx, int right, int y) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.gameMode == null || !mc.gameMode.canHurtPlayer()) return;
+        int food = mc.player.getFoodData().getFoodLevel();
+        panel(ctx, right - 87, y, 87, 13, 0xA81D140E);
+        for (int i = 0; i < 10; i++) {
+            int x = right - 12 - i * 8;
+            ctx.blitSprite(RenderPipelines.GUI_TEXTURED, FOOD_EMPTY, x, y + 2, 9, 9);
+            if (i * 2 + 1 <= food) ctx.blitSprite(RenderPipelines.GUI_TEXTURED, i * 2 + 1 < food ? FOOD_FULL : FOOD_HALF, x, y + 2, 9, 9);
+        }
     }
 
     /** 원작 .btn: 종이 판에 잉크 테두리, 아래쪽 그림자. 누르면 2픽셀 내려간다. warm 은 호박색. */

@@ -1,6 +1,7 @@
 package dev.newyear.countdown.client.decor;
 
 import dev.newyear.countdown.ModReg;
+import dev.newyear.countdown.client.ShaderPacks;
 import dev.newyear.countdown.decor.Decor;
 import dev.newyear.countdown.decor.DecorEntity;
 import dev.newyear.countdown.decor.DecorPackets;
@@ -27,6 +28,7 @@ public final class DecorClient {
         DecorGpu.init();
         dev.newyear.countdown.client.MeshGpu.init();
         dev.newyear.countdown.client.RenderScale.init();
+        ShaderPacks.init();
         EntityRenderers.register(Decor.SEAT, NoopRenderer::new);
 
         dev.newyear.countdown.decor.DecorEffects.particles = () -> ClientLights.effects() > 0;
@@ -45,7 +47,11 @@ public final class DecorClient {
             RankBoard.clear();
         }));
         LevelRenderEvents.COLLECT_SUBMITS.register(ctx -> DecorGpu.prepare(ctx.levelState().cameraRenderState));
-        LevelRenderEvents.END_MAIN.register(ctx -> DecorGpu.translucent());
+        LevelRenderEvents.END_MAIN.register(ctx -> {
+            if (ShaderPacks.active()) ShaderPacks.remember();
+            else DecorGpu.translucent();
+        });
+        ShaderPacks.late(cam -> DecorGpu.late());
 
         ClientPlayNetworking.registerGlobalReceiver(DecorPackets.OpenS2C.ID, (p, ctx) -> DecorScreen.open(ctx.client(), p.pos(), p.data()));
         ClientPlayNetworking.registerGlobalReceiver(DecorPackets.JackpotS2C.ID, (p, ctx) -> DecorBoards.onJackpot(p));

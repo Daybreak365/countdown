@@ -55,6 +55,8 @@ public final class JjanSession {
     int anjuEater = -1;
     long anjuTick;
     long lastEat = -100;
+    /** 마신 술의 배고픔 우수리 (1 이 모이면 채운다). */
+    final double[] belly = new double[1];
     long sayTick;
 
     JjanSession(UUID player, int seat, long sessionId) {

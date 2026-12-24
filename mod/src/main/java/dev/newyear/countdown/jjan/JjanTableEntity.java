@@ -312,6 +312,7 @@ public class JjanTableEntity extends BlockEntity {
         if (look.relief() > 0) JjanService.relieve(sp, look.relief(), before - after);
         if (look.is("legs")) JjanService.addLegs(sp, before - after);
         if (look.is("roulette")) roulette(sp, ses);
+        swallow(sp, ses, ses.drink, before - after);
         ses.consumedMl += ml;
         ses.fillFrom = before;
         ses.fill = after;
@@ -323,6 +324,12 @@ public class JjanTableEntity extends BlockEntity {
         }
         startAction(ses, shot ? JjanSession.CHUGGING : JjanSession.SIPPING, shot ? JjanRules.chugTicks(before) : JjanRules.sipTicks());
         if (shot) say(ses, 19);
+    }
+
+    /** 마신 비율만큼 배고픔을 채운다 (JjanFood). */
+    private static void swallow(ServerPlayer sp, JjanSession ses, JjanCatalog.Drink drink, double drank) {
+        int glass = JjanFood.glass(drink.id(), drink.category()), food = JjanFood.swallow(ses.belly, glass * drank);
+        if (food > 0) sp.getFoodData().eat(food, JjanFood.drinkSaturation(glass));
     }
 
     /** 샷 룰렛을 마셨다: 걸렸는지 알리고 (말풍선 "꽝!" / "휴~"), 걸렸으면 불 뿜는 소리. */
@@ -356,6 +363,7 @@ public class JjanTableEntity extends BlockEntity {
         double before = owner.fill, after = Math.max(0, before - JjanRules.SHARE_SIP);
         double ml = JjanRules.consumedMl(before, after, owner.glass.capacity(look.fill()));
         JjanService.addAlcohol(sp, JjanRules.alcoholMl(ml, look.abv()), ml);
+        swallow(sp, ses, owner.drink, before - after);
         ses.consumedMl += ml;
         ses.lastShare = now;
         owner.fillFrom = before;
@@ -449,12 +457,17 @@ public class JjanTableEntity extends BlockEntity {
         dirty = true;
     }
 
-    /** 안주 한 입: target 자리의 접시에서 조각 하나를 집어 먹는다 (내 접시든 남의 접시든). 효과는 없고 재미로. */
-    void eat(JjanSession ses, int target) {
+    /** 안주 한 입: target 자리의 접시에서 조각 하나를 집어 먹는다 (내 접시든 남의 접시든). 안주마다 다르게 배가 찬다 (JjanFood). */
+    void eat(ServerPlayer sp, JjanSession ses, int target) {
         long now = level == null ? 0 : level.getGameTime();
         if (ses.state != JjanSession.ACTIVE || now - ses.lastEat < ANJU_EAT_GAP) return;
         JjanSession owner = target >= 0 && target < seats.length ? seats[target] : null;
         if (owner == null || !owner.ordered || owner.anjuLeft <= 0) return;
+        JjanCatalog.Anju dish = anjuOf(owner);
+        if (dish != null) {
+            JjanFood.Fill f = JjanFood.bite(dish.id());
+            sp.getFoodData().eat((int) f.food(), f.saturation());
+        }
         ses.lastEat = now;
         owner.anjuLeft--;
         owner.anjuEater = ses.seat;

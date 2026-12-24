@@ -95,7 +95,7 @@ public final class JjanService {
             case JjanPackets.SIP -> t.drink(p, s, false);
             case JjanPackets.SHOT -> t.drink(p, s, true);
             case JjanPackets.REFILL -> t.refill(p, s);
-            case JjanPackets.EAT -> t.eat(s, arg);
+            case JjanPackets.EAT -> t.eat(p, s, arg);
             case JjanPackets.ANJU -> t.chooseAnju(s, arg);
             case JjanPackets.LEAVE -> {
                 if (legsLocked(p)) legsNotice(p);
