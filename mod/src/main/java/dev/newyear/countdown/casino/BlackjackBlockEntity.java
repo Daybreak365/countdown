@@ -482,12 +482,27 @@ public class BlackjackBlockEntity extends BlockEntity implements ChipHolder {
 
     // ------------------------------------------------------------------ 진행
 
+    /** 서버가 다시 켜졌으면 모두 접속이 끊긴 것이다: 돌아올 때까지 이만큼은 자리를 비운 것으로 치지 않는다. */
+    private static final int BACK_TICKS = 600;
+    private boolean reloaded;
+    private long waitUntil = Long.MIN_VALUE;
+
+    /** 접속이 끊긴 사람이라 기다리지 않아도 되는지. */
+    private boolean gone(ServerPlayer owner, long now) {
+        return owner == null && now >= waitUntil;
+    }
+
     public static void serverTick(Level world, BlockPos pos, BlockState state, BlackjackBlockEntity be) {
         if (world instanceof ServerLevel sl) be.tick(sl);
     }
 
     private void tick(ServerLevel sl) {
         long now = sl.getGameTime();
+        if (reloaded) {
+            reloaded = false;
+            waitUntil = now + BACK_TICKS;
+            turnEnd = Math.max(turnEnd, waitUntil);
+        }
         switch (phase) {
             case OPEN -> {
                 if (deadline >= 0 && now >= deadline) startRound(now);
@@ -525,7 +540,7 @@ public class BlackjackBlockEntity extends BlockEntity implements ChipHolder {
                 }
                 Seat seat = seats[activeSeat];
                 ServerPlayer owner = sl.getServer().getPlayerList().getPlayer(seat.player);
-                if (now >= turnEnd || owner == null) {
+                if (now >= turnEnd || gone(owner, now)) {
                     h.done = true;
                     if (owner != null) owner.sendOverlayMessage(Component.translatable("casino.newyearcountdown.blackjack.timeout"));
                     advance(now);
@@ -679,13 +694,14 @@ public class BlackjackBlockEntity extends BlockEntity implements ChipHolder {
                     }
                 }
                 ServerPlayer owner = player(seat.player);
-                if (owner == null) {
+                if (gone(owner, now)) {
                     hand.done = true;
                     continue;
                 }
                 activeSeat = s;
                 activeHand = h;
                 turnEnd = now + TURN_TICKS;
+                if (owner == null) return;
                 owner.sendOverlayMessage(Component.translatable("casino.newyearcountdown.blackjack.your_turn", s + 1));
                 notify(owner, SoundEvents.NOTE_BLOCK_PLING.value(), 0.5f, 1.5f);
                 return;
@@ -954,6 +970,7 @@ public class BlackjackBlockEntity extends BlockEntity implements ChipHolder {
     @Override
     protected void loadAdditional(ValueInput in) {
         super.loadAdditional(in);
+        reloaded = true;
         phase = Math.max(OPEN, Math.min(RESULT, in.getIntOr("phase", OPEN)));
         deadline = in.getLongOr("deadline", -1);
         phaseEnd = in.getLongOr("phaseEnd", 0);

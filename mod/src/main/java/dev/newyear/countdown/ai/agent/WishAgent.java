@@ -53,6 +53,8 @@ public final class WishAgent {
         private double spentUsd, lastUsd;
         volatile boolean wrappedUp;
         boolean settled;
+        /** 작업 스레드가 시작했다 (정산도 거기서 한다). */
+        volatile boolean started;
 
         synchronized void spend(double usd) {
             spentUsd += Math.max(0, usd);
@@ -148,6 +150,7 @@ public final class WishAgent {
         pool.getQueue().clear();
         for (var a : turns.active()) {
             a.token().cancel.cancel();
+            if (!a.token().started) settleChips(a.token());   // 줄 서 있던 소원은 실행되지 않으므로 맡긴 칩을 여기서 돌려준다
             release(a.request(), a.token());
         }
         turns.clear();
@@ -295,6 +298,7 @@ public final class WishAgent {
     // ---------------------------------------------------------------- 실행 (작업 스레드)
 
     private void runTurn(TurnRequest req, AgentRunner.Request areq, Tools.Ctx ctx, InFlight f, long started, ContextBuilder.MemoryQuery mq) {
+        f.started = true;
         AgentRunner.Result result = null;
         ApiException error = null;
         String who = req.player() == null ? null : req.player().toString();

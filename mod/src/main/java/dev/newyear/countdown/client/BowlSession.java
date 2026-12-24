@@ -118,6 +118,7 @@ public final class BowlSession {
     static void start(BowlBlockEntity be) {
         Minecraft mc = Minecraft.getInstance();
         if (MatchSession.isActive() || mc.player == null || BellSession.isActive() || JjanCamera.active() || PhotoBoothSession.isViewing()) return;
+        clicks(mc.options.keyShift);
         active = true;
         leaving = running = released = false;
         pos = be.getBlockPos().immutable();
@@ -197,7 +198,8 @@ public final class BowlSession {
         for (KeyMapping k : new KeyMapping[]{o.keyJump, o.keyDrop, o.keySwapOffhand, o.keyPickItem, o.keySprint, o.keyTogglePerspective}) clicks(k);
         for (KeyMapping k : o.keyHotbarSlots) clicks(k);
         boolean busy = mc.gui.screen() != null;
-        if (o.keyShift.isDown() && !busy) {
+        // 누른 순간만 본다: '웅크리기: 전환' 설정이면 눌린 채로 남아 있다
+        if (clicks(o.keyShift) && !busy) {
             stop();
             return;
         }

@@ -2,7 +2,9 @@ package dev.newyear.countdown.casino;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.WeakHashMap;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
@@ -28,6 +30,8 @@ public abstract class MatchTableEntity extends CasinoTableEntity {
     public static final int[] STAKES = {0, 50, 100, 250, 500, 1000, 2500, 5000};
     /** 결과를 보여 주는 틱, 자리를 비워도 기다려 주는 틱. */
     public static final int OVER_TICKS = 160, AWAY_TICKS = 300;
+    /** 판이 끝난 뒤 한 판 더 할지 기다려 주는 틱 (그 안에 누르지 않으면 자리에서 빠진다). */
+    public static final int AGAIN_TICKS = 400;
     protected static final String K = "casino.newyearcountdown.match.";
     /** 눈사람 상대. */
     public static final UUID SNOWMAN = new UUID(0, 0x534E4F57);
@@ -41,6 +45,8 @@ public abstract class MatchTableEntity extends CasinoTableEntity {
         public boolean out;
         /** 이겼다 (OVER). */
         public boolean won;
+        /** 앞 판을 하고 남아 있을 뿐, 다음 판을 하겠다고 아직 누르지 않았다 (OPEN). 모르는 새에 판돈을 다시 내지 않게. */
+        public boolean rest;
         /** 서버: 연달아 시간을 넘긴 횟수, 자리를 비운 틱. */
         int late, away;
 
@@ -59,6 +65,10 @@ public abstract class MatchTableEntity extends CasinoTableEntity {
     public long overAt = NEVER;
     /** 서버: 이 객체에서 시작한 판인지. 서버가 다시 켜졌으면 하던 판은 돌려주고 닫는다. */
     private boolean live;
+    /** 서버: 참가를 다시 받기 시작한 때. */
+    private long openedAt = NEVER;
+    /** 서버: 지금 판을 하고 있는 기계들 (한 사람이 두 기계에서 한꺼번에 겨루지 않게). */
+    private static final Map<MatchTableEntity, Boolean> LIVE = new WeakHashMap<>();
 
     protected MatchTableEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -155,6 +165,10 @@ public abstract class MatchTableEntity extends CasinoTableEntity {
         Seat s = seat(p.getUUID());
         if (s != null) seats.remove(s);
         else {
+            if (busyElsewhere(p.getUUID())) {
+                p.sendOverlayMessage(Component.translatable(K + "elsewhere"));
+                return false;
+            }
             if (seats.size() >= maxSeats()) {
                 p.sendOverlayMessage(Component.translatable(K + "full"));
                 return false;
@@ -180,6 +194,21 @@ public abstract class MatchTableEntity extends CasinoTableEntity {
         if (phase == OVER) open();
         if (phase != OPEN) return;
         if (seat(p.getUUID()) == null && !toggle(p, hit)) return;
+        if (seats.removeIf(s -> !present(s.id) || busyElsewhere(s.id))) sync();
+        Seat me = seat(p.getUUID());
+        if (me == null) return;
+        if (me.rest) {
+            me.rest = false;
+            sync();
+        }
+        // 앞 판을 하고 남아 있는 사람에게는 판돈을 다시 낼지 물어본다
+        for (Seat s : seats) if (s.rest) {
+            p.sendOverlayMessage(Component.translatable(K + "wait_again", s.name));
+            ServerPlayer q = player(s.id);
+            q.sendOverlayMessage(Component.translatable(K + "again", me.name, stakeText()));
+            notify(q, SoundEvents.NOTE_BLOCK_CHIME.value(), 0.5f, 1.4f);
+            return;
+        }
         if (seats.size() > 1) {
             int stake = stake();
             for (Seat s : List.copyOf(seats)) {
@@ -199,10 +228,25 @@ public abstract class MatchTableEntity extends CasinoTableEntity {
             s.late = s.away = 0;
         }
         live = true;
+        LIVE.put(this, true);
         turn = 0;
         begin((ServerLevel) level, level.getGameTime());
         playAt(center(), Casino.CHIP, 0.8f, 1.0f);
         sync();
+    }
+
+    private Component stakeText() {
+        return stake() == 0 ? Component.translatable(K + "free") : Component.translatable(K + "stake", CasinoChips.format(stake()));
+    }
+
+    /** 다른 기계에서 겨루는 중인지. */
+    private boolean busyElsewhere(UUID id) {
+        for (MatchTableEntity m : LIVE.keySet()) {
+            if (m == this || m.isRemoved() || m.level != level || !m.playing()) continue;
+            Seat s = m.seat(id);
+            if (s != null && !s.out) return true;
+        }
+        return false;
     }
 
     /** 하던 판에서 떠난다 (기권). */
@@ -238,14 +282,19 @@ public abstract class MatchTableEntity extends CasinoTableEntity {
         phase = OVER;
         overAt = now;
         live = false;
+        LIVE.remove(this);
         sync();
     }
 
-    /** 결과를 치우고 다시 참가를 받는다. 떠난 사람과 눈사람은 빠지고, 남은 사람은 참가한 채로 있다. */
+    /** 결과를 치우고 다시 참가를 받는다. 떠난 사람과 눈사람은 빠지고, 남은 사람은 한 판 더 하겠다고 누를 때까지 자리만 지킨다. */
     protected void open() {
         phase = OPEN;
         seats.removeIf(s -> s.out || s.snowman() || !present(s.id));
-        for (Seat s : seats) s.won = false;
+        for (Seat s : seats) {
+            s.won = false;
+            s.rest = true;
+        }
+        openedAt = level.getGameTime();
         turn = 0;
         reset();
         sync();
@@ -263,7 +312,7 @@ public abstract class MatchTableEntity extends CasinoTableEntity {
     @Override
     protected void tick(ServerLevel sl, long now) {
         if (phase == OPEN) {
-            if (now % 20 == 0 && seats.removeIf(s -> !present(s.id))) sync();
+            if (now % 20 == 0 && seats.removeIf(s -> !present(s.id) || s.rest && now - openedAt >= AGAIN_TICKS)) sync();
             return;
         }
         if (phase == OVER) {
@@ -275,9 +324,22 @@ public abstract class MatchTableEntity extends CasinoTableEntity {
             sync();
             return;
         }
-        for (Seat s : List.copyOf(seats)) {
+        boolean anyone = false, late = false;
+        for (Seat s : seats) {
             if (s.snowman() || s.out) continue;
             s.away = present(s.id) ? 0 : s.away + 1;
+            anyone |= s.away == 0;
+            late |= s.away >= AWAY_TICKS;
+        }
+        if (late && !anyone && !solo()) {
+            // 모두 함께 자리를 떴다 (다 같이 불꽃을 보러 갔다): 앞자리 사람만 지지 않게 판을 물린다
+            for (Seat s : seats) if (player(s.id) != null) player(s.id).sendSystemMessage(Component.translatable(K + "all_left").withStyle(ChatFormatting.GRAY));
+            refundAll();
+            sync();
+            return;
+        }
+        for (Seat s : List.copyOf(seats)) {
+            if (s.snowman() || s.out) continue;
             if (s.away >= AWAY_TICKS || s.away > 0 && player(s.id) == null && solo()) forfeit(s, now);
             if (!playing()) return;
         }
@@ -292,6 +354,7 @@ public abstract class MatchTableEntity extends CasinoTableEntity {
         phase = OPEN;
         turn = 0;
         live = false;
+        LIVE.remove(this);
         reset();
     }
 
@@ -312,6 +375,7 @@ public abstract class MatchTableEntity extends CasinoTableEntity {
             c.putLong("c", s.paid);
             c.putBoolean("o", s.out);
             c.putBoolean("w", s.won);
+            c.putBoolean("r", s.rest);
         }
     }
 
@@ -330,6 +394,7 @@ public abstract class MatchTableEntity extends CasinoTableEntity {
             s.paid = Math.max(0, c.getLongOr("c", 0));
             s.out = c.getBooleanOr("o", false);
             s.won = c.getBooleanOr("w", false);
+            s.rest = c.getBooleanOr("r", false);
             seats.add(s);
         }
         if (seats.isEmpty()) phase = OPEN;

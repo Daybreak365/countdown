@@ -921,12 +921,27 @@ public class PokerBlockEntity extends BlockEntity implements ChipHolder {
 
     // ------------------------------------------------------------------ 진행
 
+    /** 서버가 다시 켜졌으면 모두 접속이 끊긴 것이다: 돌아올 때까지 이만큼은 자리를 비운 것으로 치지 않는다. */
+    private static final int BACK_TICKS = 600;
+    private boolean reloaded;
+    private long waitUntil = Long.MIN_VALUE;
+
+    /** 접속이 끊긴 사람이라 기다리지 않아도 되는지. */
+    private boolean gone(ServerPlayer owner, long now) {
+        return owner == null && now >= waitUntil;
+    }
+
     public static void serverTick(Level world, BlockPos pos, BlockState state, PokerBlockEntity be) {
         if (world instanceof ServerLevel sl) be.tick(sl);
     }
 
     private void tick(ServerLevel sl) {
         long now = sl.getGameTime();
+        if (reloaded) {
+            reloaded = false;
+            waitUntil = now + BACK_TICKS;
+            turnEnd = Math.max(turnEnd, waitUntil);
+        }
         switch (phase) {
             case OPEN -> {
                 if (now % 40 == 0) dropOffline();
@@ -987,7 +1002,7 @@ public class PokerBlockEntity extends BlockEntity implements ChipHolder {
                 }
                 Seat seat = seats[s];
                 ServerPlayer owner = player(seat.player);
-                if (seat.leaving || owner == null || now >= turnEnd) {
+                if (seat.leaving || gone(owner, now) || now >= turnEnd) {
                     int action = !seat.leaving && bet.canCheck(s) ? CHECK : FOLD;
                     if (owner != null && now >= turnEnd) owner.sendOverlayMessage(Component.translatable("casino.newyearcountdown.poker.timeout"));
                     bet.act(s, action == CHECK ? PokerRules.CHECK : PokerRules.FOLD, 0);
@@ -1016,7 +1031,7 @@ public class PokerBlockEntity extends BlockEntity implements ChipHolder {
             case C_DECIDE -> {
                 Seat seat = seats[casinoSeat];
                 ServerPlayer owner = player(seat.player);
-                if (seat.leaving || owner == null || now >= turnEnd) {
+                if (seat.leaving || gone(owner, now) || now >= turnEnd) {
                     if (owner != null) owner.sendOverlayMessage(Component.translatable("casino.newyearcountdown.poker.timeout_fold"));
                     casinoFolded = true;
                     seat.last = FOLD;
@@ -1309,6 +1324,7 @@ public class PokerBlockEntity extends BlockEntity implements ChipHolder {
     @Override
     protected void loadAdditional(ValueInput in) {
         super.loadAdditional(in);
+        reloaded = true;
         phase = Math.max(OPEN, Math.min(C_RUNOUT, in.getIntOr("phase", OPEN)));
         mode = in.getIntOr("mode", HOLDEM) == CASINO ? CASINO : HOLDEM;
         deadline = in.getLongOr("deadline", -1);

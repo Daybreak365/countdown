@@ -117,10 +117,11 @@ public final class DartsClient {
             aiming = null;
             return;
         }
-        boolean down = down(mc);
+        boolean down = down(mc), sneak = false;
+        while (mc.options.keyShift.consumeClick()) sneak = true;   // 누른 순간만: '웅크리기: 전환' 설정이면 눌린 채로 남아 있다
         DartsBlockEntity be = mine();
         if (aiming != null) {
-            if (be == null || !be.getBlockPos().equals(aiming) || looking(be) == null || mc.options.keyShift.isDown() || mc.gui.screen() != null) {
+            if (be == null || !be.getBlockPos().equals(aiming) || looking(be) == null || sneak || mc.gui.screen() != null) {
                 cancel(mc);
             } else if (!down) release(mc, be);
         } else if (down && !held && be != null && looking(be) != null && !onButton(be) && mc.level.getGameTime() >= be.throwAt + DartsBlockEntity.NEXT) {

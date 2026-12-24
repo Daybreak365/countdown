@@ -91,6 +91,10 @@ public class DartsBlockEntity extends MatchTableEntity {
             case DartsTable.MINUS, DartsTable.PLUS -> changeStake(p, z == DartsTable.PLUS ? 1 : -1, hit);
             case DartsTable.MODE -> {
                 if (phase != OPEN) return;
+                if (seats.size() > 1 || seats.size() == 1 && seat(p.getUUID()) == null) {
+                    p.sendOverlayMessage(Component.translatable(K + "mode_locked"));
+                    return;
+                }
                 mode = (mode + 1) % DartsRules.MODES;
                 playAt(hit, SoundEvents.UI_BUTTON_CLICK.value(), 0.35f, 1.3f);
                 sync();
@@ -148,8 +152,8 @@ public class DartsBlockEntity extends MatchTableEntity {
         if (phase != THROW || !myTurn(p.getUUID()) || now < throwAt + NEXT || !Float.isFinite(x) || !Float.isFinite(y) || !Float.isFinite(held)) return;
         if (!DartsTable.behindLine(local(p.position()))) return;
         active().late = 0;
-        // 서버가 본 시간보다 오래 겨눴다고 할 수 없다
-        double t = Math.min(held, aimAt == NEVER ? 0 : now - aimAt + 10), r = DartsRules.spread(t) * Math.sqrt(RNG.nextDouble()), a = RNG.nextDouble() * Math.PI * 2;
+        // 고리는 던지는 사람의 화면에서 움직인다: 서버가 잠깐 멈췄어도 본 그대로 던져지게 그 컴퓨터가 잰 시간을 쓴다
+        double t = Math.max(0, held), r = DartsRules.spread(t) * Math.sqrt(RNG.nextDouble()), a = RNG.nextDouble() * Math.PI * 2;
         flyX = Math.max(-1.1, Math.min(1.1, x)) + Math.cos(a) * r;
         flyY = Math.max(-1.1, Math.min(0.9, y)) + Math.sin(a) * r;
         aimAt = NEVER;

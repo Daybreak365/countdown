@@ -136,7 +136,7 @@ public class BowlBlockEntity extends MatchTableEntity {
             case BowlTable.MODE -> {
                 if (phase != OPEN) return;
                 if (seats.size() > 1 || seats.size() == 1 && seat(p.getUUID()) == null) {
-                    p.sendOverlayMessage(Component.translatable("casino.newyearcountdown.bowl.mode_locked"));
+                    p.sendOverlayMessage(Component.translatable(K + "mode_locked"));
                     return;
                 }
                 mode = (mode + 1) % BowlRules.FRAMES.length;

@@ -122,7 +122,8 @@ public class SouvenirItem extends Item {
                     return InteractionResult.FAIL;
                 }
                 user.getCooldowns().addCooldown(getDefaultInstance(), cd);
-                return InteractionResult.SUCCESS;
+                // 마지막 봉투를 뜯으면 나온 칩이 손의 빈칸에 들어올 수 있다: 손에 든 것을 그대로 둔다
+                return InteractionResult.SUCCESS.heldItemTransformedTo(user.getItemInHand(hand));
             }
         }
     }

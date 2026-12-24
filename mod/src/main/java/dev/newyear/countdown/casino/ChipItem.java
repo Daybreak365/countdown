@@ -70,7 +70,8 @@ public class ChipItem extends Item {
             ChipGuide.send(sp, ChipGuide.SPLIT, tier);
         }
         world.playSound(null, player.getX(), player.getY(), player.getZ(), Casino.CHIP, SoundSource.PLAYERS, 0.6f, 1.15f + world.getRandom().nextFloat() * 0.2f);
-        return InteractionResult.SUCCESS;
+        // 마지막 칩을 바꿨으면 새 칩이 손의 빈칸에 들어와 있다: 그대로 두게 알려 주지 않으면 손을 비우면서 지워진다
+        return InteractionResult.SUCCESS.heldItemTransformedTo(player.getItemInHand(hand));
     }
 
     @Override

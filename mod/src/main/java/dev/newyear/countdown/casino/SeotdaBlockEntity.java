@@ -665,9 +665,20 @@ public class SeotdaBlockEntity extends CasinoTableEntity {
     @Override
     public void refundAll() {
         if (!(level instanceof ServerLevel sl)) return;
+        // 다이한 사람이 두고 간 칩은 남은 사람들이 나눈다
+        long left = solo ? 0 : bets.pot;
+        int n = 0;
+        for (int i = 0; i < SeotdaTable.SEATS; i++) if (staked(i) > 0) {
+            left -= staked(i);
+            n++;
+        }
         for (int i = 0; i < SeotdaTable.SEATS; i++) {
             long v = staked(i);
-            if (v > 0) CasinoBank.credit(sl.getServer(), seats[i].player, seats[i].name, v);
+            if (v <= 0) continue;
+            long more = Math.max(0, left) / n;
+            left -= more;
+            n--;
+            CasinoBank.credit(sl.getServer(), seats[i].player, seats[i].name, v + more);
         }
         for (Seat s : seats) s.clear();
         phase = OPEN;

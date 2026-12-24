@@ -2,6 +2,7 @@ package dev.newyear.countdown.casino;
 
 import dev.newyear.countdown.ModReg;
 import dev.newyear.countdown.NewYearCountdown;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -236,7 +237,9 @@ public final class Casino {
             CasinoBank.deliverPending(handler.player);
             CasinoRescue.joined(server, handler.player.getUUID());
         });
+        ServerPlayerEvents.AFTER_RESPAWN.register((old, p, alive) -> CasinoBank.deliverPending(p));
         CasinoRescue.init();
+        CrashBlockEntity.init();
         ChipGuide.init();
         CasinoCommands.register();
         PokerPackets.register();

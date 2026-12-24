@@ -251,7 +251,21 @@ class PokerRulesTest {
             long paid = 0;
             for (long w : won) paid += w;
             assertEquals(start, inPlay + paid, "칩 보존");
-            for (int i = 0; i < n; i++) if (!b.live[i]) assertEquals(0, won[i], "폴드한 사람은 받지 않는다");
+            long most = 0;
+            for (int i = 0; i < n; i++) if (b.live[i]) most = Math.max(most, b.total[i]);
+            for (int i = 0; i < n; i++) if (!b.live[i]) assertEquals(Math.max(0, b.total[i] - most), won[i], "폴드한 사람은 아무도 따라오지 않은 몫만 돌려받는다");
         }
+    }
+
+    /** 가장 많이 건 사람이 일어나도, 아무도 따라오지 않은 몫은 남은 사람의 덤이 되지 않고 그 사람에게 돌아간다. */
+    @Test
+    void uncalledPartGoesBackToWhoStoodUp() {
+        long[] total = {100, 500, 0};
+        List<Pot> pots = PokerRules.pots(total, new boolean[]{true, false, false});
+        assertArrayEquals(new long[]{200, 400, 0}, PokerRules.award(pots, new int[3], 0));
+        // 셋이 할 때: 옆 팟의 마지막 사람이 일어나면 옆 팟의 칩은 낸 사람들에게
+        long[] three = {100, 300, 300};
+        long[] won = PokerRules.award(PokerRules.pots(three, new boolean[]{true, false, false}), new int[3], 0);
+        assertArrayEquals(new long[]{300, 200, 200}, won);
     }
 }

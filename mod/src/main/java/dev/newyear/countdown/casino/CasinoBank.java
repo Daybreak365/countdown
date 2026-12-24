@@ -38,11 +38,11 @@ public final class CasinoBank {
         for (int t = CasinoChips.TIERS - 1; t >= 0; t--) if (counts[t] > 0) give(p, Casino.chip(t), counts[t]);
     }
 
-    /** 주인에게 칩을 돌려준다: 접속 중이면 바로, 아니면 다음 접속 때. */
+    /** 주인에게 칩을 돌려준다: 접속 중이면 바로, 아니면 다음 접속 때. 쓰러져 있으면 되살아날 때 (쓰러진 몸의 가방에 넣으면 사라진다). */
     public static void credit(MinecraftServer server, UUID owner, String name, long value) {
         if (value <= 0) return;
         ServerPlayer p = server.getPlayerList().getPlayer(owner);
-        if (p != null) {
+        if (p != null && p.isAlive()) {
             giveValue(p, value);
             return;
         }
@@ -59,7 +59,7 @@ public final class CasinoBank {
         CasinoData data = CasinoData.get(server);
         CasinoData.Account a = data.account(p.getUUID());
         a.name = p.getGameProfile().name();
-        if (a.pending <= 0) return;
+        if (a.pending <= 0 || !p.isAlive()) return;
         long v = a.pending;
         a.pending = 0;
         data.touch();

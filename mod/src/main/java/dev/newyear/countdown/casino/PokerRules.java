@@ -242,8 +242,8 @@ public final class PokerRules {
                 // 모두 폴드한 판 (있을 수 없지만): 낸 만큼 돌려준다
                 for (int i = 0; i < total.length; i++) if (total[i] > 0) out.add(new Pot(total[i], new int[]{i}));
             } else {
-                Pot last = out.remove(out.size() - 1);
-                out.add(new Pot(last.amount() + rest, last.eligible()));
+                // 가장 많이 건 사람이 일어나 버렸다: 아무도 따라오지 않은 몫은 그 사람에게 돌아간다 (남은 사람에게 덤으로 주지 않는다)
+                for (int i = 0; i < total.length; i++) if (total[i] > prev) out.add(new Pot(total[i] - prev, new int[]{i}));
             }
         }
         return out;

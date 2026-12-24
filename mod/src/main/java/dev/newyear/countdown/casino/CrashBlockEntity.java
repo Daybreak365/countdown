@@ -4,10 +4,14 @@ import dev.newyear.countdown.ModSounds;
 import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.WeakHashMap;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.UUIDUtil;
@@ -57,6 +61,16 @@ public class CrashBlockEntity extends ZoneTableEntity {
     private boolean old;
     /** 클라이언트가 이 기계의 작은 불꽃 쇼를 달아 두는 자리. */
     public Object fx;
+
+    /** 날고 있는 불꽃들. */
+    private static final Set<CrashBlockEntity> FLYING = Collections.newSetFromMap(new WeakHashMap<>());
+
+    static void init() {
+        ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+            for (CrashBlockEntity be : List.copyOf(FLYING)) if (!be.isRemoved() && be.level != null && be.level.getServer() == server) be.stopping();
+            FLYING.clear();
+        });
+    }
 
     public CrashBlockEntity(BlockPos pos, BlockState state) {
         super(Casino.CRASH.type, pos, state);
@@ -143,6 +157,7 @@ public class CrashBlockEntity extends ZoneTableEntity {
         boolean held = repeated(p, now, 0);
         if (phase == FLY) {
             if (!held) cashOut(p, now);
+            else if (riding(p.getUUID()) && now >= flyAt) p.sendOverlayMessage(Component.translatable(K + "release"));   // 계속 누르고 있던 손: 한 번 떼야 내린다
             return;
         }
         int z = CrashTable.zone(l.x, l.y, l.z);
@@ -191,6 +206,8 @@ public class CrashBlockEntity extends ZoneTableEntity {
 
     @Override
     protected void tick(ServerLevel sl, long now) {
+        FLYING.remove(this);
+        if (phase == FLY) FLYING.add(this);
         if (old) {
             old = false;
             if (phase == FLY) {
@@ -252,6 +269,24 @@ public class CrashBlockEntity extends ZoneTableEntity {
         playAt(at, ModSounds.FW_BURST_NEAR, tier == 0 ? 0.35f : 0.6f, tier == 0 ? 1.8f : 1.35f - tier * 0.08f);
         if (tier >= 2) playAt(at, ModSounds.FW_CRACKLE, 0.6f, 1.1f);
         sync();
+    }
+
+    /** 서버가 꺼진다: 날고 있던 사람은 지금 배수로 내려 준다 (다시 켜지면 돌아오기 전에 터져 버린다). */
+    void stopping() {
+        if (phase != FLY || level == null) return;
+        long now = level.getGameTime(), e = Math.round(flown(now));
+        if (now < flyAt) {
+            refundAll();
+            setChanged();
+            return;
+        }
+        if (e >= end) {
+            burst(now);
+            return;
+        }
+        for (Bet b : bets) if (b.back < 0) pay(b, (int) e);
+        if (rushAt < 0) rushAt = e;
+        setChanged();
     }
 
     @Override
