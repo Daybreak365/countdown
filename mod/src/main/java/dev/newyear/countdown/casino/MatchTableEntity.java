@@ -165,10 +165,7 @@ public abstract class MatchTableEntity extends CasinoTableEntity {
         Seat s = seat(p.getUUID());
         if (s != null) seats.remove(s);
         else {
-            if (busyElsewhere(p.getUUID())) {
-                p.sendOverlayMessage(Component.translatable(K + "elsewhere"));
-                return false;
-            }
+            if (!freeUp(p)) return false;
             if (seats.size() >= maxSeats()) {
                 p.sendOverlayMessage(Component.translatable(K + "full"));
                 return false;
@@ -193,7 +190,7 @@ public abstract class MatchTableEntity extends CasinoTableEntity {
     protected void start(ServerPlayer p, Vec3 hit) {
         if (phase == OVER) open();
         if (phase != OPEN) return;
-        if (seat(p.getUUID()) == null && !toggle(p, hit)) return;
+        if (seat(p.getUUID()) == null ? !toggle(p, hit) : !freeUp(p)) return;
         if (seats.removeIf(s -> !present(s.id) || busyElsewhere(s.id))) sync();
         Seat me = seat(p.getUUID());
         if (me == null) return;
@@ -203,9 +200,9 @@ public abstract class MatchTableEntity extends CasinoTableEntity {
         }
         // 앞 판을 하고 남아 있는 사람에게는 판돈을 다시 낼지 물어본다
         for (Seat s : seats) if (s.rest) {
-            p.sendOverlayMessage(Component.translatable(K + "wait_again", s.name));
+            p.sendOverlayMessage(Component.translatableWithFallback(K + "wait_again", "%s님이 시작을 누르면 다시 시작합니다", s.name));
             ServerPlayer q = player(s.id);
-            q.sendOverlayMessage(Component.translatable(K + "again", me.name, stakeText()));
+            q.sendOverlayMessage(Component.translatableWithFallback(K + "again", "%s님이 한 판 더 하자고 합니다 · %s · 하려면 시작을 누르세요", me.name, stakeText()));
             notify(q, SoundEvents.NOTE_BLOCK_CHIME.value(), 0.5f, 1.4f);
             return;
         }
@@ -239,13 +236,29 @@ public abstract class MatchTableEntity extends CasinoTableEntity {
         return stake() == 0 ? Component.translatable(K + "free") : Component.translatable(K + "stake", CasinoChips.format(stake()));
     }
 
-    /** 다른 기계에서 겨루는 중인지. */
-    private boolean busyElsewhere(UUID id) {
+    /** 이 사람이 겨루는 중인 다른 기계 (없으면 null). */
+    private MatchTableEntity elsewhere(UUID id) {
         for (MatchTableEntity m : LIVE.keySet()) {
             if (m == this || m.isRemoved() || m.level != level || !m.playing()) continue;
             Seat s = m.seat(id);
-            if (s != null && !s.out) return true;
+            if (s != null && !s.out) return m;
         }
+        return null;
+    }
+
+    private boolean busyElsewhere(UUID id) {
+        return elsewhere(id) != null;
+    }
+
+    /** 다른 기계에 두고 온 판이 있으면: 혼자 하던 판은 그냥 접고, 사람과 겨루던 판이면 막고 false. */
+    private boolean freeUp(ServerPlayer p) {
+        MatchTableEntity m = elsewhere(p.getUUID());
+        if (m == null) return true;
+        if (m.solo()) {
+            m.forfeit(m.seat(p.getUUID()), level.getGameTime());
+            return true;
+        }
+        p.sendOverlayMessage(Component.translatableWithFallback(K + "elsewhere", "다른 기계에서 하던 판을 먼저 끝내세요"));
         return false;
     }
 
@@ -333,7 +346,7 @@ public abstract class MatchTableEntity extends CasinoTableEntity {
         }
         if (late && !anyone && !solo()) {
             // 모두 함께 자리를 떴다 (다 같이 불꽃을 보러 갔다): 앞자리 사람만 지지 않게 판을 물린다
-            for (Seat s : seats) if (player(s.id) != null) player(s.id).sendSystemMessage(Component.translatable(K + "all_left").withStyle(ChatFormatting.GRAY));
+            for (Seat s : seats) if (player(s.id) != null) player(s.id).sendSystemMessage(Component.translatableWithFallback(K + "all_left", "모두 자리를 비워 판을 물렸습니다. 낸 칩은 돌려드렸습니다").withStyle(ChatFormatting.GRAY));
             refundAll();
             sync();
             return;

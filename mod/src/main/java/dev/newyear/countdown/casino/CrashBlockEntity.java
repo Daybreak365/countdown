@@ -157,7 +157,7 @@ public class CrashBlockEntity extends ZoneTableEntity {
         boolean held = repeated(p, now, 0);
         if (phase == FLY) {
             if (!held) cashOut(p, now);
-            else if (riding(p.getUUID()) && now >= flyAt) p.sendOverlayMessage(Component.translatable(K + "release"));   // 계속 누르고 있던 손: 한 번 떼야 내린다
+            else if (riding(p.getUUID()) && now >= flyAt) p.sendOverlayMessage(Component.translatableWithFallback(K + "release", "손을 뗐다가 다시 누르면 내립니다"));   // 계속 누르고 있던 손: 한 번 떼야 내린다
             return;
         }
         int z = CrashTable.zone(l.x, l.y, l.z);
