@@ -65,6 +65,7 @@ public class DecorSeat extends Entity {
             e.discard();
             return false;
         }
+        if (def.id.equals("newspaper_seat")) world.playSound(null, pos, net.minecraft.sounds.SoundEvents.BOOK_PAGE_TURN, net.minecraft.sounds.SoundSource.BLOCKS, 0.9f, 0.75f);   // 바스락
         return true;
     }
 

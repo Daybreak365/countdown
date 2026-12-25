@@ -117,7 +117,7 @@ def draw(id):
 
 
 VIEW = {"tower_clock": (12, 8), "arched_window": (18, 10), "arched_doorway": (22, 10), "roof_spire": (15, 12), "tree_topper": (18, 8), "curtain_lights": (12, 6), "snowflake_light": (10, 6), "giant_bow": (14, 8), "mirror": (16, 8), "casino_leaderboard": (16, 8), "balcony_swag": (12, 6), "decorative_statue": (35, 14),
-        "ceiling_panel": (210, -38), "luminous_skylight": (210, -38), "sloped_roof": (215, 28), "gallery_bracket": (232, 8), "gallery_fascia": (205, 12), "facade_moulding": (212, 14), "icicles": (200, 8), "balcony_railing": (205, 14), "grand_stair": (215, 28), "card_shoe": (215, 30), "classical_column": (205, 16)}
+        "ceiling_panel": (210, -38), "luminous_skylight": (210, -38), "sloped_roof": (215, 28), "gallery_bracket": (232, 8), "gallery_fascia": (205, 12), "facade_moulding": (212, 14), "icicles": (200, 8), "balcony_railing": (205, 14), "grand_stair": (215, 28), "card_shoe": (215, 30), "newspaper_seat": (205, 48), "classical_column": (205, 16)}
 
 
 def make(b):

@@ -50,6 +50,10 @@ public final class Decor {
     public static final EntityType<DecorSeat> SEAT = ModReg.entity("decor_seat",
             EntityType.Builder.<DecorSeat>of(DecorSeat::new, MobCategory.MISC).sized(0.1f, 0.1f).noSummon());
 
+    /** 신문지 자리에 앉으면 흐르는 노래 (클라이언트가 튼다). */
+    public static final net.minecraft.sounds.SoundEvent NEWSPAPER_SONG = net.minecraft.core.Registry.register(net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT,
+            ModReg.id("newspaper_seat"), net.minecraft.sounds.SoundEvent.createVariableRangeEvent(ModReg.id("newspaper_seat")));
+
     public static final DecorTool TOOL = ModReg.item("decor_tool", DecorTool::new, new Item.Properties().stacksTo(1));
     public static final DecorLinkItem STRING_LIGHTS = ModReg.item("string_lights", p -> new DecorLinkItem("light_hook", "lights", p), new Item.Properties().stacksTo(1));
     public static final DecorLinkItem GARLAND = ModReg.item("pine_garland_line", p -> new DecorLinkItem("light_hook", "garland", p), new Item.Properties().stacksTo(1));

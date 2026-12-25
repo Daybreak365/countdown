@@ -1,6 +1,7 @@
 """겨울 축제 장식, 시계탑·창·문, 카지노 천장과 조각, 유리 천장·드레이프. 큰 것은 블록 엔티티 설정대로 클라이언트가 그린다."""
 import copy
 import math
+import random
 
 import numpy as np
 
@@ -231,6 +232,61 @@ for body in ("acrylic", "wood"):
         for st, y in (("false", 0), ("true", 10.2)):
             b.tile(shoe(body, n, y), {"body": body, "fill": str(n), "stand": st})
 b.tile(Mesh().lathe([(0, 5.6), (.8, 5.6), (1.4, 2), (2, 1.2), (8.4, 1.1), (9, 2.4)], "mat/brass", 12, (8, 8)).box(2.4, 9, 1.4, 13.6, 10.2, 14.6, "mat/walnut").box(2.2, 9.5, 1.2, 13.8, 9.9, 14.8, "mat/brass"), {"stand": "true"})
+
+# -------------------------------------------------------------------- 신문지 자리
+
+b = Block("newspaper_seat", "신문지 자리", "Newspaper Seat", "decor_casino", collision="none", sound="wool", map="wool", particle="mat/newspaper", props={"facing": F, "litter": B}, defaults={"facing": "north", "litter": "false"},
+          shapes=[dict(boxes=[[0, 0, 0, 16, 1.5, 16]])], seats=[[8, 0.7, 12]], items=[{"litter": "false"}, {"litter": "true"}], tip=["우클릭하면 앉습니다. 전 재산을 잃은 분께.", "앉아 있는 동안 쓸쓸한 노래가 흐릅니다."],
+          note="바닥에 까는 신문지. 앉으면 힘없이 다리를 뻗고 늘어진 자세가 되고 본인에게 노래가 들린다(가까운 사람에게는 작게). litter=true 면 빈 병·빈 깡통·구긴 신문이 함께 놓인다. 가장자리가 칸 밖으로 조금 나간다.")
+def paper(w, d, yaw, move, base, amp, seed, uv, curl=(0, 0, 0, 0), nx=12, nz=9):
+    """구겨진 종이 한 장. 앞(-z)에서 읽히게 글의 위쪽이 뒤(+z)로 간다. curl = 네 모서리가 말려 올라간 높이 (앞오른, 앞왼, 뒤오른, 뒤왼)."""
+    R, m, T = random.Random(seed), Mesh(), rot("y", yaw)
+    P, U = {}, {}
+    for i in range(nx + 1):
+        for j in range(nz + 1):
+            s, t = i / nx, j / nz
+            rim = i in (0, nx) or j in (0, nz)
+            x, z = (s - .5) * w + R.uniform(-.28, .28), (t - .5) * d + R.uniform(-.28, .28)
+            y = base + R.uniform(0, amp) * (1.25 if rim else 1) + amp * .9 * max(0, 1 - abs(s - .5) * 9)      # 가운데 접힌 자리가 솟는다
+            for c, (cs, ct) in zip(curl, ((0, 0), (1, 0), (0, 1), (1, 1))):
+                q = max(0, 1 - math.hypot((s - cs) * w, (t - ct) * d) / 5.2)
+                y += c * q * q
+            P[i, j] = T @ np.array([x, 0, z]) + np.array([move[0], y, move[1]])
+            U[i, j] = (uv[0] + (uv[2] - uv[0]) * (1 - s), uv[1] + (uv[3] - uv[1]) * (1 - t))
+    for i in range(nx):
+        for j in range(nz):
+            q = [(i, j), (i, j + 1), (i + 1, j + 1), (i + 1, j)]
+            for tri in ((q[0], q[1], q[2]), (q[0], q[2], q[3])) if (i + j) % 2 else ((q[0], q[1], q[3]), (q[1], q[2], q[3])):
+                m.poly([P[k] for k in tri], "mat/newspaper", uv=[U[k] for k in tri])
+                m.poly([P[k] for k in tri[::-1]], "mat/newspaper", uv=[U[k] for k in tri[::-1]])
+    return m
+b.tile(paper(26, 19, -4, (8, 6.6), .1, .5, 11, (0, 0, 16, 11), (1.5, 2.2, 1.0, .7), 15, 11))
+def crumple(c, r, seed):
+    """구겨서 던진 신문 뭉치."""
+    R, m = random.Random(seed), Mesh().ball((0, 0, 0), 1, "mat/newspaper", 7, 5)
+    f = {}
+    out = Mesh()
+    for p, t, l, uv, k in m.polys:
+        g = []
+        for v in p:
+            key = tuple(round(float(x), 3) for x in v)
+            f.setdefault(key, R.uniform(.72, 1.12))
+            g.append(np.asarray(c, float) + v * f[key] * r)
+        u, w = R.uniform(0, 12), R.uniform(5, 8)
+        out.poly(g, t, uv=[(u, w), (u + 1.6, w), (u + 1.6, w + 1.6), (u, w + 1.6)][:len(g)])
+    return out
+JUNK = {"litter": "true"}
+b.tile(crumple((18.2, 1.4, 7.4), 1.3, 3), JUNK).tile(crumple((-2.2, 1.2, 13.4), 1.0, 8), JUNK)
+can = Mesh().lathe([(0, 1.2), (.12, 1.28), (.9, 1.2), (1.7, 1.27), (2.5, 1.19), (2.95, 1.27), (3.0, 1.12)], "mat/iron", 12, texs=["mat/chrome", "mat/chrome", 0x8E2F2A, 0x8E2F2A, "mat/chrome", "mat/chrome"], caps=False)
+can.poly([(math.cos(a) * 1.12, .3, math.sin(a) * 1.12) for a in [-math.pi * i / 6 for i in range(12)]], 0x3A3D44)                    # 텅 빈 바닥
+for i in range(12):
+    a0, a1 = math.pi * i / 6, math.pi * (i + 1) / 6
+    can.poly([(math.cos(a0) * 1.12, .3, math.sin(a0) * 1.12), (math.cos(a1) * 1.12, .3, math.sin(a1) * 1.12), (math.cos(a1) * 1.12, 3, math.sin(a1) * 1.12), (math.cos(a0) * 1.12, 3, math.sin(a0) * 1.12)], 0x565B63)
+can.add(Mesh().lathe([(0, 1.15), (.1, 1.15)], "mat/chrome", 12), (0, 3.9, 1.35), turn=rot("x", -72))                                   # 따다 만 뚜껑
+b.tile(Mesh().add(can, (-2.4, .4, 4.6), turn=rot("z", 5) @ rot("y", 150)), JUNK)
+soju = Mesh().lathe([(0, .92), (.15, 1.02), (3.5, 1.02), (4.3, .8), (5, .42), (6.3, .36), (6.4, .44), (6.7, .44)], 0x2F7D4A, 10, texs=[0x24663B, 0x2F7D4A, 0x2F7D4A, 0x3A8F58, 0x3A8F58, 0x3A8F58, 0x24663B])
+soju.lathe([(1.0, 1.05), (2.9, 1.05)], 0xD9D6C6, 10, caps=False)
+b.tile(Mesh().add(soju, (18, 1.5, .6), turn=rot("y", 40) @ rot("x", 90)), JUNK)                                                       # 쓰러진 빈 병
 
 # -------------------------------------------------------------------- 고드름
 

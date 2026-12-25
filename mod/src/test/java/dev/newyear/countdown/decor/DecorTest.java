@@ -156,6 +156,18 @@ class DecorTest {
         assertTrue(ids.size() >= 50);
     }
 
+    /** 신문지 자리: 밟아도 걸리지 않는 바닥 자리 하나, 노래는 길어서 흘려 읽는다. */
+    @Test
+    void newspaperSeatHasItsSong() throws Exception {
+        DecorDef d = DecorDef.load().stream().filter(x -> x.id.equals("newspaper_seat")).findFirst().orElseThrow();
+        assertEquals(1, d.seats.size());
+        assertTrue(d.seats.getFirst()[1] < 2, "바닥에 앉는다");
+        assertEquals("none", d.collision);
+        JsonObject song = json(A + "sounds.json").getAsJsonObject().getAsJsonObject("newspaper_seat").getAsJsonArray("sounds").get(0).getAsJsonObject();
+        assertTrue(song.get("stream").getAsBoolean());
+        assertTrue(exists(A + "sounds/newspaper_seat.ogg"));
+    }
+
     @Test
     void everyModelTextureAndNameExists() throws Exception {
         JsonObject ko = json(A + "lang/ko_kr.json").getAsJsonObject(), en = json(A + "lang/en_us.json").getAsJsonObject();

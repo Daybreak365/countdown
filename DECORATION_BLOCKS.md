@@ -106,6 +106,7 @@
 | 카지노 | 고급 천장 패널 | `newyearcountdown:ceiling_panel` |
 | 카지노 | 조명 유리 천장 | `newyearcountdown:luminous_skylight` |
 | 카지노 | 카드 슈 장식 | `newyearcountdown:card_shoe` |
+| 카지노 | 신문지 자리 | `newyearcountdown:newspaper_seat` |
 | 크리스마스·새해 | 고드름 | `newyearcountdown:icicles` |
 
 ## 조명·네온
@@ -1842,6 +1843,23 @@
 - 연결: 없음
 - 충돌: 없음. 밝기: 0
 
+### 신문지 자리 — `newyearcountdown:newspaper_seat`
+
+- 크기: 블록 1칸, 모델 범위 (0.0, 0.0, 0.0) – (1.0, 0.09, 1.0)
+- 기준점: 놓은 칸. 놓기: 앞면이 놓는 사람을 본다
+- 방향: north, east, south, west
+- 상태 속성: `facing` = north | east | south | west (기본 north); `litter` = true | false (기본 false)
+- 블록 엔티티: 없음
+- 명령 예:
+
+  ```
+  /setblock ~ ~ ~ newyearcountdown:newspaper_seat[facing=north,litter=false]
+  ```
+- 연결: 없음
+- 충돌: 없음. 밝기: 0
+- 앉는 자리 1곳 (우클릭)
+- 주의: 바닥에 까는 신문지. 앉으면 힘없이 다리를 뻗고 늘어진 자세가 되고 본인에게 노래가 들린다(가까운 사람에게는 작게). litter=true 면 빈 병·빈 깡통·구긴 신문이 함께 놓인다. 가장자리가 칸 밖으로 조금 나간다.
+
 
 ## 크리스마스·새해
 
@@ -2199,7 +2217,7 @@
 | 키 | 이름 | 기본 | 뜻 |
 |---|---|---|---|
 | `break` | 블록 부수기 | 막음 | 막으면 좌클릭이 아예 듣지 않습니다 (금도 가지 않음) |
-| `place` | 블록 놓기 | 막음 | 블록·물·불 놓기, 괭이·도끼·뼛가루로 바꾸기 |
+| `place` | 블록 놓기 | 막음 | 블록·물·불·보트·수레 놓기, 괭이·도끼·뼛가루로 바꾸기 |
 | `change` | 자연 변화·폭발 | 막음 | 폭발, 불, 물 흐름, 눈, 성장, 피스톤, 모래 낙하, 몹, 소원이 블록을 바꾸는 일 |
 | `mobs` | 몹 스폰 | 막음 | 막으면 몬스터도 동물도 저절로 생기지 않습니다 (스포너·습격 포함). 알·명령·번식·소원으로 부른 몹과 밖에서 걸어 들어온 몹은 그대로입니다 |
 | `doors` | 문 | 허용 | 문·다락문·울타리 문 |

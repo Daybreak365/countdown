@@ -8108,6 +8108,52 @@
   ]
  },
  {
+  "id": "newspaper_seat",
+  "kind": "plain",
+  "place": "floor",
+  "tab": "decor_casino",
+  "collision": "none",
+  "sound": "wool",
+  "map": "wool",
+  "props": {
+   "facing": "facing",
+   "litter": "bool"
+  },
+  "defaults": {
+   "facing": "north",
+   "litter": "false"
+  },
+  "shapes": [
+   {
+    "boxes": [
+     [
+      0,
+      0,
+      0,
+      16,
+      1.5,
+      16
+     ]
+    ]
+   }
+  ],
+  "seats": [
+   [
+    8,
+    0.7,
+    12
+   ]
+  ],
+  "items": [
+   {
+    "litter": "false"
+   },
+   {
+    "litter": "true"
+   }
+  ]
+ },
+ {
   "id": "icicles",
   "kind": "plain",
   "place": "floor",

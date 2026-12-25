@@ -638,6 +638,75 @@ def palette():
     save("mat/palette", a)
 
 
+# ------------------------------------------------------------------ 신문지 자리
+
+def newspaper():
+    """펼친 신문 한 장 (256×176)과 아래쪽 80줄의 빈 종이. 머리기사는 읽히고 나머지는 글줄로만."""
+    from PIL import ImageFont, ImageFilter
+    S, W, H, r = 4, 256, 176, np.random.default_rng(2027)
+    font = lambda n, f="malgunbd.ttf": ImageFont.truetype(f, n * S)
+    im = Image.new("L", (W * S, 256 * S), 205)
+    d = ImageDraw.Draw(im)
+    t = lambda x, y, s, n, c=38, a="lt": d.text((x * S, y * S), s, font=font(n), fill=c, anchor=a)
+    box = lambda x0, y0, x1, y1, c: d.rectangle((x0 * S, y0 * S, x1 * S - 1, y1 * S - 1), fill=c)
+
+    def column(x, y0, y1, w=26):
+        y = y0
+        while y < y1:
+            n = int(r.integers(4, 9))
+            for i in range(n):
+                if y >= y1: break
+                end = w if i < n - 1 else w * r.uniform(0.3, 0.8)
+                q = x
+                while q < x + end - 1:            # 낱말마다 끊긴 글줄
+                    k = min(r.uniform(2.5, 7), x + end - q)
+                    box(q, y, q + k, y + 1.25, int(r.integers(92, 122)))
+                    q += k + 1.1
+                y += 2.7
+            y += 2
+    # 왼쪽 면 (x 6~122): 제호와 머리기사
+    t(6, 5, "설빛일보", 11); t(122, 9, "2027년 1월 1일", 5, 80, "rt")
+    box(6, 19, 122, 20.4, 40)
+    box(6, 24, 82, 82, 34)                    # 사람이 앉아도 가려지지 않게 왼쪽에 두 줄로
+    t(44, 39, "전 재산", 22, 226, "mm"); t(44, 66, "탕진", 25, 226, "mm")
+    t(6, 87, "“한 판만 더” 하다가…", 9.5, 48)
+    column(88, 24, 82, 34)
+    for x in (6, 36, 66, 96): column(x, 102, 168)
+    # 오른쪽 면 (x 134~250): 사진과 작은 기사들
+    box(134, 6, 250, 7.2, 60)
+    x0, y0, x1, y1 = 158, 100, 250, 170                # 원본 그림처럼 사진은 오른쪽 아래
+    g = np.linspace(150, 84, (y1 - y0) * S)[:, None].repeat((x1 - x0) * S, 1)
+    ph = Image.fromarray(g.astype(np.uint8)); e = ImageDraw.Draw(ph)
+    P = lambda pts, c: e.polygon([(a * S, b * S) for a, b in pts], fill=c)
+    P([(0, 54), (92, 50), (92, 70), (0, 70)], 62)
+    e.line([(a * S, b * S) for a, b in [(6, 9), (20, 15), (27, 10), (42, 29), (50, 24), (66, 45), (84, 58)]], fill=222, width=int(2.4 * S), joint="curve")   # 곤두박질치는 그래프
+    P([(88, 63), (79.5, 58.5), (86, 51.5)], 222)
+    P([(12, 60), (15, 42), (22, 36), (32, 37), (38, 46), (44, 60)], 30); e.ellipse([v * S for v in (24, 25, 40, 41)], fill=30)     # 고개 숙인 사람
+    P([(28, 60), (39, 43), (48, 60)], 24)
+    ph = ph.filter(ImageFilter.GaussianBlur(S * 0.5)); im.paste(ph, (x0 * S, y0 * S))
+    column(134, 100, 168, 20)
+    t(134, 12, "칩 한 개도 안 남아", 12.5)
+    box(134, 29, 250, 29.8, 90)
+    for x in (134, 164): column(x, 34, 94)
+    box(194, 34, 250, 94, 60); box(195.2, 35.2, 248.8, 92.8, 190)
+    t(222, 50, "구인", 15, 40, "mm"); t(222, 67, "설거지", 9, 60, "mm"); t(222, 80, "당일 지급", 9, 60, "mm")
+    a = np.asarray(im.resize((W, 256), Image.LANCZOS), float)
+    # 구김: 접힌 금마다 한쪽은 밝고 한쪽은 어둡다
+    y, x = np.mgrid[0:256, 0:W].astype(float)
+    k = noise(256, (64, 64), 5) * 0.05 + noise(256, (16, 32), 6) * 0.04 + r.uniform(-1, 1, (256, W)) * 0.018
+    for _ in range(46):
+        th, cx, cy, ln = r.uniform(0, math.pi), r.uniform(0, W), r.uniform(0, 256), r.uniform(18, 62)
+        u, v = (x - cx) * math.cos(th) + (y - cy) * math.sin(th), -(x - cx) * math.sin(th) + (y - cy) * math.cos(th)
+        k += np.exp(-(u / ln) ** 4) * (np.exp(-((v - 1) / 1.2) ** 2) * 0.13 - np.exp(-((v + 1.2) / 1.8) ** 2) * 0.17)
+    for at, ax in ((128, x), (88, y)): k += np.where(y < H, np.exp(-((ax - at) / 1.3) ** 2) * -0.24 + np.exp(-((ax - at - 2.6) / 1.4) ** 2) * 0.09, 0)
+    edge = np.minimum(np.minimum(x, W - 1 - x), np.where(y < H, np.minimum(y, H - 1 - y), 99))
+    stain = np.clip(noise(256, (64, 64), 9) * 1.6 - 0.35, 0, 1)[..., None]
+    ring = np.exp(-((np.hypot(x - 96, y - 128) - 17) / 1.5) ** 2)[..., None] * 0.34          # 컵 자국
+    c = a[..., None] / 205 * np.array([208, 198, 186.0]) * (1 + k[..., None]) * (1 - 0.16 * np.exp(-edge / 5))[..., None]
+    c = c * (1 - stain * np.array([0.10, 0.15, 0.26])) * (1 - ring * np.array([0.45, 0.65, 0.95]))
+    save("mat/newspaper", c)
+
+
 # ------------------------------------------------------------------ 아이템 그림
 
 def icon(name, draw):
@@ -764,6 +833,7 @@ def all():
     bulbs()
     carpets()
     walls()
+    newspaper()
     icons()
 
 

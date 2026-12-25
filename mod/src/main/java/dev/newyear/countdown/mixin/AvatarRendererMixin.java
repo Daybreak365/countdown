@@ -37,7 +37,10 @@ public abstract class AvatarRendererMixin {
             state.scoreText = null;
             return;
         }
-        if (entity instanceof net.minecraft.world.entity.player.Player player) dev.newyear.countdown.client.MatchPoses.extract(player, state);
+        if (entity instanceof net.minecraft.world.entity.player.Player player) {
+            dev.newyear.countdown.client.MatchPoses.extract(player, state);
+            dev.newyear.countdown.client.NewspaperSeat.extract(player, state);
+        }
         if (state.nameTag != null) {   // 짠: 취기 단계에 따라 이름표 색이 달라진다
             int tint = dev.newyear.countdown.client.JjanClient.nameTint(entity.getUUID());
             if (tint >= 0) state.nameTag = state.nameTag.copy().withStyle(s -> s.withColor(tint));
@@ -46,6 +49,7 @@ public abstract class AvatarRendererMixin {
         float[] off = SebaePose.cameraOffset(entity.getUUID());
         float drop = dev.newyear.countdown.client.BlackoutPose.drop(entity.getUUID());
         if (drop > 0) state.nameTagAttachment = state.nameTagAttachment.subtract(0, drop, 0);
+        if (entity instanceof net.minecraft.world.entity.player.Player seated) state.nameTagAttachment = state.nameTagAttachment.subtract(0, dev.newyear.countdown.client.NewspaperSeat.drop(seated), 0);
         if (off != null) state.nameTagAttachment = state.nameTagAttachment.subtract(0, off[0], 0);
     }
 

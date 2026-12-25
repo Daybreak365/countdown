@@ -1161,5 +1161,13 @@
         "attenuation_distance": 20
       }
     ]
+  },
+  "newspaper_seat": {
+    "sounds": [
+      {
+        "name": "newyearcountdown:newspaper_seat",
+        "stream": true
+      }
+    ]
   }
 }

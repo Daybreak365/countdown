@@ -30,7 +30,7 @@
     "key": "place",
     "name": "블록 놓기",
     "default": false,
-    "means": "블록·물·불 놓기, 괭이·도끼·뼛가루로 바꾸기"
+    "means": "블록·물·불·보트·수레 놓기, 괭이·도끼·뼛가루로 바꾸기"
    },
    {
     "key": "change",
@@ -10785,6 +10785,77 @@
    "light": "0",
    "seats": [],
    "note": ""
+  },
+  {
+   "id": "newyearcountdown:newspaper_seat",
+   "name_ko": "신문지 자리",
+   "name_en": "Newspaper Seat",
+   "category": "decor_casino",
+   "cells": [
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "model_min": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "model_max": [
+    1.0,
+    0.09,
+    1.0
+   ],
+   "placement": "floor",
+   "properties": {
+    "facing": [
+     "north",
+     "east",
+     "south",
+     "west"
+    ],
+    "litter": [
+     "true",
+     "false"
+    ]
+   },
+   "defaults": {
+    "facing": "north",
+    "litter": "false"
+   },
+   "block_entity": null,
+   "data": [],
+   "nbt_example": "",
+   "commands": [
+    "/setblock ~ ~ ~ newyearcountdown:newspaper_seat[facing=north,litter=false]"
+   ],
+   "connects": "",
+   "collision": "none",
+   "shapes": [
+    {
+     "boxes": [
+      [
+       0,
+       0,
+       0,
+       16,
+       1.5,
+       16
+      ]
+     ]
+    }
+   ],
+   "light": "0",
+   "seats": [
+    [
+     8,
+     0.7,
+     12
+    ]
+   ],
+   "note": "바닥에 까는 신문지. 앉으면 힘없이 다리를 뻗고 늘어진 자세가 되고 본인에게 노래가 들린다(가까운 사람에게는 작게). litter=true 면 빈 병·빈 깡통·구긴 신문이 함께 놓인다. 가장자리가 칸 밖으로 조금 나간다."
   },
   {
    "id": "newyearcountdown:icicles",

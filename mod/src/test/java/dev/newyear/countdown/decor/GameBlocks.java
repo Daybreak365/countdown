@@ -24,9 +24,9 @@ final class GameBlocks {
         if (ready) return;
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
-        for (Object r : new Object[]{BuiltInRegistries.BLOCK, BuiltInRegistries.ITEM, BuiltInRegistries.BLOCK_ENTITY_TYPE, BuiltInRegistries.ENTITY_TYPE}) {
+        for (Object r : new Object[]{BuiltInRegistries.BLOCK, BuiltInRegistries.ITEM, BuiltInRegistries.BLOCK_ENTITY_TYPE, BuiltInRegistries.ENTITY_TYPE, BuiltInRegistries.SOUND_EVENT}) {
             set(r, "frozen", false);
-            set(r, "unregisteredIntrusiveHolders", new IdentityHashMap<>());
+            if (r != BuiltInRegistries.SOUND_EVENT) set(r, "unregisteredIntrusiveHolders", new IdentityHashMap<>());   // 소리는 미리 만들어 둔 자리가 없는 등록부
         }
         Decor.block("grand_stair");
         ready = true;

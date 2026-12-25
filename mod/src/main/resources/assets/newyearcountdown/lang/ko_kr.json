@@ -3052,5 +3052,9 @@
   "casino.newyearcountdown.bowl.rules.4": "일찍 놓으면 오른쪽, 늦게 놓으면 왼쪽으로 빠집니다",
   "casino.newyearcountdown.bowl.rules.5": "한 프레임에 두 번까지 던집니다. 한 번에 모두 넘기면 스트라이크로 다음 두 공을, 두 번에 넘기면 스페어로 다음 한 공을 더해 받습니다",
   "casino.newyearcountdown.bowl.rules.6": "마지막 프레임에서 스트라이크나 스페어를 하면 세 번까지 던집니다",
-  "casino.newyearcountdown.bowl.rules.7": "맨 앞 핀의 살짝 옆을 휘는 공으로 노리면 스트라이크가 잘 나옵니다. 점수가 같으면 판돈을 나눕니다"
+  "casino.newyearcountdown.bowl.rules.7": "맨 앞 핀의 살짝 옆을 휘는 공으로 노리면 스트라이크가 잘 나옵니다. 점수가 같으면 판돈을 나눕니다",
+  "block.newyearcountdown.newspaper_seat": "신문지 자리",
+  "decor.newyearcountdown.tip.newspaper_seat": "우클릭하면 앉습니다. 전 재산을 잃은 분께.",
+  "decor.newyearcountdown.tip.newspaper_seat.1": "앉아 있는 동안 쓸쓸한 노래가 흐릅니다.",
+  "decor.newyearcountdown.prop.litter": "소품"
 }

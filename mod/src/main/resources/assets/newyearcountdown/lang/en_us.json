@@ -2954,5 +2954,7 @@
   "casino.newyearcountdown.bowl.rules.4": "Letting go early drifts right, late drifts left",
   "casino.newyearcountdown.bowl.rules.5": "Two balls a frame. A strike adds your next two balls, a spare your next one",
   "casino.newyearcountdown.bowl.rules.6": "A strike or spare in the last frame earns a third ball",
-  "casino.newyearcountdown.bowl.rules.7": "A hooking ball just beside the head pin strikes most often. A tie splits the pot"
+  "casino.newyearcountdown.bowl.rules.7": "A hooking ball just beside the head pin strikes most often. A tie splits the pot",
+  "block.newyearcountdown.newspaper_seat": "Newspaper Seat",
+  "decor.newyearcountdown.prop.litter": "Litter"
 }

@@ -78,6 +78,7 @@ public class NewYearCountdownClient implements ClientModInitializer {
             WishBook.clear();
             SebaePose.clear();
             BlackoutPose.clear();
+            NewspaperSeat.clear();
             PhotoBoothSession.reset();
             PhotoPose.clear();
             JjanClient.clear();
@@ -241,6 +242,7 @@ public class NewYearCountdownClient implements ClientModInitializer {
         });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             BlackoutPose.tick(client);
+            NewspaperSeat.tick(client);
             dev.newyear.countdown.client.ai.RuntimeHud.tick(client);
             CountdownTicker.tick(client);
             while (replay.consumeClick()) {
