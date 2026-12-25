@@ -17,11 +17,11 @@ import java.util.List;
 
 /**
  * 관리자 화면 (/wishai gui 또는 단축키). 소원 UI 와 같은 디자인 시스템(WishUi)을 쓴다.
- * 탭: 개요(상태·비용·킬 스위치) / 스크립트(검사기·승인·롤백·코드 편집·블록 미리보기) / 소원 / 기억(공유·삭제).
+ * 탭: 개요(상태·비용·킬 스위치) / 비용(캐시 효과·기능·시각·날짜별) / 스크립트(검사기·승인·롤백·코드 편집·블록 미리보기) / 소원 / 기억(공유·삭제).
  * 화면은 서버 응답을 그리기만 하고, 모든 동작은 서버가 권한을 확인한 뒤 실행한다.
  */
 public class AdminScreen extends Screen {
-    private enum Tab { OVERVIEW, SCRIPTS, WISHES, MEMORY }
+    private enum Tab { OVERVIEW, COST, SCRIPTS, WISHES, MEMORY }
 
     private final Hits hits = new Hits();
     private final SimpleDateFormat wishTime = new SimpleDateFormat("MM.dd HH:mm");
@@ -54,7 +54,7 @@ public class AdminScreen extends Screen {
 
     private void refresh() {
         switch (tab) {
-            case OVERVIEW -> AdminClient.request("overview");
+            case OVERVIEW, COST -> AdminClient.request("overview");
             case SCRIPTS -> {
                 AdminClient.request("scripts", "filter", AdminClient.scriptFilter);
                 if (selected != null) AdminClient.request("script", "id", selected);
@@ -143,7 +143,7 @@ public class AdminScreen extends Screen {
         }
         // 탭
         int tx = x0 + 12, ty = y0 + 21;
-        String[] names = {"개요", "스크립트", "소원", "기억"};
+        String[] names = {"개요", "비용", "스크립트", "소원", "기억"};
         for (Tab target : Tab.values()) {
             int w = WishUi.tab(g, font, names[target.ordinal()], tx, ty, tab == target, mx, my, 1f);
             hits.add(tx, ty, w, 12, () -> switchTab(target));
@@ -158,6 +158,7 @@ public class AdminScreen extends Screen {
         int top = ty + 19, bottom = y1 - 22;
         switch (tab) {
             case OVERVIEW -> drawOverview(g, mx, my, top, bottom);
+            case COST -> drawCost(g, top, bottom);
             case SCRIPTS -> drawScripts(g, mx, my, top, bottom);
             case WISHES -> drawWishes(g, mx, my, top, bottom);
             case MEMORY -> drawMemory(g, mx, my, top, bottom);
@@ -171,6 +172,64 @@ public class AdminScreen extends Screen {
         WishUi.button(g, font, "닫기", x1 - 12 - 60, y1 - 17, 60, 13, mx, my, true, WishUi.GOLD, 1f);
         hits.add(x1 - 12 - 60, y1 - 17, 60, 13, this::onClose);
         super.extractRenderState(g, mx, my, delta);
+    }
+
+    /** 줄 목록을 스크롤해 보여 준다. 예전 서버(costDetail 없음)에는 안내만 한다. */
+    private void drawCost(GuiGraphicsExtractor g, int top, int bottom) {
+        JsonObject o = AdminClient.overview;
+        if (o == null || !o.has("costDetail")) {
+            g.centeredText(font, o == null ? "서버에 묻는 중…" : "이 서버는 비용 내역을 보내지 않습니다", (x0 + x1) / 2, top + 40, WishUi.TEXT_DIM);
+            return;
+        }
+        JsonObject d = o.getAsJsonObject("costDetail");
+        List<String[]> rows = new ArrayList<>();   // {이름, 값}; 값이 없으면 제목
+        costRows(rows, "오늘", d.getAsJsonObject("today"));
+        rows.add(new String[]{"오늘 기능별·시각별"});
+        for (var e : d.getAsJsonObject("byFeature").entrySet()) rows.add(new String[]{featureKo(e.getKey()), String.format("$%.4f", e.getValue().getAsDouble())});
+        for (var e : d.getAsJsonObject("byHour").entrySet()) rows.add(new String[]{e.getKey() + "시", String.format("$%.4f", e.getValue().getAsDouble())});
+        costRows(rows, "누적 (캐시 쓰기와 비교는 이 기능을 넣은 뒤부터)", d.getAsJsonObject("lifetime"));
+        rows.add(new String[]{"지난 날"});
+        for (JsonElement el : d.getAsJsonArray("days")) {
+            JsonObject day = el.getAsJsonObject();
+            rows.add(new String[]{Json.str(day, "date"), String.format("$%.4f · 턴 %d · 적중률 %.0f%% · 순절감 %.0f%%", Json.dbl(day, "cost"), Json.lng(day, "turns"),
+                    Json.dbl(day, "hitRate") * 100, Json.dbl(day, "savedRate") * 100)});
+        }
+        listScroll = Math.min(listScroll, Math.max(0, rows.size() * 11 - (bottom - top)));
+        g.enableScissor(x0 + 8, top, x1 - 8, bottom);
+        int y = top - listScroll;
+        for (String[] r : rows) {
+            if (y > top - 11 && y < bottom) {
+                g.text(font, r[0], x0 + 14, y, r.length == 1 ? WishUi.GOLD : WishUi.TEXT_FAINT, false);
+                if (r.length > 1) g.text(font, font.plainSubstrByWidth(r[1], x1 - x0 - 150), x0 + 136, y, WishUi.TEXT, false);
+            }
+            y += 11;
+        }
+        g.disableScissor();
+    }
+
+    private static void costRows(List<String[]> rows, String title, JsonObject d) {
+        rows.add(new String[]{title});
+        rows.add(new String[]{"추정 청구 비용", String.format("$%.4f (요청 %,d · 턴 %,d)", Json.dbl(d, "cost"), Json.lng(d, "requests"), Json.lng(d, "turns"))});
+        rows.add(new String[]{"캐시가 없었다면", String.format("$%.4f → 실제 $%.4f (비교할 수 있는 요청만)", Json.dbl(d, "uncachedCost"), Json.dbl(d, "comparedCost"))});
+        rows.add(new String[]{"순절감", String.format("$%.4f (%.1f%%)", Json.dbl(d, "saved"), Json.dbl(d, "savedRate") * 100)});
+        rows.add(new String[]{"캐시 적중률", String.format("%.1f%%", Json.dbl(d, "hitRate") * 100)});
+        rows.add(new String[]{"일반 입력·캐시 읽기", String.format("%,d · %,d", Json.lng(d, "plain"), Json.lng(d, "cached"))});
+        rows.add(new String[]{"캐시 쓰기 30분·12시간", String.format("%,d · %,d", Json.lng(d, "write30m"), Json.lng(d, "write12h"))});
+        rows.add(new String[]{"출력 (추론)", String.format("%,d (%,d)", Json.lng(d, "output"), Json.lng(d, "reasoning"))});
+        rows.add(new String[]{"평균", String.format("요청 $%.4f · 소원 $%.4f · 플레이어 $%.4f", Json.dbl(d, "perRequest"), Json.dbl(d, "perWish"), Json.dbl(d, "perPlayer"))});
+    }
+
+    private static String featureKo(String k) {
+        return switch (k) {
+            case "chat" -> "소원 대화";
+            case "ui" -> "창 응답";
+            case "script" -> "스크립트가 부름";
+            case "autonomous" -> "자율 이벤트";
+            case "summary" -> "기억 요약";
+            case "image" -> "그림 생성";
+            case "embedding" -> "의미 검색";
+            default -> k;
+        };
     }
 
     private void drawOverview(GuiGraphicsExtractor g, int mx, int my, int top, int bottom) {

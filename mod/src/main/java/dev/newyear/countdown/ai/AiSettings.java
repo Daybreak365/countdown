@@ -29,6 +29,8 @@ public final class AiSettings {
         integer("maxConcurrentRequests", g, "동시 요청 수", "서버 또는 싱글플레이 월드를 다시 열어야 적용", 1, 16, true);
         integer("maxQueuedRequests", g, "대기 요청 수", "서버 또는 싱글플레이 월드를 다시 열어야 적용", 1, 500, true);
         bool("storeResponses", g, "API 응답 저장", "OpenAI 측 응답 저장 여부");
+        choice("promptCacheMode", g, "지침 캐시", "shared: 공통 지침을 모두가 함께 쓰는 캐시로 보냅니다. legacy: 예전 방식 (요청마다 지침 값을 다 냅니다)", "shared", "legacy");
+        choice("promptCacheTtl", g, "지침 캐시 수명", "30m: 30분 안에 소원이 이어지면 가장 쌉니다. 12h: 소원이 30분 넘게 자주 끊기는 날에만", "30m", "12h");
 
         g = "아이템 외형";
         bool("imageGenerationEnabled", g, "이미지 모델 사용", "커스텀 아이템 외형을 이미지 API로 생성합니다");

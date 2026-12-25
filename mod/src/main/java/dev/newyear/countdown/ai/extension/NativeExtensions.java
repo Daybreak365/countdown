@@ -43,6 +43,8 @@ public final class NativeExtensions implements AutoCloseable {
         for(String resource:resources.keySet())safeResource(resource);
         eng.state().extensions.put(d.id,d);submit(d,"COMPILING",()->compile(d));return d;
     }
+    /** 시험 프로그램이 정해져 있는지. 없으면 확장은 시험을 통과할 수 없고, 따라서 승인도 받을 수 없다. */
+    public boolean testable(){List<String> c=AiConfig.get().extensionTestCommand;return c!=null&&!c.isEmpty();}
     public JsonObject status(String owner,String id){
         Draft d=eng.state().extensions.get(id);if(d==null||owner!=null&&!owner.equals(d.owner))throw new IllegalArgumentException("Unknown extension");return new Gson().toJsonTree(d).getAsJsonObject();
     }
@@ -63,7 +65,7 @@ public final class NativeExtensions implements AutoCloseable {
     private void submit(Draft d,String state,java.util.concurrent.Callable<String> work){
         if(!busy.add(d.id))throw new IllegalArgumentException("Extension job already running");d.status=state;d.message="";eng.writeAsync();
         worker.submit(()->{String result,message="";try{result=work.call();}catch(Exception ex){result="FAILED";message=ex.getClass().getSimpleName()+": "+ex.getMessage();}finally{busy.remove(d.id);}String end=result,note=message;
-            if(eng.server().isRunning())eng.server().execute(()->{d.status=end;d.message=McUtil.clean(note,2000);eng.writeAsync();eng.notifyAdmins("확장 "+d.id+": "+end+(note.isEmpty()?"":" — "+McUtil.clean(note,180)));});});
+            if(eng.server().isRunning())eng.server().execute(()->{d.status=end;d.message=McUtil.clean(note,2000);eng.writeAsync();eng.notifyAdmins("확장 "+d.id+": "+end+(note.isEmpty()?"":" — "+McUtil.clean(note,180)));dev.newyear.countdown.ai.ui.ApprovalNotices.extension(eng,d);});});
     }
     private String compile(Draft d)throws Exception{
         Path dir=directory(d);Files.createDirectories(dir);Path source=dir.resolve(d.className.substring(d.className.lastIndexOf('.')+1)+".java");Files.writeString(source,d.source,StandardCharsets.UTF_8);Path classes=dir.resolve("classes");Files.createDirectories(classes);

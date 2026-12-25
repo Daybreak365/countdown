@@ -25,7 +25,14 @@ public final class AgentRunner {
 
     public record Request(String model, String reasoningEffort, String instructions, List<JsonObject> input,
                           JsonArray tools, JsonObject outputSchema, String schemaName, int maxRounds, int maxCalls,
-                          int maxOutputTokens, boolean store, String cacheKey, String safetyId) {}
+                          int maxOutputTokens, boolean store, String cacheKey, String safetyId, PromptCache cache) {
+        public Request(String model, String reasoningEffort, String instructions, List<JsonObject> input,
+                       JsonArray tools, JsonObject outputSchema, String schemaName, int maxRounds, int maxCalls,
+                       int maxOutputTokens, boolean store, String cacheKey, String safetyId) {
+            this(model, reasoningEffort, instructions, input, tools, outputSchema, schemaName, maxRounds, maxCalls,
+                    maxOutputTokens, store, cacheKey, safetyId, PromptCache.LEGACY);
+        }
+    }
 
     public record ToolTrace(String name, String arguments, String result, long millis) {}
 
@@ -65,8 +72,9 @@ public final class AgentRunner {
     public Result run(Request req, ToolExecutor tools, OpenAiClient.CancelToken cancel, Consumer<ApiResponse.Usage> onUsage,
                       Consumer<String> onStatus, Supplier<String> unfinishedWork, java.util.function.BooleanSupplier spendLimit) throws ApiException {
         Result result = new Result();
-        List<JsonObject> context = new ArrayList<>(req.input());
-        List<JsonObject> pending = new ArrayList<>(req.input());
+        PromptCache cache = req.cache().forModel(req.model());
+        List<JsonObject> context = firstInput(req, cache);
+        List<JsonObject> pending = new ArrayList<>(context);
         String previousId = null;
         int totalCalls = 0;
         int repairs = 0;
@@ -83,8 +91,18 @@ public final class AgentRunner {
                 context.add(nudge);
                 pending.add(nudge);
             }
-            JsonObject body = buildBody(req, req.store() && previousId != null ? pending : context, previousId, toolsAllowed);
-            ApiResponse r = client.create(body, cancel);
+            JsonObject body = buildBody(req, cache, req.store() && previousId != null ? pending : context, previousId, toolsAllowed);
+            ApiResponse r;
+            try {
+                r = client.create(body, cancel);
+            } catch (ApiException e) {
+                // 캐시 항목을 모르는 API(프록시 등): 같은 내용을 예전 방식으로 한 번 다시 보낸다
+                if (result.apiCalls > 0 || cache.mode() == PromptCache.Mode.LEGACY || !PromptCache.rejected(e, req.model())) throw e;
+                cache = PromptCache.LEGACY;
+                context = firstInput(req, cache);
+                pending = new ArrayList<>(context);
+                continue;
+            }
             result.apiCalls++;
             result.usage = result.usage.plus(r.usage);
             if (onUsage != null) onUsage.accept(r.usage);
@@ -172,10 +190,23 @@ public final class AgentRunner {
         }
     }
 
-    private JsonObject buildBody(Request req, List<JsonObject> input, String previousId, boolean toolsAllowed) {
+    /** 첫 요청의 input. 공통 지침은 여기 한 번만 들어가고, 도구 루프에서는 문맥(또는 previous_response_id)으로 이어진다. */
+    private static List<JsonObject> firstInput(Request req, PromptCache cache) {
+        List<JsonObject> in = new ArrayList<>();
+        if (cache.mode() == PromptCache.Mode.SHARED && req.instructions() != null) in.add(cache.sharedMessage(req.instructions()));
+        in.addAll(req.input());
+        return in;
+    }
+
+    private JsonObject buildBody(Request req, PromptCache cache, List<JsonObject> input, String previousId, boolean toolsAllowed) {
         JsonObject body = new JsonObject();
         body.addProperty("model", req.model());
-        if (req.instructions() != null) body.addProperty("instructions", req.instructions());
+        if (req.instructions() != null && cache.mode() != PromptCache.Mode.SHARED) body.addProperty("instructions", req.instructions());
+        if (cache.mode() == PromptCache.Mode.ONE_SHOT) {
+            JsonObject options = new JsonObject();
+            options.addProperty("mode", "explicit");   // 캐시 지점이 없으면 읽지도 쓰지도 않는다
+            body.add("prompt_cache_options", options);
+        }
         JsonArray in = new JsonArray();
         for (JsonObject o : input) in.add(o);
         body.add("input", in);

@@ -57,6 +57,10 @@ public final class AiConfig {
     public int maxOutputTokens = 16000;
     /** OpenAI 측 응답 저장 여부. false 면 추론 내용을 암호화 형태로 직접 주고받는다. */
     public boolean storeResponses = false;
+    /** 공통 지침을 캐시하는 방식: shared = 모든 플레이어가 함께 쓰는 캐시, legacy = 예전 방식(지침을 요청마다 정가로 보냄). */
+    public String promptCacheMode = "shared";
+    /** 공통 지침 캐시의 수명: 30m(읽을 때마다 연장, 쓰기 1.25배) 또는 12h(쓰기 2.5배). */
+    public String promptCacheTtl = "30m";
 
     // ---------------- 비용/한도
     /** 1M 토큰당 가격(USD). 모델 가격표에 맞게 관리자가 설정한다. modelPrices 에 없는 모델에 쓴다. */
@@ -348,6 +352,8 @@ public final class AiConfig {
         if (spiritName == null || spiritName.isBlank()) spiritName = DEFAULT_SPIRIT_NAME;
         if (extraInstructions == null) extraInstructions = "";
         if (summaryModel == null) summaryModel = "";
+        if (!"legacy".equals(promptCacheMode)) promptCacheMode = "shared";
+        if (!"12h".equals(promptCacheTtl)) promptCacheTtl = "30m";
         if (autonomyReasoningEffort == null || autonomyReasoningEffort.isBlank()) autonomyReasoningEffort = "low";
         if (modelPrices == null) modelPrices = new LinkedHashMap<>();
         modelPrices.entrySet().removeIf(e -> e.getKey() == null || e.getValue() == null || e.getValue().length < 3);
@@ -404,6 +410,8 @@ public final class AiConfig {
     /** OpenAI 표준 단가 [입력, 캐시 입력, 출력] (1M 토큰당 USD). 캐시 쓰기·긴 문맥 할증은 UsageTracker.cost 가 계산한다. */
     static final Map<String, double[]> LIST_PRICES = Map.of(
             "gpt-6.3-astra", new double[]{8.0, 0.40, 40.0},
+            "gpt-6-astra", new double[]{10.0, 1.00, 50.0},
+            "gpt-6.1-terra", new double[]{1.0, 0.05, 5.0},
             "gpt-6.2-sol", new double[]{2.0, 0.10, 10.0},
             "gpt-6.1-sol", new double[]{2.0, 0.10, 10.0});
 
@@ -421,7 +429,7 @@ public final class AiConfig {
             }
             if (best != null) return best;
         }
-        // Standard, short-context list rates (developers.openai.com/api/docs/pricing, 2026-12-21);
+        // Standard, short-context list rates (developers.openai.com/api/docs/pricing, 2026-12-25);
         // explicit administrator entries above take precedence. Dated snapshots share their model's rates.
         if (model != null) {
             for (Map.Entry<String, double[]> e : LIST_PRICES.entrySet()) {

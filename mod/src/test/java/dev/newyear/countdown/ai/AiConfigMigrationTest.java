@@ -67,4 +67,12 @@ class AiConfigMigrationTest {
         AiConfig c = migrated("{\"configVersion\":2,\"scriptMaxBlocks\":512}");
         assertEquals(512, c.scriptMaxBlocks);
     }
+
+    @Test
+    void oldConfigFilesUseTheSharedPromptCache() {
+        AiConfig c = migrated("{\"configVersion\":4,\"model\":\"gpt-6.3-astra\"}");
+        assertEquals("shared", c.promptCacheMode);
+        assertEquals("30m", c.promptCacheTtl);
+        assertEquals("legacy", migrated("{\"configVersion\":4,\"promptCacheMode\":\"legacy\"}").promptCacheMode);
+    }
 }

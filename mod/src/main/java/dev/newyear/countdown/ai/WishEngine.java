@@ -88,7 +88,8 @@ public final class WishEngine {
         semantic.load(storage.loadEmbeddings(), msg -> NewYearCountdown.LOGGER.warn("[WishAI] {}", msg));
         semantic.attach(memory);
         AiStorage.UsageFile u = storage.loadUsage();
-        if (u != null) usage.load(u.today, u.lifetime);
+        if (u != null) usage.load(u.today, u.lifetime, u.history);
+        usage.setLog(new dev.newyear.countdown.ai.usage.UsageLog(storage.dir().resolve("usage-log"), ZoneId.of("Asia/Seoul")));
         this.scripts = new ScriptManager(this);
         this.extensions = new dev.newyear.countdown.ai.extension.NativeExtensions(this, storage.dir().resolve("extensions"));
         this.ui = new UiService(this);
@@ -126,6 +127,7 @@ public final class WishEngine {
         AiConfig.clearSessionApiKey();
         WishEngine e = instance;
         if (e == null) return;
+        dev.newyear.countdown.ai.script.EntityFreeze.clear();
         e.agent.shutdown();
         e.embedWorker.shutdownNow();
         e.scripts.saveAllStates();
@@ -322,6 +324,7 @@ public final class WishEngine {
     /** 서버 틱마다 GameEvents 가 부른다. */
     public void serverTick() {
         state.engineTick++;
+        dev.newyear.countdown.ai.script.EntityFreeze.tick(state.engineTick);
         if (!state.killSwitch) {
             try {
                 scripts.tick();
@@ -371,8 +374,10 @@ public final class WishEngine {
         scripts.pruneRecords();
         wishes.prune();
         AiStorage.UsageFile uf = new AiStorage.UsageFile();
-        uf.today = usage.today();
-        uf.lifetime = usage.lifetime();
+        UsageTracker.Snapshot totals = usage.snapshot();
+        uf.today = totals.today;
+        uf.lifetime = totals.lifetime;
+        uf.history = totals.history;
         semantic.dropRemoved(memory.all());
         com.google.gson.JsonObject emb = forceEmbeddings || semantic.isDirty() ? semantic.toJson() : null;
         semantic.clearDirty();
@@ -399,6 +404,7 @@ public final class WishEngine {
         }
         ui.syncPlayer(p);
         autonomy.onJoin(p, prevSeen);
+        dev.newyear.countdown.ai.ui.ApprovalNotices.onJoin(this, p);
     }
 
     public void onLeave(ServerPlayer p) {

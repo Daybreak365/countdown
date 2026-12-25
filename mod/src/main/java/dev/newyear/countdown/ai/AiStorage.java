@@ -29,6 +29,8 @@ public final class AiStorage {
     public static final class UsageFile {
         public UsageTracker.Day today;
         public UsageTracker.Day lifetime;
+        /** 지난 날들의 합계 (오래된 것부터). 예전 파일에는 없다. */
+        public List<UsageTracker.Day> history;
     }
 
     public AiStorage(Path dir) {

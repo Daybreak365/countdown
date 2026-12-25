@@ -291,6 +291,9 @@ public final class McUtil {
             }
         }
         o.put("special", special);
+        // name 은 늘 채워져 있어서 "이름이 있으면 특별한 물건" 으로 읽은 스크립트가 재료를 모두 걸러 낸 일이 있다
+        o.put("customName", st.has(DataComponents.CUSTOM_NAME));
+        o.put("plain", st.getComponentsPatch().isEmpty());
         return o;
     }
 

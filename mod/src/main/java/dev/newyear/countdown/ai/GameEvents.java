@@ -189,6 +189,7 @@ public final class GameEvents {
 
         ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
             dev.newyear.countdown.ai.script.RuntimeState.entityLoaded(entity);
+            dev.newyear.countdown.ai.script.EntityFreeze.loaded(entity);
             ScriptManager s = scripts();
             if (s != null) s.onEntityLoad(entity);
         });

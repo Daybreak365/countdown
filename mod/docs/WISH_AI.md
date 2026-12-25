@@ -90,6 +90,7 @@ AutonomyManager: 의미 있는 사건이 생겼을 때만 AI 에게 자율 판�
 | `model` | `gpt-6.1-sol` | Responses API 모델. 인게임에서 변경 가능 |
 | `reasoningEffort` / `autonomyReasoningEffort` | `medium` / `low` | 추론 강도 |
 | `apiBase` | `https://api.openai.com/v1` | 프록시를 쓸 때만 변경 |
+| `promptCacheMode`, `promptCacheTtl` | `shared`, `30m` | 공통 지침을 보내는 방식. `shared` = 첫 developer 메시지로 보내고 끝에 캐시 지점을 둬 모든 플레이어가 함께 읽는다(GPT-5.6 이상, 다른 모델에는 저절로 예전 방식). `legacy` = 예전 방식. 수명은 `30m` 또는 `12h`. [분석](../../docs/WISH_AI_COST_ANALYSIS.md) |
 | `requestTimeoutSeconds`, `maxRetries` | 90, 3 | 요청 제한 시간·재시도 |
 | `maxConcurrentRequests`, `maxQueuedRequests` | 3, 24 | 동시 호출·대기열 |
 | `maxToolRounds`, `maxToolCallsPerTurn`, `maxOutputTokens` | 14, 48, 16000 | 한 턴의 도구 루프 한도 |
@@ -209,6 +210,7 @@ on('jump', (e) => {
 | 개요 | 켜짐/킬 스위치, 모델·키, 오늘/누적 비용·예산, 토큰(입력/캐시/출력/추론/임베딩), 응답 시간·오류율, 큐, 스크립트·소원·기억·벡터 수, 모델별 비용. 버튼: 킬 스위치(두 번 눌러 확인), 설정 다시 읽기, 저장 |
 | 스크립트 | 실행·대기 / 승인 대기 / 전체 필터. 고르면 상세(상태·이유·실행 횟수·힙 추정·엔티티·블록·충돌·계획·목표·모델·재시작 이어짐·오류·state·코드)와 동작 버튼: 승인·거부, 멈춤·일시정지·재개, 블록 롤백·**강제 롤백**, 이전 버전, **코드 편집**, **미리보기**, 월드에 표시, 삭제 |
 | 소원 | 열린 소원 목록과 취소 |
+| 비용 | 오늘·누적의 일반 입력/캐시 읽기/캐시 쓰기/출력, 적중률, 캐시가 없었을 때와 비교한 순절감(음수 가능), 요청·소원·플레이어당 평균, 기능별·시각별 비용, 지난 14일 |
 | 기억 | 세계/플레이어별 기억(의미 검색 벡터 ∿, 공유 ↔ 표시), 잊기·공유 거두기 |
 
 - **코드 편집기**: 여러 줄 편집, `Ctrl+Enter` 검증(오류 줄:칸·경고·예상 효과·블록 변경 요약), `Ctrl+S` 적용 — 새 버전이 되고 실행 중이면 state 를 지킨 채 다시 시작, 이전 버전은 기록에 남아 "이전 버전"으로 되돌릴 수 있다.
@@ -245,6 +247,7 @@ AI 의 기억(`memory.json`)과 실제 게임 상태(`state.json`, `scripts.json
 | 명령 | 설명 |
 |---|---|
 | `status` | 켜짐/킬 스위치, 모델, 키 유무, 오늘·누적 토큰(캐시·추론)/비용/예산, 평균 응답 시간, 오류율, 큐, 스크립트·소원·퀘스트·기억 수, 의미 검색 상태(벡터 수·임베딩 토큰·최근 오류) |
+| `cost` | 비용 탭과 같은 내역을 채팅·콘솔로 (지난 7일). 요청별 기록은 `월드/newyearcountdown_ai/usage-log/연-월.jsonl` — 토큰·비용·번호만, 소원 내용과 키는 없음 |
 | `disable` / `enable` | **킬 스위치**: AI 호출 차단 + 모든 스크립트 일시정지(세계 결과물은 유지) / 해제 |
 | `gui` | 관리자 화면 열기 (모드 클라이언트) |
 | `scripts [all\|플레이어]`, `script <id> [code\|stop\|rollback [force]\|preview\|suspend\|resume\|revert\|delete]` | 스크립트 검사기 (rollback = 블록까지 되돌림 — 그 사이 다른 누가 바꾼 칸은 그대로 두고 알려 준다, rollback force = 그 칸까지 되돌림(상자 등 내용물 있는 블록은 절대 안 건드림), preview = 블록 변경을 120초 동안 유령 블록으로, revert = 이전 코드 버전) |

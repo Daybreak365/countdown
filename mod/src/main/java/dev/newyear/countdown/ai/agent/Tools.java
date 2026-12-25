@@ -84,7 +84,10 @@ public final class Tools {
 
     public static JsonArray definitions() {
         JsonArray arr = new JsonArray();
+        WishEngine eng = WishEngine.get();
+        boolean natives = eng != null && eng.extensions().testable();
         for (Tool t : TOOLS.values()) {
+            if (!natives && t.name().equals("draft_extension")) continue;   // 시험할 수 없는 확장은 승인도 못 받는다
             JsonObject o = new JsonObject();
             o.addProperty("type", "function");
             o.addProperty("name", t.name);
@@ -345,13 +348,14 @@ public final class Tools {
         if (rep.approvalNeeded) {
             r.state = ScriptRecord.State.PENDING_APPROVAL;
             r.stateReason = String.join("; ", rep.approvalReasons);
-            ctx.eng.notifyAdmins("스크립트 승인 요청: " + r.id + " (" + r.name + ", " + r.ownerName + ") — " + r.stateReason
-                    + (r.preview.isEmpty() ? "" : " · 블록 " + r.preview.size() + "칸 미리보기: /wishai script " + r.id + " preview") + "  /wishai approve " + r.id);
+            int notified = dev.newyear.countdown.ai.ui.ApprovalNotices.request(ctx.eng, r);
             if (ctx.wish != null) ctx.eng.wishes().transition(ctx.wish, Wish.State.AWAITING_APPROVAL, "script needs admin approval");
             out.addProperty("activated", false);
             out.addProperty("script_id", r.id);
             out.addProperty("pending_admin_approval", true);
-            out.addProperty("hint", "An admin must approve this script. Tell the player the magic needs the stars' (admins') blessing first.");
+            out.addProperty("operators_notified_now", notified);
+            out.addProperty("hint", "An admin must approve this script. Tell the player the magic needs the stars' (admins') blessing first. "
+                    + (notified > 0 ? "The request with approve buttons is on the operator's screen now." : "No operator is online; the request is saved and shown when one joins."));
             return out;
         }
         var act = ctx.eng.scripts().activate(r, false);
@@ -362,6 +366,7 @@ public final class Tools {
             out.addProperty("hint", "The script failed when it started for real. Fix and use update_script or activate_script again.");
         } else {
             ctx.createdScripts.add(r.id);
+            if (ctx.wish != null) ctx.wish.results++;
             if (!act.log().isEmpty()) {
                 JsonArray l = new JsonArray();
                 for (String s : act.log()) l.add(s);
@@ -415,7 +420,8 @@ public final class Tools {
                     limits.addProperty("directBlocksPerTick",AiConfig.get().scriptBlocksPerTick);limits.addProperty("explosionsPerServerSecond",4);
                     limits.addProperty("explosionBudgetRefills",false);out.add("worldWorkLimits",limits);
                     out.add("events",new com.google.gson.Gson().toJsonTree(dev.newyear.countdown.ai.script.EventTypes.ALL));
-                    out.addProperty("nativeWorkflow","draft_extension -> compile -> operator isolated tests -> exact SHA-256 approval -> installed or staged restart. Never claim a compiled draft is usable.");
+                    out.addProperty("nativeWorkflow",ctx.eng.extensions().testable()?"draft_extension -> compile -> operator isolated tests -> exact SHA-256 approval -> installed or staged restart. Never claim a compiled draft is usable."
+                            :"NOT AVAILABLE on this server: native extensions cannot be tested or approved here. Build the wish with WishScript, or tell the player now that it cannot be done. Never say it is waiting for an operator.");
                     JsonArray modules=new JsonArray();for(var d:ctx.eng.state().extensions.values())if(java.util.Objects.equals(d.owner,ctx.playerUuid())||"INSTALLED".equals(d.status)||"INSTALLED_RESTART".equals(d.status)){
                         JsonObject j=new JsonObject();j.addProperty("id",d.id);j.addProperty("name",d.name);j.addProperty("status",d.status);j.addProperty("restartRequired",d.restartRequired);modules.add(j);
                     }out.add("extensions",modules);return out;
@@ -428,7 +434,7 @@ public final class Tools {
                     JsonArray out=new JsonArray();String id=str(a,"id",null);for(var d:ctx.eng.state().content.values())if(java.util.Objects.equals(d.owner,ctx.playerUuid())&&(id==null||id.equals(d.id))){JsonObject j=new com.google.gson.Gson().toJsonTree(d).getAsJsonObject();if(id==null)j.remove("code");out.add(j);}return out;});
         def("draft_extension", "Generate and compile a native Java extension asynchronously when WishScript primitives cannot express the desired mechanic. Read get_script_api topic native first. Compilation does not install or execute generated code. Operator testing and hash approval are required.",
                 "{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"},\"description\":{\"type\":\"string\"},\"class_name\":{\"type\":\"string\"},\"source\":{\"type\":\"string\"},\"resources\":{\"type\":\"object\",\"additionalProperties\":{\"type\":\"string\"}}},\"required\":[\"name\",\"class_name\",\"source\"]}",
-                (ctx,a)->{var d=ctx.eng.extensions().draft(ctx.playerUuid(),req(a,"name"),req(a,"class_name"),req(a,"source"),str(a,"description",""),a.has("resources")?a.getAsJsonObject("resources"):new JsonObject());JsonObject out=new JsonObject();out.addProperty("id",d.id);out.addProperty("status",d.status);return out;});
+                (ctx,a)->{if(!ctx.eng.extensions().testable())throw new ToolError("Native extensions are not available on this server. Use WishScript or tell the player it cannot be done.");var d=ctx.eng.extensions().draft(ctx.playerUuid(),req(a,"name"),req(a,"class_name"),req(a,"source"),str(a,"description",""),a.has("resources")?a.getAsJsonObject("resources"):new JsonObject());JsonObject out=new JsonObject();out.addProperty("id",d.id);out.addProperty("status",d.status);return out;});
         def("get_extension", "Read your native extension compile/test/install status and diagnostic output. A draft never grants native permissions.",
                 "{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\"}},\"required\":[\"id\"]}",(ctx,a)->{
                     if(ctx.playerUuid()==null)throw new ToolError("A player context is required");JsonObject out=ctx.eng.extensions().status(ctx.playerUuid(),req(a,"id"));out.remove("source");out.remove("resources");return out;});
@@ -819,6 +825,8 @@ public final class Tools {
                     r.errors = 0;
                     r.apiCalls = new ArrayList<>(rep.apiCalls);
                     var act = ctx.eng.scripts().activate(r, true);
+                    if (act.ok() && ctx.wish != null) ctx.wish.results++;
+                    out.addProperty("note", "Entities, models and HUD lines made by the previous version were removed. state survives, but handles in it may be gone: check exists() before using them.");
                     out.addProperty("updated", act.ok());
                     out.addProperty("version", r.version);
                     if (!act.ok()) out.addProperty("error", act.error());
@@ -832,6 +840,7 @@ public final class Tools {
                     if (r == null) throw new ToolError("No script with that id");
                     if (r.owner != null && ctx.playerUuid() != null && !r.owner.equals(ctx.playerUuid()) && !r.autonomous) throw new ToolError("That script belongs to another player");
                     ctx.eng.scripts().stop(r.id, ScriptRecord.State.STOPPED, McUtil.clean(str(a, "reason", "stopped by the spirit"), 200), bool(a, "rollback_blocks", false));
+                    if (ctx.wish != null) ctx.wish.results++;
                     return ok();
                 });
 
@@ -1044,6 +1053,8 @@ public final class Tools {
                     ctx.eng.wishes().transition(w, s, sum.isEmpty() ? "set by spirit" : sum);
                     JsonObject o = ok();
                     o.addProperty("state", w.state.name());
+                    if (s == Wish.State.COMPLETED && w.state == Wish.State.CLOSED) o.addProperty("note", "Recorded as closed, NOT granted: nothing was activated for this wish. Do not tell the player it was granted.");
+                    if (s == Wish.State.COMPLETED && w.state == Wish.State.AWAITING_APPROVAL) o.addProperty("note", "Still waiting for an operator's approval, so it is not completed yet.");
                     if(w.buildPlan!=null)o.add("build_plan",w.buildPlan.summary());
                     return o;
                 });

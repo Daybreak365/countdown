@@ -228,6 +228,49 @@ public final class AdminService {
         JsonObject byModel = new JsonObject();
         s.today.costByModel.forEach(byModel::addProperty);
         o.add("costByModel", byModel);
+        o.add("costDetail", costDetail(s));
+        return o;
+    }
+
+    /** 비용 탭: 오늘과 누적의 캐시 효과·평균, 기능·시각별 비용, 최근 날짜들. */
+    private static JsonObject costDetail(UsageTracker.Snapshot s) {
+        JsonObject o = new JsonObject();
+        o.add("today", costOf(s.today));
+        o.add("lifetime", costOf(s.lifetime));
+        JsonObject features = new JsonObject(), hours = new JsonObject();
+        s.today.costByFeature.entrySet().stream().sorted((a, b) -> Double.compare(b.getValue(), a.getValue())).forEach(e -> features.addProperty(e.getKey(), e.getValue()));
+        new java.util.TreeMap<>(s.today.costByHour).forEach(hours::addProperty);
+        o.add("byFeature", features);
+        o.add("byHour", hours);
+        JsonArray days = new JsonArray();
+        for (int i = s.history.size() - 1; i >= 0 && days.size() < 14; i--) {
+            JsonObject d = costOf(s.history.get(i));
+            d.addProperty("date", s.history.get(i).date);
+            days.add(d);
+        }
+        o.add("days", days);
+        return o;
+    }
+
+    private static JsonObject costOf(UsageTracker.Day d) {
+        JsonObject o = new JsonObject();
+        o.addProperty("cost", d.costUsd);
+        o.addProperty("turns", d.turns);
+        o.addProperty("requests", d.requests);
+        o.addProperty("plain", Math.max(0, d.inputTokens - d.cachedTokens - d.cacheWrite30mTokens - d.cacheWrite12hTokens));
+        o.addProperty("cached", d.cachedTokens);
+        o.addProperty("write30m", d.cacheWrite30mTokens);
+        o.addProperty("write12h", d.cacheWrite12hTokens);
+        o.addProperty("output", d.outputTokens);
+        o.addProperty("reasoning", d.reasoningTokens);
+        o.addProperty("hitRate", d.cacheHitRate());
+        o.addProperty("uncachedCost", d.uncachedCostUsd);
+        o.addProperty("comparedCost", d.comparedCostUsd);
+        o.addProperty("saved", d.savedUsd());
+        o.addProperty("savedRate", d.savedRate());
+        o.addProperty("perRequest", d.perRequest());
+        o.addProperty("perWish", d.perWish());
+        o.addProperty("perPlayer", d.perPlayer());
         return o;
     }
 

@@ -29,7 +29,8 @@ public final class ApiDocs {
             case "quest" -> table("Quest handle from quests.create / quests.get. Property: id, title.", QuestRef.DOCS);
             case "misc", "timers" -> MISC;
             case "examples" -> EXAMPLES;
-            case "native" -> NATIVE;
+            case "native" -> dev.newyear.countdown.ai.WishEngine.get() == null || dev.newyear.countdown.ai.WishEngine.get().extensions().testable() ? NATIVE
+                    : "Native extensions are NOT AVAILABLE on this server (no isolated test program, so nothing could ever be approved). Use WishScript, or tell the player honestly that it cannot be done.";
             case "runtime_examples" -> RUNTIME_EXAMPLES;
             case "textures" -> "For NEW item appearances call the AI tool generate_texture({description,pixels:16|32}) first. It generates a Minecraft-style transparent sprite through GPT Image, saves/syncs it, and returns a texture id. Use that id in give/equip/display and cooldowns.register. Never redraw it or regenerate on restart. The following procedural API remains for existing assets and simple non-item visuals:\n" + table("textures",ScriptApi.DOCS.get("textures"));
             default -> {

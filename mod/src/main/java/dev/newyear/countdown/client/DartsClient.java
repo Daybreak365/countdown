@@ -118,7 +118,8 @@ public final class DartsClient {
             return;
         }
         boolean down = down(mc), sneak = false;
-        while (mc.options.keyShift.consumeClick()) sneak = true;   // 누른 순간만: '웅크리기: 전환' 설정이면 눌린 채로 남아 있다
+        // 누른 순간만: '웅크리기: 전환' 설정이면 눌린 채로 남아 있다. 볼링·포켓볼을 하는 동안은 그쪽이 SHIFT 로 나가므로 건드리지 않는다
+        while (!MatchSession.isActive() && mc.options.keyShift.consumeClick()) sneak = true;
         DartsBlockEntity be = mine();
         if (aiming != null) {
             if (be == null || !be.getBlockPos().equals(aiming) || looking(be) == null || sneak || mc.gui.screen() != null) {

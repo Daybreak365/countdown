@@ -345,7 +345,8 @@ public final class ScriptManager {
         if(buildPlan!=null && buildPlan.pending() && rec.id.equals(buildPlan.runnerScriptId)) {buildPlan.status="PAUSED";buildPlan.reason=rec.stateReason;}
         cleanup(rec, inst, rollbackAllBlocks, end == ScriptRecord.State.STOPPED && "replaced by new version".equals(reason));
         NewYearCountdown.LOGGER.info("[WishAI] script {} ({}) -> {}: {}", rec.id, rec.name, end, reason);
-        if (rec.wishId != null) eng.wishes().checkWorkDone(rec.wishId);
+        // 새 버전으로 바꿔 끼우는 잠깐 사이에 소원이 끝난 것으로 치지 않는다
+        if (rec.wishId != null && !"replaced by new version".equals(reason)) eng.wishes().checkWorkDone(rec.wishId);
         return true;
     }
 

@@ -211,6 +211,7 @@ public final class AiCommands {
         dev.newyear.countdown.ai.extension.ExtensionCommands.register(d);
         d.register(Commands.literal("wishai").requires(dev.newyear.countdown.ai.WishEngine::canAdmin)
                 .then(Commands.literal("status").executes(AiCommands::status))
+                .then(Commands.literal("cost").executes(AiCommands::cost))
                 .then(Commands.literal("disable").executes(c -> {
                     WishEngine e = eng(c);
                     if (e == null) return 0;
@@ -415,6 +416,33 @@ public final class AiCommands {
         return 1;
     }
 
+    /** 캐시 효과와 비용 내역 (오늘 · 누적 · 지난 날). */
+    private static int cost(CommandContext<CommandSourceStack> c) {
+        WishEngine e = eng(c);
+        if (e == null) return 0;
+        UsageTracker.Snapshot s = e.usage().snapshot();
+        say(c, "§6소원 AI 비용§f (지침 캐시: " + AiConfig.get().promptCacheMode + ", " + AiConfig.get().promptCacheTtl + ")");
+        for (UsageTracker.Day d : new UsageTracker.Day[]{s.today, s.lifetime}) {
+            say(c, String.format("§e%s§f $%.4f · 요청당 $%.4f · 소원당 $%.4f · 플레이어당 $%.4f", d == s.today ? "오늘" : "누적", d.costUsd, d.perRequest(), d.perWish(), d.perPlayer()));
+            say(c, String.format("  입력 %,d = 일반 %,d + 캐시 읽기 %,d + 쓰기 30분 %,d + 12시간 %,d · 출력 %,d (추론 %,d)", d.inputTokens,
+                    Math.max(0, d.inputTokens - d.cachedTokens - d.cacheWrite30mTokens - d.cacheWrite12hTokens), d.cachedTokens, d.cacheWrite30mTokens, d.cacheWrite12hTokens, d.outputTokens, d.reasoningTokens));
+            say(c, String.format("  캐시 적중률 %.1f%% · 캐시가 없었다면 $%.4f → 실제 $%.4f (비교할 수 있는 요청만), 순절감 $%.4f (%.1f%%)", d.cacheHitRate() * 100, d.uncachedCostUsd, d.comparedCostUsd, d.savedUsd(), d.savedRate() * 100));
+        }
+        if (!s.today.costByFeature.isEmpty()) say(c, "오늘 기능별: " + dollars(s.today.costByFeature));
+        if (!s.today.costByHour.isEmpty()) say(c, "오늘 시각별: " + dollars(new java.util.TreeMap<>(s.today.costByHour)));
+        for (int i = s.history.size() - 1; i >= Math.max(0, s.history.size() - 7); i--) {
+            UsageTracker.Day d = s.history.get(i);
+            say(c, String.format("§7%s§f $%.4f · 턴 %d · 적중률 %.0f%% · 순절감 %.0f%%", d.date, d.costUsd, d.turns, d.cacheHitRate() * 100, d.savedRate() * 100));
+        }
+        return 1;
+    }
+
+    private static String dollars(java.util.Map<String, Double> m) {
+        StringBuilder sb = new StringBuilder();
+        m.forEach((k, v) -> sb.append(k).append(String.format(" $%.4f  ", v)));
+        return sb.toString();
+    }
+
     private static int cooldownInfo(CommandContext<CommandSourceStack> c) {
         WishEngine e = eng(c);
         if (e == null) return 0;
@@ -510,7 +538,7 @@ public final class AiCommands {
         String id = StringArgumentType.getString(c, "id");
         ScriptRecord r = e.state().scripts.get(id);
         if (r == null || r.state != ScriptRecord.State.PENDING_APPROVAL) { c.getSource().sendFailure(Component.literal("승인 대기 중인 스크립트가 아닙니다")); return 0; }
-        say(c, (yes ? "§a" : "") + id + ": " + e.admin().approve(r, yes, c.getSource().getTextName()));
+        say(c, (yes ? "§a" : "") + "'" + (r.abilityLabel.isEmpty() ? r.name : r.abilityLabel) + "' " + e.admin().approve(r, yes, c.getSource().getTextName()));
         return 1;
     }
 

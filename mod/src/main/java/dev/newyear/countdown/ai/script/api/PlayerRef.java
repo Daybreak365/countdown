@@ -157,7 +157,7 @@ public final class PlayerRef implements Args.Positioned {
         def("isOnGround", "() → boolean", (in, s, a) -> online(in, s).onGround());
         def("isInWater", "() → boolean", (in, s, a) -> online(in, s).isInWater());
         def("isAlive", "() → boolean", (in, s, a) -> { ServerPlayer p = onlineOrNull(in, s); return p != null && p.isAlive(); });
-        def("heldItem", "() → {id, count, name, special, data}", (in, s, a) -> McUtil.itemInfo(online(in, s).getMainHandItem()));
+        def("heldItem", "() → {id, count, name, customName, plain, special, data}. name is ALWAYS set (the normal item name); customName is true only if it was renamed; plain = ordinary item that payments.charge accepts", (in, s, a) -> McUtil.itemInfo(online(in, s).getMainHandItem()));
         def("offhandItem", "() → item info", (in, s, a) -> McUtil.itemInfo(online(in, s).getOffhandItem()));
         def("armor", "() → [head, chest, legs, feet] item infos", (in, s, a) -> {
             ServerPlayer p = online(in, s);
@@ -169,7 +169,7 @@ public final class PlayerRef implements Args.Positioned {
             }
             return arr;
         });
-        def("inventory", "() → [{slot, id, count, name, special}] non-empty slots", (in, s, a) -> {
+        def("inventory", "() → [{slot, id, count, name, customName, plain, special}] non-empty slots. name is ALWAYS set, so never use it to detect renamed items: use customName. To count payable items use plain", (in, s, a) -> {
             ServerPlayer p = online(in, s);
             JsArray arr = new JsArray();
             for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
@@ -390,6 +390,22 @@ public final class PlayerRef implements Args.Positioned {
                 return Args.posObj(b.getX(), b.getY(), b.getZ());
             }
             return null;
+        });
+        def("lookingAtEntity", "(maxDistance=8) → Entity in the crosshair (mobs, dropped items, boats…; not players, not display entities), blocked by walls, or null", (in, s, a) -> {
+            ServerPlayer p = online(in, s);
+            double reach = Math.max(1, Math.min(32, Args.num(a, 0, 8)));
+            var hit = p.pick(reach, 1f, false);
+            Vec3 eye = p.getEyePosition(), end = hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS ? eye.add(p.getLookAngle().scale(reach)) : hit.getLocation();
+            net.minecraft.world.entity.Entity best = null;
+            double near = Double.MAX_VALUE;
+            for (var e : p.level().getEntities(p, new net.minecraft.world.phys.AABB(eye, end).inflate(1), x -> x.isAlive() && !(x instanceof net.minecraft.world.entity.player.Player)
+                    && !(x instanceof net.minecraft.world.entity.Display) && !x.isPassengerOfSameVehicle(p))) {
+                // 떨어진 아이템은 아주 작으므로 조금 넉넉하게 맞춰 준다
+                var box = e.getBoundingBox().inflate(e instanceof net.minecraft.world.entity.item.ItemEntity ? 0.25 : e.getPickRadius());
+                double d = box.contains(eye) ? 0 : box.clip(eye, end).map(v -> v.distanceToSqr(eye)).orElse(Double.MAX_VALUE);
+                if (d < near) { near = d; best = e; }
+            }
+            return best == null ? null : EntityRef.of(best);
         });
         def("data", "(key, value?) per-player storage inside this script's state (persists)", (in, s, a) -> {
             ScriptInstance inst = ScriptInstance.of(in);

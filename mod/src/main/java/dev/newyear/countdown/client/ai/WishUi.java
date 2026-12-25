@@ -392,7 +392,7 @@ public final class WishUi {
     }
 
     public static boolean terminalState(String state) {
-        return "COMPLETED".equals(state) || "FAILED".equals(state) || "REJECTED".equals(state) || "CANCELLED".equals(state);
+        return "COMPLETED".equals(state) || "FAILED".equals(state) || "REJECTED".equals(state) || "CANCELLED".equals(state) || "CLOSED".equals(state);
     }
 
     public static String stateKo(String state) {
@@ -409,6 +409,7 @@ public final class WishUi {
             case "FAILED" -> "이루지 못함";
             case "REJECTED" -> "거절됨";
             case "CANCELLED" -> "취소됨";
+            case "CLOSED" -> "대화로 마침";
             default -> state;
         };
     }
@@ -418,7 +419,7 @@ public final class WishUi {
         return switch (state) {
             case "COMPLETED" -> SUCCESS;
             case "FAILED", "REJECTED" -> DANGER;
-            case "CANCELLED" -> TEXT_FAINT;
+            case "CANCELLED", "CLOSED" -> TEXT_FAINT;
             case "ACTIVE" -> GOLD;
             case "AWAITING_ACCEPTANCE", "AWAITING_APPROVAL" -> WARNING;
             default -> FROST;

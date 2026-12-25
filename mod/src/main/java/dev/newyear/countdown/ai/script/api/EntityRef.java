@@ -421,6 +421,21 @@ public final class EntityRef implements Args.Positioned {
             Policy.checkRange(in,inst,new double[]{entity.getX(),entity.getY(),entity.getZ()});
             return living.hurtServer((net.minecraft.server.level.ServerLevel)entity.level(),entity.damageSources().magic(),(float)amount);
         });
+        def("freeze", "(seconds=5) stop a mob in place (no moving, attacking or exploding), 0.1..60 seconds, then it goes on by itself. Works on world mobs near the owner; respects pet ownership; not players or the ender dragon. Calling again extends it → boolean", (in, s, a) -> {
+            ScriptInstance inst = ScriptInstance.of(in);
+            EntityRef ref = self(in, s);
+            Policy.checkControl(in, inst, ref);
+            double seconds = Math.max(0.1, Math.min(60, Args.num(a, 0, 5)));
+            if (dry(in, "freeze " + ref.type + " " + seconds + "s")) return true;
+            Entity e = need(in, s);
+            if (!(e instanceof Mob m)) return false;
+            Policy.checkRange(in, inst, new double[]{e.getX(), e.getY(), e.getZ()});
+            return dev.newyear.countdown.ai.script.EntityFreeze.freeze(m, (int) Math.round(seconds * 20), WishEngine.get().tick());
+        });
+        def("item", "() → {id, count, name, customName, plain, special, data} of a dropped item entity (type 'minecraft:item'), or null for anything else", (in, s, a) -> {
+            if (self(in, s).fake) return null;
+            return need(in, s) instanceof net.minecraft.world.entity.item.ItemEntity it ? McUtil.itemInfo(it.getItem()) : null;
+        });
         def("setAI", "(enabled) only entities this script spawned", (in, s, a) -> {
             ScriptInstance inst = ScriptInstance.of(in);
             requireOwned(in, inst, self(in, s), "change AI of");
@@ -490,9 +505,10 @@ public final class EntityRef implements Args.Positioned {
             if (on) inst.rec.keptEntities.add(id);
             return true;
         });
-        def("remove", "() remove an entity this script spawned", (in, s, a) -> {
+        def("remove", "() remove an entity this script spawned → false if it is already gone (safe to call twice)", (in, s, a) -> {
             ScriptInstance inst = ScriptInstance.of(in);
             EntityRef r = self(in, s);
+            if (!owned(inst, r) && r.live() == null) return false;
             requireOwned(in, inst, r, "remove");
             if (dry(in, "remove " + r.type)) return true;
             Entity e = r.live();

@@ -111,7 +111,7 @@ public final class RuntimeConstruction {
         runner.state=ScriptRecord.State.PENDING_APPROVAL;runner.stateReason=String.join("; ",p.approvalReasons);
         p.status="WAITING_APPROVAL";p.reason=runner.stateReason;
         if(first) {
-            eng.notifyAdmins("건축 설계 승인 요청: "+runner.id+" — "+runner.stateReason+" · /wishai script "+runner.id+" preview · /wishai approve "+runner.id);
+            dev.newyear.countdown.ai.ui.ApprovalNotices.request(eng,runner);
             var wish=eng.state().wishes.get(runner.wishId);
             if(wish!=null)eng.wishes().transition(wish,Wish.State.AWAITING_APPROVAL,"saved build plan needs admin approval");
         }
@@ -133,6 +133,6 @@ public final class RuntimeConstruction {
         if(inst.rec.owner!=null){var owner=eng.player(UUID.fromString(inst.rec.owner));if(owner!=null)eng.ui().clearBlockPreview(owner,p.id);}
         Quest q=eng.state().quests.get(p.questId);
         if(q!=null && q.objective(p.buildObjective)!=null) eng.quests().progress(q.id,p.buildObjective,q.objective(p.buildObjective).target,false);
-        eng.wishes().completeFromScript(inst.rec.wishId,"수락한 설계와 좌표 그대로 건축하고 모든 블록을 확인했습니다.");
+        eng.wishes().completeFromScript(inst.rec.wishId,inst.rec.id,"수락한 설계와 좌표 그대로 건축하고 모든 블록을 확인했습니다.");
     }
 }

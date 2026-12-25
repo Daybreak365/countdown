@@ -171,7 +171,11 @@ public final class WishManager {
             reason = "quest condition tracker is not ready";
         }
         if (w.state == to || w.state.terminal()) return;
-        if(w.buildPlan!=null && w.buildPlan.unfinished() && (to==Wish.State.COMPLETED
+        if (to == Wish.State.COMPLETED) {
+            if (awaitingApproval(w)) return;   // 허락을 기다리는 마법이 있으면 끝내지 않는다 (끝내면 요청이 조용히 사라진다)
+            if (!delivered(w)) to = Wish.State.CLOSED;
+        }
+        if(w.buildPlan!=null && w.buildPlan.unfinished() && (to==Wish.State.COMPLETED || to==Wish.State.CLOSED
                 || (to==Wish.State.FAILED && w.buildPlan.requirementsMet(eng.state().quests.get(w.buildPlan.questId))))) {
             w.buildPlan.reason=reason==null ? "확정된 설계의 시공을 기다립니다." : reason;
             if(to==Wish.State.FAILED) w.buildPlan.status="WAITING_SITE";
@@ -197,6 +201,48 @@ public final class WishManager {
         if (to.terminal()) onTerminal(w, from, reason);
     }
 
+    private boolean awaitingApproval(Wish w) {
+        for (String sid : w.scriptIds) {
+            ScriptRecord r = eng.state().scripts.get(sid);
+            if (r != null && r.state == ScriptRecord.State.PENDING_APPROVAL) return true;
+        }
+        return false;
+    }
+
+    private boolean delivered(Wish w) {
+        return delivered(w, eng.state().scripts, eng.state().quests);
+    }
+
+    /** 이 소원이 플레이어에게 실제로 해 준 일이 있는지: 실행된 스크립트, 끝난 과제, 지은 건물, 고친 능력. */
+    static boolean delivered(Wish w, java.util.Map<String, ScriptRecord> scripts, java.util.Map<String, Quest> quests) {
+        if (w.results > 0 || w.buildPlan != null && w.buildPlan.status.equals("COMPLETE")) return true;
+        for (String sid : w.scriptIds) {
+            ScriptRecord r = scripts.get(sid);
+            if (r != null && (r.runs > 0 || r.state.live())) return true;
+        }
+        for (String qid : w.questIds) {
+            Quest q = quests.get(qid);
+            if (q != null && q.state == Quest.State.COMPLETED) return true;
+        }
+        return false;
+    }
+
+    /**
+     * 완료된 소원의 스크립트 중 정해진 시간까지 계속 돌아야 하는 것: 시간이 정해진 능력·장면.
+     * 과제를 지켜보는 스크립트와, 스스로 소원을 끝낸 스크립트는 할 일을 마쳤으므로 정리한다.
+     */
+    static boolean runsOn(Wish w, ScriptRecord r, java.util.Map<String, Quest> quests, String finishedBy) {
+        if (w.state != Wish.State.COMPLETED || !r.state.live() || r.durationTicks <= 0 || r.id.equals(finishedBy)) return false;
+        for (String qid : w.questIds) {
+            Quest q = quests.get(qid);
+            if (q != null && r.id.equals(q.scriptId)) return false;
+        }
+        return true;
+    }
+
+    /** 지금 wish.complete 를 부르고 있는 스크립트. */
+    private String finishing;
+
     public ServerPlayer onlineOwner(Wish w) {
         if (w.player == null) return null;
         return eng.player(UUID.fromString(w.player));
@@ -211,7 +257,7 @@ public final class WishManager {
         for (String sid : new ArrayList<>(w.scriptIds)) {
             ScriptRecord r = eng.state().scripts.get(sid);
             if (r == null || !r.state.live() && r.state != ScriptRecord.State.PENDING_APPROVAL) continue;
-            if (w.state == Wish.State.CANCELLED || !r.lasting) {
+            if (w.state == Wish.State.CANCELLED || !r.lasting && !runsOn(w, r, eng.state().quests, finishing)) {
                 eng.scripts().requestStop(sid, "wish " + w.state.name().toLowerCase());
             }
         }
@@ -242,7 +288,7 @@ public final class WishManager {
             m.text = (w.playerName == null ? "세계" : w.playerName) + "의 소원 \"" + clip(w.text, 60) + "\" → " + stateKo(w.state)
                     + (sum == null || sum.isEmpty() ? "" : ": " + clip(sum, 240));
         }
-        m.importance = w.state == Wish.State.COMPLETED ? 6 : w.state == Wish.State.CANCELLED ? 3 : 5;
+        m.importance = w.state == Wish.State.COMPLETED ? 6 : w.state == Wish.State.CANCELLED || w.state == Wish.State.CLOSED ? 3 : 5;
         for (String mid : w.memoryIds) if (!m.links.contains(mid) && m.links.size() < 4) m.links.add(mid);
         eng.memory().add(m, System.currentTimeMillis());
         if (!w.memoryIds.contains(m.id)) w.memoryIds.add(m.id);
@@ -256,6 +302,7 @@ public final class WishManager {
             case FAILED -> "이루지 못했다";
             case REJECTED -> "거절되었다";
             case CANCELLED -> "취소되었다";
+            case CLOSED -> "이루어 준 것 없이 대화로 끝났다";
             default -> s.name().toLowerCase();
         };
     }
@@ -309,12 +356,17 @@ public final class WishManager {
         }
     }
 
-    public void completeFromScript(String wishId, String summary) {
+    public void completeFromScript(String wishId, String scriptId, String summary) {
         Wish w = eng.state().wishes.get(wishId);
         if (w == null || w.state.terminal()) return;
         if (summary != null && !summary.isEmpty()) w.summary = summary;
         if(w.buildPlan!=null && w.buildPlan.status.equals("COMPLETE")) w.outcome=summary;
-        transition(w, Wish.State.COMPLETED, summary == null || summary.isEmpty() ? "fulfilled" : summary);
+        finishing = scriptId;
+        try {
+            transition(w, Wish.State.COMPLETED, summary == null || summary.isEmpty() ? "fulfilled" : summary);
+        } finally {
+            finishing = null;
+        }
         if(w.state!=Wish.State.COMPLETED) return;
         ServerPlayer p = onlineOwner(w);
         if (p != null) eng.ui().cinematic(p, "소원 성취", clip(w.text, 40), "wish", 4);

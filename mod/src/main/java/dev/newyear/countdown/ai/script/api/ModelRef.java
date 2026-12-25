@@ -182,7 +182,8 @@ public final class ModelRef implements Args.Positioned {
             need(in, s).follow = null;
             return true;
         });
-        def("remove", "() remove the whole model", (in, s, a) -> {
+        def("remove", "() remove the whole model → false if it is already gone (safe to call twice)", (in, s, a) -> {
+            if (self(in, s).spec() == null) return false;
             ScriptRecord.ModelSpec m = need(in, s);
             ScriptInstance inst = ScriptInstance.of(in);
             if (inst.dry) { inst.effect("model remove"); return true; }

@@ -52,7 +52,7 @@ public final class SelfTest {
     private final List<String> testScripts = new ArrayList<>();
     private HttpServer mock;
     private int savedCooldown, savedWishCooldown;
-    private boolean savedChips;
+    private boolean savedChips, savedDestruction;
     private final List<JsonObject> sinkB = new CopyOnWriteArrayList<>();
     private final List<JsonObject> mockRequests = new CopyOnWriteArrayList<>();
 
@@ -410,6 +410,106 @@ public final class SelfTest {
         return n;
     }
 
+    /** 실제 서버에서 있었던 소원 오류 (2026-12-25): 끝난 소원이 능력을 꺼 버림, 해 준 것 없이 완료, 사라진 모델, 재료를 못 알아봄. */
+    private void wishEndings() {
+        net.minecraft.world.entity.Mob[] cow = new net.minecraft.world.entity.Mob[1];
+        then(1, () -> {
+            ScriptRecord r = script("stale-model", "if(!script.restored)state.m=entities.model(offset(owner.pos(),3,2,0),[{block:'stone'}]);"
+                    + "on('jump',e=>{state.first=state.m.remove();state.done=true},{player:owner})", a, 1200);
+            var act = activate(r);
+            r.code += " ";
+            eng.scripts().saveState(eng.scripts().instance(r.id));
+            eng.scripts().activate(r, true);   // update_script 와 같은 길: 예전 모델은 치워지고 state 만 남는다
+            eng.scripts().emit("jump", new dev.newyear.countdown.ai.script.lang.Values.JsObject().put("player", dev.newyear.countdown.ai.script.api.PlayerRef.of(a)), dev.newyear.countdown.ai.script.ScriptManager.Ctx.player(a.getUUID()));
+            testScripts.add(r.id);
+            cow[0] = null;
+        });
+        then(5, () -> {
+            ScriptRecord r = eng.state().scripts.values().stream().filter(x -> x.name.equals("stale-model")).reduce((x, y) -> y).orElseThrow();
+            check("removing a model the update already cleaned up is not an error", Boolean.TRUE.equals(stateOf(r.id, "done"))
+                    && Boolean.FALSE.equals(stateOf(r.id, "first")) && r.errors == 0, r.lastError);
+        });
+        then(1, () -> {
+            a.getInventory().clearContent();
+            a.getInventory().add(new ItemStack(Items.SPRUCE_LOG, 64));
+            ItemStack named = new ItemStack(Items.SPRUCE_LOG, 5);
+            named.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, Component.literal("기념 원목"));
+            a.getInventory().add(named);
+            ScriptRecord r = script("plain-items", "state.n=0;for(const i of owner.inventory())if(i.id==='minecraft:spruce_log'&&i.plain&&!i.customName)state.n+=i.count;"
+                    + "state.named=owner.inventory().filter(i=>i.customName).length", a, 1200);
+            var act = activate(r);
+            check("ordinary materials are told apart from renamed ones", act.ok() && Double.valueOf(64).equals(stateOf(r.id, "n"))
+                    && Double.valueOf(1).equals(stateOf(r.id, "named")), act.ok() ? "n=" + stateOf(r.id, "n") : act.error());
+            a.getInventory().clearContent();
+        });
+        then(1, () -> {
+            ServerLevel l = a.level();
+            cow[0] = net.minecraft.world.entity.EntityTypes.COW.create(l, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+            cow[0].snapTo(a.getX() + 3, a.getY() + 30, a.getZ(), 0, 0);
+            l.addFreshEntity(cow[0]);
+            var drop = new net.minecraft.world.entity.item.ItemEntity(l, a.getX(), a.getEyeY() - 0.1, a.getZ() + 2, new ItemStack(Items.BREAD, 3));
+            drop.setNoGravity(true);
+            drop.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+            l.addFreshEntity(drop);
+            a.setYRot(0);
+            a.setXRot(0);
+            ScriptRecord r = script("freeze-look", "for(const e of entities.near(owner.pos(),40,'cow'))state.f=e.freeze(1);const d=owner.lookingAtEntity(6);state.it=d&&d.item()?d.item().count:-1", a, 1200);
+            var act = activate(r);
+            check("script freezes a world mob and sees a dropped item in the crosshair", act.ok() && Boolean.TRUE.equals(stateOf(r.id, "f"))
+                    && Double.valueOf(3).equals(stateOf(r.id, "it")) && cow[0].isNoAi(), act.ok() ? "f=" + stateOf(r.id, "f") + " item=" + stateOf(r.id, "it") : act.error());
+            drop.discard();
+        });
+        then(30, () -> {
+            check("the frozen mob goes on by itself", !cow[0].isNoAi() && !cow[0].entityTags().contains(dev.newyear.countdown.ai.script.EntityFreeze.TAG), "noAi=" + cow[0].isNoAi());
+            cow[0].addTag(dev.newyear.countdown.ai.script.EntityFreeze.TAG);
+            cow[0].setNoAi(true);
+            dev.newyear.countdown.ai.script.EntityFreeze.loaded(cow[0]);
+            check("a mob saved while frozen is released when it loads", !cow[0].isNoAi(), "");
+            cow[0].discard();
+        });
+
+        // 한 사람이 켤 수 있는 스크립트 수를 다음 시험에 남겨 둔다
+        then(1, () -> eng.state().scripts.values().stream().filter(r -> java.util.Set.of("stale-model", "plain-items", "freeze-look").contains(r.name) && r.state.live())
+                .map(r -> r.id).toList().forEach(sid -> eng.scripts().stop(sid, ScriptRecord.State.STOPPED, "test", false)));
+        String[] id = new String[1];
+        ask(id, "염력 능력 줘");
+        then(40, () -> {
+            Wish w = eng.state().wishes.get(id[0]);
+            ScriptRecord r = w == null || w.scriptIds.isEmpty() ? null : eng.state().scripts.get(w.scriptIds.getFirst());
+            check("a timed ability survives the completion of its wish", w != null && w.state == Wish.State.COMPLETED && r != null && r.state.live(),
+                    (w == null ? "no wish" : w.state.name()) + " / " + (r == null ? "no script" : r.state + " " + r.stateReason));
+            if (r != null) eng.scripts().stop(r.id, ScriptRecord.State.STOPPED, "test", false);
+        });
+        ask(id, "시간정지 능력 줘");
+        then(1, () -> {
+            Wish w = eng.state().wishes.get(id[0]);
+            check("a wish that delivered nothing is not recorded as granted", w != null && w.state == Wish.State.CLOSED, w == null ? "no wish" : w.state.name());
+            boolean offered = mockRequests.getLast().getAsJsonArray("tools").toString().contains("draft_extension");
+            check("native extensions are offered only when they can be tested", offered == eng.extensions().testable(), "offered=" + offered);
+        });
+        ask(id, "거대한 성벽 지어줘");
+        then(5, () -> {
+            Wish w = eng.state().wishes.get(id[0]);
+            ScriptRecord r = w == null || w.scriptIds.isEmpty() ? null : eng.state().scripts.get(w.scriptIds.getFirst());
+            boolean waiting = r != null && r.state == ScriptRecord.State.PENDING_APPROVAL;
+            check("completing a wish does not drop its approval request", waiting && w.state == Wish.State.AWAITING_APPROVAL,
+                    (w == null ? "no wish" : w.state.name()) + " / " + (r == null ? "no script" : r.state + " " + r.stateReason));
+            if (!waiting) return;
+            testScripts.add(r.id);
+            eng.admin().approve(r, false, "selftest");
+            check("denying ends the wish", w.state == Wish.State.REJECTED, w.state.name());
+        });
+    }
+
+    private void ask(String[] id, String text) {
+        then(1, () -> {
+            eng.wishes().playerMessage(a, "", text, "chat");
+            Wish w = eng.wishes().openWishOf(a);
+            id[0] = w == null ? null : w.id;
+        });
+        waitFor("answered: " + text, 200, () -> id[0] != null && !eng.agent().busyPlayer(a.getUUID()), () -> "requests=" + mockRequests.size());
+    }
+
     private Object stateOf(String scriptId, String key) {
         ScriptInstance inst = eng.scripts().instance(scriptId);
         return inst == null ? null : inst.state.get(key);
@@ -436,6 +536,9 @@ public final class SelfTest {
         // 가짜 플레이어는 칩이 없다
         savedChips = AiConfig.get().wishChipsEnabled;
         AiConfig.get().wishChipsEnabled = false;
+        // 남의 건축물 보호·승인 한도 시험은 파괴 허용이 꺼진 상태를 전제로 한다
+        savedDestruction = AiConfig.get().allowDestructiveWishes;
+        AiConfig.get().allowDestructiveWishes = false;
         int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
         a = FakePlayer.get(level, new GameProfile(UUID.nameUUIDFromBytes("wishai-test-a".getBytes()), "WishTestA"));
         b = FakePlayer.get(level, new GameProfile(UUID.nameUUIDFromBytes("wishai-test-b".getBytes()), "WishTestB"));
@@ -562,12 +665,13 @@ public final class SelfTest {
         // 4. 블록 정책: 빈 공간만, 임시 블록 복구
         then(1, () -> {
             BlockPos above = a.blockPosition().above(3);
+            var original = eng.server().overworld().getBlockState(above);
             ScriptRecord r = script("glass", "world.setBlock(offset(owner.blockPos(), 0, 3, 0), 'glass', {temporary: true});", a, -1);
             var res = activate(r);
             boolean placed = eng.server().overworld().getBlockState(above).is(net.minecraft.world.level.block.Blocks.GLASS);
             check("place temporary block in air", res.ok() && placed, res.error());
             eng.scripts().stop(r.id, ScriptRecord.State.STOPPED, "test", false);
-            check("temporary block reverted on stop", eng.server().overworld().getBlockState(above).isAir(), McUtil.blockId(eng.server().overworld().getBlockState(above)));
+            check("temporary block reverted on stop", eng.server().overworld().getBlockState(above) == original, McUtil.blockId(eng.server().overworld().getBlockState(above)));
             BlockPos below = a.blockPosition().below();
             boolean solid = !eng.server().overworld().getBlockState(below).isAir() && !eng.server().overworld().getBlockState(below).canBeReplaced();
             var r2 = activate(script("grief", "world.setBlock(offset(owner.blockPos(), 0, -1, 0), 'tnt');", a, -1));
@@ -711,6 +815,8 @@ public final class SelfTest {
             Wish w = eng.state().wishes.get(w2[0]);
             if (w != null) for (String sid : w.scriptIds) testScripts.add(sid);
         });
+
+        wishEndings();
 
         String[] w3 = new String[1];
         String[] draftId = new String[1];
@@ -994,6 +1100,7 @@ public final class SelfTest {
             BlockPos ground = a.blockPosition().offset(8, -1, 0);
             BlockPos plank = a.blockPosition().offset(12, 0, 0);
             level.setBlock(plank, net.minecraft.world.level.block.Blocks.OAK_PLANKS.defaultBlockState(), 3);   // 누가 지은 것
+            var groundBefore = level.getBlockState(ground);
             ScriptRecord r = script("terrain", "world.setBlock(offset(owner.blockPos(), 8, -1, 0), 'stone');", a, -1);
             var res = activate(r);
             boolean changed = level.getBlockState(ground).is(net.minecraft.world.level.block.Blocks.STONE);
@@ -1009,7 +1116,7 @@ public final class SelfTest {
             var movable = ScriptValidator.blueprint(script("movable", "world.setBlock(offset(owner.blockPos(), 12, 0, 0), 'stone');", a, -1),0);
             check("an occupied initial site does not reject a movable hologram",movable.ok && !movable.planned.isEmpty(),movable.errors.toString());
             eng.scripts().stop(r.id, ScriptRecord.State.STOPPED, "test", true);
-            check("terrain change rolls back", level.getBlockState(ground).is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK), McUtil.blockId(level.getBlockState(ground)));
+            check("terrain change rolls back", level.getBlockState(ground) == groundBefore, McUtil.blockId(level.getBlockState(ground)));
             level.setBlock(plank, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
         });
 
@@ -1029,6 +1136,7 @@ public final class SelfTest {
         });
 
         // 23. 점진적 지형 다듬기 (언덕) → world_edit_done → 롤백
+        var hillTop = new net.minecraft.world.level.block.state.BlockState[1];
         String[] hill = new String[1];
         then(1, () -> {
             ScriptRecord r = script("hill", """
@@ -1036,6 +1144,7 @@ public final class SelfTest {
                     on('world_edit_done', (e) => { if (e.id === state.e) state.done = e.placed; });
                     """, a, -1);
             hill[0] = r.id;
+            hillTop[0] = level.getBlockState(a.blockPosition().offset(0, 2, -12));
             var res = activate(r);
             check("terraform job queued", res.ok() && r.edits.size() == 1 && r.edits.get(0).total() > 20, res.error());
         });
@@ -1046,7 +1155,7 @@ public final class SelfTest {
             boolean raised = !level.getBlockState(top).isAir();
             int recorded = r.blocks.size();
             eng.scripts().stop(r.id, ScriptRecord.State.STOPPED, "test", true);
-            check("hill blocks recorded and fully rolled back", raised && recorded > 20 && level.getBlockState(top).isAir(),
+            check("hill blocks recorded and fully rolled back", raised && recorded > 20 && level.getBlockState(top) == hillTop[0],
                     "raised=" + raised + " recorded=" + recorded);
         });
 
@@ -1171,6 +1280,21 @@ public final class SelfTest {
                     "code", "ui.status(owner, 'fw', {label: '폭죽 도약'});\non('jump', (e) => { fx.firework(offset(e.player.pos(), 0, 1, 0), {colors: ['gold'], shape: 'star'}); }, {player: owner});"));
             return finalJson("2분 동안만 맛보여 주마. 영원히 갖고 싶다면 그만한 대가를 치러야 한다.", false);
         }
+        if (lastUser.contains("염력")) {
+            if (outputs.isEmpty()) return call("activate_script", obj("name", "timed-ability", "lasting", false, "duration_seconds", 600,
+                    "code", "on('jump', (e) => { state.n = 1; }, {player: owner});"));
+            if (outputs.size() == 1) return call("set_wish_state", obj("state", "completed", "summary", "염력을 10분 동안 주었다."));
+            return finalJson("10분 뒤에는 녹아 사라진단다.", false);
+        }
+        if (lastUser.contains("시간정지")) {
+            if (outputs.isEmpty()) return call("set_wish_state", obj("state", "preparing", "summary", "운영자의 승인이 필요하다."));
+            return finalJson("운영자의 시험과 승인이 필요하단다.", false);
+        }
+        if (lastUser.contains("성벽")) {
+            if (outputs.isEmpty()) return call("run_script", obj("name", "big-wall", "code", "world.sphere(offset(owner.pos(), 0, 30, 0), 8, 'glass');"));
+            if (outputs.size() == 1) return call("set_wish_state", obj("state", "completed", "summary", "성벽을 지었다."));
+            return finalJson("별들의 허락을 기다리자.", false);
+        }
         if (lastUser.contains("다이아몬드")) {
             if (outputs.isEmpty()) return call("propose_contract", obj("terms", "친구에게 아무 물건이나 하나 선물하라", "reward", "다이아몬드 16개"));
             return finalJson("계약서를 내밀겠다. 받아들이겠느냐?", true);
@@ -1249,6 +1373,7 @@ public final class SelfTest {
         AiConfig.get().perPlayerCooldownSeconds = savedCooldown;
         AiConfig.get().wishCooldownSeconds = savedWishCooldown;
         AiConfig.get().wishChipsEnabled = savedChips;
+        AiConfig.get().allowDestructiveWishes = savedDestruction;
         ServerLevel level = eng.server().overworld();
         for (int cx = -1; cx <= 1; cx++) for (int cz = -1; cz <= 1; cz++) level.setChunkForced(cx, cz, false);
         AiConfig.testApiBase = null;

@@ -6,13 +6,21 @@ import com.google.gson.JsonParser;
 import dev.newyear.countdown.ai.AiConfig;
 
 /**
- * 시스템 지시문과 최종 출력 스키마. 지시문은 매 요청 같은 문자열이라 프롬프트 캐시에 잘 맞는다
+ * 시스템 지시문과 최종 출력 스키마. 지시문은 매 요청 같은 문자열이라 모든 플레이어가 함께 쓰는 캐시에 올린다({@link PromptCache})
  * (바뀌는 정보는 모두 뒤쪽 컨텍스트 메시지에 넣는다).
  */
 public final class Prompts {
     private Prompts() {}
 
-    public static final String VERSION = "wishai-v5.11";
+    public static final String VERSION = "wishai-v5.12";
+
+    private static final String NATIVE = "If a core mechanic really needs missing engine functionality, read topic native and draft_extension with both\n"
+            + "unit and game integration assertions. A draft is pending work, never a granted ability. Explain pending work in-world.";
+    /** 시험 프로그램이 없는 서버: 확장을 만들면 아무도 승인할 수 없는 채로 플레이어만 기다리게 된다. */
+    private static final String NO_NATIVE = "Everything must be built from WishScript; there is no other engine access on this server. Combine primitives first\n"
+            + "(e.g. stopping time = entity.freeze on mobs in range; touching a dropped item = player.lookingAtEntity + entity.item).\n"
+            + "If it still cannot be done, say so plainly in this very reply and offer the closest thing you CAN do now. Never tell a player to\n"
+            + "wait for an operator unless a tool result said pending_admin_approval.";
 
     public static String instructions() {
         return instructions(AiConfig.get());
@@ -55,9 +63,8 @@ public final class Prompts {
                 claiming a key ability works. During repairs inspect active listener_count and control_bindings;
                 an ACTIVE label alone does not prove an input handler exists. Do not charge for a failed activation.
                 Publish useful reusable factories with publish_content and import their exact versions.
-                If a core mechanic really needs missing engine functionality, read topic native and draft_extension with both
-                unit and game integration assertions. A draft is pending work, never a granted ability. Don't silently replace
-                the requested idea with a generic reward merely because one API is missing. Explain pending work in-world.
+                %4$s
+                Don't silently replace the requested idea with a generic reward merely because one API is missing.
                 Validate failure cases too: repeated activation, restart, missing items, unavailable owner, consent, cooldown,
                 and cleanup when the ability ends. Do not describe an effect as working before activation succeeds.
                 %3$s
@@ -104,7 +111,8 @@ public final class Prompts {
                   Players' answers come back to you as a new turn. For time-limited puzzles a script can do it all locally with
                   ui.input(player, prompt, cb, {timeout}) + ui.timer.
                 - Use set_wish_state to track the wish lifecycle: negotiating, awaiting_acceptance, preparing, active (quest/ability running),
-                  completed (granted), rejected, failed, cancelled. A completed wish may leave a lasting ability (activate_script lasting:true).
+                  completed (granted: something real was activated; a wish that delivered nothing is recorded as closed),
+                  rejected, failed, cancelled. After completion, timed abilities keep running until their duration ends. A completed wish may leave a lasting ability (activate_script lasting:true).
                 - Abilities shown to the player should get a HUD status line (ui.status in the script) with a label and remaining time.
                 - Results can stay in the world: entities with keep:true, lasting rules, special named items (give with {name, lore, glow, data}).
                 - EVERY custom item must have an original generated appearance, even when the player did not ask for art.
@@ -246,7 +254,8 @@ public final class Prompts {
                 say = your spoken line to the player (Korean; may be empty only in autonomous turns where you choose to stay silent),
                 mood, expect_reply (true if you are waiting for the player's answer), quick_replies (0–4 short Korean reply suggestions).
                 %2$s
-                """.formatted(name, c.extraInstructions == null ? "" : c.extraInstructions,c.fulfillment().instructions(c));
+                """.formatted(name, c.extraInstructions == null ? "" : c.extraInstructions,c.fulfillment().instructions(c),
+                c.extensionTestCommand == null || c.extensionTestCommand.isEmpty() ? NO_NATIVE : NATIVE);
     }
 
     public static JsonObject outputSchema() {

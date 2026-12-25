@@ -10,10 +10,12 @@ import java.util.List;
 public final class Wish {
     public enum State {
         CREATED, ANALYZING, NEGOTIATING, AWAITING_ACCEPTANCE, AWAITING_APPROVAL, PREPARING, VALIDATING, ACTIVE,
-        COMPLETED, FAILED, REJECTED, CANCELLED;
+        COMPLETED, FAILED, REJECTED, CANCELLED,
+        /** 이루어 준 것 없이 대화로 끝남 (예전에는 이것도 COMPLETED 로 적혔다). */
+        CLOSED;
 
         public boolean terminal() {
-            return this == COMPLETED || this == FAILED || this == REJECTED || this == CANCELLED;
+            return this == COMPLETED || this == FAILED || this == REJECTED || this == CANCELLED || this == CLOSED;
         }
 
         /** 플레이어 대화가 아직 열려 있는 상태. */
@@ -67,6 +69,8 @@ public final class Wish {
     /** 오래된 대화 요약 (최근 대화만 원문으로 보낸다). */
     public String conversationSummary = "";
     public String summary = "";
+    /** 이 소원이 실제로 이루어 낸 일의 수 (켜진 스크립트, 고친 능력, 멈춘 능력). 0 이면 완료가 될 수 없다. */
+    public int results;
     public String outcome = "";
     public List<String> scriptIds = new ArrayList<>();
     public List<String> questIds = new ArrayList<>();

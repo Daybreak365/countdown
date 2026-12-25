@@ -227,7 +227,8 @@ public final class WishAgent {
         boolean autonomous = req.kind() == TurnRequest.Kind.AUTONOMOUS;
         AgentRunner.Request areq = new AgentRunner.Request(cfg.model, autonomous ? cfg.autonomyReasoningEffort : cfg.reasoningEffort,
                 Prompts.instructions(), input, Tools.definitions(), Prompts.outputSchema(), "wish_reply",
-                cfg.maxToolRounds, cfg.maxToolCallsPerTurn, cfg.maxOutputTokens, cfg.storeResponses, Prompts.VERSION, safetyId(req.player()));
+                cfg.maxToolRounds, cfg.maxToolCallsPerTurn, cfg.maxOutputTokens, cfg.storeResponses, Prompts.VERSION, safetyId(req.player()),
+                PromptCache.configured(cfg.promptCacheMode, cfg.promptCacheTtl));
 
         InFlight f = new InFlight();
         if (!turns.start(req, f)) return;
@@ -302,6 +303,9 @@ public final class WishAgent {
         AgentRunner.Result result = null;
         ApiException error = null;
         String who = req.player() == null ? null : req.player().toString();
+        var source = new dev.newyear.countdown.ai.usage.UsageLog.Source(who, req.wishId(), ctx.turnId, feature(req.kind()), areq.model(),
+                areq.reasoningEffort(), areq.cache().forModel(areq.model()).mode().name().toLowerCase(java.util.Locale.ROOT));
+        AtomicInteger calls = new AtomicInteger();
         eng.usage().inFlight++;
         try {
             if (f.cancel.isCancelled()) throw new ApiException(ApiException.Kind.CANCELLED, "cancelled before execution");
@@ -318,9 +322,8 @@ public final class WishAgent {
                         });
                     }, f.cancel,
                     u -> {
-                        double cost = eng.usage().cost(u, cfg.priceFor(areq.model()));
-                        eng.usage().recordRequest(who, u, cost, areq.model());
-                        f.spend(cost);
+                        calls.incrementAndGet();
+                        f.spend(eng.usage().record(source, u, cfg.priceFor(areq.model())));
                     },
                     toolName -> onServerAsync(() -> {
                         if (f.cancel.isCancelled() || !turns.current(req, f)) return;
@@ -342,7 +345,7 @@ public final class WishAgent {
             eng.usage().queued = pool.getQueue().size();
         }
         long latency = System.currentTimeMillis() - started;
-        eng.usage().recordTurn(who, latency, error != null, error == null ? null : error.kind.name());
+        eng.usage().recordTurn(source, calls.get(), result == null ? 0 : result.trace.size(), latency, error == null ? null : error.kind.name());
         AgentRunner.Result fr = result;
         ApiException fe = error;
         onServerAsync(() -> {
@@ -420,7 +423,7 @@ public final class WishAgent {
                 ApiResponse.Usage tokens=new ApiResponse.Usage(input,0,output,0);
                 boolean estimated=output==0;
                 double imageCost=estimated?reserve:eng.usage().cost(tokens,AiConfig.get().priceFor(model));
-                eng.usage().recordImage(ctx.playerUuid(),tokens,imageCost,model,estimated);
+                eng.usage().recordImage(new dev.newyear.countdown.ai.usage.UsageLog.Source(ctx.playerUuid(),req.wishId(),ctx.turnId,"image",model,null,null),tokens,imageCost,estimated);
                 flight.spendExtra(imageCost);
                 if (flight.cancel.isCancelled()) return Tools.err("Turn cancelled; image was not applied");
                 if (!response.has("data") || !response.get("data").isJsonArray() || response.getAsJsonArray("data").isEmpty())
@@ -578,9 +581,19 @@ public final class WishAgent {
         }
 
         if (result.trace.size() > 0) {
-            NewYearCountdown.LOGGER.info("[WishAI] turn {} done: {} api calls, {} tool calls, usage in={} cached={} out={}", ctx.turnId,
-                    result.apiCalls, result.trace.size(), result.usage.input(), result.usage.cachedInput(), result.usage.output());
+            NewYearCountdown.LOGGER.info("[WishAI] turn {} done: {} api calls, {} tool calls, usage in={} cached={} out={} written={}", ctx.turnId,
+                    result.apiCalls, result.trace.size(), result.usage.input(), result.usage.cachedInput(), result.usage.output(), result.usage.cacheWrites());
         }
+    }
+
+    /** 비용을 나눠 보는 이름. */
+    private static String feature(TurnRequest.Kind kind) {
+        return switch (kind) {
+            case PLAYER -> "chat";
+            case UI -> "ui";
+            case SCRIPT -> "script";
+            case AUTONOMOUS -> "autonomous";
+        };
     }
 
     private static String str(JsonObject j, String k) {
@@ -614,12 +627,13 @@ public final class WishAgent {
                 + "Keep names, places, promises and unresolved stories. Memories:\n" + text));
         String model = cfg.summaryModel == null || cfg.summaryModel.isBlank() ? cfg.model : cfg.summaryModel;
         AgentRunner.Request areq = new AgentRunner.Request(model, "low", "You compress game memories faithfully. Never invent facts.", input,
-                new JsonArray(), Prompts.summarySchema(), "memory_summary", 1, 0, 800, cfg.storeResponses, Prompts.VERSION + "-sum", null);
+                new JsonArray(), Prompts.summarySchema(), "memory_summary", 1, 0, 800, cfg.storeResponses, Prompts.VERSION + "-sum", null, PromptCache.ONE_SHOT);
+        var source = new dev.newyear.countdown.ai.usage.UsageLog.Source(null, null, null, "summary", model, "low", null);
         try {
             pool.execute(() -> {
                 try {
                     AgentRunner.Result r = runner.run(areq, (a, b) -> "{}", null,
-                            u -> eng.usage().recordRequest(null, u, eng.usage().cost(u, cfg.priceFor(model)), model), null);
+                            u -> eng.usage().record(source, u, cfg.priceFor(model)), null);
                     String s = r.json != null && r.json.has("summary") ? r.json.get("summary").getAsString() : r.text;
                     if (s != null && !s.isBlank()) onServerAsync(() -> onDone.accept(s));
                 } catch (ApiException e) {

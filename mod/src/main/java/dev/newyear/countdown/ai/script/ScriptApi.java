@@ -1124,10 +1124,10 @@ public final class ScriptApi {
             Wish w = inst.rec.wishId == null ? null : WishEngine.get().state().wishes.get(inst.rec.wishId);
             return w == null ? "NONE" : w.state.name();
         });
-        o.fn("complete", "(summary) mark the wish fulfilled (the script itself keeps running if it is a lasting ability)", (in, s, a) -> {
+        o.fn("complete", "(summary) mark the wish fulfilled (this script then stops unless it is lasting; other timed abilities of the wish keep running until their duration ends)", (in, s, a) -> {
             String sum = MemoryText.limit(Args.str(a, 0, ""), 300);
             if (inst.dry) { inst.effect("wish complete: " + sum); return true; }
-            if (inst.rec.wishId != null) WishEngine.get().wishes().completeFromScript(inst.rec.wishId, sum);
+            if (inst.rec.wishId != null) WishEngine.get().wishes().completeFromScript(inst.rec.wishId, inst.rec.id, sum);
             return true;
         });
         o.fn("fail", "(reason) mark the wish failed (e.g. quest deadline missed)", (in, s, a) -> {

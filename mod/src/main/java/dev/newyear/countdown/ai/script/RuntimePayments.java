@@ -15,7 +15,7 @@ public final class RuntimePayments {
         if (inst.dry && WishEngine.get() != null)
             WishEngine.get().state().payments.forEach((k,v) -> { if (Objects.equals(v.owner,inst.rec.owner)) simulated.put(k,v.copy()); });
         java.util.function.Supplier<Map<String, PaymentLedger.Receipt>> records = () -> inst.dry ? simulated : WishEngine.get().state().payments;
-        api.fn("charge", "(key, item, count) → boolean. Owner's ordinary items only. Stable key per payment; retries never charge twice. Refunded keys cannot be charged again", (in,s,a) -> {
+        api.fn("charge", "(key, item, count) → boolean. Owner's ordinary items only. It checks the inventory itself and takes nothing when there is not enough, so call it directly instead of counting items first. Stable key per payment; retries never charge twice. Refunded keys cannot be charged again", (in,s,a) -> {
             if (inst.rec.owner == null) throw in.error("Payments need a player owner");
             String key = Args.str(in,a,0,"payment key");
             if (!key.matches("[a-zA-Z0-9_.-]{1,80}")) throw in.error("Payment key must be 1..80 letters, digits, _, . or -");
