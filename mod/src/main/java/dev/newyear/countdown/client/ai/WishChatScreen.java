@@ -49,6 +49,7 @@ public class WishChatScreen extends Screen {
     private int chatTop, chatBottom;
 
     private final Hits hits = new Hits();
+    private final ModelPicker picker = new ModelPicker();
     private final SimpleDateFormat historyTime = new SimpleDateFormat("MM.dd HH:mm");
     private final long openedAt = System.currentTimeMillis();
     private Tab tab = Tab.CHAT;
@@ -242,6 +243,10 @@ public class WishChatScreen extends Screen {
     @Override
     public boolean keyPressed(KeyEvent event) {
         int k = event.key();
+        if (k == InputConstants.KEY_ESCAPE && picker.isOpen()) {
+            picker.close();
+            return true;
+        }
         if (tab == Tab.CHAT && event.isCopy() && hasSelection()) {
             copySelection();
             return true;
@@ -260,6 +265,7 @@ public class WishChatScreen extends Screen {
         }
         if (k == InputConstants.KEY_TAB) {
             tab = Tab.values()[(tab.ordinal() + 1) % Tab.values().length];
+            picker.close();
             return true;
         }
         return super.keyPressed(event);
@@ -330,6 +336,7 @@ public class WishChatScreen extends Screen {
         float t = WishUi.now();
         int slide = Math.round((1 - open) * 10);
         int py0 = y0 + slide, py1 = y1 + slide;
+        picker.layout(hits, x0, x1, py1, width, height);
         WishUi.panel(g, x0, py0, x1, py1, open);
 
         // 머리글
@@ -370,6 +377,7 @@ public class WishChatScreen extends Screen {
         }
         input.visible = tab == Tab.CHAT;
         super.extractRenderState(g, mx, my, delta);
+        picker.draw(g, font, mx, my);
     }
 
     private void closeButton(GuiGraphicsExtractor g, int mx, int my, int bottom, float open) {
@@ -408,7 +416,9 @@ public class WishChatScreen extends Screen {
         WishUi.button(g, font, "소원 취소", x0 + 16 + bw, by, bw, 14, mx, my, canCancel, WishUi.DANGER, open);
         if (canCancel) hits.add(x0 + 16 + bw, by, bw, 14, () -> AiClientState.action("cancel", AiClientState.wishId));
         closeButton(g, mx, my, bottom, open);
-        g.text(font, "Tab: 탭 전환", x0 + 24 + bw * 2, by + 3, WishUi.textAlpha(WishUi.TEXT_FAINT, open), false);
+        int px = x0 + 20 + bw * 2, room = x1 - 12 - bw - 4 - px;
+        if (AiClientState.modelChoice) picker.drawButton(g, font, hits, px, by, room, mx, my, open);
+        else g.text(font, "Tab: 탭 전환", px + 4, by + 3, WishUi.textAlpha(WishUi.TEXT_FAINT, open), false);
     }
 
     /** 대화 기록: 말풍선을 아래에서 위로 쌓고, 응답을 기다리는 동안 눈송이 세 개가 반짝인다. */

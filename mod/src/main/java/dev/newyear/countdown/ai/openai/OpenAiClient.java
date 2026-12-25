@@ -69,7 +69,14 @@ public final class OpenAiClient {
     }
 
     public ApiResponse create(JsonObject body, CancelToken cancel) throws ApiException {
-        return withRetries(body, cancel, (s, payload) -> {
+        return create(body, cancel, 0);
+    }
+
+    /** minTimeoutSeconds: 오래 생각하는 요청은 설정보다 길게 기다린다. */
+    public ApiResponse create(JsonObject body, CancelToken cancel, int minTimeoutSeconds) throws ApiException {
+        Duration atLeast = Duration.ofSeconds(minTimeoutSeconds);
+        return withRetries(body, cancel, (base, payload) -> {
+            Settings s = base.timeout().compareTo(atLeast) >= 0 ? base : new Settings(base.apiBase(), base.apiKey(), atLeast, base.maxRetries());
             JsonObject root = send(s, "/responses", payload, cancel);
             ApiResponse r = ApiResponse.parse(root);
             if ("failed".equals(r.status)) {

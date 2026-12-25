@@ -92,7 +92,7 @@ class AiSettingsTest {
         JsonObject changes = patch("model", "custom-model");
         changes.addProperty("wishCooldownSeconds", "-1");
         assertThrows(IllegalArgumentException.class, () -> AiSettings.prepare(config, changes, expected(config)));
-        assertEquals("gpt-6.1-sol", config.model);
+        assertEquals(WishModels.SOL, config.model);
         assertEquals(60, config.wishCooldownSeconds);
         assertThrows(IllegalArgumentException.class, () -> AiSettings.prepare(config, patch("autonomyEnabled", "yes"), expected(config)));
         assertThrows(IllegalArgumentException.class, () -> AiSettings.prepare(config, patch("model", "Sol please"), expected(config)));

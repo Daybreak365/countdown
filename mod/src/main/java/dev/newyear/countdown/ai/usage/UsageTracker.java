@@ -52,6 +52,9 @@ public final class UsageTracker {
         public Map<String, Double> costByWish = new HashMap<>();
         public long wishes;
         public double wishCostUsd;
+        /** 플레이어가 고른 "모델|추론 강도" 별 대답 수와 비용 (자율 이벤트·요약·그림은 뺀다). */
+        public Map<String, Long> turnsByChoice = new HashMap<>();
+        public Map<String, Double> costByChoice = new HashMap<>();
 
         /** 캐시에서 읽은 입력의 비율 (0~1). */
         public double cacheHitRate() {
@@ -111,6 +114,8 @@ public final class UsageTracker {
             d.costByWish = new HashMap<>(costByWish);
             d.wishes = wishes;
             d.wishCostUsd = wishCostUsd;
+            d.turnsByChoice = new HashMap<>(turnsByChoice);
+            d.costByChoice = new HashMap<>(costByChoice);
             return d;
         }
     }
@@ -184,6 +189,8 @@ public final class UsageTracker {
         if (d.requestsByFeature == null) d.requestsByFeature = new HashMap<>();
         if (d.costByHour == null) d.costByHour = new HashMap<>();
         if (d.costByWish == null) d.costByWish = new HashMap<>();
+        if (d.turnsByChoice == null) d.turnsByChoice = new HashMap<>();
+        if (d.costByChoice == null) d.costByChoice = new HashMap<>();
         return d;
     }
 
@@ -222,6 +229,7 @@ public final class UsageTracker {
                 d.cacheWrite12hTokens += u.cacheWrite12h();
                 d.uncachedCostUsd += uncached;
                 d.comparedCostUsd += usd;
+                if (choice(s) != null) d.costByChoice.merge(choice(s), usd, Double::sum);
             }
             attribute(s.feature(), s.wish(), usd);
         }
@@ -248,9 +256,28 @@ public final class UsageTracker {
         }
     }
 
+    private static String choice(UsageLog.Source s) {
+        return s.effort() != null && s.feature() != null && List.of("chat", "ui", "script").contains(s.feature()) ? s.model() + "|" + s.effort() : null;
+    }
+
+    static final int ENOUGH_TURNS = 5;
+
+    /** 이 "모델|추론 강도" 의 대답 하나 평균 비용: 오늘, 적으면 누적. 기록이 모자라면 -1. */
+    public synchronized double averageOf(String choice) {
+        rollover();
+        for (Day d : new Day[]{today, lifetime}) {
+            long n = d.turnsByChoice.getOrDefault(choice, 0L);
+            if (n >= ENOUGH_TURNS) return d.costByChoice.getOrDefault(choice, 0.0) / n;
+        }
+        return -1;
+    }
+
     /** 턴이 끝남: 합계와 요청별 기록. */
     public void recordTurn(UsageLog.Source s, int calls, int tools, long latencyMs, String errorKind) {
         recordTurn(s.player(), latencyMs, errorKind != null, errorKind);
+        if (calls > 0 && choice(s) != null) synchronized (this) {
+            for (Day d : new Day[]{today, lifetime}) d.turnsByChoice.merge(choice(s), 1L, Long::sum);
+        }
         UsageLog l = log;
         if (l != null) l.turn(s, calls, tools, latencyMs, errorKind);
     }

@@ -113,6 +113,13 @@ public final class AiClientState {
     /** 소원 값(칩): 켜졌는지, 한 번에 맡기는 최대, 말을 걸 최소, 보통 드는 칩 (0 = 아직 모름), 해피아워 할인(%). */
     public static boolean chipsEnabled = false;
     public static long chipHold, chipMinimum, chipTypical, chipOff;
+    /** 고를 수 있는 모델·추론 강도(서버가 싼 것부터 보낸다)와 지금 고른 번호. 옛 서버거나 꺼져 있으면 modelChoice = false. */
+    public record ModelOption(String id, String name, String note) {}
+    public static boolean modelChoice;
+    public static final List<ModelOption> models = new ArrayList<>(), efforts = new ArrayList<>();
+    public static int modelNow = -1, effortNow = -1;
+    /** 모델 × 강도 순서로 [보통 드는 칩, 최소, 맡기는 최대]. */
+    private static final List<long[]> modelPrices = new ArrayList<>();
     private static int photoUpload;
     public static boolean synced;
 
@@ -528,5 +535,47 @@ public final class AiClientState {
         chipMinimum = Json.lng(c, "min", 0);
         chipTypical = Json.lng(c, "typical", 0);
         chipOff = Json.lng(c, "off", 0);
+        applyModels(c.has("choice") ? c.getAsJsonObject("choice") : new JsonObject());
+    }
+
+    private static void applyModels(JsonObject c) {
+        models.clear();
+        efforts.clear();
+        modelPrices.clear();
+        modelChoice = false;
+        modelNow = effortNow = -1;
+        if (!Json.bool(c, "on")) return;
+        options(c.getAsJsonArray("models"), models);
+        options(c.getAsJsonArray("efforts"), efforts);
+        for (JsonElement e : c.getAsJsonArray("prices")) {
+            JsonArray p = e.getAsJsonArray();
+            modelPrices.add(new long[]{p.get(0).getAsLong(), p.get(1).getAsLong(), p.get(2).getAsLong()});
+        }
+        modelNow = indexOf(models, Json.str(c, "model"));
+        effortNow = indexOf(efforts, Json.str(c, "effort"));
+        modelChoice = modelNow >= 0 && effortNow >= 0 && modelPrices.size() == models.size() * efforts.size();
+    }
+
+    private static void options(JsonArray from, List<ModelOption> to) {
+        for (JsonElement e : from) {
+            JsonObject o = e.getAsJsonObject();
+            to.add(new ModelOption(Json.str(o, "id"), Json.str(o, "name"), Json.str(o, "note")));
+        }
+    }
+
+    private static int indexOf(List<ModelOption> list, String id) {
+        for (int i = 0; i < list.size(); i++) if (list.get(i).id().equals(id)) return i;
+        return -1;
+    }
+
+    /** what: 0 = 보통 드는 칩, 1 = 최소, 2 = 맡기는 최대. */
+    public static long price(int model, int effort, int what) {
+        return modelPrices.get(model * efforts.size() + effort)[what];
+    }
+
+    /** 고른 것을 서버에 알린다. 화면은 서버가 돌려준 값으로 바뀐다. */
+    public static void chooseModel(int model, int effort) {
+        if (!modelChoice || model == modelNow && effort == effortNow) return;
+        action("ai_choice", models.get(model).id() + "/" + efforts.get(effort).id());
     }
 }

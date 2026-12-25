@@ -149,12 +149,12 @@ class AgentRunnerTest {
         String base = start(n -> n == 1 ? new Reply(200, functionCall("give", "{\"item\":\"bread\"}"), null)
                 : new Reply(200, finalText("{\"say\":\"완료\"}"), null));
         String model = new dev.newyear.countdown.ai.AiConfig().model;
-        assertEquals("gpt-6.1-sol", model);
+        assertEquals(dev.newyear.countdown.ai.WishModels.SOL, model);
         var result = new AgentRunner(client(base)).run(request(3, model), (name, args) -> "{\"ok\":true}", null, null, null);
         assertEquals("완료", result.json.get("say").getAsString());
         assertEquals(2, requests.size());
         for (JsonObject body : requests) {
-            assertEquals("gpt-6.1-sol", body.get("model").getAsString());
+            assertEquals(dev.newyear.countdown.ai.WishModels.SOL, body.get("model").getAsString());
             assertEquals("medium", body.getAsJsonObject("reasoning").get("effort").getAsString());
         }
     }

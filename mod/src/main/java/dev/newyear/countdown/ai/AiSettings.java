@@ -17,9 +17,10 @@ public final class AiSettings {
         bool("allowDestructiveWishes", "소원 수락", "파괴 권한 허용", "요청한 건축물·컨테이너 파괴, 불·용암·폭발을 허용합니다. 소원 대가와 별개입니다");
         integer("freeTemporaryMinutes", "소원 수락", "무료 임시 능력 시간 (분)", "대가 없이 바로 주는 임시 능력·효과가 녹아 사라지기까지의 최대 시간. 영구로 가지려면 대가가 필요합니다. 대가 제한 해제 시에는 쓰지 않습니다", 1, 1440);
         String g = "모델·응답";
-        text("model", g, "대화 모델", "Sol: gpt-6.1-sol / Terra: gpt-6.1-terra. 다음 요청부터 적용", 1, 160);
-        choice("reasoningEffort", g, "대화 추론 강도", "높을수록 응답 시간과 토큰 사용량이 늘어납니다", "low", "medium", "high", "xhigh", "max", "none", "minimal");
-        choice("autonomyReasoningEffort", g, "자율 이벤트 추론", "Sol은 low~max 지원. none/minimal은 다른 모델용", "low", "medium", "high", "xhigh", "max", "none", "minimal");
+        text("model", g, "기본 대화 모델", "플레이어가 고르지 않았을 때와 자율 이벤트·기억 요약에 씁니다: gpt-6.1-terra / gpt-6.2-sol / gpt-6.3-astra(비쌈)", 1, 160);
+        choice("reasoningEffort", g, "기본 추론 강도", "플레이어가 고르지 않았을 때 씁니다. 높을수록 응답 시간과 토큰 사용량이 늘어납니다", "low", "medium", "high", "xhigh", "max", "none", "minimal");
+        bool("wishModelChoice", g, "플레이어가 모델 고르기", "소원 창에서 모델(Terra·Sol·Astra)과 추론 강도를 고릅니다. 끄면 모두 기본 대화 모델을 씁니다");
+        choice("autonomyReasoningEffort", g, "자율 이벤트 추론", "Sol·Astra는 low~max 지원. none/minimal은 다른 모델용", "low", "medium", "high", "xhigh", "max", "none", "minimal");
         text("summaryModel", g, "기억 요약 모델", "비우면 대화 모델을 사용합니다", 0, 160);
         integer("maxOutputTokens", g, "최대 출력 토큰", "추론 토큰 포함. 선택 모델의 출력 한도 이하로 설정", 256, 128000);
         integer("requestTimeoutSeconds", g, "요청 제한 시간 (초)", "요청 하나의 응답을 기다리는 시간", 10, 600);
@@ -46,8 +47,9 @@ public final class AiSettings {
         integer("perPlayerCooldownSeconds", g, "대화 간격 (초)", "같은 플레이어의 연속 메시지 간격", 0, 86400);
         bool("wishChipsEnabled", g, "소원 값을 칩으로", "대답마다 칩을 맡기고 AI가 실제로 쓴 비용만큼만 받습니다 (나머지는 돌려줌)");
         integer("wishChipsPerUsd", g, "1달러당 칩", "실제 비용 1달러 = 칩 몇 개 (다이아몬드 1개 = 칩 200개)", 1, 1_000_000);
-        integer("wishChipHold", g, "한 번에 맡기는 칩", "대답 하나의 최대 값. 이만큼 쓰면 AI가 하던 일을 마무리하고 대답합니다", 1, 10_000_000);
-        integer("wishChipMinimum", g, "최소 칩", "칩이 이만큼은 있어야 말을 걸 수 있습니다", 0, 10_000_000);
+        integer("wishChipHold", g, "한 번에 맡기는 칩", "대답 하나의 최대 값. 이만큼 쓰면 AI가 하던 일을 마무리하고 대답합니다. 비싼 모델·강도는 자동으로 더 맡깁니다", 1, 10_000_000);
+        integer("wishChipMinimum", g, "최소 칩", "칩이 이만큼은 있어야 말을 걸 수 있습니다. 비싼 모델·강도는 보통 드는 칩만큼 있어야 합니다", 0, 10_000_000);
+        number("astraChipMultiplier", g, "Astra 칩 배수", "6.3 Astra는 실제 비용의 이 배수만큼 칩을 받습니다. 1 = 실제 비용만큼. 올리면 덜 쓰게 됩니다", 1, 20);
         integer("wishItemChipsPerHour", g, "소원이 주는 칩 재료 (시간당)", "한 사람이 소원으로 한 시간에 받는 원목·철·금·다이아몬드·네더라이트의 칩 값. 소원 하나가 약 210칩", 0, 10_000_000);
         integer("wishCooldownSeconds", g, "새 소원 간격 기준 (초)", "소원 대가 제한 해제 시 0초", 0, 86400);
         text("spiritName", g, "AI 이름", "대화에서 사용할 이름", 1, 40);
@@ -143,10 +145,10 @@ public final class AiSettings {
         }
         if (changes.has("worldEditMode")) next.addProperty("allowReplacingSolidBlocks", false);
         AiConfig candidate = GSON.fromJson(next, AiConfig.class);
-        if (candidate.model.equals("gpt-6.1-sol") || candidate.model.startsWith("gpt-6.1-sol-")) {
+        if (candidate.model.matches("gpt-6\\.[123]-(sol|astra)(-.*)?")) {
             List<String> supported = List.of("low", "medium", "high", "xhigh", "max");
             if (!supported.contains(candidate.reasoningEffort) || !supported.contains(candidate.autonomyReasoningEffort))
-                throw new IllegalArgumentException("Sol의 추론 강도는 low / medium / high / xhigh / max 중에서 선택하세요.");
+                throw new IllegalArgumentException("Sol·Astra의 추론 강도는 low / medium / high / xhigh / max 중에서 선택하세요.");
         }
         return candidate;
     }

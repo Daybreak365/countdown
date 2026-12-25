@@ -5,7 +5,9 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import dev.newyear.countdown.NewYearCountdown;
 import dev.newyear.countdown.ai.AiConfig;
+import dev.newyear.countdown.ai.WishChips;
 import dev.newyear.countdown.ai.WishEngine;
+import dev.newyear.countdown.ai.WishModels;
 import dev.newyear.countdown.ai.openai.ApiException;
 import dev.newyear.countdown.ai.openai.ApiResponse;
 import dev.newyear.countdown.ai.openai.OpenAiClient;
@@ -45,8 +47,12 @@ public final class WishAgent {
         final OpenAiClient.CancelToken cancel = new OpenAiClient.CancelToken();
         /** 이번 대답에 맡긴 칩 (0 = 칩을 받지 않는 대답). */
         long chipHold;
-        /** 이번 대답의 칩 값 비율 (해피아워에 말을 걸었으면 할인). 도중에 해피아워가 열리거나 끝나도 바뀌지 않는다. */
+        /** 이번 대답의 칩 값 비율 (해피아워 할인 × 모델 배수). 도중에 해피아워가 열리거나 끝나도 바뀌지 않는다. */
         double chipRate = 1;
+        /** 그 가운데 모델 배수. 그림 생성처럼 모델과 상관없는 비용에는 붙이지 않는다. */
+        double markup = 1;
+        boolean happyHour;
+        WishModels.Choice choice;
         UUID chipOwner;
         String chipName;
         /** 이번 대답에 실제로 쓴 비용 (작업 스레드가 더한다). */
@@ -63,7 +69,7 @@ public final class WishAgent {
 
         /** 요청 말고 따로 든 비용 (그림 생성): 다음 요청 비용 추정에는 넣지 않는다. */
         synchronized void spendExtra(double usd) {
-            spentUsd += Math.max(0, usd);
+            spentUsd += Math.max(0, usd) / markup;
         }
 
         synchronized double spent() {
@@ -72,12 +78,12 @@ public final class WishAgent {
 
         /** 맡긴 칩으로 다음 요청을 감당하기 어려운지. */
         synchronized boolean nearlySpent() {
-            return chipHold > 0 && dev.newyear.countdown.ai.WishChips.nearlySpent(chipHold, spentUsd, lastUsd, chipRate);
+            return chipHold > 0 && WishChips.nearlySpent(chipHold, spentUsd, lastUsd, chipRate);
         }
 
-        /** 맡긴 칩 가운데 아직 쓸 수 있는 비용 (칩을 받지 않는 대답이면 무한). */
+        /** 맡긴 칩으로 아직 치를 수 있는 그림 생성 비용 (칩을 받지 않는 대답이면 무한). */
         synchronized double leftUsd() {
-            return chipHold <= 0 ? Double.POSITIVE_INFINITY : dev.newyear.countdown.ai.WishChips.usd(chipHold, chipRate) - spentUsd;
+            return chipHold <= 0 ? Double.POSITIVE_INFINITY : (WishChips.usd(chipHold, chipRate) - spentUsd) * markup;
         }
     }
 
@@ -225,9 +231,10 @@ public final class WishAgent {
         }
 
         boolean autonomous = req.kind() == TurnRequest.Kind.AUTONOMOUS;
-        AgentRunner.Request areq = new AgentRunner.Request(cfg.model, autonomous ? cfg.autonomyReasoningEffort : cfg.reasoningEffort,
+        WishModels.Choice choice = autonomous ? new WishModels.Choice(cfg.model, cfg.autonomyReasoningEffort) : choiceOf(req.player());
+        AgentRunner.Request areq = new AgentRunner.Request(choice.model(), choice.effort(),
                 Prompts.instructions(), input, Tools.definitions(), Prompts.outputSchema(), "wish_reply",
-                cfg.maxToolRounds, cfg.maxToolCallsPerTurn, cfg.maxOutputTokens, cfg.storeResponses, Prompts.VERSION, safetyId(req.player()),
+                cfg.maxToolRounds, cfg.maxToolCallsPerTurn, WishModels.maxOutputTokens(cfg, choice.effort()), cfg.storeResponses, Prompts.VERSION, safetyId(req.player()),
                 PromptCache.configured(cfg.promptCacheMode, cfg.promptCacheTtl));
 
         InFlight f = new InFlight();
@@ -240,9 +247,12 @@ public final class WishAgent {
         if (p != null) eng.ui().thinking(p, w == null ? null : w.id, true, "대답을 준비하는 중");
         if (req.player() != null && req.kind() == TurnRequest.Kind.PLAYER) lastRequest.put(req.player(), System.currentTimeMillis());
         // 칩 맡기기: 끝나면 쓴 만큼만 받고 돌려준다
-        if (dev.newyear.countdown.ai.WishChips.applies(req) && p != null) {
-            f.chipRate = dev.newyear.countdown.ai.WishChips.rate(dev.newyear.countdown.jjan.JjanHappyHour.honored());
-            f.chipHold = dev.newyear.countdown.ai.WishChips.hold(p, f.chipRate);
+        if (WishChips.applies(req) && p != null) {
+            f.choice = choice;
+            f.happyHour = dev.newyear.countdown.jjan.JjanHappyHour.honored();
+            f.markup = WishModels.markup(cfg, choice.model());
+            f.chipRate = WishChips.rate(choice, f.happyHour);
+            f.chipHold = WishChips.hold(p, choice, f.happyHour);
             f.chipOwner = p.getUUID();
             f.chipName = p.getGameProfile().name();
             if (f.chipHold <= 0) {
@@ -281,7 +291,12 @@ public final class WishAgent {
             Long last = lastRequest.get(req.player());
             if (last != null && System.currentTimeMillis() - last < cfg.perPlayerCooldownSeconds * 1000L) return "숨 좀 고르고 말하거라.";
         }
-        return dev.newyear.countdown.ai.WishChips.refusal(req, p);
+        return WishChips.refusal(req, p, choiceOf(req.player()));
+    }
+
+    /** 플레이어가 소원 창에서 고른 모델과 추론 강도 (서버 스레드). */
+    private WishModels.Choice choiceOf(UUID player) {
+        return WishModels.of(AiConfig.get(), player == null ? null : eng.state().players.get(player.toString()));
     }
 
     private static String safetyId(UUID player) {
@@ -361,14 +376,15 @@ public final class WishAgent {
     private void settleChips(InFlight f) {
         if (f.settled || f.chipHold <= 0 || f.chipOwner == null) return;
         f.settled = true;
-        var s = dev.newyear.countdown.ai.WishChips.settle(eng.server(), f.chipOwner, f.chipName, f.chipHold, f.spent(), f.chipRate);
+        var s = WishChips.settle(eng.server(), f.chipOwner, f.chipName, f.chipHold, f.spent(), f.chipRate);
         ServerPlayer p = eng.player(f.chipOwner);
         if (p == null) return;
         eng.ui().sendChipInfo(p);
         String paid = dev.newyear.countdown.casino.CasinoChips.format(s.charged()), back = dev.newyear.countdown.casino.CasinoChips.format(s.refunded());
         var text = net.minecraft.network.chat.Component.translatable(
                 f.wrappedUp ? "casino.newyearcountdown.wish.paid_limit" : "casino.newyearcountdown.wish.paid", paid, back);
-        if (f.chipRate < 1) text.append(net.minecraft.network.chat.Component.translatable("casino.newyearcountdown.wish.happy", Math.round(100 - f.chipRate * 100)));
+        if (f.happyHour) text.append(net.minecraft.network.chat.Component.translatable("casino.newyearcountdown.wish.happy", Math.round(100 - WishChips.rate(true) * 100)));
+        if (AiConfig.get().wishModelChoice) text.append(" · " + f.choice.label());
         p.sendSystemMessage(text.withStyle(net.minecraft.ChatFormatting.GOLD));
     }
 

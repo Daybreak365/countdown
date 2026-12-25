@@ -32,7 +32,8 @@ public final class AiConfig {
     public boolean enabled = true;
     /** Operator-controlled isolated Minecraft runner. Arguments: {jar}, {report}, {hash}. Never populated by AI tools. */
     public List<String> extensionTestCommand = new ArrayList<>();
-    public String model = "gpt-6.1-sol";
+    /** 대화 모델: 플레이어가 고르지 않았을 때와 자율 이벤트·기억 요약에 쓴다. 고를 수 있는 모델은 {@link WishModels}. */
+    public String model = WishModels.SOL;
     /** Sol: low / medium / high / xhigh / max. Other models may support none / minimal. */
     public String reasoningEffort = "medium";
     /** 자율 이벤트 판단처럼 가벼운 호출에 쓰는 추론 강도. */
@@ -86,6 +87,10 @@ public final class AiConfig {
     public int wishChipHold = 1200;
     /** 칩이 이만큼은 있어야 말을 걸 수 있다. */
     public int wishChipMinimum = 120;
+    /** 플레이어가 소원 창에서 모델과 추론 강도를 고른다. false 면 모두 model / reasoningEffort 를 쓴다. */
+    public boolean wishModelChoice = true;
+    /** 6.3 Astra 의 칩 값에 실제 비용보다 더 곱하는 배수 (1 = 실제 비용만큼). 꼭 필요할 때만 고르게 한다. */
+    public double astraChipMultiplier = 2;
     /**
      * 소원이 한 플레이어에게 한 시간에 줄 수 있는 칩 재료(원목·철·금·다이아몬드·네더라이트와 그 블록·광석·조각)의 칩 값.
      * 보통 소원 하나의 값(약 210칩)보다 적어서 소원으로 칩을 불릴 수 없다. 0 이면 전혀 주지 않는다.
@@ -329,7 +334,7 @@ public final class AiConfig {
     }
 
     private void sanitize() {
-        if (model == null || model.isBlank()) model = "gpt-6.1-sol";
+        if (model == null || model.isBlank()) model = WishModels.SOL;
         if (reasoningEffort == null || reasoningEffort.isBlank()) reasoningEffort = "medium";
         if (apiBase == null || apiBase.isBlank()) apiBase = "https://api.openai.com/v1";
         while (apiBase.endsWith("/")) apiBase = apiBase.substring(0, apiBase.length() - 1);
@@ -343,6 +348,7 @@ public final class AiConfig {
         wishChipsPerUsd = clamp(wishChipsPerUsd, 1, 1_000_000);
         wishChipHold = clamp(wishChipHold, 1, 10_000_000);
         wishChipMinimum = clamp(wishChipMinimum, 0, wishChipHold);
+        astraChipMultiplier = Double.isFinite(astraChipMultiplier) ? Math.max(1, Math.min(20, astraChipMultiplier)) : 2;
         wishItemChipsPerHour = clamp(wishItemChipsPerHour, 0, 10_000_000);
         freeTemporaryMinutes = clamp(freeTemporaryMinutes, 1, 1440);
         if (worldEditMode == null || !List.of("natural", "empty_only", "any").contains(worldEditMode)) worldEditMode = "natural";
@@ -378,7 +384,7 @@ public final class AiConfig {
      * v4: 칩 물가를 두 배로 (다이아몬드 1개 = 칩 200개), 소원 값도 같이: 1달러 1000→2000칩, 맡기는 칩 600→1200, 최소 60→120.
      */
     void migrate() {
-        if (configVersion >= 4) return;
+        if (configVersion >= 5) return;
         List<String> changed = new ArrayList<>();
         if (configVersion < 2) {
             if (scriptMaxBlocks == 512) { scriptMaxBlocks = 4096; changed.add("scriptMaxBlocks 512→4096"); }
@@ -397,7 +403,9 @@ public final class AiConfig {
             if (wishChipHold == 600) { wishChipHold = 1200; changed.add("wishChipHold 600→1200"); }
             if (wishChipMinimum == 60) { wishChipMinimum = 120; changed.add("wishChipMinimum 60→120"); }
         }
-        configVersion = 4;
+        // 이제 플레이어가 모델을 고른다: 가장 비싼 Astra 가 모두의 기본값으로 남지 않게 한다
+        if (WishModels.ASTRA.equals(model)) { model = WishModels.SOL; changed.add("model gpt-6.3-astra→gpt-6.2-sol"); }
+        configVersion = 5;
         if (!changed.isEmpty()) NewYearCountdown.LOGGER.info("[WishAI] AI config defaults updated: {}", String.join(", ", changed));
     }
 

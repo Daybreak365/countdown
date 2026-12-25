@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import dev.newyear.countdown.ai.WishModels;
 import dev.newyear.countdown.ai.openai.ApiException;
 import dev.newyear.countdown.ai.openai.ApiResponse;
 import dev.newyear.countdown.ai.openai.OpenAiClient;
@@ -94,7 +95,7 @@ public final class AgentRunner {
             JsonObject body = buildBody(req, cache, req.store() && previousId != null ? pending : context, previousId, toolsAllowed);
             ApiResponse r;
             try {
-                r = client.create(body, cancel);
+                r = client.create(body, cancel, WishModels.minTimeoutSeconds(req.reasoningEffort()));
             } catch (ApiException e) {
                 // 캐시 항목을 모르는 API(프록시 등): 같은 내용을 예전 방식으로 한 번 다시 보낸다
                 if (result.apiCalls > 0 || cache.mode() == PromptCache.Mode.LEGACY || !PromptCache.rejected(e, req.model())) throw e;

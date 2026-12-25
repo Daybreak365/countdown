@@ -3,7 +3,9 @@ package dev.newyear.countdown.ai.ui;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import dev.newyear.countdown.ai.AiConfig;
+import dev.newyear.countdown.ai.WishChips;
 import dev.newyear.countdown.ai.WishEngine;
+import dev.newyear.countdown.ai.WishModels;
 import dev.newyear.countdown.ai.net.AiPackets;
 import dev.newyear.countdown.ai.wish.Quest;
 import dev.newyear.countdown.ai.wish.StatusEntry;
@@ -646,21 +648,38 @@ public final class UiService {
     // ---------------------------------------------------------------- 동기화·틱
 
     /** 소원 값(칩) 안내: 켜졌는지, 맡기는 최대·최소, 보통 드는 칩 (모두 할인된 값), 할인(%, 해피아워). */
-    public JsonObject chipInfo() {
-        double rate = dev.newyear.countdown.ai.WishChips.rate(dev.newyear.countdown.jjan.JjanHappyHour.left() > 0);
+    public JsonObject chipInfo(ServerPlayer p) {
+        boolean happy = dev.newyear.countdown.jjan.JjanHappyHour.left() > 0;
+        WishModels.Choice now = choice(p);
         JsonObject c = new JsonObject();
         c.addProperty("on", AiConfig.get().wishChipsEnabled);
-        c.addProperty("hold", dev.newyear.countdown.ai.WishChips.maxHold(rate));
-        c.addProperty("min", dev.newyear.countdown.ai.WishChips.minimum(rate));
-        c.addProperty("off", Math.round(100 - rate * 100));
-        c.addProperty("typical", dev.newyear.countdown.ai.WishChips.typical(eng.usage(), rate));
+        c.addProperty("hold", WishChips.maxHold(now, happy));
+        c.addProperty("min", WishChips.minimum(now, happy));
+        c.addProperty("off", Math.round(100 - WishChips.rate(happy) * 100));
+        c.addProperty("typical", WishChips.typical(eng.usage(), now, happy));
+        c.add("choice", WishModels.toJson(AiConfig.get(), eng.usage(), now, happy));
         return c;
+    }
+
+    private WishModels.Choice choice(ServerPlayer p) {
+        return WishModels.of(AiConfig.get(), eng.state().players.get(p.getUUID().toString()));
+    }
+
+    /** 소원 창에서 모델·추론 강도를 골랐다 ("모델/강도"). 다음 대답부터 쓴다. 모르는 값이면 지금 값을 다시 보낸다. */
+    public void chooseModel(ServerPlayer p, String arg) {
+        WishModels.Choice c = WishModels.parse(arg);
+        if (c != null && AiConfig.get().wishModelChoice) {
+            var prof = eng.state().profile(p.getUUID().toString(), p.getGameProfile().name());
+            prof.wishModel = c.model();
+            prof.wishEffort = c.effort();
+        }
+        sendChipInfo(p);
     }
 
     /** 칩 안내만 다시 보낸다 (정산 뒤 '보통 드는 칩' 이 바뀌므로). */
     public void sendChipInfo(ServerPlayer p) {
         JsonObject o = op("chips");
-        o.add("chips", chipInfo());
+        o.add("chips", chipInfo(p));
         send(p, o);
     }
 
@@ -674,7 +693,7 @@ public final class UiService {
         o.addProperty("spirit", AiConfig.get().spiritName);
         o.addProperty("enabled", eng.aiAvailable());
         o.addProperty("images", dev.newyear.countdown.ai.AiConfig.get().imageInputEnabled);
-        o.add("chips", chipInfo());
+        o.add("chips", chipInfo(p));
         JsonArray quests = new JsonArray();
         for (Quest q : eng.state().quests.values()) {
             if (q.preparing) continue;

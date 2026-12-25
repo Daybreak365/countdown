@@ -17,7 +17,7 @@ class AiConfigMigrationTest {
     void untouchedLegacySpiritNameMovesToTheNewDefaultOnce() {
         AiConfig c = migrated("{\"configVersion\":2,\"spiritName\":\"새벽별\"}");
         assertEquals("첫눈", c.spiritName);
-        assertEquals(4, c.configVersion);
+        assertEquals(5, c.configVersion);
 
         // 관리자가 예전 이름으로 되돌린 뒤에는 다시 옮기지 않는다
         c.spiritName = AiConfig.LEGACY_SPIRIT_NAME;
@@ -29,7 +29,7 @@ class AiConfigMigrationTest {
     void customSpiritNameIsKept() {
         AiConfig c = migrated("{\"configVersion\":2,\"spiritName\":\"루돌프\"}");
         assertEquals("루돌프", c.spiritName);
-        assertEquals(4, c.configVersion);
+        assertEquals(5, c.configVersion);
     }
 
     @Test
@@ -74,5 +74,18 @@ class AiConfigMigrationTest {
         assertEquals("shared", c.promptCacheMode);
         assertEquals("30m", c.promptCacheTtl);
         assertEquals("legacy", migrated("{\"configVersion\":4,\"promptCacheMode\":\"legacy\"}").promptCacheMode);
+    }
+
+    @Test
+    void astraStopsBeingEveryonesDefaultOnce() {
+        AiConfig c = migrated("{\"configVersion\":4,\"model\":\"gpt-6.3-astra\",\"reasoningEffort\":\"low\"}");
+        assertEquals(WishModels.SOL, c.model);
+        assertEquals("low", c.reasoningEffort);
+
+        // 관리자가 일부러 되돌린 뒤에는 다시 바꾸지 않는다
+        c.model = WishModels.ASTRA;
+        c.migrate();
+        assertEquals(WishModels.ASTRA, c.model);
+        assertEquals("gpt-6.1-sol", migrated("{\"configVersion\":4,\"model\":\"gpt-6.1-sol\"}").model);
     }
 }

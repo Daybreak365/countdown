@@ -20,6 +20,7 @@ import net.minecraft.server.level.ServerPlayer;
  * </ol>
  * 해피아워에 말을 건 대답은 처음부터 끝까지 {@link JjanHappyHour#WISH_OFF}% 할인한다 ({@link #rate}). 받는 칩뿐 아니라 맡기는 칩과 최소도
  * 같은 비율로 줄이므로, 대답 하나에 쓸 수 있는 실제 AI 비용은 그대로다.
+ * 모델과 추론 강도({@link WishModels.Choice})가 비쌀수록 맡기는 칩과 최소도 커진다.
  */
 public final class WishChips {
     private WishChips() {}
@@ -34,6 +35,11 @@ public final class WishChips {
         return happyHour ? (100 - JjanHappyHour.WISH_OFF) / 100.0 : 1;
     }
 
+    /** 이 모델로 쓴 비용의 칩 값 비율: 해피아워 할인 × Astra 배수. */
+    public static double rate(WishModels.Choice c, boolean happyHour) {
+        return rate(happyHour) * WishModels.markup(AiConfig.get(), c.model());
+    }
+
     /** 비용(달러) → 칩 (올림). rate = 이 대답의 칩 값 비율. */
     public static long chips(double usd, double rate) {
         if (!(usd > 0)) return 0;
@@ -45,34 +51,40 @@ public final class WishChips {
         return chips / (AiConfig.get().wishChipsPerUsd * rate);
     }
 
-    /** 말을 걸 수 있는 최소 칩. */
-    public static long minimum(double rate) {
-        return Math.max(1, Math.round(AiConfig.get().wishChipMinimum * rate));
+    /** 할인하지 않은, 이 조합의 예상 칩 (10개 단위 올림). 실제 기록에 따라 흔들리지 않게 예상값만 쓴다. */
+    private static long expected(WishModels.Choice c) {
+        return (chips(WishModels.estimateUsd(AiConfig.get(), c), rate(c, false)) + 9) / 10 * 10;
     }
 
-    /** 대답 하나에 맡기는 최대 칩. */
-    public static long maxHold(double rate) {
-        return Math.max(1, Math.round(AiConfig.get().wishChipHold * rate));
+    /** 말을 걸 수 있는 최소 칩: 설정값, 비싼 조합이면 보통 드는 만큼. */
+    public static long minimum(WishModels.Choice c, boolean happyHour) {
+        return Math.max(1, Math.round(Math.max(AiConfig.get().wishChipMinimum, expected(c)) * rate(happyHour)));
+    }
+
+    /** 대답 하나에 맡기는 최대 칩: 설정값, 비싼 조합이면 보통 드는 것의 여섯 배 (일이 중간에 끊기지 않게). */
+    public static long maxHold(WishModels.Choice c, boolean happyHour) {
+        return Math.max(1, Math.round(Math.max(AiConfig.get().wishChipHold, expected(c) * 6) * rate(happyHour)));
     }
 
     /** 말을 걸 수 없으면 플레이어에게 보여 줄 문장, 되면 null. */
-    public static String refusal(TurnRequest req, ServerPlayer p) {
+    public static String refusal(TurnRequest req, ServerPlayer p, WishModels.Choice c) {
         if (!applies(req)) return null;
         if (p == null) return "칩을 낼 사람이 없구나. (소원 주인이 접속해 있어야 합니다)";
         long have = CasinoBank.chipValue(p);
-        long min = minimum(rate(JjanHappyHour.honored()));
+        long min = minimum(c, JjanHappyHour.honored());
         if (have < min) {
-            return "칩이 모자라는구나… 칩을 조금 더 모아 오거라. (말을 걸려면 칩 " + CasinoChips.format(min)
-                    + "개 이상, 지금 " + CasinoChips.format(have) + "개)";
+            boolean cheaper = AiConfig.get().wishModelChoice && min > minimum(new WishModels.Choice(WishModels.TERRA, "low"), JjanHappyHour.honored());
+            return "칩이 모자라는구나… 칩을 조금 더 모아 오거라. (" + (cheaper ? c.label() + "으로 " : "") + "말을 걸려면 칩 " + CasinoChips.format(min)
+                    + "개 이상, 지금 " + CasinoChips.format(have) + "개" + (cheaper ? ". 소원 창 아래에서 더 싼 모델을 고를 수 있습니다" : "") + ")";
         }
         return null;
     }
 
     /** 칩을 맡긴다 (가방에서 뺀다). 맡긴 개수, 못 맡겼으면 0. 서버 스레드에서. */
-    public static long hold(ServerPlayer p, double rate) {
+    public static long hold(ServerPlayer p, WishModels.Choice c, boolean happyHour) {
         MinecraftServer server = p.level().getServer();
         if (server == null) return 0;
-        long amount = Math.min(maxHold(rate), CasinoBank.chipValue(p));
+        long amount = Math.min(maxHold(c, happyHour), CasinoBank.chipValue(p));
         if (amount <= 0 || !CasinoBank.pay(p, amount)) return 0;
         CasinoData data = CasinoData.get(server);
         CasinoData.Account a = data.account(p.getUUID());
@@ -103,11 +115,8 @@ public final class WishChips {
         return spentUsd + lastRequestUsd * 1.5 >= usd(held, rate);
     }
 
-    /** 대답 하나에 보통 드는 칩 (오늘, 없으면 지금까지의 평균). 아직 기록이 없으면 0. */
-    public static long typical(UsageTracker usage, double rate) {
-        UsageTracker.Day d = usage.today();
-        if (d.turns < 3) d = usage.lifetime();
-        if (d.turns <= 0) return 0;
-        return chips(d.costUsd / d.turns, rate);
+    /** 이 조합으로 대답 하나에 보통 드는 칩 (실제 평균, 기록이 적으면 예상값). */
+    public static long typical(UsageTracker usage, WishModels.Choice c, boolean happyHour) {
+        return chips(WishModels.typicalUsd(AiConfig.get(), usage, c), rate(c, happyHour));
     }
 }

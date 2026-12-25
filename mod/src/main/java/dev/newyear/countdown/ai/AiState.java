@@ -31,6 +31,9 @@ public final class AiState {
         public boolean memoryLocked;
         /** 마지막으로 새 소원을 빈 시각 (ms). 소원 쿨타임 기준이며 재시작해도 이어진다. 0 = 쿨타임 없음. */
         public long lastWishAt;
+        /** 소원 창에서 고른 AI 모델과 추론 강도 ({@link WishModels}). 고르지 않았으면 null. */
+        public String wishModel;
+        public String wishEffort;
 
         /** 새 소원 쿨타임이 남은 시간 (ms, 없으면 0). */
         public long wishCooldownLeft(long now, int cooldownSeconds) {

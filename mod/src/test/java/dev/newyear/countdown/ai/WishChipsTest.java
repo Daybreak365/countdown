@@ -36,14 +36,16 @@ class WishChipsTest {
         assertEquals(0.7, off, 1e-12);
         assertEquals(140, WishChips.chips(200.0 / cfg.wishChipsPerUsd, off));
         assertEquals(141, WishChips.chips(200.2 / cfg.wishChipsPerUsd, off));
-        assertEquals(Math.round(cfg.wishChipHold * 0.7), WishChips.maxHold(off));
-        assertEquals(Math.round(cfg.wishChipMinimum * 0.7), WishChips.minimum(off));
-        // 적게 맡겨도 대답 하나에 쓸 수 있는 달러는 같다
-        assertEquals(WishChips.usd(cfg.wishChipHold, 1), WishChips.usd(WishChips.maxHold(off), off), 1e-9);
-        double most = WishChips.usd(cfg.wishChipHold, 1);
-        for (double spent : new double[]{0.3, 0.6, 0.84, 0.86, 1}) {
-            assertEquals(WishChips.nearlySpent(cfg.wishChipHold, most * spent, most * 0.1, 1),
-                    WishChips.nearlySpent(WishChips.maxHold(off), most * spent, most * 0.1, off), "마무리하는 때도 같다 " + spent);
+        for (WishModels.Option m : WishModels.MODELS) for (WishModels.Option e : WishModels.EFFORTS) {
+            WishModels.Choice c = new WishModels.Choice(m.id(), e.id());
+            assertEquals(Math.round(WishChips.minimum(c, false) * 0.7), WishChips.minimum(c, true));
+            // 적게 맡겨도 대답 하나에 쓸 수 있는 달러는 같다
+            double most = WishChips.usd(WishChips.maxHold(c, false), WishChips.rate(c, false));
+            assertEquals(most, WishChips.usd(WishChips.maxHold(c, true), WishChips.rate(c, true)), 1e-3);
+            for (double spent : new double[]{0.3, 0.6, 0.84, 0.86, 1}) {
+                assertEquals(WishChips.nearlySpent(WishChips.maxHold(c, false), most * spent, most * 0.1, WishChips.rate(c, false)),
+                        WishChips.nearlySpent(WishChips.maxHold(c, true), most * spent, most * 0.1, WishChips.rate(c, true)), "마무리하는 때도 같다 " + spent);
+            }
         }
     }
 
@@ -59,7 +61,7 @@ class WishChipsTest {
             assertFalse(WishChips.applies(new TurnRequest("w-1", null, TurnRequest.Kind.SCRIPT, "", "x")));
             AiConfig.get().wishChipsEnabled = false;
             assertFalse(WishChips.applies(TurnRequest.player("w-1", p, "hi")));
-            assertNull(WishChips.refusal(TurnRequest.player("w-1", p, "hi"), null));
+            assertNull(WishChips.refusal(TurnRequest.player("w-1", p, "hi"), null, new WishModels.Choice(WishModels.SOL, "low")));
         } finally {
             AiConfig.get().wishChipsEnabled = was;
         }
