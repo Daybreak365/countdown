@@ -181,8 +181,9 @@ public class OmikujiPickScreen extends Screen {
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
         if (pressed && event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
-            pressed = false;
-            if (!rummaging) {
+            boolean click = !rummaging;
+            pressed = rummaging = false;       // 손을 뗐으니 다시 가리킨 종이가 들린다
+            if (click) {
                 OmikujiHeap.Slip s = heap.at(ux(event.x()), uy(event.y()));
                 if (s != null) pickUp(s);
             }

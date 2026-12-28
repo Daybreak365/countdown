@@ -10,23 +10,27 @@ import java.util.Map;
 
 /**
  * 운세 종이에 적히는 글 (assets/newyearcountdown/omikuji/papers.json, 한국어).
- * 앞면: 시 → 총운 → 운세 등급 → 분야 13가지, 뒷면: 신의 가르침. 조각마다 따로 고르므로 같은 종이는 거의 나오지 않는다.
+ * 앞면: 시 → 총운 → 운세 등급 → 풀이 13가지, 뒷면: 신의 가르침.
+ * 무엇을 적을지(총운의 주제, 길한 것의 종류, 풀이의 분야)도, 거기에 어떤 글을 적을지도 종이마다 따로 고른다.
  * 같은 종이는 언제 다시 펴도 같은 글이다.
  */
 public final class OmikujiTexts {
-    /** 앞면 풀이의 윗단 7가지, 아랫단 6가지 (오른쪽부터). */
-    public static final String[] UPPER = {"wish", "guest", "lost", "travel", "trade", "study", "market"};
-    public static final String[] LOWER = {"dispute", "love", "move", "birth", "health", "match"};
-    private static final String[] LINES = {"wish", "money", "love"};
+    /** 앞면 풀이의 분야들 (적히는 차례). 첫째인 소원은 늘 적히고, 나머지는 종이마다 골라 모두 윗단 7가지, 아랫단 6가지. */
+    public static final List<String> CATS = List.of("wish", "guest", "lost", "travel", "trade", "study", "market", "money", "adventure",
+            "dispute", "friend", "love", "family", "move", "birth", "health", "food", "hobby", "promise", "match");
+    public static final int UPPER = 7, LOWER = 6;
+    /** 총운의 주제: 앞의 셋은 등급마다, 뒤의 넷은 좋고 나쁨 다섯 단계마다 글이 있다. 종이마다 셋을 고른다. */
+    static final List<String> LINES = List.of("wish", "money", "love"), TOPICS = List.of("work", "people", "body", "home");
+    private static final int THEMES = 3, LUCKY = 2;
     private static final String PATH = "/assets/newyearcountdown/omikuji/papers.json";
 
     /** papers.json 그대로. 시는 "/" 로 줄을 나눈다. */
     public static final class Data {
         public Map<String, List<String>> poems, opening;
         public Map<String, Map<String, List<String>>> lines;
-        public Map<String, Item> items;
-        /** 총운 끝에 붙는 길한 방위와 물건. */
-        public List<String> directions, charms;
+        public Map<String, Item> topics, items;
+        /** 총운 끝에 붙는 길한 것들: "방위는" → 방위들. */
+        public Map<String, List<String>> lucky;
         public List<String> teachings;
     }
 
@@ -46,8 +50,11 @@ public final class OmikujiTexts {
         }
     }
 
-    /** 종이 한 장의 글. upper/lower 는 {@link #UPPER}/{@link #LOWER} 순서. */
-    public record Text(String[] poem, String general, String[] upper, String[] lower, String teaching) {}
+    /** 풀이 하나: 분야 이름과 글. */
+    public record Line(String label, String text) {}
+
+    /** 종이 한 장의 글. */
+    public record Text(String[] poem, String general, List<Line> upper, List<Line> lower, String teaching) {}
 
     private static Data data;
 
@@ -70,22 +77,43 @@ public final class OmikujiTexts {
         Fortunes.Fortune f = Fortunes.get(result);
         long base = seed != 0 ? seed : time * 31L + number * 1_000_003L;
         StringBuilder general = new StringBuilder(pick(d.opening.get(f.key()), base, "opening"));
-        for (String cat : LINES) {
-            List<String> pool = d.lines.get(cat).get(f.key());
-            general.append(' ').append(seed != 0 ? pick(pool, base, "line." + cat) : pool.get(oldVariant(base, cat, pool.size())));
+        if (seed == 0) {
+            for (String cat : LINES) {
+                List<String> pool = d.lines.get(cat).get(f.key());
+                general.append(' ').append(pool.get(oldVariant(base, cat, OLD_POOL)));
+            }
+        } else {
+            List<String> all = new ArrayList<>(LINES);
+            all.addAll(TOPICS);
+            for (String cat : some(all, THEMES, base, "theme")) {
+                general.append(' ').append(pick(LINES.contains(cat) ? d.lines.get(cat).get(f.key()) : d.topics.get(cat).of(f.tier()), base, "line." + cat));
+            }
         }
-        general.append(' ').append(lucky(pick(d.directions, base, "direction"), pick(d.charms, base, "charm")));
+        List<String> kinds = some(new ArrayList<>(d.lucky.keySet()), LUCKY, base, "lucky");
+        String a = kinds.get(0), b = kinds.get(1);
+        general.append(' ').append(lucky(a, pick(d.lucky.get(a), base, a), b, pick(d.lucky.get(b), base, b)));
+
+        List<String> cats = new ArrayList<>(List.of(CATS.get(0)));
+        cats.addAll(some(CATS.subList(1, CATS.size()), UPPER + LOWER - 1, base, "cat"));
+        List<Line> lines = new ArrayList<>();
+        for (String cat : cats) {
+            Item item = d.items.get(cat);
+            lines.add(new Line(item.label, pick(item.of(f.tier()), base, "item." + cat)));
+        }
         return new Text(pick(d.poems.get(f.key()), base, "poem").split("/"), general.toString(),
-                items(UPPER, f, base), items(LOWER, f, base), pick(d.teachings, base, "teaching"));
+                List.copyOf(lines.subList(0, UPPER)), List.copyOf(lines.subList(UPPER, UPPER + LOWER)), pick(d.teachings, base, "teaching"));
     }
 
-    static String lucky(String direction, String charm) {
-        return "길한 방위는 " + direction + ", 길한 물건은 " + charm + "입니다.";
+    static String lucky(String kindA, String a, String kindB, String b) {
+        return "길한 " + kindA + " " + a + ", 길한 " + kindB + " " + b + "입니다.";
     }
 
-    private static String[] items(String[] cats, Fortunes.Fortune f, long base) {
-        String[] out = new String[cats.length];
-        for (int i = 0; i < cats.length; i++) out[i] = pick(data().items.get(cats[i]).of(f.tier()), base, "item." + cats[i]);
+    /** from 가운데 n 가지를 고른다. 차례는 from 그대로. */
+    private static List<String> some(List<String> from, int n, long base, String part) {
+        List<String> order = new ArrayList<>(from);
+        order.sort(java.util.Comparator.comparingLong(s -> mix(base ^ mix((part + "." + s).hashCode()))));
+        List<String> chosen = order.subList(0, n), out = new ArrayList<>();
+        for (String s : from) if (chosen.contains(s)) out.add(s);
         return out;
     }
 
@@ -100,6 +128,9 @@ public final class OmikujiTexts {
         z = (z ^ (z >>> 27)) * 0x94D049BB133111EBL;
         return z ^ (z >>> 31);
     }
+
+    /** seed 가 없던 때에는 문구가 다섯 개씩이었다. 새 문구를 더해도 옛 기록은 그 다섯 가운데서 나온다. */
+    private static final int OLD_POOL = 5;
 
     private static int oldVariant(long base, String cat, int n) {
         long h = base + cat.hashCode() * 7919L;

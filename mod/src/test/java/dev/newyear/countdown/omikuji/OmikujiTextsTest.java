@@ -1,6 +1,5 @@
 package dev.newyear.countdown.omikuji;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -12,13 +11,6 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class OmikujiTextsTest {
-    private static String[] cats() {
-        String[] all = new String[OmikujiTexts.UPPER.length + OmikujiTexts.LOWER.length];
-        System.arraycopy(OmikujiTexts.UPPER, 0, all, 0, OmikujiTexts.UPPER.length);
-        System.arraycopy(OmikujiTexts.LOWER, 0, all, OmikujiTexts.UPPER.length, OmikujiTexts.LOWER.length);
-        return all;
-    }
-
     private static String longest(List<String> pool) {
         return pool.stream().max(java.util.Comparator.comparingDouble(OmikujiTexts::length)).orElseThrow();
     }
@@ -38,8 +30,8 @@ class OmikujiTextsTest {
     void everyTextFitsThePaper() {
         OmikujiTexts.Data d = OmikujiTexts.data();
         for (Fortunes.Fortune f : Fortunes.ALL) {
-            distinct(d.poems.get(f.key()), 3, "시 " + f.key());
-            distinct(d.opening.get(f.key()), 4, "총운 " + f.key());
+            distinct(d.poems.get(f.key()), 11, "시 " + f.key());
+            distinct(d.opening.get(f.key()), 9, "총운 " + f.key());
             for (String poem : d.poems.get(f.key())) {
                 String[] lines = poem.split("/");
                 assertEquals(6, lines.length, poem);
@@ -47,7 +39,10 @@ class OmikujiTextsTest {
             }
             for (String cat : new String[] {"wish", "money", "love"}) distinct(d.lines.get(cat).get(f.key()), 5, cat + " " + f.key());
         }
-        for (String cat : cats()) {
+        assertEquals(d.items.keySet(), Set.copyOf(OmikujiTexts.CATS), "적히지 않는 분야가 없다");
+        assertEquals(d.topics.keySet(), Set.copyOf(OmikujiTexts.TOPICS));
+        for (String cat : OmikujiTexts.TOPICS) for (int tier = -2; tier <= 2; tier++) distinct(d.topics.get(cat).of(tier), 5, cat + " " + tier);
+        for (String cat : OmikujiTexts.CATS) {
             OmikujiTexts.Item item = d.items.get(cat);
             assertEquals(2, item.label.length(), cat);
             for (int tier = -2; tier <= 2; tier++) {
@@ -60,22 +55,32 @@ class OmikujiTextsTest {
                 }
             }
         }
-        distinct(d.directions, 8, "방위");
-        distinct(d.charms, 24, "물건");
-        distinct(d.teachings, 12, "가르침");
+        assertTrue(d.lucky.size() >= 8);
+        d.lucky.forEach((kind, pool) -> distinct(pool, 8, kind));
+        distinct(d.teachings, 30, "가르침");
         for (String s : d.teachings) assertTrue(OmikujiTexts.columns(s, 18).size() <= 7, s);
     }
 
-    /** 총운은 다섯 문장을 이어 붙이므로 나올 수 있는 모든 조합의 길이를 본다 (길한 방위·물건은 가장 긴 것으로). */
+    /** 총운은 어떤 주제가 골라지든, 문장마다 가장 긴 것이 나와도 칸에 들어간다. 한 줄에는 적어도 10칸이 찬다. */
     @Test
     void everyGeneralFortuneFits() {
         OmikujiTexts.Data d = OmikujiTexts.data();
-        String lucky = OmikujiTexts.lucky(longest(d.directions), longest(d.charms));
-        for (Fortunes.Fortune f : Fortunes.ALL) for (String a : d.opening.get(f.key())) for (String b : d.lines.get("wish").get(f.key()))
-            for (String c : d.lines.get("money").get(f.key())) for (String e : d.lines.get("love").get(f.key())) {
-                String s = a + " " + b + " " + c + " " + e + " " + lucky;
-                assertTrue(OmikujiTexts.columns(s, 11).size() <= 14, s);
-            }
+        for (Fortunes.Fortune f : Fortunes.ALL) {
+            List<Float> themes = new java.util.ArrayList<>(), kinds = new java.util.ArrayList<>();
+            for (String cat : OmikujiTexts.LINES) themes.add(OmikujiTexts.length(longest(d.lines.get(cat).get(f.key()))) + 0.5f);
+            for (String cat : OmikujiTexts.TOPICS) themes.add(OmikujiTexts.length(longest(d.topics.get(cat).of(f.tier()))) + 0.5f);
+            d.lucky.forEach((kind, pool) -> kinds.add(OmikujiTexts.length(kind + longest(pool))));
+            themes.sort(java.util.Comparator.reverseOrder());
+            kinds.sort(java.util.Comparator.reverseOrder());
+            float most = OmikujiTexts.length(longest(d.opening.get(f.key()))) + themes.get(0) + themes.get(1) + themes.get(2)
+                    + OmikujiTexts.length(" " + OmikujiTexts.lucky("", "", "", "")) + kinds.get(0) + kinds.get(1);
+            assertTrue(most / 10 + 1 <= 14, f.key() + " " + most);
+        }
+        Random r = new Random(4);
+        for (int i = 0; i < 20_000; i++) {
+            String s = OmikujiTexts.of(i % Fortunes.ALL.length, 1, 0, r.nextInt() | 1).general();
+            assertTrue(OmikujiTexts.columns(s, 11).size() <= 14, s);
+        }
     }
 
     @Test
@@ -96,22 +101,32 @@ class OmikujiTextsTest {
         Random r = new Random(1);
         for (int result = 0; result < Fortunes.ALL.length; result++) {
             Set<String> fronts = new HashSet<>(), teachings = new HashSet<>();
-            Set<String> wishAndGuest = new HashSet<>();
+            Set<String> seen = new HashSet<>(), poems = new HashSet<>();
+            Set<Set<String>> layouts = new HashSet<>();
             for (int i = 0; i < 3000; i++) {
                 int seed = r.nextInt() | 1;
                 OmikujiTexts.Text a = OmikujiTexts.of(result, 5, 1000L + i, seed), b = OmikujiTexts.of(result, 5, 77L, seed);
-                assertArrayEquals(a.upper(), b.upper());
+                assertEquals(a.upper(), b.upper());
+                assertEquals(OmikujiTexts.UPPER, a.upper().size());
+                assertEquals(OmikujiTexts.LOWER, a.lower().size());
+                Set<String> labels = new HashSet<>();
+                a.upper().forEach(l -> labels.add(l.label()));
+                a.lower().forEach(l -> labels.add(l.label()));
+                assertEquals(OmikujiTexts.UPPER + OmikujiTexts.LOWER, labels.size(), "한 종이에 같은 분야가 두 번 나오지 않는다");
+                assertEquals("소원", a.upper().get(0).label());
+                seen.addAll(labels);
+                layouts.add(labels);
                 assertEquals(a.general(), b.general());
                 assertEquals(a.teaching(), b.teaching());
-                fronts.add(String.join("|", a.upper()) + String.join("|", a.lower()) + a.general());
+                fronts.add(a.upper() + "" + a.lower() + a.general());
                 teachings.add(a.teaching());
-                wishAndGuest.add(a.upper()[0] + "|" + a.upper()[1]);
+                poems.add(String.join("/", a.poem()));
             }
             assertEquals(3000, fronts.size());
             assertEquals(OmikujiTexts.data().teachings.size(), teachings.size());
-            int tier = Fortunes.get(result).tier();
-            int n = OmikujiTexts.data().items.get("wish").of(tier).size() * OmikujiTexts.data().items.get("guest").of(tier).size();
-            assertEquals(n, wishAndGuest.size(), "분야끼리 따로 골라진다");
+            assertEquals(new HashSet<>(OmikujiTexts.data().poems.get(Fortunes.get(result).key())), poems);
+            assertEquals(OmikujiTexts.CATS.size(), seen.size(), "모든 분야가 나온다");
+            assertTrue(layouts.size() > 2500, "종이마다 적히는 분야가 다르다: " + layouts.size());
         }
     }
 

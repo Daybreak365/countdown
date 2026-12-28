@@ -69,8 +69,8 @@ public final class OmikujiPaper {
         big(ctx, tr, "운 세", 144, FORTUNE_Y, 2, ink);
         big(ctx, tr, spaced(gradeName(e.result)), 56, FORTUNE_Y, 2, a(fortuneColor(e.result), alpha));
 
-        items(ctx, tr, OmikujiTexts.UPPER, text.upper(), UPPER_Y, ink);
-        items(ctx, tr, OmikujiTexts.LOWER, text.lower(), LOWER_Y, ink);
+        items(ctx, tr, text.upper(), UPPER_Y, ink);
+        items(ctx, tr, text.lower(), LOWER_Y, ink);
 
         // 테두리 밖 아래: 날짜와 몇 번째 뽑기인지
         int faint = a(FAINT, alpha);
@@ -102,14 +102,14 @@ public final class OmikujiPaper {
     }
 
     /** 풀이 한 단: 오른쪽부터 분야 이름, 그 아래 두 줄까지의 풀이. */
-    private static void items(GuiGraphicsExtractor ctx, Font tr, String[] cats, String[] texts, int y, int ink) {
-        float cell = (float) (GENERAL_COLUMNS * PITCH) / cats.length;
-        for (int i = 0; i < cats.length; i++) {
+    private static void items(GuiGraphicsExtractor ctx, Font tr, List<OmikujiTexts.Line> items, int y, int ink) {
+        float cell = (float) (GENERAL_COLUMNS * PITCH) / items.size();
+        for (int i = 0; i < items.size(); i++) {
             int cx = Math.round(W / 2f + GENERAL_COLUMNS * PITCH / 2f - cell * (i + 0.5f));
-            String label = OmikujiTexts.data().items.get(cats[i]).label;
+            String label = items.get(i).label();
             column(ctx, tr, label, cx, y, 10, ink);
             column(ctx, tr, label, cx + 1, y, 10, ink);          // 이름은 굵게
-            List<String> lines = OmikujiTexts.phrase(texts[i], ITEM_ROWS);
+            List<String> lines = OmikujiTexts.phrase(items.get(i).text(), ITEM_ROWS);
             for (int k = 0; k < lines.size(); k++) {
                 column(ctx, tr, lines.get(k), cx + (lines.size() - 1) * PITCH / 2 - k * PITCH, y + 25, ink);
             }
