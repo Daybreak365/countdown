@@ -168,16 +168,26 @@ public class NewYearCountdownClient implements ClientModInitializer {
                 be.animResult = payload.result();
             }
         });
+        ClientPlayNetworking.registerGlobalReceiver(OmikujiPackets.PileS2C.ID,
+                (payload, context) -> context.client().gui.setScreen(new OmikujiPickScreen(payload.pos(), payload.layout(), payload.count())));
+        ClientPlayNetworking.registerGlobalReceiver(OmikujiPackets.RummageS2C.ID, (payload, context) -> {
+            Minecraft mc = context.client();
+            if (mc.level != null && mc.level.getBlockEntity(payload.pos()) instanceof OmikujiBlockEntity be) {
+                be.rummaging = payload.active();
+                if (payload.active()) be.rummageAt = mc.level.getGameTime();
+            }
+            if (!payload.active() && mc.gui.screen() instanceof OmikujiPickScreen screen) screen.released(payload.pos());
+        });
         ClientPlayNetworking.registerGlobalReceiver(OmikujiPackets.ResultS2C.ID, (payload, context) -> {
-            OmikujiBook.Entry e = new OmikujiBook.Entry(payload.result(), payload.number(), payload.time());
+            OmikujiBook.Entry e = new OmikujiBook.Entry(payload.result(), payload.number(), payload.time(), payload.seed());
             int idx = OmikujiBook.add(e);               // 시간순 인덱스: 0 = 첫 뽑기, 1.. = 추가 뽑기 회차
             context.client().gui.setScreen(new OmikujiResultScreen(e, idx));
         });
         ClientPlayNetworking.registerGlobalReceiver(OmikujiPackets.BookS2C.ID, (payload, context) -> {
             java.util.List<OmikujiBook.Entry> list = new java.util.ArrayList<>();
-            int n = Math.min(payload.results().size(), Math.min(payload.numbers().size(), payload.times().size()));
+            int n = Math.min(payload.results().size(), Math.min(payload.numbers().size(), Math.min(payload.times().size(), payload.seeds().size())));
             for (int i = 0; i < n; i++) {
-                list.add(new OmikujiBook.Entry(payload.results().get(i), payload.numbers().get(i), payload.times().get(i)));
+                list.add(new OmikujiBook.Entry(payload.results().get(i), payload.numbers().get(i), payload.times().get(i), payload.seeds().get(i)));
             }
             OmikujiBook.replace(list);
             OmikujiHud.sync();

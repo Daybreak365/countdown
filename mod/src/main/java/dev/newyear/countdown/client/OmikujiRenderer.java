@@ -71,7 +71,8 @@ public class OmikujiRenderer implements BlockEntityRenderer<OmikujiBlockEntity, 
         m.pushPose();
         m.translate(0.5, 0, 0.5);
         m.rotate(Axis.YP.rotationDegrees(-yaw));
-        OmikujiModel.draw(providers, m, lt, age, be.animResult, time);
+        float rummage = be.rummaging ? (world.getGameTime() - be.rummageAt) + tickDelta : -1f;
+        OmikujiModel.draw(providers, m, lt, age, rummage, be.animResult, time);
 
         // 결과 공개 후 지붕 위에 운세 글자를 띄운다
         if (be.animResult >= 0 && age >= OmikujiBlockEntity.REVEAL_AT && age < OmikujiBlockEntity.SLIP_UNTIL) {

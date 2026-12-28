@@ -31,13 +31,14 @@ public final class OmikujiAdmin {
     }
 
     /** 한 유저의 기록. 0번이 첫 뽑기. */
-    public record UserRecord(UUID id, String name, List<Integer> results, List<Integer> numbers, List<Long> times) {
+    public record UserRecord(UUID id, String name, List<Integer> results, List<Integer> numbers, List<Long> times, List<Integer> seeds) {
         public static final StreamCodec<RegistryFriendlyByteBuf, UserRecord> CODEC = StreamCodec.composite(
                 net.minecraft.core.UUIDUtil.STREAM_CODEC, UserRecord::id,
                 ByteBufCodecs.STRING_UTF8, UserRecord::name,
                 ByteBufCodecs.INT.apply(ByteBufCodecs.list()), UserRecord::results,
                 ByteBufCodecs.INT.apply(ByteBufCodecs.list()), UserRecord::numbers,
                 ByteBufCodecs.VAR_LONG.apply(ByteBufCodecs.list()), UserRecord::times,
+                ByteBufCodecs.INT.apply(ByteBufCodecs.list()), UserRecord::seeds,
                 UserRecord::new);
     }
 
@@ -61,14 +62,15 @@ public final class OmikujiAdmin {
         MinecraftServer server = player.level().getServer();
         List<UserRecord> users = new ArrayList<>();
         for (Map.Entry<UUID, List<OmikujiData.Entry>> e : OmikujiData.get(server).all().entrySet()) {
-            List<Integer> results = new ArrayList<>(), numbers = new ArrayList<>();
+            List<Integer> results = new ArrayList<>(), numbers = new ArrayList<>(), seeds = new ArrayList<>();
             List<Long> times = new ArrayList<>();
             for (OmikujiData.Entry en : e.getValue()) {
                 results.add(en.result);
                 numbers.add(en.number);
                 times.add(en.time);
+                seeds.add(en.seed);
             }
-            if (!results.isEmpty()) users.add(new UserRecord(e.getKey(), nameOf(server, e.getKey()), results, numbers, times));
+            if (!results.isEmpty()) users.add(new UserRecord(e.getKey(), nameOf(server, e.getKey()), results, numbers, times, seeds));
         }
         users.sort((a, b) -> a.name().compareToIgnoreCase(b.name()));
         ServerPlayNetworking.send(player, new ListS2C(users));

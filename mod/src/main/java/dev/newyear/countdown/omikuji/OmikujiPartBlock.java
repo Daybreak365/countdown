@@ -22,7 +22,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** 오미쿠지 뽑기대의 부속 블록 (보이지 않음). 어디를 우클릭해도 뽑기가 시작된다. */
+/** 오미쿠지 뽑기대의 부속 블록 (보이지 않음). 어디를 우클릭해도 종이 상자가 열린다. */
 public class OmikujiPartBlock extends Block {
     public static final IntegerProperty OX = IntegerProperty.create("ox", 0, 2);
     public static final IntegerProperty OY = IntegerProperty.create("oy", 0, 3);
@@ -70,7 +70,7 @@ public class OmikujiPartBlock extends Block {
         if (world.isClientSide()) return InteractionResult.SUCCESS;
         BlockPos master = OmikujiLayout.masterOf(pos, state);
         if (world.getBlockEntity(master) instanceof OmikujiBlockEntity be && player instanceof ServerPlayer sp) {
-            be.draw(sp);
+            be.open(sp);
         }
         return InteractionResult.SUCCESS;
     }

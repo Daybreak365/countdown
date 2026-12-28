@@ -34,6 +34,8 @@ public class OmikujiExportScreen extends Screen {
     private static final int BG = 0xFF2B2622;
     private static final int PAD = 6;          // 종이 그림자까지 담는 여백 (GUI 단위)
     private static final int GAP = 16;         // 칸 사이 (픽셀)
+    private static final int COVER_W = 148, COVER_H = 232;
+    private static final float COVER = (float) OmikujiPaper.W / COVER_W;   // 표지는 종이 너비에 맞춰 키운다
 
     private final OmikujiAdminScreen parent;
     private final UUID id;
@@ -120,15 +122,18 @@ public class OmikujiExportScreen extends Screen {
         ctx.pose().pushMatrix();
         ctx.pose().translate(width / 2f, height / 2f);
         ctx.pose().scale(s, s);
-        if (index < 0) drawCover(ctx);
+        if (index < 0) {
+            ctx.pose().scale(COVER, COVER);
+            drawCover(ctx);
+        }
         else OmikujiPaper.draw(ctx, font, entries.get(index), 1f, index);
         ctx.pose().popMatrix();
         frames++;
     }
 
-    /** 표지: 종이와 같은 크기의 카드에 이름, 플레이어 모습(스킨), 장수, 등급별 개수. */
+    /** 표지: 종이와 너비가 같은 카드에 이름, 플레이어 모습(스킨), 장수, 등급별 개수. */
     private void drawCover(GuiGraphicsExtractor ctx) {
-        int w = OmikujiPaper.W, h = OmikujiPaper.H, x0 = -w / 2, y0 = -h / 2;
+        int w = COVER_W, h = COVER_H, x0 = -w / 2, y0 = -h / 2;
         ctx.fillGradient(x0, y0, x0 + w, y0 + h, 0xFFF9F1DE, 0xFFEADBBA);
         ctx.outline(x0, y0, w, h, 0xFF9B2C2C);
         ctx.outline(x0 + 1, y0 + 1, w - 2, h - 2, 0xFF9B2C2C);
@@ -148,7 +153,7 @@ public class OmikujiExportScreen extends Screen {
         int my0 = y0 + 52, my1 = y0 + 150;
         ctx.fill(x0 + 18, my0, x0 + w - 18, my1, 0x22FFFFFF);
         ctx.outline(x0 + 18, my0, w - 36, my1 - my0, 0x55C9A24A);
-        float s = scale();
+        float s = scale() * COVER;
         int sx0 = Math.round(width / 2f + (x0 + 18) * s), sx1 = Math.round(width / 2f + (x0 + w - 18) * s);
         int sy0 = Math.round(height / 2f + (my0 + 3) * s), sy1 = Math.round(height / 2f + (my1 - 3) * s);
         Model.Simple model = skin.model() == PlayerModelType.SLIM ? slimModel : wideModel;

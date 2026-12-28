@@ -25,11 +25,13 @@ public class OmikujiData extends SavedData {
         public final int result;
         public final int number;
         public final long time;
+        public final int seed;     // 종이에 적힌 글 (OmikujiTexts), 0 = 이 값이 없던 옛 기록
 
-        public Entry(int result, int number, long time) {
+        public Entry(int result, int number, long time, int seed) {
             this.result = result;
             this.number = number;
             this.time = time;
+            this.seed = seed;
         }
     }
 
@@ -53,9 +55,9 @@ public class OmikujiData extends SavedData {
     }
 
     /** 기록을 더한다. 처음 뽑은 기록(0번)은 지켜지고, 50개를 넘으면 가장 오래된 추가 뽑기부터 지운다. */
-    public Entry add(UUID id, int result, int number, long time) {
+    public Entry add(UUID id, int result, int number, long time, int seed) {
         List<Entry> list = byPlayer.computeIfAbsent(id, k -> new ArrayList<>());
-        Entry e = new Entry(result, number, time);
+        Entry e = new Entry(result, number, time, seed);
         list.add(e);
         while (list.size() > MAX) list.remove(1);
         setDirty();
@@ -74,6 +76,7 @@ public class OmikujiData extends SavedData {
                 c.putInt("R", e.result);
                 c.putInt("N", e.number);
                 c.putLong("T", e.time);
+                if (e.seed != 0) c.putInt("S", e.seed);
                 list.add(c);
             }
             p.put("Entries", list);
@@ -94,7 +97,7 @@ public class OmikujiData extends SavedData {
             ListTag entries = p.getListOrEmpty("Entries");
             for (int k = 0; k < entries.size(); k++) {
                 CompoundTag c = entries.getCompoundOrEmpty(k);
-                list.add(new Entry(c.getIntOr("R", 0), c.getIntOr("N", 0), c.getLongOr("T", 0L)));
+                list.add(new Entry(c.getIntOr("R", 0), c.getIntOr("N", 0), c.getLongOr("T", 0L), c.getIntOr("S", 0)));
             }
             data.byPlayer.put(id, list);
         }

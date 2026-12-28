@@ -1,5 +1,6 @@
 package dev.newyear.countdown.client;
 
+import dev.newyear.countdown.omikuji.OmikujiTexts;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -13,11 +14,19 @@ public final class OmikujiBook {
         public final int result;   // Fortunes.ALL 인덱스
         public final int number;   // 종이에 적힌 번호
         public final long time;    // 뽑은 시각(epoch ms)
+        public final int seed;     // 종이에 적힌 글 (OmikujiTexts), 0 = 옛 기록
+        private OmikujiTexts.Text text;
 
-        public Entry(int result, int number, long time) {
+        public Entry(int result, int number, long time, int seed) {
             this.result = result;
             this.number = number;
             this.time = time;
+            this.seed = seed;
+        }
+
+        public OmikujiTexts.Text text() {
+            if (text == null) text = OmikujiTexts.of(result, number, time, seed);
+            return text;
         }
     }
 

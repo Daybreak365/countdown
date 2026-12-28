@@ -10,8 +10,8 @@ import net.minecraft.util.Mth;
 
 /**
  * 오미쿠지 뽑기대 3D 모델 (구조물 좌표: 마스터 칸 바닥 중심이 원점, 정면 +Z, 3x3칸, 높이 4칸).
- * 작은 사당 모양: 돌 기단 + 붉은 기둥 + 기와 지붕, 안쪽 제단 위에 붉은 팔각 뽑기통, 앞에는 새전함·방울·등롱·에마.
- * 뽑으면 방울이 울리고 통이 흔들리며 막대가 튀어나오고, 앞에 운세 쪽지가 놓인다.
+ * 작은 사당 모양: 돌 기단 + 붉은 기둥 + 기와 지붕, 안쪽 제단 위에 접힌 종이가 수북한 붉은 팔각 통, 앞에는 새전함·방울·등롱·에마.
+ * 누가 뒤적이면 방울이 흔들리고 통 위의 종이가 들썩이며, 고른 종이가 떠오르고 앞에 운세 쪽지가 놓인다.
  */
 public final class OmikujiModel {
     private static final Identifier T_STONE = mc("stone_bricks");
@@ -44,20 +44,22 @@ public final class OmikujiModel {
     }
 
     /**
-     * @param age  뽑기 시작 후 경과 틱(소수 포함), 연출이 없으면 매우 큰 값
+     * @param age  종이를 고른 뒤 경과 틱(소수 포함), 연출이 없으면 매우 큰 값
+     * @param rummage 뒤적이기 시작한 뒤 경과 틱, 뒤적이는 사람이 없으면 음수
      * @param time 월드 시간(틱, 소수 포함): 등롱·방울의 잔잔한 흔들림용
      */
-    public static void draw(GeoBuffers providers, PoseStack m, int light, float age, int result, float time) {
-        draw(new BellModel.Painter(providers, m, light, 0), age, result, time);
+    public static void draw(GeoBuffers providers, PoseStack m, int light, float age, float rummage, int result, float time) {
+        draw(new BellModel.Painter(providers, m, light, 0), age, rummage, result, time);
     }
 
     public static void drawGhost(GeoBuffers providers, PoseStack m, int argb) {
-        draw(new BellModel.Painter(providers, m, 0xF000F0, argb), 1.0e6f, -1, 0f);
+        draw(new BellModel.Painter(providers, m, 0xF000F0, argb), 1.0e6f, -1f, -1, 0f);
     }
 
-    /** 움직이지 않는 사당 전체와, 모양은 그대로이고 흔들리기만 하는 부품들: 통, 방울, 등롱 하나, 종이 장식 한 가닥. */
+    /** 움직이지 않는 사당 전체와, 모양은 그대로이고 흔들리기만 하는 부품들: 통, 통 위의 종이, 방울, 등롱 하나, 종이 장식 한 가닥. */
     private static final GeoBuffers.Part SHRINE = new GeoBuffers.Part(OmikujiModel::shrine), BARREL = new GeoBuffers.Part(OmikujiModel::barrel),
-            SUZU = new GeoBuffers.Part(OmikujiModel::suzu), LANTERN = new GeoBuffers.Part(OmikujiModel::lantern), SHIDE = new GeoBuffers.Part(OmikujiModel::shide);
+            SUZU = new GeoBuffers.Part(OmikujiModel::suzu), LANTERN = new GeoBuffers.Part(OmikujiModel::lantern), SHIDE = new GeoBuffers.Part(OmikujiModel::shide),
+            LOOSE = new GeoBuffers.Part(OmikujiModel::loosePapers);
 
     private static void shrine(BellModel.Painter p) {
         drawBase(p);
@@ -70,19 +72,17 @@ public final class OmikujiModel {
         p.box(-1.12f, 2.74f, 1.17f, 1.12f, 2.84f, 1.23f);
     }
 
-    private static void draw(BellModel.Painter p, float age, int result, float time) {
+    private static void draw(BellModel.Painter p, float age, float rummage, int result, float time) {
         boolean live = p.ghost == 0;
         SHRINE.draw(p);
 
-        float shake = 0f; // 뽑는 동안 0~1
-        if (age >= 0 && age < OmikujiBlockEntity.SHAKE_END + 6) {
-            shake = Math.min(1f, age / 6f) * (age < OmikujiBlockEntity.SHAKE_END ? 1f
-                    : Math.max(0f, 1f - (age - OmikujiBlockEntity.SHAKE_END) / 6f));
-        }
+        // 상자를 열 때 울린 방울이 차츰 잦아든다
+        float ring = rummage < 0 ? 0f : Math.min(1f, rummage / 4f) * Math.max(0f, 1f - rummage / 40f);
 
-        drawBarrel(p, age, shake);
-        drawStick(p, age, result);
-        drawSuzu(p, age, shake, time, live);
+        BARREL.draw(p);
+        drawLoosePapers(p, rummage);
+        drawPicked(p, age);
+        drawSuzu(p, rummage, ring, time, live);
         drawLanterns(p, time, live);
         drawSlip(p, age, result);
         drawShide(p, time, live);
@@ -162,19 +162,6 @@ public final class OmikujiModel {
         p.box(-0.5f, 0.99f, -0.5f, 0.5f, 1.003f, 0.5f);                                 // 붉은 방석
     }
 
-    private static void drawBarrel(BellModel.Painter p, float age, float shake) {
-        p.m.pushPose();
-        p.m.translate(0, 1.0, 0);
-        if (shake > 0f) {
-            p.m.translate(0, 0.08f * shake * Math.abs(Mth.sin(age * 1.1f)), 0);
-            p.m.rotate(Axis.XP.rotation(0.24f * shake * Mth.sin(age * 1.1f)));
-            p.m.rotate(Axis.ZP.rotation(0.24f * shake * Mth.cos(age * 1.37f)));
-        }
-        p.m.translate(0, -1.0, 0);
-        BARREL.draw(p);
-        p.m.popPose();
-    }
-
     private static void barrel(BellModel.Painter p) {
         p.use(T_PILLAR, WHITE);
         octagon(p, 0.44f, 1.0f, 2.2f);
@@ -188,50 +175,61 @@ public final class OmikujiModel {
         p.use(T_PILLAR, WHITE);
         p.box(-0.07f, 1.7f, 0.47f, 0.07f, 1.92f, 0.49f);
         p.use(T_DARK, WHITE);
-        octagon(p, 0.52f, 2.2f, 2.3f);                                                  // 뚜껑
-        octagon(p, 0.38f, 2.3f, 2.34f);
+        octagon(p, 0.52f, 2.2f, 2.3f);                                                  // 테두리
         p.use(T_BLACK, WHITE);
-        p.box(-0.12f, 2.34f, -0.12f, 0.12f, 2.345f, 0.12f);                            // 막대 구멍
-
-        // 늘 꽂혀 있는 막대 다발 (구멍에서 부채꼴로 삐죽)
-        p.use(T_STICK, WHITE);
-        for (int i = 0; i < 6; i++) {
-            p.m.pushPose();
-            p.m.translate(0, 2.34, 0);
-            p.m.rotate(Axis.YP.rotationDegrees(i * 60f));
-            p.m.rotate(Axis.ZP.rotation(0.07f + 0.02f * (i % 2)));
-            p.box(-0.022f, 0f, -0.04f, 0.022f, 0.3f + 0.04f * (i % 3), 0.04f);
-            p.m.popPose();
-        }
+        octagon(p, 0.43f, 2.3f, 2.304f);
+        for (int i = 0; i < 34; i++) paper(p, i, 2.305f + 0.0024f * i);                 // 수북이 쌓인 종이
     }
 
-    /** 뽑힌 막대: 구멍에서 튀어나와 잠깐 떠 있다가 다시 들어간다. */
-    private static void drawStick(BellModel.Painter p, float age, int result) {
-        float rise = 0f;
-        float spin = 0f;
-        if (age >= OmikujiBlockEntity.SHAKE_END - 6) {
-            float t = Mth.clamp((age - (OmikujiBlockEntity.SHAKE_END - 6)) / 12f, 0f, 1f);
-            rise = 1f - (1f - t) * (1f - t) * (1f - t);
-            spin = (1f - t) * 6f;
-            if (age > OmikujiBlockEntity.STICK_DOWN_AT) {
-                rise *= Math.max(0f, 1f - (age - OmikujiBlockEntity.STICK_DOWN_AT) / 10f);
-            }
-        }
-        if (rise < 0.001f) return;
-        float r = 0.58f * rise;
-        float bob = age > OmikujiBlockEntity.REVEAL_AT ? 0.015f * Mth.sin(age * 0.3f) : 0f;
+    /** 맨 위에 얹힌 종이들: 누가 뒤적이면 들썩인다. */
+    private static void loosePapers(BellModel.Painter p) {
+        for (int i = 40; i < 50; i++) paper(p, i, 0.003f * (i - 40));
+    }
+
+    /** 접힌 종이 한 장. 자리와 각도는 번호로 정해진다 (황금각으로 고르게 흩는다). */
+    private static void paper(BellModel.Painter p, int i, float y) {
+        float turn = i * 2.39996f, r = 0.30f * (float) Math.sqrt((i * 7 % 34 + 0.5f) / 34f);
+        float shade = 0.86f + 0.14f * (i * 5 % 7) / 6f;
         p.m.pushPose();
-        p.m.translate(0, 0, 0);
-        p.m.rotate(Axis.YP.rotation(spin));
-        p.use(T_STICK, WHITE);
-        p.box(-0.04f, 1.2f + r + bob, -0.09f, 0.04f, 2.3f + r + bob, 0.09f);
-        p.use(T_PILLAR, WHITE);
-        p.box(-0.045f, 2.18f + r + bob, -0.095f, 0.045f, 2.3f + r + bob, 0.095f);
-        p.use(T_GOLD, GOLD);
-        for (int i = 0; i < 3; i++) {                                                   // 막대 번호(금 줄)
-            float yy = 2.0f + r + bob - i * 0.06f;
-            p.box(-0.045f, yy, -0.092f, 0.045f, yy + 0.03f, 0.092f);
+        p.m.translate(r * Mth.cos(turn), y, r * Mth.sin(turn));
+        p.m.rotate(Axis.YP.rotation(i * 1.93f));
+        p.m.rotate(Axis.ZP.rotation(0.16f * Mth.sin(i * 4.1f)));
+        p.use(T_PAPER, tint(shade, shade * 0.985f, shade * 0.93f));
+        p.box(-0.13f, 0f, -0.045f, 0.13f, 0.018f, 0.045f);
+        if (i % 3 == 0) {
+            p.use(T_PILLAR, WHITE);
+            p.box(-0.10f, -0.001f, -0.046f, -0.075f, 0.019f, 0.046f);                   // 붉은 띠
         }
+        p.m.popPose();
+    }
+
+    private static void drawLoosePapers(BellModel.Painter p, float rummage) {
+        p.m.pushPose();
+        float y = 2.39f;
+        if (rummage >= 0) {
+            float k = Math.min(1f, rummage / 6f);
+            y += 0.035f * k * Math.abs(Mth.sin(rummage * 0.45f));
+            p.m.translate(0.035f * k * Mth.sin(rummage * 0.31f), 0, 0.035f * k * Mth.cos(rummage * 0.37f));
+            p.m.rotate(Axis.YP.rotation(0.5f * k * Mth.sin(rummage * 0.23f)));
+        }
+        p.m.translate(0, y, 0);
+        LOOSE.draw(p);
+        p.m.popPose();
+    }
+
+    /** 고른 종이: 더미에서 떠올라 잠깐 떠 있다가 뽑은 사람에게 가며 사라진다. */
+    private static void drawPicked(BellModel.Painter p, float age) {
+        if (age < 0 || age >= OmikujiBlockEntity.PAPER_DOWN_AT) return;
+        float t = Math.min(1f, age / OmikujiBlockEntity.RISE_END), rise = 1f - (1f - t) * (1f - t) * (1f - t);
+        float s = Math.min(1f, (OmikujiBlockEntity.PAPER_DOWN_AT - age) / 10f) * (0.6f + 0.6f * rise);
+        p.m.pushPose();
+        p.m.translate(0, 2.42f + 0.38f * rise + 0.02f * Mth.sin(age * 0.2f), 0);
+        p.m.rotate(Axis.YP.rotation((1f - rise) * 5f + age * 0.02f));
+        p.m.rotate(Axis.ZP.rotation(1.2f * rise));
+        p.use(T_PAPER, WHITE);
+        p.box(-0.15f * s, -0.012f * s, -0.055f * s, 0.15f * s, 0.012f * s, 0.055f * s);
+        p.use(T_PILLAR, WHITE);
+        p.box(-0.11f * s, -0.014f * s, -0.057f * s, -0.08f * s, 0.014f * s, 0.057f * s);
         p.m.popPose();
     }
 

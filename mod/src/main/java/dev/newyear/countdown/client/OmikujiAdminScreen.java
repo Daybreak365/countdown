@@ -68,7 +68,7 @@ public class OmikujiAdminScreen extends Screen {
     private void export(OmikujiAdmin.UserRecord u) {
         List<OmikujiBook.Entry> entries = new ArrayList<>();
         for (int i = 0; i < u.results().size(); i++) {
-            entries.add(new OmikujiBook.Entry(u.results().get(i), u.numbers().get(i), u.times().get(i)));
+            entries.add(new OmikujiBook.Entry(u.results().get(i), u.numbers().get(i), u.times().get(i), u.seeds().get(i)));
         }
         Minecraft.getInstance().gui.setScreen(new OmikujiExportScreen(this, u.id(), u.name(), entries));
     }

@@ -16,24 +16,37 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import java.util.UUID;
 
-/** 오미쿠지 뽑기대. 서버가 결과를 정하고, 연출은 모든 근처 클라이언트가 같은 시간표로 재생한다. */
+/**
+ * 오미쿠지 뽑기대. 우클릭하면 종이가 가득 든 상자가 열리고({@link #open}), 뒤적이다 고른 종이가 펼쳐진다({@link #pick}).
+ * 종이의 내용은 상자를 열 때 서버가 이미 정해 두었고, 연출은 모든 근처 클라이언트가 같은 시간표로 재생한다.
+ */
 public class OmikujiBlockEntity extends BlockEntity {
-    /** 연출 시간표 (tick): 통 흔들기 → 막대가 나옴 → 결과 공개 → 정리. */
-    public static final int SHAKE_END = 42;
-    public static final int REVEAL_AT = 52;
-    public static final int STICK_DOWN_AT = 112;
-    public static final int BUSY_UNTIL = 124;
-    public static final int SLIP_UNTIL = 170;
+    /** 종이를 고른 뒤의 시간표 (tick): 종이가 올라옴 → 결과 공개 → (다음 사람 차례) → 종이가 사라짐 → 글자 정리. */
+    public static final int RISE_END = 12;
+    public static final int REVEAL_AT = 16;
+    public static final int BUSY_UNTIL = 40;
+    public static final int PAPER_DOWN_AT = 76;
+    public static final int SLIP_UNTIL = 134;
+    /** 한 사람이 뒤적일 수 있는 시간. 지나면 다음 사람에게 넘긴다. */
+    public static final int RUMMAGE_TICKS = 20 * 60;
+    private static final int RUSTLE_EVERY = 14;
+    private static final double REACH = 10;
 
     // 서버 상태
-    private long startTick = -1;
+    private UUID rummager;          // 지금 뒤적이는 사람
+    private long rummageStart;
+    private OmikujiPile pile;
+    private int layout;
+    private long startTick = -1;    // 종이를 고른 때
     private UUID drawer;
-    private int result = -1;
+    private OmikujiPile.Slip slip;
     private boolean revealed;
 
     // 클라이언트 연출 상태
     public long animStart = -100000;
     public int animResult = -1;
+    public boolean rummaging;
+    public long rummageAt = -100000;
 
     public OmikujiBlockEntity(BlockPos pos, BlockState state) {
         super(OmikujiBlocks.OMIKUJI_BE, pos, state);
@@ -44,6 +57,15 @@ public class OmikujiBlockEntity extends BlockEntity {
     }
 
     private void serverTick(ServerLevel world) {
+        if (rummager != null) {
+            long t = world.getGameTime() - rummageStart;
+            ServerPlayer p = world.getServer().getPlayerList().getPlayer(rummager);
+            if (t >= RUMMAGE_TICKS || p == null || p.level() != world || !p.isAlive() || !inReach(p, worldPosition)) release(world);
+            else if (t % RUSTLE_EVERY == RUSTLE_EVERY - 1) {
+                // 본인은 제 화면에서 손을 움직인 만큼 듣는다
+                world.playSound(p, worldPosition.above(2), SoundEvents.BOOK_PAGE_TURN, SoundSource.BLOCKS, 0.5f, 0.9f + 0.5f * world.getRandom().nextFloat());
+            }
+        }
         if (startTick < 0) return;
         long dt = world.getGameTime() - startTick;
         if (!revealed && dt >= REVEAL_AT) {
@@ -53,27 +75,62 @@ public class OmikujiBlockEntity extends BlockEntity {
         if (dt >= BUSY_UNTIL) startTick = -1;
     }
 
-    /** 우클릭: 뽑기 시작 (서버). */
-    public void draw(ServerPlayer sp) {
+    static boolean inReach(ServerPlayer p, BlockPos pos) {
+        return p.blockPosition().distSqr(pos) <= REACH * REACH;
+    }
+
+    /** 우클릭: 종이 상자를 연다 (서버). 한 번에 한 사람씩. */
+    public void open(ServerPlayer sp) {
         if (!(level instanceof ServerLevel sw)) return;
-        if (startTick >= 0) {
+        if (startTick >= 0 || rummager != null && !rummager.equals(sp.getUUID())) {
             sp.sendOverlayMessage(Component.translatable("omikuji.newyearcountdown.busy"));
             return;
         }
-        startTick = sw.getGameTime();
-        drawer = sp.getUUID();
-        revealed = false;
-        result = Fortunes.pick(new java.util.Random(sw.getRandom().nextLong()));
+        if (rummager == null) {
+            rummager = sp.getUUID();
+            rummageStart = sw.getGameTime();
+            pile = new OmikujiPile(new java.security.SecureRandom());    // 클라이언트로 가는 layout 에서 내용을 거꾸로 알아낼 수 없게
+            layout = sw.getRandom().nextInt();
+            sw.playSound(null, worldPosition, ModSounds.OMIKUJI_SUZU, SoundSource.BLOCKS, 0.9f, 1.0f);
+            tellRummage(sw, true);
+        }
+        ServerPlayNetworking.send(sp, new OmikujiPackets.PileS2C(worldPosition, layout, OmikujiPile.SIZE));
+    }
 
-        sw.playSound(null, worldPosition, ModSounds.OMIKUJI_SUZU, SoundSource.BLOCKS, 0.9f, 1.0f);
-        sw.playSound(null, worldPosition, ModSounds.OMIKUJI_SHAKE, SoundSource.BLOCKS, 1.0f, 1.0f);
+    /** 고른 종이를 펼친다 (서버). 그 종이에 이미 적혀 있던 운세가 나온다. */
+    public void pick(ServerPlayer sp, int index) {
+        if (!(level instanceof ServerLevel sw) || startTick >= 0) return;
+        if (!sp.getUUID().equals(rummager) || !pile.has(index)) return;
+        slip = pile.get(index);
+        drawer = rummager;
+        revealed = false;
+        startTick = sw.getGameTime();
+        release(sw);
+        sw.playSound(null, worldPosition, SoundEvents.BOOK_PAGE_TURN, SoundSource.BLOCKS, 1.0f, 0.7f);
         for (ServerPlayer p : PlayerLookup.tracking(sw, worldPosition)) {
-            ServerPlayNetworking.send(p, new OmikujiPackets.AnimS2C(worldPosition, result));
+            ServerPlayNetworking.send(p, new OmikujiPackets.AnimS2C(worldPosition, slip.result()));
+        }
+    }
+
+    /** 고르지 않고 손을 뗐다 (서버). */
+    public void leave(ServerPlayer sp) {
+        if (level instanceof ServerLevel sw && sp.getUUID().equals(rummager)) release(sw);
+    }
+
+    private void release(ServerLevel sw) {
+        rummager = null;
+        pile = null;
+        tellRummage(sw, false);
+    }
+
+    private void tellRummage(ServerLevel sw, boolean active) {
+        for (ServerPlayer p : PlayerLookup.tracking(sw, worldPosition)) {
+            ServerPlayNetworking.send(p, new OmikujiPackets.RummageS2C(worldPosition, active));
         }
     }
 
     private void reveal(ServerLevel sw) {
-        Fortunes.Fortune f = Fortunes.get(result);
+        Fortunes.Fortune f = Fortunes.get(slip.result());
         sw.playSound(null, worldPosition, ModSounds.OMIKUJI_REVEAL, SoundSource.BLOCKS, 1.0f, f.tier() < 0 ? 0.7f : 1.0f);
         if (f.tier() == 2) sw.playSound(null, worldPosition, SoundEvents.FIREWORK_ROCKET_TWINKLE, SoundSource.BLOCKS, 1.0f, 1.0f);
         if (f.tier() == -2) sw.playSound(null, worldPosition, SoundEvents.WITHER_AMBIENT, SoundSource.BLOCKS, 0.4f, 1.6f);
@@ -86,8 +143,8 @@ public class OmikujiBlockEntity extends BlockEntity {
         Component name = Component.translatable("omikuji.newyearcountdown.fortune." + f.key()).withStyle(f.color(), ChatFormatting.BOLD);
         // 결과는 채팅이 아니라 뽑은 사람 화면에 운세 종이 UI 로 보여 준다
         OmikujiData.Entry saved = OmikujiData.get(sw.getServer())
-                .add(p.getUUID(), result, 1 + sw.getRandom().nextInt(100), System.currentTimeMillis());
-        ServerPlayNetworking.send(p, new OmikujiPackets.ResultS2C(saved.result, saved.number, saved.time));
+                .add(p.getUUID(), slip.result(), slip.number(), System.currentTimeMillis(), slip.seed());
+        ServerPlayNetworking.send(p, new OmikujiPackets.ResultS2C(saved.result, saved.number, saved.time, saved.seed));
 
         if (f.tier() == 2) { // 대길은 서버 전체에 알린다
             sw.getServer().getPlayerList().broadcastSystemMessage(
@@ -98,7 +155,7 @@ public class OmikujiBlockEntity extends BlockEntity {
     /** 결과에 맞는 파티클 연출 (서버가 뿌리면 근처 모두에게 보인다). */
     private void spawnParticles(ServerLevel sw) {
         double x = worldPosition.getX() + 0.5, y = worldPosition.getY() + 2.9, z = worldPosition.getZ() + 0.5;
-        Fortunes.Fortune f = Fortunes.get(result);
+        Fortunes.Fortune f = Fortunes.get(slip.result());
         switch (f.key()) {
             case "daekil" -> { // 대길: 황금빛 폭죽
                 sw.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, x, y, z, 50, 0.5, 0.3, 0.5, 0.4);

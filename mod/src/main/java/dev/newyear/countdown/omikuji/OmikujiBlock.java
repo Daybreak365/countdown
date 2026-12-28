@@ -47,7 +47,7 @@ public class OmikujiBlock extends BaseEntityBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level world, BlockPos pos, Player player, BlockHitResult hit) {
         if (world.isClientSide()) return InteractionResult.SUCCESS;
         if (world.getBlockEntity(pos) instanceof OmikujiBlockEntity be && player instanceof ServerPlayer sp) {
-            be.draw(sp);
+            be.open(sp);
         }
         return InteractionResult.SUCCESS;
     }
