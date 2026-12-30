@@ -9,6 +9,7 @@
     \\ue9ae 색 글자가 적힌 이름표 (표시 이름)   … ESC 메뉴의 표시 이름 설정 버튼
     \\ue9af 재생 표시가 있는 슬레이트 (하이라이트 영상)   \\ue9b0 톱니 시계 (카운트다운 설정)   … ESC 메뉴의 두 버튼
     \\ue9b1 스패너 (관리자 도구)   … ESC 메뉴      \\ue9b2 거품 넘치는 맥주잔 (해피아워)   … 짠 화면의 남은 시간
+    \\ue9b3 해골 (사망 메시지)   … 채팅 (SystemChat)
 글리프 색은 글자색과 곱해지므로 안내 글자는 흰색으로 그린다.
 
     python tools/casino/key_glyphs.py [preview.png]   # assets/newyearcountdown/textures/font/keys_*.png 와 assets/minecraft/font/default.json
@@ -190,6 +191,23 @@ PEOPLE_ICONS = {
         ".......RRR.",
     ],
 }
+# 채팅 사망 메시지 아이콘 (11x10 칸): 해골, 붉은 눈빛
+DEATH_ICON = [
+    "...........",
+    "..wwwwwww..",
+    ".wwwwwwwww.",
+    ".wkkwwwkkw.",
+    ".wkrwwwrkw.",
+    ".wwwwkwwws.",
+    "..wwwwwws..",
+    "...wkwkw...",
+    "...skwks...",
+    "...........",
+]
+DEATH_COL = {
+    'w': (0xEC, 0xEF, 0xF4, 255), 's': (0xB4, 0xBD, 0xCB, 255), 'k': (0x2B, 0x2F, 0x3B, 255), 'r': (0xE5, 0x4B, 0x5A, 255),
+}
+
 PEOPLE_COL = {
     'w': (0xC8, 0xD0, 0xDC, 255), 'W': W,
     'G': (0x5F, 0xC4, 0x6A, 255), 'R': (0xE5, 0x60, 0x6E, 255),
@@ -410,6 +428,15 @@ def people_icon(name):
     return img
 
 
+def death_icon():
+    img = Image.new('RGBA', (11, 10), _)
+    for y, row in enumerate(DEATH_ICON):
+        for x, ch in enumerate(row):
+            if ch != '.':
+                img.putpixel((x, y), DEATH_COL[ch])
+    return img
+
+
 def main():
     os.makedirs(TEX, exist_ok=True)
     m = Image.new('RGBA', (18, 10), _)
@@ -447,6 +474,8 @@ def main():
     for i, g in enumerate(menu):
         mm.paste(g, (i * 11, 0))
     mm.save(os.path.join(TEX, 'keys_menu.png'))
+    death = death_icon()
+    death.save(os.path.join(TEX, 'keys_death.png'))
     font = {"providers": [
         {"type": "bitmap", "file": "newyearcountdown:font/keys_mouse.png", "ascent": 8, "height": 10, "chars": ["\ue9a0\ue9a1"]},
         {"type": "bitmap", "file": "newyearcountdown:font/keys_shift.png", "ascent": 8, "height": 10, "chars": ["\ue9a2"]},
@@ -459,6 +488,7 @@ def main():
         {"type": "bitmap", "file": "newyearcountdown:font/keys_people.png", "ascent": 8, "height": 10, "chars": ["\ue9ac\ue9ad"]},
         {"type": "bitmap", "file": "newyearcountdown:font/keys_name.png", "ascent": 8, "height": 10, "chars": ["\ue9ae"]},
         {"type": "bitmap", "file": "newyearcountdown:font/keys_menu.png", "ascent": 8, "height": 10, "chars": ["\ue9af\ue9b0\ue9b1\ue9b2"]},
+        {"type": "bitmap", "file": "newyearcountdown:font/keys_death.png", "ascent": 8, "height": 10, "chars": ["\ue9b3"]},
     ]}
     fdir = os.path.join(RES, 'minecraft', 'font')
     os.makedirs(fdir, exist_ok=True)
@@ -468,7 +498,7 @@ def main():
         print('ok', s.size)
         return
     # 미리보기 (8배)
-    row = [mouse('left'), mouse('right'), wheel_mouse(), s, c, wasd, space] + notes + vols + people + [tag] + menu
+    row = [mouse('left'), mouse('right'), wheel_mouse(), s, c, wasd, space] + notes + vols + people + [tag] + menu + [death]
     prev = Image.new('RGBA', (sum(g.width + 4 for g in row) + 2, 14), (60, 64, 72, 255))
     x = 3
     for g in row:

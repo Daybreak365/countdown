@@ -208,11 +208,18 @@ class JjanRulesTest {
     }
 
     @Test
-    void 만취를_한참_넘겨야_쓰러진다() {
-        assertFalse(JjanRules.blackout(0));
-        assertFalse(JjanRules.blackout(1.0), "만취 단계에 들어선 것만으로는 버틴다");
-        assertFalse(JjanRules.blackout(1.35));
-        assertTrue(JjanRules.blackout(1.41));
-        assertFalse(JjanRules.blackout(Double.NaN), "이상한 값은 말짱");
+    void 만취에서_더_마셔야만_쓰러질_수_있다() {
+        double soju = JjanRules.alcoholMl(50, 17);
+        assertEquals(0, JjanRules.blackoutChance(0, soju));
+        assertEquals(0, JjanRules.blackoutChance(0.79, 100), "만취 전에는 아무리 마셔도 괜찮다");
+        assertEquals(0, JjanRules.blackoutChance(JjanRules.INTOX_MAX, 0), "물·숙취 음료는 괜찮다");
+        assertEquals(0.19, JjanRules.blackoutChance(0.8, soju), 0.01);
+        assertEquals(JjanRules.blackoutChance(0.8, soju), JjanRules.blackoutChance(1.6, soju), "만취 안에서는 똑같다");
+        assertTrue(JjanRules.blackoutChance(1, 18) > JjanRules.blackoutChance(1, soju) && JjanRules.blackoutChance(1, 1000) <= 1);
+        // 반씩 두 번 = 한 번에
+        double half = JjanRules.blackoutChance(1, soju / 2);
+        assertEquals(JjanRules.blackoutChance(1, soju), 1 - (1 - half) * (1 - half), 1e-12);
+        assertEquals(0, JjanRules.blackoutChance(Double.NaN, soju), "이상한 값은 말짱");
+        assertEquals(0, JjanRules.blackoutChance(1, Double.NaN));
     }
 }

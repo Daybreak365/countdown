@@ -300,6 +300,21 @@ public class RouletteRenderer implements BlockEntityRenderer<RouletteBlockEntity
             box(vc, m, x - s, y + t, z + r - 0.018, x + s, y + t + 0.0012, z + r, spot, light);
             box(vc, m, x - s, y + t, z - r, x + s, y + t + 0.0012, z - r + 0.018, spot, light);
         }
+        if (tier == CasinoChips.WATCH) watch(vc, m, x, y, z, top, a, light);
+    }
+
+    /** 자정의 회중시계: 칩 몸통에 용두, 맨 위면 넓은 상아 문자판과 열두 시에 겹친 두 바늘 (짧고 굵은 시침이 옆으로 비어져 나온다). */
+    private static void watch(VertexConsumer vc, PoseStack m, double x, double y, double z, boolean top, int a, int light) {
+        double r = CR, t = CT;
+        int gold = a | CasinoChips.SPOT[CasinoChips.WATCH], navy = a | CasinoChips.SHADE[CasinoChips.WATCH], dial = a | CasinoChips.INLAY[CasinoChips.WATCH];
+        box(vc, m, x - r * 0.12, y + t * 0.2, z - r * 1.28, x + r * 0.12, y + t * 0.8, z - r, gold, light);
+        if (!top) return;
+        double k = r * 0.68, n = r * 0.48, h = y + t + 0.0032;
+        box(vc, m, x - k, y + t, z - n, x + k, h, z + n, dial, light);
+        box(vc, m, x - n, y + t, z - k, x + n, h, z + k, dial, light);
+        box(vc, m, x - r * 0.05, h, z - r * 0.6, x + r * 0.05, h + 0.0012, z + r * 0.08, navy, light);
+        box(vc, m, x - r * 0.05, h, z - r * 0.38, x + r * 0.15, h + 0.0014, z + r * 0.08, navy, light);
+        box(vc, m, x - r * 0.09, h, z - r * 0.09, x + r * 0.09, h + 0.002, z + r * 0.09, gold, light);
     }
 
     /** 쌓을 칩 순서: 큰 칩이 아래. 너무 많으면 maxShown 장까지만. */

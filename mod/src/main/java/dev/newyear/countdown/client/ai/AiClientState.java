@@ -113,6 +113,8 @@ public final class AiClientState {
     /** 소원 값(칩): 켜졌는지, 한 번에 맡기는 최대, 말을 걸 최소, 보통 드는 칩 (0 = 아직 모름), 해피아워 할인(%). */
     public static boolean chipsEnabled = false;
     public static long chipHold, chipMinimum, chipTypical, chipOff;
+    /** 관리자가 정한 소원 값 배수 (위의 칩에는 이미 곱해져 있다). */
+    public static double chipMultiplier = 1;
     /** 고를 수 있는 모델·추론 강도(서버가 싼 것부터 보낸다)와 지금 고른 번호. 옛 서버거나 꺼져 있으면 modelChoice = false. */
     public record ModelOption(String id, String name, String note) {}
     public static boolean modelChoice;
@@ -179,6 +181,18 @@ public final class AiClientState {
     }
 
     // ---------------------------------------------------------------- 보내기
+
+    /** 도중에 멈춘 소원을 같은 대화에서 이어 가는 말. */
+    public static final String CONTINUE = "이어서 해줘";
+
+    /** 입력칸 위의 대답 버튼. 멈춘 소원이면 다시 접속했거나 칩이 모자라 거절된 뒤에도 '이어서 해줘' 가 늘 맨 앞에 있다. */
+    public static List<String> quickReplies() {
+        if (!"PAUSED".equals(wishState)) return quick;
+        List<String> out = new ArrayList<>(quick);
+        out.remove(CONTINUE);
+        out.addFirst(CONTINUE);
+        return out;
+    }
 
     public static boolean sendChat(String text) {
         return sendChat(text, null);
@@ -535,6 +549,7 @@ public final class AiClientState {
         chipMinimum = Json.lng(c, "min", 0);
         chipTypical = Json.lng(c, "typical", 0);
         chipOff = Json.lng(c, "off", 0);
+        chipMultiplier = c.has("mult") ? c.get("mult").getAsDouble() : 1;
         applyModels(c.has("choice") ? c.getAsJsonObject("choice") : new JsonObject());
     }
 

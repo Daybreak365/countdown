@@ -97,6 +97,7 @@ public final class AdminService {
                 }
                 case "reload" -> {
                     AiConfig.load();
+                    eng.ui().broadcastChipInfo();
                     JsonObject o = msg("설정을 다시 읽었습니다 (model=" + AiConfig.get().model + ")");
                     o.addProperty("refresh", "overview");
                     yield o;
@@ -164,6 +165,7 @@ public final class AdminService {
             AiConfig.replaceAndSave(next);
             eng.memory().semanticWeight = next.embeddingWeight;
             eng.memory().semanticFloor = next.embeddingMinSimilarity;
+            eng.ui().broadcastChipInfo();
             JsonObject out = AiSettings.snapshot(next);
             out.addProperty("kind", "config_result");
             out.addProperty("ok", true);

@@ -91,6 +91,9 @@ public final class AiConfig {
     public boolean wishModelChoice = true;
     /** 6.3 Astra 의 칩 값에 실제 비용보다 더 곱하는 배수 (1 = 실제 비용만큼). 꼭 필요할 때만 고르게 한다. */
     public double astraChipMultiplier = 2;
+    /** 모든 소원의 칩 값에 곱하는 배수 (관리자 도구, /wishai multiplier). 맡기는 칩과 최소도 함께 바뀌므로 대답 하나에 쓸 수 있는 실제 비용은 그대로다. */
+    public double wishPriceMultiplier = 1;
+    public static final double MIN_PRICE_MULTIPLIER = 0.1, MAX_PRICE_MULTIPLIER = 10;
     /**
      * 소원이 한 플레이어에게 한 시간에 줄 수 있는 칩 재료(원목·철·금·다이아몬드·네더라이트와 그 블록·광석·조각)의 칩 값.
      * 보통 소원 하나의 값(약 210칩)보다 적어서 소원으로 칩을 불릴 수 없다. 0 이면 전혀 주지 않는다.
@@ -333,7 +336,7 @@ public final class AiConfig {
         }
     }
 
-    private void sanitize() {
+    void sanitize() {
         if (model == null || model.isBlank()) model = WishModels.SOL;
         if (reasoningEffort == null || reasoningEffort.isBlank()) reasoningEffort = "medium";
         if (apiBase == null || apiBase.isBlank()) apiBase = "https://api.openai.com/v1";
@@ -349,6 +352,7 @@ public final class AiConfig {
         wishChipHold = clamp(wishChipHold, 1, 10_000_000);
         wishChipMinimum = clamp(wishChipMinimum, 0, wishChipHold);
         astraChipMultiplier = Double.isFinite(astraChipMultiplier) ? Math.max(1, Math.min(20, astraChipMultiplier)) : 2;
+        wishPriceMultiplier = Double.isFinite(wishPriceMultiplier) ? Math.clamp(wishPriceMultiplier, MIN_PRICE_MULTIPLIER, MAX_PRICE_MULTIPLIER) : 1;
         wishItemChipsPerHour = clamp(wishItemChipsPerHour, 0, 10_000_000);
         freeTemporaryMinutes = clamp(freeTemporaryMinutes, 1, 1440);
         if (worldEditMode == null || !List.of("natural", "empty_only", "any").contains(worldEditMode)) worldEditMode = "natural";

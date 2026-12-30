@@ -54,6 +54,16 @@ class SystemChatTest {
         assertNotEquals(net.minecraft.network.chat.TextColor.fromLegacyFormat(ChatFormatting.YELLOW), left.content().getSiblings().get(1).getStyle().getColor());
     }
 
+    @Test void deathsGetASkull() {
+        Component death = Component.translatable("death.attack.mob", "친구", "좀비");
+        assertEquals(SystemChat.Kind.DEATH, SystemChat.kind(death));
+        assertEquals(SystemChat.Kind.DEATH, SystemChat.kind(Component.translatable("death.fell.accident.generic", "친구")));
+        assertEquals(SystemChat.Kind.NOTICE, SystemChat.kind(Component.translatable("deathScreen.title")));
+        GuiMessage out = SystemChat.restyle(server(10, death));
+        assertSame(SystemChat.Kind.DEATH.tag, out.tag());
+        assertTrue(out.content().getString().startsWith("\ue9b3 "));
+    }
+
     @Test void everyMessageHasTheIconExceptIndentedLines() {
         for (String key : new String[]{"casino.newyearcountdown.result.win", "casino.newyearcountdown.result.big"}) {
             assertTrue(SystemChat.restyle(server(10, Component.translatable(key))).content().getString().startsWith("\ue9a3 "));

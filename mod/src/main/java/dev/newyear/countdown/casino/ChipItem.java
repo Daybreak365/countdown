@@ -20,7 +20,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 
 /**
- * 카지노 칩 (나무 1 · 철 5 · 금 25 · 다이아몬드 100 · 네더라이트 500). 가상의 돈이라 조합법은 없고, 테이블의 칩 받침에서 받는다.
+ * 카지노 칩 (나무 1 · 철 5 · 금 25 · 다이아몬드 100 · 네더라이트 500 · 자정의 회중시계 2,500). 가상의 돈이라 조합법은 없고, 테이블의 칩 받침에서 받는다.
  * 허공에 우클릭: 칩 하나를 한 단계 아래 칩으로 바꾼다(잔돈). 웅크리고 우클릭: 같은 칩을 모아 한 단계 위 칩으로 바꾼다.
  * 룰렛 베팅판에서 웅크리고 우클릭하면 그 자리의 내 칩을 회수한다 (그냥 우클릭 베팅은 테이블 블록이 처리한다).
  * 다른 테이블에서는 웅크린 우클릭도 그대로 테이블에 넘긴다: 마인크래프트는 무언가를 들고 웅크리면 블록을 건너뛴다.
@@ -115,6 +115,7 @@ public class ChipItem extends Item {
         if (stack.getCount() > 1) {
             tooltip.accept(Component.translatable("casino.newyearcountdown.chip.stack", CasinoChips.format((long) value() * stack.getCount())).withStyle(ChatFormatting.GRAY));
         }
+        if (tier == CasinoChips.WATCH) tooltip.accept(Component.translatable("casino.newyearcountdown.chip.watch").withStyle(ChatFormatting.GRAY));
         tooltip.accept(Component.translatable("casino.newyearcountdown.chip.hint").withStyle(ChatFormatting.DARK_GRAY));
         super.appendHoverText(stack, context, display, tooltip, type);
     }

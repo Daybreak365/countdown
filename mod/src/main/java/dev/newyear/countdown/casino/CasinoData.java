@@ -30,6 +30,14 @@ public class CasinoData extends SavedData {
         public int rescue;
         /** 칩 쪼개기 안내(ChipGuide)를 이미 보았는지. */
         public boolean chipGuide;
+        /** 칩 보관함(ChipPouch)에 든 칩: 단계마다 개수. */
+        public final long[] pouch = new long[CasinoChips.TIERS];
+
+        public long pouchValue() {
+            long v = 0;
+            for (int t = 0; t < pouch.length; t++) v += pouch[t] * CasinoChips.VALUES[t];
+            return v;
+        }
 
         public long net() {
             return returned - wagered;
@@ -88,6 +96,7 @@ public class CasinoData extends SavedData {
             c.putLong("WishSpent", a.wishSpent);
             c.putInt("Rescue", a.rescue);
             c.putBoolean("ChipGuide", a.chipGuide);
+            c.putLongArray("Pouch", a.pouch);
             list.add(c);
         }
         nbt.put("Accounts", list);
@@ -118,6 +127,8 @@ public class CasinoData extends SavedData {
             a.wishSpent = Math.max(0, c.getLongOr("WishSpent", 0));
             a.rescue = c.getIntOr("Rescue", CasinoRescue.NONE);
             a.chipGuide = c.getBooleanOr("ChipGuide", false);
+            long[] pouch = c.getLongArray("Pouch").orElse(new long[0]);
+            for (int t = 0; t < a.pouch.length && t < pouch.length; t++) a.pouch[t] = Math.max(0, pouch[t]);
             data.accounts.put(id, a);
         }
         data.slotJackpotCents = Math.max(SlotRules.JACKPOT_SEED * 100, nbt.getLongOr("SlotJackpot", SlotRules.JACKPOT_SEED * 100));

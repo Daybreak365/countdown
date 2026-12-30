@@ -51,6 +51,7 @@ public final class CasinoCommands {
         boolean claim = CasinoBank.starterAvailable(c.getSource().getServer(), p.getUUID());
         c.getSource().sendSuccess(() -> Component.translatable("casino.newyearcountdown.status", CasinoChips.format(held), a.rounds,
                 CasinoChips.format(a.wagered), signed(a.net()), CasinoChips.format(a.biggest)).withStyle(ChatFormatting.GOLD), false);
+        if (a.pouchValue() > 0) c.getSource().sendSuccess(() -> Component.translatable("casino.newyearcountdown.status.pouch", CasinoChips.format(a.pouchValue())).withStyle(ChatFormatting.GRAY), false);
         c.getSource().sendSuccess(() -> Component.translatable(claim ? "casino.newyearcountdown.status.claim" : "casino.newyearcountdown.status.claimed")
                 .withStyle(ChatFormatting.GRAY), false);
         return 1;

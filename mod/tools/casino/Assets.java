@@ -29,7 +29,7 @@ import javax.imageio.ImageIO;
  * 만드는 것:
  *   textures/entity/casino/roulette_felt.png   베팅판 펠트 (206 x 72, 1px = 1/32 블록. 아틀라스 밖이라 크기 제약 없음)
  *   textures/entity/casino/roulette_rotor.png  휠 회전판 윗면 (256 x 256, 칸 색과 숫자, 바깥은 투명)
- *   textures/item/chip_*.png                    칩 5종 아이템 그림 (16 x 16 픽셀아트)
+ *   textures/item/chip_*.png                    칩 5종과 자정의 회중시계 아이템 그림 (16 x 16 픽셀아트)
  *   textures/item/roulette_table*.png           테이블 아이템 모델용 팔레트·펠트·휠 (16 배수 크기)
  *   textures/gui/sprites/container/slot/log.png 칩 교환소의 빈 원목 칸 그림 (바닐라 빈 칸 그림과 같은 회색 선)
  *   models/item/roulette_table.json, items/*.json, blockstates/roulette_table(_part).json, models/block/roulette_table.json
@@ -41,20 +41,16 @@ public class Assets {
     static final int FELT = 0x1D4F73, FELT_DARK = 0x184563, FELT_LIGHT = 0x2A6A94, LINE = 0xD9B860, RED = 0xC62F3A, BLACK = 0x1B1E28,
             GREEN = 0x2E8B57, GOLD = 0xE8C46A, TEXT = 0xF3F7FC;
 
+    /** 인자 chips 를 주면 칩 아이템 그림·모델만 만든다 (Minecraft 클래스가 필요 없다). */
     public static void main(String[] args) throws Exception {
+        chips();
+        if (args.length > 0 && args[0].equals("chips")) return;
         BufferedImage felt = felt();
         write(felt, "textures/entity/casino/roulette_felt.png");
         BufferedImage rotor = rotor(256);
         write(rotor, "textures/entity/casino/roulette_rotor.png");
         write(scale(felt, 224, 80), "textures/item/roulette_table_felt.png");
         write(scale(rotor, 64, 64), "textures/item/roulette_table_rotor.png");
-        for (int t = 0; t < CasinoChips.TIERS; t++) {
-            write(chip(t), "textures/item/chip_" + CasinoChips.IDS[t] + ".png");
-            text("items/chip_" + CasinoChips.IDS[t] + ".json",
-                    "{\n \"model\": {\n  \"type\": \"minecraft:model\",\n  \"model\": \"newyearcountdown:item/chip_" + CasinoChips.IDS[t] + "\"\n }\n}\n");
-            text("models/item/chip_" + CasinoChips.IDS[t] + ".json",
-                    "{\n \"parent\": \"minecraft:item/generated\",\n \"textures\": {\n  \"layer0\": \"newyearcountdown:item/chip_" + CasinoChips.IDS[t] + "\"\n }\n}\n");
-        }
         write(slotLog(), "textures/gui/sprites/container/slot/log.png");
         text("models/item/roulette_table.json", tableModel());
         text("items/roulette_table.json", "{\n \"model\": {\n  \"type\": \"minecraft:model\",\n  \"model\": \"newyearcountdown:item/roulette_table\"\n }\n}\n");
@@ -64,6 +60,16 @@ public class Assets {
         text("blockstates/roulette_table_part.json", state);
         System.out.println("roulette: " + RouletteRules.SPOTS.size() + " bet spots, " + RouletteTable.PARTS.size() + " parts, "
                 + RouletteTable.partCells().size() + " part cells");
+    }
+
+    static void chips() throws Exception {
+        for (int t = 0; t < CasinoChips.TIERS; t++) {
+            write(chip(t), "textures/item/chip_" + CasinoChips.IDS[t] + ".png");
+            text("items/chip_" + CasinoChips.IDS[t] + ".json",
+                    "{\n \"model\": {\n  \"type\": \"minecraft:model\",\n  \"model\": \"newyearcountdown:item/chip_" + CasinoChips.IDS[t] + "\"\n }\n}\n");
+            text("models/item/chip_" + CasinoChips.IDS[t] + ".json",
+                    "{\n \"parent\": \"minecraft:item/generated\",\n \"textures\": {\n  \"layer0\": \"newyearcountdown:item/chip_" + CasinoChips.IDS[t] + "\"\n }\n}\n");
+        }
     }
 
     static void write(BufferedImage img, String rel) throws Exception {
@@ -354,7 +360,46 @@ public class Assets {
         return img;
     }
 
+    /** 자정의 회중시계: 금 뚜껑 테, 상아 문자판, 열두 시에 겹친 남색 바늘, 위쪽 고리. */
+    static final String[] WATCH = {
+            "......kkk.......",
+            ".....kh.gk......",
+            "......kgk.......",
+            "....kkkgkkk.....",
+            "...khhhgggdk....",
+            "..khhsinisgdk...",
+            ".khhiiiniiigdk..",
+            ".khsiiinniisdk..",
+            ".khiiiinniiidk..",
+            ".kgtiiinniitdk..",
+            ".kgiiiiiiiiidk..",
+            ".kgsiiiiiiisdk..",
+            ".kggiiiiiiigdk..",
+            "..kggsitisgdk...",
+            "...kgggddddk....",
+            "....kkkkkkk....."};
+
+    static BufferedImage watch() {
+        BufferedImage img = new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB);
+        for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) {
+            int c = switch (WATCH[y].charAt(x)) {
+                case 'k' -> 0x5C3F14;
+                case 'g' -> 0xE8B93C;
+                case 'h' -> 0xFFEFA6;
+                case 'd' -> 0xB07F1E;
+                case 'i' -> CasinoChips.INLAY[CasinoChips.WATCH];
+                case 's' -> 0xD9CDB0;
+                case 'n' -> CasinoChips.BODY[CasinoChips.WATCH];
+                case 't' -> 0xC08A2A;
+                default -> -1;
+            };
+            if (c >= 0) set(img, x, y, c);
+        }
+        return img;
+    }
+
     static BufferedImage chip(int t) {
+        if (t == CasinoChips.WATCH) return watch();
         BufferedImage img = new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB);
         int body = CasinoChips.BODY[t], spot = CasinoChips.SPOT[t], inlay = CasinoChips.INLAY[t], dark = CasinoChips.SHADE[t];
         double cx = 7.5, cy = 7.0;

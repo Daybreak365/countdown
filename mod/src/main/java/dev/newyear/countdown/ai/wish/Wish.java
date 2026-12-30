@@ -12,7 +12,9 @@ public final class Wish {
         CREATED, ANALYZING, NEGOTIATING, AWAITING_ACCEPTANCE, AWAITING_APPROVAL, PREPARING, VALIDATING, ACTIVE,
         COMPLETED, FAILED, REJECTED, CANCELLED,
         /** 이루어 준 것 없이 대화로 끝남 (예전에는 이것도 COMPLETED 로 적혔다). */
-        CLOSED;
+        CLOSED,
+        /** 맡긴 칩이나 횟수 한도에 걸려 일하는 도중에 멈춤. 같은 대화에서 이어 간다. */
+        PAUSED;
 
         public boolean terminal() {
             return this == COMPLETED || this == FAILED || this == REJECTED || this == CANCELLED || this == CLOSED;
@@ -21,7 +23,7 @@ public final class Wish {
         /** 플레이어 대화가 아직 열려 있는 상태. */
         public boolean conversational() {
             return this == CREATED || this == ANALYZING || this == NEGOTIATING
-                    || this == AWAITING_ACCEPTANCE || this == PREPARING;
+                    || this == AWAITING_ACCEPTANCE || this == PREPARING || this == PAUSED;
         }
     }
 
@@ -86,10 +88,17 @@ public final class Wish {
     @com.google.gson.annotations.JsonAdapter(dev.newyear.countdown.ai.NullableJson.class)
     public com.google.gson.JsonObject lastBuildPreviewAttempt;
     public List<Transition> history = new ArrayList<>();
+    /** 도중에 끊긴 대답이 이미 한 일 (agent.PausedWork). 이어서 한 대답이 끝까지 가면 비운다. */
+    public String pausedWork = "";
     public int turns;
     public int failures;
     /** AI 응답 대기 중 (재접속 시 표시용). */
     public transient boolean thinking;
+
+    /** 도중에 끊긴 대답을 이어 가야 하는지. */
+    public boolean hasPausedWork() {
+        return pausedWork != null && !pausedWork.isEmpty();
+    }
 
     public void addLine(String role, String text, long now) {
         conversation.add(new Line(role, text, now));

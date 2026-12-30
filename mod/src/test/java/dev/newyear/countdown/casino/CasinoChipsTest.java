@@ -4,17 +4,18 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** 칩 단위(1·5·25·100·500) 나누기·합치기와, 테이블 위 좌표 ↔ 베팅판 판정이 서로 맞는지. */
+/** 칩 단위(1·5·25·100·500·2,500) 나누기·합치기와, 테이블 위 좌표 ↔ 베팅판 판정이 서로 맞는지. */
 class CasinoChipsTest {
     @Test
     void breakdownIsGreedyAndExact() {
-        assertArrayEquals(new int[]{4, 1, 1, 2, 2}, CasinoChips.breakdown(1234));
-        assertArrayEquals(new int[]{0, 0, 0, 0, 0}, CasinoChips.breakdown(0));
-        assertArrayEquals(new int[]{0, 0, 0, 0, 0}, CasinoChips.breakdown(-5));
-        for (long v = 0; v < 5000; v += 7) {
+        assertArrayEquals(new int[]{4, 1, 1, 2, 2, 0}, CasinoChips.breakdown(1234));
+        assertArrayEquals(new int[]{0, 0, 0, 1, 1, 3}, CasinoChips.breakdown(8100));
+        assertArrayEquals(new int[6], CasinoChips.breakdown(0));
+        assertArrayEquals(new int[6], CasinoChips.breakdown(-5));
+        for (long v = 0; v < 12000; v += 7) {
             int[] c = CasinoChips.breakdown(v);
             assertEquals(v, CasinoChips.value(c));
-            assertTrue(c[0] < 5 && c[1] < 5 && c[2] < 4 && c[3] < 5, "큰 칩으로 바꿀 수 있는 만큼 바꾼다: " + v);
+            assertTrue(c[0] < 5 && c[1] < 5 && c[2] < 4 && c[3] < 5 && c[4] < 5, "큰 칩으로 바꿀 수 있는 만큼 바꾼다: " + v);
         }
     }
 
@@ -25,6 +26,8 @@ class CasinoChipsTest {
         assertEquals(5, CasinoChips.splitInto(2));
         assertEquals(4, CasinoChips.splitInto(3));
         assertEquals(5, CasinoChips.splitInto(4));
+        assertEquals(5, CasinoChips.splitInto(CasinoChips.WATCH), "회중시계 = 네더라이트 칩 다섯");
+        assertEquals(2500, CasinoChips.VALUES[CasinoChips.TIERS - 1]);
         for (int t = 0; t < CasinoChips.TIERS; t++) assertEquals(t, CasinoChips.tierOf(CasinoChips.IDS[t]));
         assertEquals(-1, CasinoChips.tierOf("emerald"));
         assertEquals("1,234,567", CasinoChips.format(1_234_567));
@@ -33,8 +36,8 @@ class CasinoChipsTest {
     @Test
     void exchangeKeepsLeftovers() {
         // 원목 2 → 1개 · 철 1 → 1개 · 금 1 → 1개 · 다이아몬드 1 → 2개 · 네더라이트 1 → 2개
-        assertEquals(CasinoChips.TIERS, CasinoChips.EXCHANGE_GIVES.length);
-        assertEquals(CasinoChips.TIERS, CasinoChips.EXCHANGE_COST.length);
+        assertEquals(CasinoChips.MATERIALS, CasinoChips.EXCHANGE_GIVES.length);
+        assertEquals(CasinoChips.MATERIALS, CasinoChips.EXCHANGE_COST.length);
         assertEquals(0, CasinoChips.exchangeChips(0, 1));
         assertEquals(3, CasinoChips.exchangeChips(0, 7));
         assertEquals(32, CasinoChips.exchangeChips(0, 64));
@@ -46,12 +49,41 @@ class CasinoChipsTest {
         assertEquals(319, CasinoChips.exchangeValue(new int[]{9, 3, 4, 1, 0}));
         assertEquals(0, CasinoChips.exchangeValue(new int[]{1, 0, 0, 0, 0}));
         // 받은 칩 개수를 되돌려 계산한 재료 개수가 실제로 쓴 개수와 같다 (ChipExchangeMenu.exchange)
-        for (int t = 0; t < CasinoChips.TIERS; t++) {
+        for (int t = 0; t < CasinoChips.MATERIALS; t++) {
             for (int c = 0; c <= 64; c++) {
                 int n = CasinoChips.exchangeChips(t, c), used = n / CasinoChips.EXCHANGE_GIVES[t] * CasinoChips.EXCHANGE_COST[t];
                 assertTrue(used <= c && c - used < CasinoChips.EXCHANGE_COST[t], t + " " + c);
             }
         }
+    }
+
+    @Test
+    void everyTierHasItsColours() {
+        for (int[] c : new int[][]{CasinoChips.BODY, CasinoChips.SPOT, CasinoChips.INLAY, CasinoChips.SHADE}) assertEquals(CasinoChips.TIERS, c.length);
+        assertEquals(CasinoChips.TIERS, CasinoChips.IDS.length);
+    }
+
+    @Test
+    void pouchIsSavedAndOldWorldsStartEmpty() {
+        CasinoData d = new CasinoData();
+        java.util.UUID id = new java.util.UUID(0, 7);
+        CasinoData.Account a = d.account(id);
+        a.pouch[0] = 3;
+        a.pouch[CasinoChips.WATCH] = 100_000;
+        assertEquals(250_000_003, a.pouchValue());
+        var nbt = d.toNbt();
+        assertArrayEquals(a.pouch, CasinoData.fromNbt(nbt).account(id).pouch);
+        nbt.getListOrEmpty("Accounts").forEach(t -> ((net.minecraft.nbt.CompoundTag) t).remove("Pouch"));
+        assertEquals(0, CasinoData.fromNbt(nbt).account(id).pouchValue());
+    }
+
+    @Test
+    void pouchHandsOutAStackOrHalfOfIt() {
+        assertEquals(64, ChipPouch.amount(5_000_000_000L, 64, false));
+        assertEquals(32, ChipPouch.amount(5_000_000_000L, 64, true));
+        assertEquals(3, ChipPouch.amount(5, 64, true));
+        assertEquals(1, ChipPouch.amount(1, 64, true));
+        assertEquals(0, ChipPouch.amount(0, 64, false));
     }
 
     @Test

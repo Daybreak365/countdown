@@ -393,7 +393,7 @@ public class WishChatScreen extends Screen {
         // 상호작용 카드 높이 먼저 계산
         AiClientState.Interaction it = AiClientState.firstInteraction();
         int cardH = it == null ? 0 : interactionHeight(it);
-        int quickH = AiClientState.quick.isEmpty() || it != null ? 0 : 14;
+        int quickH = AiClientState.quickReplies().isEmpty() || it != null ? 0 : 14;
         int photoH = photo != null && AiClientState.imagesEnabled ? PHOTO_STRIP_H : 0;
         int offerH = AiClientState.rescueOffer ? 26 : 0;
         int areaBottom = inputY - 6 - cardH - quickH - photoH - offerH;
@@ -551,7 +551,7 @@ public class WishChatScreen extends Screen {
 
     private void drawQuickReplies(GuiGraphicsExtractor g, int mx, int my, int qy, float open) {
         int qx = x0 + 12;
-        for (String q : AiClientState.quick) {
+        for (String q : AiClientState.quickReplies()) {
             int w = font.width(q) + 10;
             if (qx + w > x1 - 12) break;
             boolean hover = WishUi.inside(mx, my, qx, qy, w, 12);

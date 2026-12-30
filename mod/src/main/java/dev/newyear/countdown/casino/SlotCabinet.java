@@ -150,7 +150,7 @@ public final class SlotCabinet {
         p(l, -TRAY_X - 0.02, TRAY_Y0, f + TRAY_D - 0.012, TRAY_X + 0.02, TRAY_Y0 + TRAY_H, f + TRAY_D, "jjan_metal", GOLD);
         for (double s : new double[]{-1, 1}) p(l, s * TRAY_X, TRAY_Y0, f, s * (TRAY_X + 0.02), TRAY_Y0 + TRAY_H, f + TRAY_D - 0.012, "jjan_metal", GOLD);
         double cw = (2 * TRAY_X - 0.04) / 5;
-        for (int t = 0; t < CasinoChips.TIERS; t++) {
+        for (int t = 0; t < CasinoChips.MATERIALS; t++) {
             double x0 = -TRAY_X + 0.02 + t * cw + 0.006, x1 = x0 + cw - 0.012;
             int stack = 1 + (t * 3 + 1) % 3;
             double cz = f + TRAY_D / 2 - 0.006;

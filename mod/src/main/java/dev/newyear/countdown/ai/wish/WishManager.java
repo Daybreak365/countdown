@@ -162,7 +162,20 @@ public final class WishManager {
     // ---------------------------------------------------------------- 상태 전이
 
     private static boolean canContinue(Wish w) {
-        return w.state.conversational() || (w.buildPlan!=null && !w.state.terminal());
+        return w.state.conversational() || !w.state.terminal() && (w.buildPlan != null || w.hasPausedWork());
+    }
+
+    /**
+     * 할 일을 남기고 멈춘 대답이면 소원을 끝내지 않고 멈춰 둔다: 플레이어가 같은 대화에서 이어 간다.
+     * 계약 수락이나 관리자 허락을 기다리는 소원은 그 상태를 지킨다 (이어서 말하는 것은 canContinue 가 받아 준다).
+     */
+    public void pause(Wish w, String reason) {
+        if (w.state != Wish.State.AWAITING_ACCEPTANCE && w.state != Wish.State.AWAITING_APPROVAL) transition(w, Wish.State.PAUSED, reason);
+    }
+
+    /** 한도에 걸린 대답 뒤에 소원을 멈춰 둘지: 다 이루어 주었고 AI 도 남은 것이 없다고 한 때만 그냥 끝낸다. */
+    public boolean unfinished(Wish w, boolean expectReply) {
+        return !w.state.terminal() && (expectReply || !delivered(w));
     }
 
     public void transition(Wish w, Wish.State to, String reason) {
@@ -251,6 +264,7 @@ public final class WishManager {
     private void onTerminal(Wish w, Wish.State from, String reason) {
         AiState.PlayerProfile prof = w.player == null ? null : eng.state().players.get(w.player);
         if (prof != null && w.id.equals(prof.openWishId)) prof.openWishId = null;
+        w.pausedWork = "";
         eng.ui().cancelInteractionsOfWish(w.id);
         eng.agent().cancel(w.id, w.state == Wish.State.CANCELLED);
         // 소원을 위한 보조 스크립트는 정리, lasting 능력은 유지

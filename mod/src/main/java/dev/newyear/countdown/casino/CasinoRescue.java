@@ -34,6 +34,8 @@ import net.minecraft.world.item.ItemStack;
 public final class CasinoRescue {
     /** 주는 네더라이트 칩 개수 (2,000칩). */
     public static final int CHIPS = 4;
+    /** 주는 칩: 네더라이트. */
+    static final int GIFT_TIER = 4;
     /** 남은 칩이 이보다 적으면 빈털터리로 본다 (금 칩 한 개). */
     static final long BROKE = 25;
     /** 계정의 구제 상태: 아직, 대사 중, 받음, 칩을 내밀고 기다리는 중. */
@@ -90,7 +92,7 @@ public final class CasinoRescue {
         else if (a.rescue == TALKING || a.net() < 0) check(server, id);
     }
 
-    /** carried = 몸에 지닌 칩, staked = 테이블에 올라가 있는 칩, busy = 안 긁은 복권이 있거나 창을 열어 두어 아직 알 수 없다. */
+    /** carried = 몸에 지닌 칩과 보관함의 칩, staked = 테이블에 올라가 있는 칩, busy = 안 긁은 복권이 있거나 창을 열어 두어 아직 알 수 없다. */
     static State state(CasinoData.Account a, long carried, long staked, boolean busy) {
         // 무료 칩을 아직 안 받았으면 파산이 아니다
         if (a.rescue == DONE || a.rescue == OFFERED || a.rounds == 0 || !a.starter || carried >= BROKE) return State.NO;
@@ -100,7 +102,7 @@ public final class CasinoRescue {
     private static State state(MinecraftServer server, ServerPlayer p) {
         CasinoData.Account a = CasinoData.get(server).account(p.getUUID());
         boolean busy = p.containerMenu != p.inventoryMenu || !p.isAlive() || p.isSpectator();
-        long carried = chips(p.getInventory()) + chips(p.getEnderChestInventory()) + chips(p.containerMenu.getCarried()), staked = 0;
+        long carried = chips(p.getInventory()) + chips(p.getEnderChestInventory()) + chips(p.containerMenu.getCarried()) + a.pouchValue(), staked = 0;
         for (int i = 0; i < p.getInventory().getContainerSize() && !busy; i++) {
             LotteryTicketItem.Data t = LotteryTicketItem.read(p.getInventory().getItem(i));
             busy = t != null && !(t.done() && t.prize() == 0);
@@ -200,7 +202,7 @@ public final class CasinoRescue {
     /** 창에 띄우는 글. 클라이언트도 쓴다. */
     public static Component text(int step, String spirit) {
         if (step >= FIRST_LINE && step <= LAST_LINE) return Component.translatable("wish.newyearcountdown.rescue." + step);
-        int top = CasinoChips.TIERS - 1;
+        int top = GIFT_TIER;
         String value = CasinoChips.format((long) CHIPS * CasinoChips.VALUES[top]);
         return step == OFFER ? Component.translatable("casino.newyearcountdown.rescue.offer", Casino.chipName(top), CHIPS, value)
                 : Component.translatable("casino.newyearcountdown.rescue", Josa.iGa(spirit), Casino.chipName(top), CHIPS, value);
@@ -223,7 +225,7 @@ public final class CasinoRescue {
     private static void gift(MinecraftServer server, ServerPlayer p) {
         if (CasinoData.get(server).account(p.getUUID()).rescue == DONE) return;
         set(server, p, DONE);
-        CasinoBank.give(p, Casino.chip(CasinoChips.TIERS - 1), CHIPS);
+        CasinoBank.give(p, Casino.chip(GIFT_TIER), CHIPS);
         p.level().playSound(null, p.getX(), p.getY(), p.getZ(), Casino.CHIP, SoundSource.PLAYERS, 0.9f, 0.9f);
         show(p, GIFT_TEXT);
     }

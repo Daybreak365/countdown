@@ -141,6 +141,7 @@ public final class JjanService {
 
     static void addAlcohol(ServerPlayer p, double alcoholMl, double consumedMl) {
         double[] v = INTOX.computeIfAbsent(p.getUUID(), k -> new double[2]);
+        if (p.getRandom().nextDouble() < JjanRules.blackoutChance(v[1], alcoholMl)) JjanBlackout.due(p);
         v[0] = JjanRules.addIntox(v[0], alcoholMl);
         JjanData data = JjanData.get(p.level().getServer());
         JjanData.Profile pr = data.profile(p.getUUID());
@@ -148,6 +149,12 @@ public final class JjanService {
         pr.target = v[0];
         pr.updatedAt = System.currentTimeMillis();
         data.touch();
+    }
+
+    /** 짠 테이블에서 마시거나 만드는 중인지. */
+    static boolean busy(ServerPlayer p) {
+        Ref r = SESSIONS.get(p.getUUID());
+        return r != null && r.session().busy();
     }
 
     public static double displayed(UUID id) {

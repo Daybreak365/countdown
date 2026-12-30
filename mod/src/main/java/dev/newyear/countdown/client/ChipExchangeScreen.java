@@ -95,7 +95,7 @@ public final class ChipExchangeScreen extends AbstractContainerScreen<ChipExchan
         snowCap(ctx, x, y, imageWidth);
         table(ctx, x + FELT_X0, y + FELT_Y0, x + FELT_X1, y + FELT_Y1);
         for (Slot s : menu.slots) slot(ctx, x + s.x - 1, y + s.y - 1);
-        for (int t = 0; t < CasinoChips.TIERS; t++) chipPreview(ctx, t, x + ChipExchangeMenu.slotX(t), y + CHIP_Y);
+        for (int t = 0; t < CasinoChips.MATERIALS; t++) chipPreview(ctx, t, x + ChipExchangeMenu.slotX(t), y + CHIP_Y);
     }
 
     @Override
@@ -106,7 +106,7 @@ public final class ChipExchangeScreen extends AbstractContainerScreen<ChipExchan
             Component held = Component.translatable("casino.newyearcountdown.exchange.balance", CasinoChips.format(CasinoBank.chipValue(minecraft.player)));
             ctx.text(font, held, imageWidth - 8 - font.width(held), titleLabelY, INK, false);
         }
-        for (int t = 0; t < CasinoChips.TIERS; t++) {
+        for (int t = 0; t < CasinoChips.MATERIALS; t++) {
             String rate = CasinoChips.EXCHANGE_COST[t] + " → " + CasinoChips.EXCHANGE_GIVES[t];
             ctx.centeredText(font, rate, ChipExchangeMenu.slotX(t) + 8, RATE_Y, RATE);
         }
@@ -118,10 +118,10 @@ public final class ChipExchangeScreen extends AbstractContainerScreen<ChipExchan
         if (!menu.getCarried().isEmpty()) return;
         int tier = -1;
         boolean preview = false;
-        if (hoveredSlot != null && hoveredSlot.index < CasinoChips.TIERS && !hoveredSlot.hasItem()) {
+        if (hoveredSlot != null && hoveredSlot.index < CasinoChips.MATERIALS && !hoveredSlot.hasItem()) {
             tier = hoveredSlot.index;
         } else {
-            for (int t = 0; t < CasinoChips.TIERS; t++) {
+            for (int t = 0; t < CasinoChips.MATERIALS; t++) {
                 if (isHovering(ChipExchangeMenu.slotX(t) - 1, CHIP_Y - 1, 18, 18, mouseX, mouseY)) {
                     tier = t;
                     preview = true;
@@ -181,7 +181,7 @@ public final class ChipExchangeScreen extends AbstractContainerScreen<ChipExchan
         ctx.fill(x0 + 2, y1 - 3, x1 - 2, y1 - 2, TRIM);
         ctx.fill(x0 + 2, y0 + 2, x0 + 3, y1 - 2, TRIM);
         ctx.fill(x1 - 3, y0 + 2, x1 - 2, y1 - 2, TRIM);
-        for (int t = 1; t < CasinoChips.TIERS; t++) {
+        for (int t = 1; t < CasinoChips.MATERIALS; t++) {
             int lx = x0 - FELT_X0 + ChipExchangeMenu.slotX(t) - 8;
             for (int ly = y0 + 6; ly < y1 - 6; ly += 4) ctx.fill(lx, ly, lx + 1, ly + 2, FELT_LIGHT);
         }

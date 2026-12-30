@@ -655,6 +655,7 @@ public final class UiService {
         c.addProperty("on", AiConfig.get().wishChipsEnabled);
         c.addProperty("hold", WishChips.maxHold(now, happy));
         c.addProperty("min", WishChips.minimum(now, happy));
+        c.addProperty("mult", AiConfig.get().wishPriceMultiplier);
         c.addProperty("off", Math.round(100 - WishChips.rate(happy) * 100));
         c.addProperty("typical", WishChips.typical(eng.usage(), now, happy));
         c.add("choice", WishModels.toJson(AiConfig.get(), eng.usage(), now, happy));
@@ -681,6 +682,11 @@ public final class UiService {
         JsonObject o = op("chips");
         o.add("chips", chipInfo(p));
         send(p, o);
+    }
+
+    /** 소원 값 설정이 바뀌었다: 모두의 소원 창에 적힌 칩을 고친다. */
+    public void broadcastChipInfo() {
+        for (ServerPlayer p : eng.server().getPlayerList().getPlayers()) sendChipInfo(p);
     }
 
     /** 접속·재접속 시 필요한 UI 를 모두 복구한다. */

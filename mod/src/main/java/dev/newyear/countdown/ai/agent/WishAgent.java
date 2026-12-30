@@ -47,7 +47,7 @@ public final class WishAgent {
         final OpenAiClient.CancelToken cancel = new OpenAiClient.CancelToken();
         /** 이번 대답에 맡긴 칩 (0 = 칩을 받지 않는 대답). */
         long chipHold;
-        /** 이번 대답의 칩 값 비율 (해피아워 할인 × 모델 배수). 도중에 해피아워가 열리거나 끝나도 바뀌지 않는다. */
+        /** 이번 대답의 칩 값 비율 (해피아워 할인 × 관리자 배수 × 모델 배수). 도중에 해피아워나 배수가 바뀌어도 그대로다. */
         double chipRate = 1;
         /** 그 가운데 모델 배수. 그림 생성처럼 모델과 상관없는 비용에는 붙이지 않는다. */
         double markup = 1;
@@ -57,7 +57,10 @@ public final class WishAgent {
         String chipName;
         /** 이번 대답에 실제로 쓴 비용 (작업 스레드가 더한다). */
         private double spentUsd, lastUsd;
-        volatile boolean wrappedUp;
+        /** 할 일을 남기고 멈췄다 (정산 안내에 이어 하는 법을 적는다). */
+        boolean paused;
+        /** 이번 대답이 부른 도구 (작업 스레드만 더하고, 끝난 뒤 서버 스레드가 읽는다). 오류로 끊겨도 남는다. */
+        final List<AgentRunner.ToolTrace> work = java.util.Collections.synchronizedList(new ArrayList<>());
         boolean settled;
         /** 작업 스레드가 시작했다 (정산도 거기서 한다). */
         volatile boolean started;
@@ -216,6 +219,7 @@ public final class WishAgent {
                 else if (l.role().equals("spirit")) input.add(AgentRunner.assistantMessage(l.text()));
             }
         }
+        if (w != null && w.hasPausedWork()) input.add(AgentRunner.developerMessage(PausedWork.INTRO + w.pausedWork));
         String msg = switch (req.kind()) {
             case PLAYER -> req.message();
             case UI -> req.message();
@@ -242,7 +246,7 @@ public final class WishAgent {
         if (w != null) {
             w.thinking = true;
             w.turns++;
-            if (w.state == Wish.State.CREATED) eng.wishes().transition(w, Wish.State.ANALYZING, "thinking");
+            if (w.state == Wish.State.CREATED || w.state == Wish.State.PAUSED) eng.wishes().transition(w, Wish.State.ANALYZING, "thinking");
         }
         if (p != null) eng.ui().thinking(p, w == null ? null : w.id, true, "대답을 준비하는 중");
         if (req.player() != null && req.kind() == TurnRequest.Kind.PLAYER) lastRequest.put(req.player(), System.currentTimeMillis());
@@ -256,6 +260,7 @@ public final class WishAgent {
             f.chipOwner = p.getUUID();
             f.chipName = p.getGameProfile().name();
             if (f.chipHold <= 0) {
+                if (w != null && w.hasPausedWork()) eng.wishes().pause(w, "no chips held");
                 release(req, f);
                 if (req.kind() != TurnRequest.Kind.AUTONOMOUS) eng.ui().spiritLine(p, w == null ? null : w.id, "칩을 맡기지 못했구나. 칩을 가방에 넣고 다시 말해 보거라.", "sad");
                 return;
@@ -327,14 +332,9 @@ public final class WishAgent {
             AiConfig cfg = AiConfig.get();
             addSemanticRecall(areq, mq);
             result = runner.run(areq, (name, args) -> {
-                        if (name.equals("generate_texture")) return generateTexture(req,ctx,f,args);
-                        // 의미 검색: 질의 임베딩은 HTTP 라서 여기(작업 스레드)서 먼저 만들고, 검색 자체는 서버 스레드에서
-                        float[] qv = name.equals("search_memories") ? eng.embedQueryBlocking(Tools.queryArg(args)) : null;
-                        return onServer(() -> {
-                            if (f.cancel.isCancelled() || !turns.current(req, f)) return Tools.err("Turn cancelled; no action applied");
-                            ctx.queryVector = qv;
-                            return Tools.execute(ctx, name, args);
-                        });
+                        String out = runTool(req, ctx, f, name, args);
+                        f.work.add(new AgentRunner.ToolTrace(name, args, out, 0));
+                        return out;
                     }, f.cancel,
                     u -> {
                         calls.incrementAndGet();
@@ -345,11 +345,7 @@ public final class WishAgent {
                         ServerPlayer p = ctx.player();
                         if (p != null && req.kind() != TurnRequest.Kind.AUTONOMOUS) eng.ui().thinking(p, ctx.wish == null ? null : ctx.wish.id, true, statusLabel(toolName));
                     }), () -> onServer(() -> f.cancel.isCancelled() || ctx.wish == null ? "" : eng.quests().preparationHint(ctx.wish.id)),
-                    () -> {
-                        if (!f.nearlySpent()) return false;
-                        f.wrappedUp = true;
-                        return true;
-                    });
+                    f::nearlySpent);
         } catch (ApiException e) {
             error = e;
         } catch (RuntimeException e) {
@@ -372,6 +368,18 @@ public final class WishAgent {
         });
     }
 
+    /** 도구 하나 (작업 스레드에서). 세계를 읽고 바꾸는 일은 서버 스레드로 넘긴다. */
+    private String runTool(TurnRequest req, Tools.Ctx ctx, InFlight f, String name, String args) {
+        if (name.equals("generate_texture")) return generateTexture(req, ctx, f, args);
+        // 의미 검색: 질의 임베딩은 HTTP 라서 여기(작업 스레드)서 먼저 만들고, 검색 자체는 서버 스레드에서
+        float[] qv = name.equals("search_memories") ? eng.embedQueryBlocking(Tools.queryArg(args)) : null;
+        return onServer(() -> {
+            if (f.cancel.isCancelled() || !turns.current(req, f)) return Tools.err("Turn cancelled; no action applied");
+            ctx.queryVector = qv;
+            return Tools.execute(ctx, name, args);
+        });
+    }
+
     /** 맡긴 칩 정산: 쓴 비용만큼 받고 나머지를 돌려준 뒤 채팅으로 알린다. 서버 스레드에서, 한 번만. */
     private void settleChips(InFlight f) {
         if (f.settled || f.chipHold <= 0 || f.chipOwner == null) return;
@@ -382,7 +390,7 @@ public final class WishAgent {
         eng.ui().sendChipInfo(p);
         String paid = dev.newyear.countdown.casino.CasinoChips.format(s.charged()), back = dev.newyear.countdown.casino.CasinoChips.format(s.refunded());
         var text = net.minecraft.network.chat.Component.translatable(
-                f.wrappedUp ? "casino.newyearcountdown.wish.paid_limit" : "casino.newyearcountdown.wish.paid", paid, back);
+                f.paused ? "casino.newyearcountdown.wish.paid_limit" : "casino.newyearcountdown.wish.paid", paid, back);
         if (f.happyHour) text.append(net.minecraft.network.chat.Component.translatable("casino.newyearcountdown.wish.happy", Math.round(100 - WishChips.rate(true) * 100)));
         if (AiConfig.get().wishModelChoice) text.append(" · " + f.choice.label());
         p.sendSystemMessage(text.withStyle(net.minecraft.ChatFormatting.GOLD));
@@ -487,7 +495,7 @@ public final class WishAgent {
     private void finish(TurnRequest req, Tools.Ctx ctx, InFlight f, AgentRunner.Result result, ApiException error) {
         if (!turns.current(req, f)) { drainNotifications(); return; }
         try {
-            if (!f.cancel.isCancelled()) publishResult(req, ctx, result, error);
+            if (!f.cancel.isCancelled()) publishResult(req, ctx, f, result, error);
         } finally {
             release(req, f);
             drainNotifications();
@@ -514,13 +522,27 @@ public final class WishAgent {
         }
     }
 
-    private void publishResult(TurnRequest req, Tools.Ctx ctx, AgentRunner.Result result, ApiException error) {
+    /** 이 대답이 도중에 끊기면 플레이어가 이어 갈 수 있는지: 플레이어가 시작한 일만 (능력이 부른 AI 는 능력이 알아서 한다). */
+    private static boolean resumable(TurnRequest req, Wish w) {
+        return w != null && !w.state.terminal() && fromPlayer(req);
+    }
+
+    private static boolean fromPlayer(TurnRequest req) {
+        return req.kind() == TurnRequest.Kind.PLAYER || req.kind() == TurnRequest.Kind.UI;
+    }
+
+    private void publishResult(TurnRequest req, Tools.Ctx ctx, InFlight f, AgentRunner.Result result, ApiException error) {
         Wish w = ctx.wish;
         ServerPlayer p = ctx.player();
         boolean autonomous = req.kind() == TurnRequest.Kind.AUTONOMOUS;
 
         if (error != null) {
             NewYearCountdown.LOGGER.warn("[WishAI] turn failed ({}): {}", error.kind, error.getMessage());
+            // 하던 일이 있으면 적어 두고 멈춘다: 그냥 두면 '진행 중' 이 되어 다음 말이 새 소원으로 넘어간다
+            if (resumable(req, w) && error.kind != ApiException.Kind.CANCELLED && !f.work.isEmpty()) {
+                w.pausedWork = PausedWork.add(w.pausedWork, f.work);
+            }
+            if (w != null && w.hasPausedWork()) eng.wishes().pause(w, "AI error: " + error.kind + " (work kept, player may continue)");
             if (w != null) w.failures++;
             if (p != null && !autonomous && error.kind != ApiException.Kind.CANCELLED) {
                 eng.ui().spiritLine(p, w == null ? null : w.id, friendly(error), "sad");
@@ -528,7 +550,7 @@ public final class WishAgent {
             if (w != null && (w.state == Wish.State.ANALYZING || w.state == Wish.State.CREATED)) {
                 eng.wishes().transition(w, Wish.State.NEGOTIATING, "AI error: " + error.kind + " (player may retry)");
             }
-            if (w != null && w.failures >= 4 && !w.state.terminal() && w.scriptIds.isEmpty()) {
+            if (w != null && w.failures >= 4 && !w.state.terminal() && w.scriptIds.isEmpty() && !w.hasPausedWork()) {
                 eng.wishes().transition(w, Wish.State.FAILED, "AI unavailable: " + error.kind);
             }
             return;
@@ -552,6 +574,16 @@ public final class WishAgent {
             quick = approval ? new ArrayList<>() : new ArrayList<>(List.of("계속 준비해줘", "취소할게"));
             if (w.state != Wish.State.AWAITING_APPROVAL) eng.wishes().transition(w, Wish.State.PREPARING, "quest tracker unfinished");
         }
+        f.paused = result.limited && resumable(req, w) && eng.wishes().unfinished(w, expect);
+        if (f.paused) {
+            w.pausedWork = PausedWork.add(w.pausedWork, f.work);
+            expect = true;
+        } else if (w != null && fromPlayer(req)) {
+            w.pausedWork = "";
+        }
+        // 능력이 부른 AI 가 사이에 끼어들어도 멈춰 둔 일은 플레이어가 이어 갈 때까지 남는다
+        boolean paused = f.paused || w != null && w.hasPausedWork();
+        if (paused) eng.wishes().pause(w, "limit reached (player may continue)");
         if (!say.isBlank()) {
             if (autonomous) {
                 if (p != null) {
@@ -567,7 +599,7 @@ public final class WishAgent {
         }
 
         // 상태 추론: AI 가 명시하지 않았을 때
-        if (w != null && !w.state.terminal() && eng.state().wishes.containsKey(w.id)) {
+        if (w != null && !paused && !w.state.terminal() && eng.state().wishes.containsKey(w.id)) {
             boolean activeWork = false;
             if(w.buildPlan!=null && w.buildPlan.unfinished()) activeWork=true;
             for (String qid : w.questIds) {

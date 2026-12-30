@@ -52,6 +52,6 @@ class CasinoRescueTest {
         assertEquals(CasinoRescue.OFFERED, CasinoData.fromNbt(nbt).account(offered).rescue);
         nbt.getListOrEmpty("Accounts").forEach(t -> ((net.minecraft.nbt.CompoundTag) t).remove("Rescue"));   // 예전 월드
         assertEquals(CasinoRescue.NONE, CasinoData.fromNbt(nbt).account(done).rescue);
-        assertEquals(2000, CasinoRescue.CHIPS * CasinoChips.VALUES[CasinoChips.TIERS - 1]);
+        assertEquals(2000, CasinoRescue.CHIPS * CasinoChips.VALUES[CasinoRescue.GIFT_TIER]);
     }
 }

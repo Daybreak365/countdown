@@ -99,6 +99,7 @@ public class NewYearCountdownClient implements ClientModInitializer {
         HudElementRegistry.addLast(ModReg.id("wish_ai"), dev.newyear.countdown.client.ai.AiHud::render);
         HudElementRegistry.addLast(ModReg.id("replay_progress"), dev.newyear.countdown.client.replay.ReplayExport::renderHud);
         ChipGuideHud.init();
+        ChipPouchWidget.init();   // 가방 창 아래의 칩 보관함
         HudElementRegistry.addLast(ModReg.id("blackout"), BlackoutPose::renderHud);   // 눈꺼풀은 다른 모든 것 위에
         ClientPlayNetworking.registerGlobalReceiver(dev.newyear.countdown.jjan.JjanBlackout.StateS2C.ID, (payload, context) -> BlackoutPose.receive(payload));
         ClientPlayNetworking.registerGlobalReceiver(dev.newyear.countdown.ai.net.AiPackets.UiS2C.ID,

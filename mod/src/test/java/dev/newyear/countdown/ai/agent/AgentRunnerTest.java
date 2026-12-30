@@ -92,6 +92,20 @@ class AgentRunnerTest {
         assertEquals("auto", requests.get(1).get("tool_choice").getAsString());
     }
 
+    /** 칩이나 횟수 한도에 걸린 대답은 '멈춤' 으로 표시되고, AI 는 새 소원을 빌라고 하지 않는다. 다 하고 끝난 대답은 아니다. */
+    @Test
+    void cutOffRepliesAreMarkedAsLimited() throws Exception {
+        String base = start(n -> n % 2 == 1 ? new Reply(200, functionCall("give", "{}"), null) : new Reply(200, finalText("{\"say\":\"여기까지 했다\"}"), null));
+        AgentRunner runner = new AgentRunner(client(base));
+        assertFalse(runner.run(request(5), (a, b) -> "{}", null, null, null, null, () -> false).limited);
+        assertTrue(runner.run(request(5), (a, b) -> "{}", null, null, null, null, () -> true).limited);
+        assertTrue(runner.run(request(1), (a, b) -> "{}", null, null, null).limited);
+        for (int i : new int[]{3, 5}) {
+            assertEquals("none", requests.get(i).get("tool_choice").getAsString());
+            assertTrue(requests.get(i).getAsJsonArray("input").toString().contains("same chat"));
+        }
+    }
+
     @Test
     void missingImplementationRetriesAreBounded() throws Exception {
         String base = start(n -> new Reply(200, finalText("{\"say\":\"준비 중\"}"), null));

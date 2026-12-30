@@ -212,7 +212,7 @@ public final class LotteryBooth {
         p(l, TRAY_X0, TOP + 0.012, TRAY_Z0, TRAY_X1, TOP + 0.04, TRAY_Z0 + 0.014, "jjan_metal", GOLD);
         p(l, TRAY_X0, TOP + 0.012, TRAY_Z1 - 0.014, TRAY_X1, TOP + 0.04, TRAY_Z1, "jjan_metal", GOLD);
         for (double xx : new double[]{TRAY_X0, TRAY_X1 - 0.014}) p(l, xx, TOP + 0.012, TRAY_Z0, xx + 0.014, TOP + 0.04, TRAY_Z1, "jjan_metal", GOLD);
-        for (int t = 0; t < CasinoChips.TIERS; t++) {
+        for (int t = 0; t < CasinoChips.MATERIALS; t++) {
             double cx = TRAY_X0 + 0.05 + (t % 3) * 0.08, cz = TRAY_Z0 + 0.08 + (t / 3) * 0.14 + (t % 2) * 0.02;
             int stack = 2 + (t * 2 + 1) % 4;
             for (int c = 0; c < stack; c++) {

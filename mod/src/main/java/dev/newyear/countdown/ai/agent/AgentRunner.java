@@ -45,6 +45,8 @@ public final class AgentRunner {
         public int apiCalls;
         public final List<ToolTrace> trace = new ArrayList<>();
         public boolean truncated;
+        /** 한도(맡긴 칩, 도구 횟수, 출력 토큰) 때문에 도구를 끊고 마무리했다: 할 일이 남았을 수 있다. */
+        public boolean limited;
     }
 
     private final OpenAiClient client;
@@ -63,9 +65,14 @@ public final class AgentRunner {
         return run(req, tools, cancel, onUsage, onStatus, unfinishedWork, null);
     }
 
+    /** 한도에 걸린 대답의 마무리 부탁. 소원은 끝나지 않고 잠시 멈추며, 같은 대화에서 이어 간다. */
+    private static final String PAUSE_REPLY = "Reply now with the final JSON: say briefly what is done and what is still left. "
+            + "This wish only pauses here: the player continues it in this same chat by saying \"이어서 해줘\", so never tell them to make a new wish. "
+            + "Set expect_reply to true if ANY part of the wish is still undone, false only if all of it is finished.";
+
     /** 마무리 문장. 맡긴 칩(소원 값)을 거의 다 쓰면 도구를 끊고 바로 대답하게 한다. */
     static final String WRAP_UP = "[system] The player's chip deposit for this reply is almost used up. Do not call tools. "
-            + "Reply now with the final JSON: say briefly what is done and what can continue next time.";
+            + AgentRunner.PAUSE_REPLY;
 
     /**
      * spendLimit: 요청 전에 true 를 돌려주면(맡긴 칩을 다 써 감) 그때부터 도구 없이 마무리 대답만 한다.
@@ -87,6 +94,7 @@ public final class AgentRunner {
             if (cancel != null && cancel.isCancelled()) throw new ApiException(ApiException.Kind.CANCELLED, "cancelled");
             if (!wrapped && result.apiCalls > 0 && spendLimit != null && spendLimit.getAsBoolean()) {
                 wrapped = true;
+                result.limited = true;
                 toolsAllowed = false;
                 JsonObject nudge = userMessage(WRAP_UP);
                 context.add(nudge);
@@ -117,6 +125,7 @@ public final class AgentRunner {
                     String out;
                     long t0 = System.nanoTime();
                     if (++totalCalls > req.maxCalls()) {
+                        result.limited = true;
                         out = "{\"error\":\"Tool call limit for this turn reached. Stop calling tools and give your final answer now.\"}";
                     } else {
                         if (onStatus != null) onStatus.accept(call.name());
@@ -133,8 +142,9 @@ public final class AgentRunner {
                 }
                 if (result.rounds >= req.maxRounds()) {
                     // 라운드 한도: 도구 없이 마무리하게 한다
+                    result.limited = true;
                     toolsAllowed = false;
-                    JsonObject nudge = userMessage("[system] Tool round limit reached. Do not call tools. Reply now with the final JSON.");
+                    JsonObject nudge = userMessage("[system] Tool round limit reached. Do not call tools. " + PAUSE_REPLY);
                     context.add(nudge);
                     pending.add(nudge);
                 }
@@ -165,6 +175,7 @@ public final class AgentRunner {
                 result.text = text;
                 result.json = parsed;
                 result.truncated = "incomplete".equals(r.status);
+                result.limited |= result.truncated;
                 return result;
             }
             if (req.outputSchema() == null && !text.isEmpty()) {
@@ -178,7 +189,10 @@ public final class AgentRunner {
                 JsonObject nudge = userMessage("[system] " + why + " Reply again with ONLY the final JSON object.");
                 context.add(nudge);
                 pending.add(nudge);
-                toolsAllowed = toolsAllowed && !"incomplete".equals(r.status);
+                if ("incomplete".equals(r.status)) {
+                    result.limited = true;
+                    toolsAllowed = false;
+                }
                 continue;
             }
             if (!text.isEmpty()) {

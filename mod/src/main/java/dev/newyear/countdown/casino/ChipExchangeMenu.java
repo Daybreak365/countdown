@@ -33,7 +33,7 @@ public final class ChipExchangeMenu extends AbstractContainerMenu {
     /** 창 크기와 칸 위치 (화면 왼쪽 위 기준, 아이템이 그려지는 자리). */
     public static final int WIDTH = 176, HEIGHT = 200, SLOT_Y = 22, INV_Y = 118;
 
-    private static final int INPUTS = CasinoChips.TIERS, INV_END = INPUTS + 27, HOTBAR_END = INV_END + 9;
+    private static final int INPUTS = CasinoChips.MATERIALS, INV_END = INPUTS + 27, HOTBAR_END = INV_END + 9;
     private static final Identifier[] ICONS = {ModReg.id("container/slot/log"), Identifier.withDefaultNamespace("container/slot/ingot"),
             Identifier.withDefaultNamespace("container/slot/ingot"), Identifier.withDefaultNamespace("container/slot/diamond"),
             Identifier.withDefaultNamespace("container/slot/ingot")};

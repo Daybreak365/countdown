@@ -98,6 +98,15 @@
       "chars": [
         "\ue9af\ue9b0\ue9b1\ue9b2"
       ]
+    },
+    {
+      "type": "bitmap",
+      "file": "newyearcountdown:font/keys_death.png",
+      "ascent": 8,
+      "height": 10,
+      "chars": [
+        "\ue9b3"
+      ]
     }
   ]
 }

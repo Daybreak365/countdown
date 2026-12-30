@@ -400,6 +400,7 @@ public final class WishUi {
         return switch (state) {
             case "CREATED", "ANALYZING" -> "살피는 중";
             case "NEGOTIATING" -> "대화 중";
+            case "PAUSED" -> "잠시 멈춤";
             case "AWAITING_ACCEPTANCE" -> "계약 대기";
             case "AWAITING_APPROVAL" -> "겨울밤의 허락 대기";
             case "PREPARING" -> "준비 중";
@@ -421,7 +422,7 @@ public final class WishUi {
             case "FAILED", "REJECTED" -> DANGER;
             case "CANCELLED", "CLOSED" -> TEXT_FAINT;
             case "ACTIVE" -> GOLD;
-            case "AWAITING_ACCEPTANCE", "AWAITING_APPROVAL" -> WARNING;
+            case "AWAITING_ACCEPTANCE", "AWAITING_APPROVAL", "PAUSED" -> WARNING;
             default -> FROST;
         };
     }

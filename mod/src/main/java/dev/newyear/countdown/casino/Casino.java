@@ -145,7 +145,7 @@ public final class Casino {
     private static final Item[] CHIPS = new Item[CasinoChips.TIERS];
 
     static {
-        Rarity[] rarity = {Rarity.COMMON, Rarity.COMMON, Rarity.UNCOMMON, Rarity.RARE, Rarity.EPIC};
+        Rarity[] rarity = {Rarity.COMMON, Rarity.COMMON, Rarity.UNCOMMON, Rarity.RARE, Rarity.EPIC, Rarity.EPIC};
         for (int t = 0; t < CasinoChips.TIERS; t++) {
             int tier = t;
             CHIPS[t] = ModReg.item("chip_" + CasinoChips.IDS[t], p -> new ChipItem(p, tier), new Item.Properties().stacksTo(64).rarity(rarity[t]));
@@ -241,6 +241,7 @@ public final class Casino {
         CasinoRescue.init();
         CrashBlockEntity.init();
         ChipGuide.init();
+        ChipPouch.init();
         CasinoCommands.register();
         PokerPackets.register();
         PinballPackets.register();

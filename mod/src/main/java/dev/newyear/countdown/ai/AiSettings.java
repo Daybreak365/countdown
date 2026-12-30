@@ -50,6 +50,7 @@ public final class AiSettings {
         integer("wishChipHold", g, "한 번에 맡기는 칩", "대답 하나의 최대 값. 이만큼 쓰면 AI가 하던 일을 마무리하고 대답합니다. 비싼 모델·강도는 자동으로 더 맡깁니다", 1, 10_000_000);
         integer("wishChipMinimum", g, "최소 칩", "칩이 이만큼은 있어야 말을 걸 수 있습니다. 비싼 모델·강도는 보통 드는 칩만큼 있어야 합니다", 0, 10_000_000);
         number("astraChipMultiplier", g, "Astra 칩 배수", "6.3 Astra는 실제 비용의 이 배수만큼 칩을 받습니다. 1 = 실제 비용만큼. 올리면 덜 쓰게 됩니다", 1, 20);
+        number("wishPriceMultiplier", g, "소원 값 배수", "모든 소원의 칩 값에 곱합니다. 1 = 그대로, 2 = 두 배, 0.5 = 반값. 해피아워 할인과 Astra 배수도 함께 곱합니다", AiConfig.MIN_PRICE_MULTIPLIER, AiConfig.MAX_PRICE_MULTIPLIER);
         integer("wishItemChipsPerHour", g, "소원이 주는 칩 재료 (시간당)", "한 사람이 소원으로 한 시간에 받는 원목·철·금·다이아몬드·네더라이트의 칩 값. 소원 하나가 약 210칩", 0, 10_000_000);
         integer("wishCooldownSeconds", g, "새 소원 간격 기준 (초)", "소원 대가 제한 해제 시 0초", 0, 86400);
         text("spiritName", g, "AI 이름", "대화에서 사용할 이름", 1, 40);

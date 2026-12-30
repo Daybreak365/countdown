@@ -15,4 +15,7 @@ public interface HandledScreenAccessor {
 
     @Accessor("imageWidth")
     int newyearcountdown$getBackgroundWidth();
+
+    @Accessor("imageHeight")
+    int newyearcountdown$getBackgroundHeight();
 }

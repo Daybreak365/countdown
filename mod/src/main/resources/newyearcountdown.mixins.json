@@ -27,6 +27,7 @@
   "client": [
     "CameraMixin",
     "HandledScreenAccessor",
+    "AbstractRecipeBookScreenMixin",
     "EntityMixin",
     "HumanoidModelMixin",
     "PlayerModelMixin",

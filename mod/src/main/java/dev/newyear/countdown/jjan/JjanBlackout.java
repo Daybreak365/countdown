@@ -3,10 +3,8 @@ package dev.newyear.countdown.jjan;
 import dev.newyear.countdown.ModReg;
 import dev.newyear.countdown.decor.DecorSeat;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
@@ -35,7 +33,8 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * 블랙아웃: 취기가 끝까지 차면 필름이 끊겨 쓰러졌다가 3초 뒤 눈을 깜빡이며 일어나고, 일어나면 술이 깬다.
+ * 블랙아웃: 만취한 채로 술을 더 마시면 확률로({@link JjanRules#blackoutChance}) 필름이 끊겨 쓰러졌다가 3초 뒤 눈을 깜빡이며 일어나고, 일어나면 술이 깬다.
+ * 만취해도 더 마시지 않으면 쓰러지지 않으므로, 취한 채로 돌아다니며 놀 수 있다.
  * 서버가 때와 넘어지는 방향을 정해 둘레 모두에게 알리고, 자세(BlackoutPose)는 각자의 화면이 같은 시간표로 그린다.
  */
 public final class JjanBlackout {
@@ -54,13 +53,20 @@ public final class JjanBlackout {
     private record Out(long start, ServerLevel level, boolean back, float yaw) {}
 
     private static final Map<UUID, Out> OUT = new HashMap<>();
-    /** 필름이 끊길 만큼 마셨지만 아직 쓰러질 수 없는 사람 (물속·공중·탈것). */
-    private static final Set<UUID> DUE = new HashSet<>();
+    /** 삼키고 나서 쓰러지기까지 (틱). */
+    private static final int SWALLOW = 30;
+    /** 필름이 끊기기로 정해진 사람 → 쓰러질 수 있는 가장 이른 때. 마시는 동작이 끝나고 쓰러질 수 있는 곳(물속·공중·탈것이 아닌)에 오면 쓰러진다. */
+    private static final Map<UUID, Long> DUE = new HashMap<>();
 
     private JjanBlackout() {}
 
     public static boolean isOut(Player p) {
         return OUT.containsKey(p.getUUID());
+    }
+
+    /** 방금 마신 술로 필름이 끊긴다. */
+    static void due(ServerPlayer p) {
+        DUE.putIfAbsent(p.getUUID(), p.level().getGameTime() + SWALLOW);
     }
 
     static void init() {
@@ -99,10 +105,10 @@ public final class JjanBlackout {
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             UUID id = p.getUUID();
             if (OUT.containsKey(id)) continue;
-            double shown = JjanService.displayed(id);
-            if (JjanRules.blackout(shown)) DUE.add(id);
-            else if (JjanRules.stage(shown) < 4) DUE.remove(id);   // 못 쓰러진 채로 깼다
-            if (DUE.contains(id) && ready(p)) fall(p);
+            Long due = DUE.get(id);
+            if (due == null) continue;
+            if (JjanRules.stage(JjanService.displayed(id)) < 4) DUE.remove(id);   // 못 쓰러진 채로 깼다
+            else if (p.level().getGameTime() >= due && !JjanService.busy(p) && ready(p)) fall(p);
         }
         for (Iterator<Map.Entry<UUID, Out>> it = OUT.entrySet().iterator(); it.hasNext(); ) {
             Map.Entry<UUID, Out> e = it.next();

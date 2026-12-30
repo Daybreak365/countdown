@@ -137,11 +137,16 @@ public final class JjanRules {
         return s;
     }
 
-    /** 표시값이 여기 닿으면 필름이 끊긴다 (만취 0.8 을 한참 지나, 화면 흔들림이 끝까지 간 곳. 소주 열 잔쯤). */
-    public static final double BLACKOUT = 1.4;
+    /** 만취에서 더 마실 때 쓰러질 확률의 세기: 소주 한 잔(약 8.5ml)에 약 19%, 40도 술 45ml 에 약 36%. */
+    static final double BLACKOUT_RISK = 1.5;
 
-    public static boolean blackout(double displayed) {
-        return displayed >= BLACKOUT;
+    /**
+     * 이번에 마신 술로 필름이 끊길 확률. 마시기 전에 이미 만취(displayed)여야 하고, 가만히 취해 있기만 하면 쓰러지지 않는다.
+     * 마신 알코올에 따라 커지며, 같은 양이면 나눠 마시든 한 번에 마시든 확률이 같다.
+     */
+    public static double blackoutChance(double displayed, double alcoholMl) {
+        if (stage(displayed) < 4 || !(alcoholMl > 0)) return 0;
+        return 1 - Math.exp(-BLACKOUT_RISK * alcoholMl * INTOX_PER_ML);
     }
 
     public static final String[] STAGE_KEYS = {"sober", "good", "tipsy", "dizzy", "drunk"};

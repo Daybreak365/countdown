@@ -299,6 +299,13 @@ public final class AiCommands {
                                     say(c, prof.name + "의 소원 쿨타임을 초기화했습니다.");
                                     return 1;
                                 }))))
+                .then(Commands.literal("multiplier")
+                        .executes(c -> {
+                            say(c, "소원 값 배수: ×" + WishChips.multiplierText(AiConfig.get().wishPriceMultiplier));
+                            return 1;
+                        })
+                        .then(Commands.argument("value", com.mojang.brigadier.arguments.DoubleArgumentType.doubleArg(AiConfig.MIN_PRICE_MULTIPLIER, AiConfig.MAX_PRICE_MULTIPLIER))
+                                .executes(AiCommands::multiplier)))
                 .then(Commands.literal("price")
                         .executes(AiCommands::prices)
                         .then(Commands.argument("model", StringArgumentType.string())
@@ -417,6 +424,20 @@ public final class AiCommands {
     }
 
     /** 캐시 효과와 비용 내역 (오늘 · 누적 · 지난 날). */
+    /** 소원 값 배수를 바꾼다. 이미 시작한 대답은 시작할 때의 값으로 정산한다. */
+    private static int multiplier(CommandContext<CommandSourceStack> c) {
+        WishEngine e = eng(c);
+        if (e == null) return 0;
+        double was = AiConfig.get().wishPriceMultiplier;
+        double now = Math.round(com.mojang.brigadier.arguments.DoubleArgumentType.getDouble(c, "value") * 100) / 100.0;
+        AiConfig.get().wishPriceMultiplier = now;
+        AiConfig.save();
+        e.ui().broadcastChipInfo();
+        dev.newyear.countdown.NewYearCountdown.LOGGER.info("[WishAI] {} changed the wish price multiplier {} -> {}", c.getSource().getTextName(), was, now);
+        say(c, "소원 값 배수를 ×" + WishChips.multiplierText(was) + "에서 ×" + WishChips.multiplierText(now) + "(으)로 바꿨습니다. 다음 대답부터 적용됩니다.");
+        return 1;
+    }
+
     private static int cost(CommandContext<CommandSourceStack> c) {
         WishEngine e = eng(c);
         if (e == null) return 0;

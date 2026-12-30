@@ -50,6 +50,47 @@ class WishChipsTest {
     }
 
     @Test
+    void adminMultiplierScalesEveryChipPriceButNotTheRealBudget() {
+        AiConfig cfg = AiConfig.get();
+        double was = cfg.wishPriceMultiplier;
+        try {
+            for (WishModels.Option m : WishModels.MODELS) for (boolean happy : new boolean[]{false, true}) {
+                WishModels.Choice c = new WishModels.Choice(m.id(), "medium");
+                cfg.wishPriceMultiplier = 1;
+                double rate = WishChips.rate(c, happy), most = WishChips.usd(WishChips.maxHold(c, happy), rate);
+                long min = WishChips.minimum(c, happy), hold = WishChips.maxHold(c, happy), typical = WishChips.typical(null, c, happy);
+                for (double k : new double[]{0.1, 0.5, 1.5, 3, 10}) {
+                    cfg.wishPriceMultiplier = k;
+                    assertEquals(rate * k, WishChips.rate(c, happy), 1e-9);
+                    assertEquals(min * k, WishChips.minimum(c, happy), 0.5 + 0.5 * k, m.id() + " x" + k);
+                    assertEquals(hold * k, WishChips.maxHold(c, happy), 0.5 + 0.5 * k);
+                    assertEquals(typical * k, WishChips.typical(null, c, happy), 1 + k);
+                    // 한 대답에 쓸 수 있는 달러는 배수와 상관없다
+                    assertEquals(most, WishChips.usd(WishChips.maxHold(c, happy), WishChips.rate(c, happy)), most * 0.01);
+                }
+            }
+            assertEquals(0.7, WishChips.rate(true), 1e-12, "해피아워 할인 표시는 배수에 흔들리지 않는다");
+        } finally {
+            cfg.wishPriceMultiplier = was;
+        }
+        assertEquals("1", WishChips.multiplierText(1));
+        assertEquals("1.5", WishChips.multiplierText(1.5));
+        assertEquals("10", WishChips.multiplierText(10));
+        assertEquals("0.25", WishChips.multiplierText(0.25));
+    }
+
+    @Test
+    void brokenMultiplierInTheFileIsRepaired() {
+        AiConfig cfg = new AiConfig();
+        assertEquals(1, cfg.wishPriceMultiplier);
+        for (double[] v : new double[][]{{0, 0.1}, {-3, 0.1}, {500, 10}, {Double.NaN, 1}, {2.5, 2.5}}) {
+            cfg.wishPriceMultiplier = v[0];
+            cfg.sanitize();
+            assertEquals(v[1], cfg.wishPriceMultiplier);
+        }
+    }
+
+    @Test
     void onlyPlayerTurnsPay() {
         UUID p = UUID.randomUUID();
         boolean was = AiConfig.get().wishChipsEnabled;

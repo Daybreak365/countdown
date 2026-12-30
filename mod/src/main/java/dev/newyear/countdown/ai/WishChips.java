@@ -4,6 +4,7 @@ import dev.newyear.countdown.ai.agent.TurnRequest;
 import dev.newyear.countdown.casino.CasinoBank;
 import dev.newyear.countdown.casino.CasinoChips;
 import dev.newyear.countdown.casino.CasinoData;
+import dev.newyear.countdown.casino.ChipPouch;
 import dev.newyear.countdown.ai.usage.UsageTracker;
 import dev.newyear.countdown.jjan.JjanHappyHour;
 import java.util.UUID;
@@ -21,6 +22,7 @@ import net.minecraft.server.level.ServerPlayer;
  * 해피아워에 말을 건 대답은 처음부터 끝까지 {@link JjanHappyHour#WISH_OFF}% 할인한다 ({@link #rate}). 받는 칩뿐 아니라 맡기는 칩과 최소도
  * 같은 비율로 줄이므로, 대답 하나에 쓸 수 있는 실제 AI 비용은 그대로다.
  * 모델과 추론 강도({@link WishModels.Choice})가 비쌀수록 맡기는 칩과 최소도 커진다.
+ * 관리자가 정한 {@link AiConfig#wishPriceMultiplier} 도 할인처럼 받는 칩·맡기는 칩·최소에 똑같이 곱한다.
  */
 public final class WishChips {
     private WishChips() {}
@@ -30,14 +32,24 @@ public final class WishChips {
         return AiConfig.get().wishChipsEnabled && req.player() != null && req.kind() != TurnRequest.Kind.AUTONOMOUS;
     }
 
-    /** 칩 값의 비율: 보통 1, 해피아워면 0.7. */
+    /** 해피아워 할인 비율: 보통 1, 해피아워면 0.7. */
     public static double rate(boolean happyHour) {
         return happyHour ? (100 - JjanHappyHour.WISH_OFF) / 100.0 : 1;
     }
 
-    /** 이 모델로 쓴 비용의 칩 값 비율: 해피아워 할인 × Astra 배수. */
+    /** 모델과 상관없는 칩 값 비율: 해피아워 할인 × 관리자 배수. */
+    private static double level(boolean happyHour) {
+        return rate(happyHour) * AiConfig.get().wishPriceMultiplier;
+    }
+
+    /** 이 모델로 쓴 비용의 칩 값 비율: 해피아워 할인 × 관리자 배수 × Astra 배수. */
     public static double rate(WishModels.Choice c, boolean happyHour) {
-        return rate(happyHour) * WishModels.markup(AiConfig.get(), c.model());
+        return level(happyHour) * WishModels.markup(AiConfig.get(), c.model());
+    }
+
+    /** 배수를 보여 주는 글: 1.5, 2, 0.25. */
+    public static String multiplierText(double m) {
+        return java.math.BigDecimal.valueOf(m).setScale(2, java.math.RoundingMode.HALF_UP).stripTrailingZeros().toPlainString();
     }
 
     /** 비용(달러) → 칩 (올림). rate = 이 대답의 칩 값 비율. */
@@ -51,19 +63,19 @@ public final class WishChips {
         return chips / (AiConfig.get().wishChipsPerUsd * rate);
     }
 
-    /** 할인하지 않은, 이 조합의 예상 칩 (10개 단위 올림). 실제 기록에 따라 흔들리지 않게 예상값만 쓴다. */
+    /** 할인도 관리자 배수도 넣지 않은, 이 조합의 예상 칩 (10개 단위 올림). 실제 기록에 따라 흔들리지 않게 예상값만 쓴다. */
     private static long expected(WishModels.Choice c) {
-        return (chips(WishModels.estimateUsd(AiConfig.get(), c), rate(c, false)) + 9) / 10 * 10;
+        return (chips(WishModels.estimateUsd(AiConfig.get(), c), WishModels.markup(AiConfig.get(), c.model())) + 9) / 10 * 10;
     }
 
     /** 말을 걸 수 있는 최소 칩: 설정값, 비싼 조합이면 보통 드는 만큼. */
     public static long minimum(WishModels.Choice c, boolean happyHour) {
-        return Math.max(1, Math.round(Math.max(AiConfig.get().wishChipMinimum, expected(c)) * rate(happyHour)));
+        return Math.max(1, Math.round(Math.max(AiConfig.get().wishChipMinimum, expected(c)) * level(happyHour)));
     }
 
     /** 대답 하나에 맡기는 최대 칩: 설정값, 비싼 조합이면 보통 드는 것의 여섯 배 (일이 중간에 끊기지 않게). */
     public static long maxHold(WishModels.Choice c, boolean happyHour) {
-        return Math.max(1, Math.round(Math.max(AiConfig.get().wishChipHold, expected(c) * 6) * rate(happyHour)));
+        return Math.max(1, Math.round(Math.max(AiConfig.get().wishChipHold, expected(c) * 6) * level(happyHour)));
     }
 
     /** 말을 걸 수 없으면 플레이어에게 보여 줄 문장, 되면 null. */
@@ -75,7 +87,8 @@ public final class WishChips {
         if (have < min) {
             boolean cheaper = AiConfig.get().wishModelChoice && min > minimum(new WishModels.Choice(WishModels.TERRA, "low"), JjanHappyHour.honored());
             return "칩이 모자라는구나… 칩을 조금 더 모아 오거라. (" + (cheaper ? c.label() + "으로 " : "") + "말을 걸려면 칩 " + CasinoChips.format(min)
-                    + "개 이상, 지금 " + CasinoChips.format(have) + "개" + (cheaper ? ". 소원 창 아래에서 더 싼 모델을 고를 수 있습니다" : "") + ")";
+                    + "개 이상, 지금 " + CasinoChips.format(have) + "개" + (cheaper ? ". 소원 창 아래에서 더 싼 모델을 고를 수 있습니다" : "")
+                    + (have + ChipPouch.value(p) >= min ? ". 칩 보관함에서 칩을 꺼내면 됩니다" : "") + ")";
         }
         return null;
     }
