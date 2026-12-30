@@ -1,4 +1,4 @@
-"""오미쿠지 그림: 운세 종이 앞면·뒷면(물결 테두리), 접힌 종이 여러 장, 종이가 담긴 나무 상자.
+"""오미쿠지 그림: 운세 종이 앞면·뒷면(물결 테두리), 접힌 종이 여러 장, 종이가 담긴 나무 상자, 앞뒤로 뒤집는 단추의 아이콘, PDF 의 로고.
 
     python tools/omikuji/textures.py
 
@@ -185,9 +185,78 @@ def tray():
     return floor_im, rim_im
 
 
+# 뒤집는 단추의 아이콘 (font/icons.json 의 글자 둘): 누르면 보일 면과 뒤집는 화살표
+FLIP = {"front": """
+oooooooooo.....
+orrppppppo.....
+orrpppkppo.....
+oppppppppoww...
+oppkpkpkpo..w..
+oppkpkpkpo...w.
+oppppkpkpo...w.
+oppkpppkpo...w.
+oppkpkpppo.w.w.
+oppkpkpkpowww..
+opppppkppo.w...
+oppkkkkkpo.....
+oppppppppo.....
+oooooooooo.....""", "back": """
+oooooooooo.....
+obbbbbbbbo.....
+obggggggbo.w...
+obgbbbbgbowww..
+obgbbbbgbo.w.w.
+obgbbbbgbo...w.
+obgbbbbgbo...w.
+obgbbbbgbo...w.
+obgbbbooooo.w..
+obgbbbopppoww..
+obggggoppo.....
+obbbbbopo......
+obbbbboo.......
+ooooooo........"""}
+
+
+def flip():
+    sheet = Image.new("RGBA", (30, 14))
+    colors = {"o": (92, 70, 52), "p": (250, 243, 226), "b": (226, 211, 178), "g": (184, 150, 98), "k": (70, 60, 60), "r": (190, 48, 48), "w": (255, 215, 94)}
+    for i, art in enumerate((FLIP["front"], FLIP["back"])):
+        for y, row in enumerate(art.split()):
+            for x, c in enumerate(row):
+                if c != ".":
+                    sheet.putpixel((i * 15 + x, y), colors[c] + (255,))
+    return sheet
+
+
+# ---- PDF 의 로고 (자리는 client/OmikujiPdfJob.java 의 상수와 같다. 쪽 배경은 client/OmikujiNight.java 가 그린다)
+YEAR_X = 45                               # 로고에서 2027 이 시작하는 자리 (pt)
+
+
+def logo():
+    """런처의 로고: 크리스마스트리와 큰 도트 2027 (launcher/tools/create_scene.py 의 숫자와 같은 모양). 3픽셀 = 1pt."""
+    tree = Image.open(os.path.join(os.path.dirname(__file__), "../../../launcher/tools/christmas_logo.png")).convert("RGBA")
+    tree = tree.crop(tree.getchannel("A").point(lambda v: 255 if v > 24 else 0).getbbox())
+    tree = tree.resize((round(tree.width * 198 / tree.height), 198), Image.LANCZOS)
+    digits = {"2": "11111 00001 00001 11111 10000 10000 11111", "0": "11111 10001 10001 10001 10001 10001 11111",
+              "7": "11111 00001 00010 00100 00100 01000 01000"}
+    year = Image.new("RGBA", (114, 37))
+    d = ImageDraw.Draw(year)
+    for off, color in ((2, (35, 59, 48)), (1, (174, 190, 176)), (0, (233, 240, 221))):
+        for j, c in enumerate("2027"):
+            for y, row in enumerate(digits[c].split()):
+                for x, b in enumerate(row):
+                    if b == "1":
+                        d.rectangle([j * 29 + x * 5 + off, y * 5 + off, j * 29 + x * 5 + off + 4, y * 5 + off + 4], fill=color)
+    out = Image.new("RGBA", (YEAR_X * 3 + 342, 198))
+    out.paste(tree, (0, 0))
+    out.paste(year.resize((342, 111), Image.NEAREST), (YEAR_X * 3, 24))
+    return out
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     floor_im, rim_im = tray()
-    for name, im in {"front": front(), "back": back(), "slips": slips(), "tray": floor_im, "tray_rim": rim_im}.items():
+    for name, im in {"front": front(), "back": back(), "slips": slips(), "tray": floor_im, "tray_rim": rim_im,
+                     "flip": flip(), "pdf_logo": logo()}.items():
         im.save(os.path.join(OUT, name + ".png"), optimize=True)
         print(name, im.size)

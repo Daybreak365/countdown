@@ -19,14 +19,19 @@ public final class OmikujiTexts {
     public static final List<String> CATS = List.of("wish", "guest", "lost", "travel", "trade", "study", "market", "money", "adventure",
             "dispute", "friend", "love", "family", "move", "birth", "health", "food", "hobby", "promise", "match");
     public static final int UPPER = 7, LOWER = 6;
-    /** 총운의 주제: 앞의 셋은 등급마다, 뒤의 넷은 좋고 나쁨 다섯 단계마다 글이 있다. 종이마다 셋을 고른다. */
+    /** 총운에서 시의 풀이 뒤에 붙는 주제: 앞의 셋은 등급마다, 뒤의 넷은 좋고 나쁨 다섯 단계마다 글이 있다. 종이마다 하나를 고른다. */
     static final List<String> LINES = List.of("wish", "money", "love"), TOPICS = List.of("work", "people", "body", "home");
-    private static final int THEMES = 3, LUCKY = 2;
+    private static final int THEMES = 1, LUCKY = 2;
     private static final String PATH = "/assets/newyearcountdown/omikuji/papers.json";
 
-    /** papers.json 그대로. 시는 "/" 로 줄을 나눈다. */
+    /** 시 한 편과 그 시의 운세. 둘은 짝이라 늘 함께 적힌다. 시는 "/" 로 줄을 나눈다. */
+    public static final class Poem {
+        public String poem, fortune;
+    }
+
+    /** papers.json 그대로. */
     public static final class Data {
-        public Map<String, List<String>> poems, opening;
+        public Map<String, List<Poem>> poems;
         public Map<String, Map<String, List<String>>> lines;
         public Map<String, Item> topics, items;
         /** 총운 끝에 붙는 길한 것들: "방위는" → 방위들. */
@@ -76,8 +81,9 @@ public final class OmikujiTexts {
         Data d = data();
         Fortunes.Fortune f = Fortunes.get(result);
         long base = seed != 0 ? seed : time * 31L + number * 1_000_003L;
-        StringBuilder general = new StringBuilder(pick(d.opening.get(f.key()), base, "opening"));
-        if (seed == 0) {
+        Poem poem = pick(d.poems.get(f.key()), base, "poem");
+        StringBuilder general = new StringBuilder(poem.fortune);
+        if (seed == 0) {        // 옛 글 세 가지를 다 적으면 칸이 차서 길한 것은 적지 않는다
             for (String cat : LINES) {
                 List<String> pool = d.lines.get(cat).get(f.key());
                 general.append(' ').append(pool.get(oldVariant(base, cat, OLD_POOL)));
@@ -88,10 +94,10 @@ public final class OmikujiTexts {
             for (String cat : some(all, THEMES, base, "theme")) {
                 general.append(' ').append(pick(LINES.contains(cat) ? d.lines.get(cat).get(f.key()) : d.topics.get(cat).of(f.tier()), base, "line." + cat));
             }
+            List<String> kinds = some(new ArrayList<>(d.lucky.keySet()), LUCKY, base, "lucky");
+            String a = kinds.get(0), b = kinds.get(1);
+            general.append(' ').append(lucky(a, pick(d.lucky.get(a), base, a), b, pick(d.lucky.get(b), base, b)));
         }
-        List<String> kinds = some(new ArrayList<>(d.lucky.keySet()), LUCKY, base, "lucky");
-        String a = kinds.get(0), b = kinds.get(1);
-        general.append(' ').append(lucky(a, pick(d.lucky.get(a), base, a), b, pick(d.lucky.get(b), base, b)));
 
         List<String> cats = new ArrayList<>(List.of(CATS.get(0)));
         cats.addAll(some(CATS.subList(1, CATS.size()), UPPER + LOWER - 1, base, "cat"));
@@ -100,7 +106,7 @@ public final class OmikujiTexts {
             Item item = d.items.get(cat);
             lines.add(new Line(item.label, pick(item.of(f.tier()), base, "item." + cat)));
         }
-        return new Text(pick(d.poems.get(f.key()), base, "poem").split("/"), general.toString(),
+        return new Text(poem.poem.split("/"), general.toString(),
                 List.copyOf(lines.subList(0, UPPER)), List.copyOf(lines.subList(UPPER, UPPER + LOWER)), pick(d.teachings, base, "teaching"));
     }
 
@@ -117,7 +123,7 @@ public final class OmikujiTexts {
         return out;
     }
 
-    private static String pick(List<String> pool, long base, String part) {
+    private static <T> T pick(List<T> pool, long base, String part) {
         return pool.get((int) Math.floorMod(mix(base ^ mix(part.hashCode())), (long) pool.size()));
     }
 

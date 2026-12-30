@@ -16,6 +16,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Util;
 import java.util.UUID;
+import java.util.function.Consumer;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.multiplayer.PlayerInfo;
@@ -59,22 +60,22 @@ public class OmikujiExportScreen extends Screen {
         this.name = name;
         this.entries = entries;
         this.skin = DefaultPlayerSkin.get(id);
-        loadSkin();
+        findSkin(id, s -> {
+            if (s != null) skin = s;
+            skinReady = true;
+        });
     }
 
-    /** 접속 중이면 탭 목록의 스킨, 아니면 스킨 서버에서 받아 온다 (최대 4초 기다림). */
-    private void loadSkin() {
+    /** 접속 중이면 탭 목록의 스킨, 아니면 스킨 서버에서 받아 온다. 못 찾으면 null 을 넘긴다. */
+    static void findSkin(UUID id, Consumer<PlayerSkin> then) {
         Minecraft mc = Minecraft.getInstance();
         PlayerInfo info = mc.getConnection() == null ? null : mc.getConnection().getPlayerInfo(id);
         if (info != null) {
-            skin = info.getSkin();
-            skinReady = true;
+            then.accept(info.getSkin());
             return;
         }
-        mc.playerSkinRenderCache().lookup(ResolvableProfile.createUnresolved(id)).whenComplete((r, err) -> mc.execute(() -> {
-            if (r != null && r.isPresent()) skin = r.get().playerSkin();
-            skinReady = true;
-        }));
+        mc.playerSkinRenderCache().lookup(ResolvableProfile.createUnresolved(id)).whenComplete((r, err) -> mc.execute(() ->
+                then.accept(r != null && r.isPresent() ? r.get().playerSkin() : null)));
     }
 
     @Override
@@ -86,6 +87,12 @@ public class OmikujiExportScreen extends Screen {
 
     public static Path folder() {
         return new File(Minecraft.getInstance().gameDirectory, "omikuji_exports").toPath();
+    }
+
+    /** 이 유저의 기록을 저장할 새 파일. */
+    static File file(String name, String ext) {
+        String stamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss"));
+        return new File(folder().toFile(), name.replaceAll("[^\\p{L}\\p{N}_\\-]", "_") + "_" + stamp + "." + ext);
     }
 
     public static void openFolder() {
@@ -222,15 +229,12 @@ public class OmikujiExportScreen extends Screen {
         done = true;
         NativeImage img = atlas;
         atlas = null;
-        String safe = name.replaceAll("[^A-Za-z0-9_\\-]", "_");
-        String stamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss"));
-        File dir = folder().toFile();
-        File out = new File(dir, safe + "_" + stamp + ".png");
+        File out = file(name, "png");
         Minecraft mc = Minecraft.getInstance();
         Util.ioPool().execute(() -> {
             Component msg;
             try {
-                dir.mkdirs();
+                out.getParentFile().mkdirs();
                 img.writeToFile(out);
                 msg = Component.translatable("omikuji.newyearcountdown.admin.saved", out.getName()).withStyle(ChatFormatting.GREEN);
             } catch (Exception e) {

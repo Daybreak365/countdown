@@ -2,6 +2,8 @@ package dev.newyear.countdown.omikuji;
 
 import dev.newyear.countdown.ModReg;
 import dev.newyear.countdown.ai.WishEngine;
+import dev.newyear.countdown.discord.DiscordBot;
+import dev.newyear.countdown.discord.DiscordLinks;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -76,7 +78,10 @@ public final class OmikujiAdmin {
         ServerPlayNetworking.send(player, new ListS2C(users));
     }
 
+    /** 디스코드를 연동한 유저는 디스코드 닉네임, 아니면 계정 이름. */
     private static String nameOf(MinecraftServer server, UUID id) {
+        DiscordLinks.Link link = DiscordBot.links() == null ? null : DiscordBot.links().get(id);
+        if (link != null && !link.shownName().isBlank()) return link.shownName();
         ServerPlayer online = server.getPlayerList().getPlayer(id);
         if (online != null) return online.getGameProfile().name();
         return server.services().nameToIdCache().get(id).map(NameAndId::name).orElse(id.toString().substring(0, 8));

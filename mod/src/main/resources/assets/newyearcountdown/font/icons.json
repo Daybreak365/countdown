@@ -1,0 +1,13 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "newyearcountdown:gui/omikuji/flip.png",
+      "height": 14,
+      "ascent": 10,
+      "chars": [
+        "\ue000\ue001"
+      ]
+    }
+  ]
+}

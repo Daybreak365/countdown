@@ -1,9 +1,11 @@
 package dev.newyear.countdown.client;
 
+import dev.newyear.countdown.ModReg;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FontDescription;
 import net.minecraft.util.Mth;
 
 /**
@@ -12,6 +14,7 @@ import net.minecraft.util.Mth;
  */
 final class OmikujiPaperView {
     static final int BUTTON_W = 80;
+    private static final FontDescription ICONS = new FontDescription.Resource(ModReg.id("icons"));
     private static final float FLIP_SECONDS = 0.35f;
     /** 가장 크게 볼 때 글자 한 점이 차지하는 화면 점 수. */
     private static final int MAX_ZOOM = 4;
@@ -165,8 +168,10 @@ final class OmikujiPaperView {
 
     // ------------------------------------------------------------------ 그리기
 
+    /** 누르면 보일 면의 아이콘과 이름. */
     Component flipLabel() {
-        return Component.translatable(back ? "omikuji.newyearcountdown.ui.front" : "omikuji.newyearcountdown.ui.back");
+        return Component.empty().append(Component.literal(back ? "\uE000" : "\uE001").withStyle(s -> s.withFont(ICONS))).append(" ")
+                .append(Component.translatable(back ? "omikuji.newyearcountdown.ui.front" : "omikuji.newyearcountdown.ui.back"));
     }
 
     Component zoomLabel() {
