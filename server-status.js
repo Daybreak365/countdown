@@ -45,7 +45,7 @@
     }
   }
 
-  // Ignore expired samples and never carry a pre-opening result across 9 PM.
+  // Ignore expired samples and never carry a pre-opening result across the opening time.
   function usable(sample, now) {
     return sample && (!sample.expires || sample.expires > now) &&
       (now < opening || sample.checked >= opening);
